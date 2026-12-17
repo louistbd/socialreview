@@ -6,8 +6,9 @@ import { Etoiles } from '@/components/Etoiles';
 import { Bouton, C, Carte, Champ, Doux, Ecran } from '@/components/ui';
 import { escapeLike } from '@/lib/recherche';
 import { supabase } from '@/lib/supabase';
-import { SELECT_AVIS, type Avis, type Fiche, type Stats } from '@/lib/types';
+import { SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche, type Stats } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
+import { lieu } from '@/lib/villes';
 
 type Resultat = Fiche & { stats?: Stats };
 
@@ -30,13 +31,12 @@ export default function Accueil() {
     const t = setTimeout(async () => {
       if (!texte) return setResultats(null);
       const motif = `%${escapeLike(texte)}%`;
-      const champs = 'id, nom, insta, region, owner_id';
       const [parNom, parInsta] = await Promise.all([
-        supabase.from('fiches').select(champs).ilike('nom', motif).limit(20),
-        supabase.from('fiches').select(champs).ilike('insta', motif).limit(20),
+        supabase.from('fiches').select(SELECT_FICHE).ilike('nom', motif).limit(20),
+        supabase.from('fiches').select(SELECT_FICHE).ilike('insta', motif).limit(20),
       ]);
       const fiches = [...(parNom.data ?? []), ...(parInsta.data ?? [])]
-        .filter((f, i, tous) => tous.findIndex((g) => g.id === f.id) === i).slice(0, 20) as Fiche[];
+        .filter((f, i, tous) => tous.findIndex((g) => g.id === f.id) === i).slice(0, 20) as unknown as Fiche[];
       const { data: stats } = await supabase.from('fiche_stats').select('*').in('fiche_id', fiches.map((f) => f.id));
       // Une réponse lente ne doit pas remplacer celle d'une recherche plus récente.
       if (perime) return;
@@ -68,7 +68,7 @@ export default function Accueil() {
                 </Text>
                 {f.stats && <Etoiles valeur={Number(f.stats.moyenne)} />}
               </View>
-              <Doux>{f.region}{f.stats ? ` · ${f.stats.nb} avis` : ''}</Doux>
+              <Doux>{lieu(f)}{f.stats ? ` · ${f.stats.nb} avis` : ''}</Doux>
             </Carte>
           </Pressable>
         ))

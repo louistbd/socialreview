@@ -23,6 +23,9 @@ export function AvisCard({ avis, avecFiche, actions }: { avis: Avis; avecFiche?:
         </Text>
         <Etoiles valeur={avis.note} />
       </View>
+      {avis.masque && (
+        <Text style={{ color: C.doux, fontSize: 12, fontStyle: 'italic' }}>Masqué : en attente de vérification par la modération.</Text>
+      )}
       {avis.texte && <Text style={{ color: C.texte, lineHeight: 21 }}>{avis.texte}</Text>}
       <Text style={{ color: C.doux, fontSize: 12 }}>{ilYa(avis.created_at)}</Text>
       {avis.reponse && (

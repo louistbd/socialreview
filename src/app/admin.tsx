@@ -9,14 +9,14 @@ import { useSession } from '@/lib/useSession';
 type Signalement = {
   id: string; motif: string; detail: string | null;
   fiche: { id: string; nom: string } | null;
-  avis: { texte: string | null; note: number; fiche_id: string } | null;
+  avis: { texte: string | null; note: number; fiche_id: string; masque: boolean } | null;
   reporter: { pseudo: string } | null;
 };
 type Claim = { id: string; code: string; fiche: { id: string; nom: string; insta: string } | null; user: { pseudo: string } | null };
 
 const MOTIF: Record<string, string> = {
   harcelement: 'Harcèlement', faux: 'Faux / mensonger', mineur: 'Personne mineure',
-  cest_moi: "C'est moi, je veux la supprimer", autre: 'Autre',
+  cest_moi: "C'est moi, je veux la supprimer", autre: 'Autre', danger: '⚠ Danger réel',
 };
 const titre = (t: string) => <Text style={{ fontWeight: '700', fontSize: 18, color: C.texte }}>{t}</Text>;
 
@@ -31,7 +31,7 @@ export default function Admin() {
     if (!admin) return;
     const [s, c] = await Promise.all([
       supabase.from('signalements')
-        .select('id, motif, detail, fiche:fiches(id, nom), avis:avis(texte, note, fiche_id), reporter:profiles(pseudo)')
+        .select('id, motif, detail, fiche:fiches(id, nom), avis:avis(texte, note, fiche_id, masque), reporter:profiles(pseudo)')
         .eq('statut', 'en_attente').order('created_at'),
       supabase.from('claims').select('id, code, fiche:fiches(id, nom, insta), user:profiles(pseudo)')
         .eq('statut', 'en_attente').order('created_at'),
@@ -65,7 +65,7 @@ export default function Admin() {
               <Link href={`/fiche/${s.fiche.id}`} style={{ color: C.accent }}>Fiche : {s.fiche.nom}</Link>
             ) : s.avis ? (
               <Link href={`/fiche/${s.avis.fiche_id}`} style={{ color: C.accent }}>
-                Avis {s.avis.note}/5 : {s.avis.texte ?? '(sans texte)'}
+                {s.avis.masque ? '[masqué] ' : ''}Avis {s.avis.note}/5 : {s.avis.texte ?? '(sans texte)'}
               </Link>
             ) : <Doux>Contenu déjà supprimé.</Doux>}
             <Choix options={[

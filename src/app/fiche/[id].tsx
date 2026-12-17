@@ -7,8 +7,9 @@ import { SignalerBouton } from '@/components/SignalerBouton';
 import { Bouton, C, Champ, Doux, Ecran, Erreur, Titre } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
-import { SELECT_AVIS, type Avis, type Fiche, type Stats } from '@/lib/types';
+import { SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche, type Stats } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
+import { lieu } from '@/lib/villes';
 
 export default function FichePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,14 +23,14 @@ export default function FichePage() {
 
   const charger = useCallback(async () => {
     const [f, s, a] = await Promise.all([
-      supabase.from('fiches').select('id, nom, insta, region, owner_id').eq('id', id).maybeSingle(),
+      supabase.from('fiches').select(SELECT_FICHE).eq('id', id).maybeSingle(),
       supabase.from('fiche_stats').select('*').eq('fiche_id', id).maybeSingle(),
       supabase.from('avis').select(`${SELECT_AVIS}, reponse:reponses(texte)`).eq('fiche_id', id)
         .order('created_at', { ascending: false }),
     ]);
     // Erreur réseau : on ne dit pas « n'existe pas » (un id invalide, lui, renvoie 22P02 = fiche introuvable).
     setErreur(f.error && f.error.code !== '22P02' ? messageErreur(f.error) : null);
-    setFiche(f.error && f.error.code !== '22P02' ? undefined : (f.data as Fiche | null));
+    setFiche(f.error && f.error.code !== '22P02' ? undefined : (f.data as unknown as Fiche | null));
     setStats(s.data as Stats | null);
     setAvis((a.data as unknown as Avis[]) ?? []);
   }, [id]);
@@ -59,7 +60,7 @@ export default function FichePage() {
     <Ecran>
       <Stack.Screen options={{ title: fiche.nom }} />
       <Titre>{fiche.nom}</Titre>
-      <Doux>{fiche.insta ? `@${fiche.insta} · ` : ''}{fiche.region}</Doux>
+      <Doux>{fiche.insta ? `@${fiche.insta} · ` : ''}{lieu(fiche)}</Doux>
       {stats ? (
         <Text style={{ color: C.texte }}>
           <Etoiles valeur={Number(stats.moyenne)} taille={24} />  {String(stats.moyenne).replace('.', ',')} ({stats.nb} avis)
@@ -81,6 +82,7 @@ export default function FichePage() {
           <View style={{ gap: 8 }}>
             {proprietaire && <Repondre avis={a} onFait={charger} />}
             <SignalerBouton cible={{ avis_id: a.id }} />
+            {session && a.author_id !== session.user.id && <Bloquer auteur={a.author_id} onFait={charger} />}
           </View>
         } />
       ))}
@@ -93,6 +95,24 @@ export default function FichePage() {
       ) : <Bouton titre="Supprimer ma fiche" secondaire onPress={() => setConfirmer(true)} />
       ) : <SignalerBouton cible={{ fiche_id: fiche.id }} />}
     </Ecran>
+  );
+}
+
+// Ses avis disparaissent pour moi, et il ne peut plus noter ma fiche.
+function Bloquer({ auteur, onFait }: { auteur: string; onFait: () => void }) {
+  const { session } = useSession();
+  const [erreur, setErreur] = useState<string | null>(null);
+  const bloquer = async () => {
+    const { error } = await supabase.from('blocages').insert({ bloqueur_id: session!.user.id, bloque_id: auteur });
+    if (error) setErreur(messageErreur(error)); else onFait();
+  };
+  return (
+    <>
+      <Pressable accessibilityRole="button" onPress={bloquer}>
+        <Text style={{ color: C.doux, fontSize: 13 }}>⊘ Bloquer cette personne</Text>
+      </Pressable>
+      <Erreur texte={erreur} />
+    </>
   );
 }
 

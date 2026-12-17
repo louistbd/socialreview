@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
@@ -11,9 +11,32 @@ const MOTIFS = {
   faux: 'Faux / mensonger',
   mineur: 'Personne mineure',
   cest_moi: "C'est moi et je veux la supprimer",
+  danger: 'Danger réel pour quelqu’un',
   autre: 'Autre',
 } as const;
 type Motif = keyof typeof MOTIFS;
+
+// Québec d'abord (vision) ; à compléter quand on ouvrira d'autres pays.
+const AIDE: [string, string, string][] = [
+  ['911', 'Urgence : police, ambulance, pompiers', 'tel:911'],
+  ['811', 'Info-Social (option 2) : parler à quelqu’un, 24 h/24', 'tel:811'],
+  ['988', 'Crise suicidaire : appel ou texto, 24 h/24', 'tel:988'],
+  ['1 800 363-9010', 'SOS violence conjugale, 24 h/24', 'tel:18003639010'],
+];
+
+function AideDanger() {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontWeight: '700', color: C.texte }}>Merci, la modération est prévenue en privé.</Text>
+      <Text style={{ color: C.texte }}>Si quelqu’un est en danger maintenant, appelle :</Text>
+      {AIDE.map(([num, quoi, tel]) => (
+        <Text key={num} accessibilityRole="link" onPress={() => Linking.openURL(tel)} style={{ color: C.texte }}>
+          <Text style={{ fontWeight: '800' }}>{num}</Text> · {quoi}
+        </Text>
+      ))}
+    </View>
+  );
+}
 
 export function SignalerBouton({ cible }: { cible: { fiche_id: string } | { avis_id: string } }) {
   const { session } = useSession();
@@ -23,6 +46,7 @@ export function SignalerBouton({ cible }: { cible: { fiche_id: string } | { avis
   const [etat, setEtat] = useState<'saisie' | 'envoi' | 'merci'>('saisie');
   const [erreur, setErreur] = useState<string | null>(null);
 
+  if (etat === 'merci' && motif === 'danger') return <AideDanger />;
   if (etat === 'merci') return <Doux>Merci, on regarde ça.</Doux>;
 
   if (!ouvert) {

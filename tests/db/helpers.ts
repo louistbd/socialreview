@@ -27,7 +27,7 @@ export async function makeUser(base: string): Promise<TestUser> {
   const email = `${pseudo}@example.com`;
   const password = `Pw-${uniq()}${uniq()}`;
   const { data, error } = await adminClient().auth.admin.createUser({
-    email, password, email_confirm: true, user_metadata: { pseudo },
+    email, password, email_confirm: true, user_metadata: { pseudo, majeur: true },
   });
   if (error) throw error;
   created.push(data.user.id);
