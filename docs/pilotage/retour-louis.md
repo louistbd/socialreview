@@ -13,6 +13,17 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
 - **18 ans minimum pour s'inscrire**, vérifié en base (décision du pôle Juridique).
 - **Relecture** : les pages de texte seul sont relues par le Pilotage ; le code et la base passent par le pôle Qualité.
 - **Base** : migrations seulement additives (rien n'est supprimé sans toi).
+- **Idées du pôle Produit retenues pour les prochains chantiers** (voir `docs/produit/idees.md`) :
+  - un lien « Note-moi » à partager en story ;
+  - des qualités à cocher ;
+  - « Comment tu le connais ? » obligatoire ;
+  - un délai de 24 h sur les avis à 2 ★ ou moins ;
+  - un bouton « utile » ;
+  - contester un avis ;
+  - le top du mois avec son palmarès (voir `docs/produit/top-du-mois.md`).
+- **Provisoire, à confirmer** :
+  - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
+  - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
 ## À remplir ou faire faire (pôle Juridique)
 
@@ -26,4 +37,8 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
 
 ## Questions pour toi
 
-(à compléter au fil des retours des pôles)
+1. **Masquer sa fiche** : une personne notée peut-elle retirer sa fiche de la recherche ?
+   C'est plus sûr pour la Loi 25 et Apple, mais les personnes mal notées partiront.
+   En attendant, provisoirement : non, avec le droit de contester un avis.
+2. **Modération par IA avant publication** : es-tu d'accord pour payer un coût par avis et
+   envoyer le texte à un prestataire hors Québec, à déclarer dans la politique de confidentialité ?
