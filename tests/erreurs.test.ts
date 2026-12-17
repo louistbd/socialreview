@@ -7,6 +7,14 @@ test('traduit les erreurs connues', () => {
   expect(messageErreur({ message: 'Invalid login credentials' })).toContain('mot de passe');
 });
 
-test('message par défaut', () => {
-  expect(messageErreur({ message: 'xyz' })).toBe('Une erreur est survenue.');
+test("traduit les erreurs d'inscription et de réseau", () => {
+  expect(messageErreur({ message: 'Email address "a@b.c" is invalid' })).toContain('E-mail');
+  expect(messageErreur({ message: 'Email address not authorized' })).toContain('confirmation');
+  expect(messageErreur({ message: 'Error sending confirmation email' })).toContain('confirmation');
+  expect(messageErreur({ message: 'Network request failed' })).toContain('connexion');
+  expect(messageErreur({ message: 'Failed to fetch' })).toContain('connexion');
+});
+
+test('message par défaut, avec la raison technique', () => {
+  expect(messageErreur({ message: 'xyz' })).toBe('Une erreur est survenue (xyz).');
 });

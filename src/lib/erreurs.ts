@@ -14,6 +14,9 @@ const MOTIFS: [RegExp, string][] = [
   [/Email not confirmed/i, "Confirme d'abord ton e-mail (regarde ta boîte mail)."],
   [/Password should be/i, 'Mot de passe trop court (6 caractères minimum).'],
   [/rate limit/i, 'Trop de tentatives, réessaie dans un moment.'],
+  [/Email address .* is invalid/i, 'E-mail invalide ou refusé. Utilise une vraie adresse.'],
+  [/not authorized|Error sending confirmation email/i, "L'e-mail de confirmation n'a pas pu être envoyé. Réessaie plus tard."],
+  [/Network request failed|Failed to fetch/i, 'Pas de connexion au serveur. Vérifie ton réseau.'],
   [/fiches_insta_check/i, '@Insta invalide.'],
   [/fiches_nom_check/i, 'Le nom doit faire entre 1 et 60 caractères.'],
   [/fiches_adulte_check/i, 'Coche « Cette personne a 18 ans ou plus ».'],
@@ -21,5 +24,5 @@ const MOTIFS: [RegExp, string][] = [
 ];
 
 export function messageErreur(e: { message: string }): string {
-  return CONNUES[e.message] ?? MOTIFS.find(([re]) => re.test(e.message))?.[1] ?? 'Une erreur est survenue.';
+  return CONNUES[e.message] ?? MOTIFS.find(([re]) => re.test(e.message))?.[1] ?? `Une erreur est survenue (${e.message}).`;
 }
