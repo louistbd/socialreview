@@ -10,6 +10,8 @@ export default function Layout() {
         <Stack.Screen name="noter" options={{ title: 'Noter' }} />
         <Stack.Screen name="fiche/[id]" options={{ title: 'Fiche' }} />
         <Stack.Screen name="compte" options={{ title: 'Mon compte' }} />
+        <Stack.Screen name="admin" options={{ title: 'Admin' }} />
+        <Stack.Screen name="legal" options={{ title: 'Mentions légales' }} />
         <Stack.Screen name="connexion" options={{ title: 'Connexion', presentation: 'modal' }} />
       </Stack>
     </SessionProvider>

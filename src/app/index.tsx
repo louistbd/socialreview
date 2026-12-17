@@ -25,8 +25,8 @@ export default function Accueil() {
 
   useEffect(() => {
     const texte = q.trim().replace(/^@/, '');
-    if (!texte) return setResultats(null);
     const t = setTimeout(async () => {
+      if (!texte) return setResultats(null);
       const motif = `%${escapeLike(texte)}%`;
       const champs = 'id, nom, insta, region, owner_id';
       const [parNom, parInsta] = await Promise.all([
@@ -37,7 +37,7 @@ export default function Accueil() {
         .filter((f, i, tous) => tous.findIndex((g) => g.id === f.id) === i).slice(0, 20) as Fiche[];
       const { data: stats } = await supabase.from('fiche_stats').select('*').in('fiche_id', fiches.map((f) => f.id));
       setResultats(fiches.map((f) => ({ ...f, stats: (stats as Stats[] | null)?.find((s) => s.fiche_id === f.id) })));
-    }, 300);
+    }, texte ? 300 : 0);
     return () => clearTimeout(t);
   }, [q]);
 

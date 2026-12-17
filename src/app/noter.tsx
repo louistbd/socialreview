@@ -43,12 +43,13 @@ export default function Noter() {
     if (fiche) return;
     const i = normalizeInsta(insta);
     const n = nom.trim();
-    if (!i && n.length < 2) return setSuggestions([]);
+    const court = !i && n.length < 2;
     const t = setTimeout(async () => {
+      if (court) return setSuggestions([]);
       const q = supabase.from('fiches').select('id, nom, insta, region, owner_id').limit(5);
       const { data } = i ? await q.eq('insta', i) : await q.ilike('nom', `%${escapeLike(n)}%`);
       setSuggestions((data as Fiche[]) ?? []);
-    }, 300);
+    }, court ? 0 : 300);
     return () => clearTimeout(t);
   }, [nom, insta, fiche]);
 

@@ -89,6 +89,7 @@ export default function Compte() {
       ))}
 
       <Bouton titre="Se déconnecter" secondaire onPress={deconnexion} />
+      <Link href="/legal" style={{ color: C.doux, fontSize: 12 }}>Mentions légales et confidentialité</Link>
     </Ecran>
   );
 }

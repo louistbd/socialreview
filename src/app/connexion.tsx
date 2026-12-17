@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { Bouton, C, Champ, Doux, Ecran, Erreur, Titre } from '@/components/ui';
@@ -22,7 +22,7 @@ export default function Connexion() {
     setChargement(false);
     if (error) return setErreur(messageErreur(error));
     if (!data.session) return setInfo('Compte créé ! Clique sur le lien reçu par e-mail, puis connecte-toi.');
-    router.canGoBack() ? router.back() : router.replace('/');
+    if (router.canGoBack()) router.back(); else router.replace('/');
   };
 
   return (
@@ -40,6 +40,7 @@ export default function Connexion() {
       <Pressable accessibilityRole="button" onPress={() => { setInscription(!inscription); setErreur(null); setInfo(null); }}>
         <Doux>{inscription ? 'Déjà un compte ? Se connecter' : 'Pas de compte ? En créer un'}</Doux>
       </Pressable>
+      <Link href="/legal" style={{ color: C.doux, fontSize: 12 }}>Mentions légales et confidentialité</Link>
     </Ecran>
   );
 }
