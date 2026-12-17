@@ -1,9 +1,11 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { Etoiles } from '@/components/Etoiles';
-import { Bouton, C, Doux, Ecran, Titre } from '@/components/ui';
+import { SignalerBouton } from '@/components/SignalerBouton';
+import { Bouton, C, Champ, Doux, Ecran, Erreur, Titre } from '@/components/ui';
+import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
 import { SELECT_AVIS, type Avis, type Fiche, type Stats } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
@@ -14,6 +16,9 @@ export default function FichePage() {
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
   const [stats, setStats] = useState<Stats | null>(null);
   const [avis, setAvis] = useState<Avis[]>([]);
+  const [code, setCode] = useState<string | null>(null);
+  const [confirmer, setConfirmer] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   const charger = useCallback(async () => {
     const [f, s, a] = await Promise.all([
@@ -35,6 +40,19 @@ export default function FichePage() {
   const proprietaire = session?.user.id === fiche.owner_id;
   const prenom = fiche.nom.split(' ')[0];
 
+  const recuperer = async () => {
+    if (!session) return router.push('/connexion');
+    setErreur(null);
+    const { data, error } = await supabase.rpc('demander_claim', { p_fiche_id: fiche.id });
+    if (error) setErreur(messageErreur(error)); else setCode(data);
+  };
+
+  const supprimer = async () => {
+    setErreur(null);
+    const { error } = await supabase.rpc('supprimer_ma_fiche', { p_fiche_id: fiche.id });
+    if (error) setErreur(messageErreur(error)); else router.replace('/');
+  };
+
   return (
     <Ecran>
       <Stack.Screen options={{ title: fiche.nom }} />
@@ -48,7 +66,56 @@ export default function FichePage() {
       {!proprietaire && (
         <Bouton titre={`Noter ${prenom}`} onPress={() => router.push(session ? `/noter?fiche=${fiche.id}` : '/connexion')} />
       )}
-      {avis.map((a) => <AvisCard key={a.id} avis={a} />)}
+      {fiche.insta && !fiche.owner_id && (code ? (
+        <Doux>Ton code : {code}. Mets ce code dans ta bio Insta, on valide sous peu.</Doux>
+      ) : (
+        <Pressable accessibilityRole="button" onPress={recuperer}>
+          <Text style={{ color: C.accent, fontWeight: '700' }}>C'est toi ? Récupère ta fiche</Text>
+        </Pressable>
+      ))}
+      <Erreur texte={erreur} />
+      {avis.map((a) => (
+        <AvisCard key={a.id} avis={a} actions={
+          <View style={{ gap: 8 }}>
+            {proprietaire && <Repondre avis={a} onFait={charger} />}
+            <SignalerBouton cible={{ avis_id: a.id }} />
+          </View>
+        } />
+      ))}
+      {proprietaire ? (confirmer ? (
+        <View style={{ gap: 8 }}>
+          <Doux>Ta fiche et tous ses avis seront supprimés, et elle ne pourra plus être recréée. Sûr ?</Doux>
+          <Bouton titre="Oui, supprimer ma fiche" onPress={supprimer} />
+          <Bouton titre="Annuler" secondaire onPress={() => setConfirmer(false)} />
+        </View>
+      ) : <Bouton titre="Supprimer ma fiche" secondaire onPress={() => setConfirmer(true)} />
+      ) : <SignalerBouton cible={{ fiche_id: fiche.id }} />}
     </Ecran>
+  );
+}
+
+function Repondre({ avis, onFait }: { avis: Avis; onFait: () => void }) {
+  const [ouvert, setOuvert] = useState(false);
+  const [texte, setTexte] = useState(avis.reponse?.texte ?? '');
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  if (!ouvert) {
+    return (
+      <Pressable accessibilityRole="button" onPress={() => setOuvert(true)}>
+        <Text style={{ color: C.accent, fontWeight: '700', fontSize: 13 }}>{avis.reponse ? 'Modifier ma réponse' : 'Répondre'}</Text>
+      </Pressable>
+    );
+  }
+  const envoyer = async () => {
+    const { error } = await supabase.from('reponses').upsert({ avis_id: avis.id, texte: texte.trim() });
+    if (error) return setErreur(messageErreur(error));
+    setOuvert(false); onFait();
+  };
+  return (
+    <View style={{ gap: 8 }}>
+      <Champ label={`Ta réponse · ${texte.length}/1000`} value={texte} onChangeText={setTexte} maxLength={1000} multiline />
+      <Erreur texte={erreur} />
+      <Bouton titre="Publier la réponse" onPress={envoyer} desactive={!texte.trim()} />
+    </View>
   );
 }
