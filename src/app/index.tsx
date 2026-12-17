@@ -1,5 +1,5 @@
-import { Link, router, Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Link, router, Stack, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { Etoiles } from '@/components/Etoiles';
@@ -17,14 +17,16 @@ export default function Accueil() {
   const [fil, setFil] = useState<Avis[]>([]);
   const [resultats, setResultats] = useState<Resultat[] | null>(null);
 
-  useEffect(() => {
+  // Rechargé à chaque retour sur l'accueil, sinon un avis publié ou modifié n'y apparaît pas.
+  useFocusEffect(useCallback(() => {
     supabase.from('avis').select(`${SELECT_AVIS}, fiche:fiches(id, nom, insta)`)
       .order('created_at', { ascending: false }).limit(30)
       .then(({ data }) => setFil((data as unknown as Avis[]) ?? []));
-  }, []);
+  }, []));
 
   useEffect(() => {
     const texte = q.trim().replace(/^@/, '');
+    let perime = false;
     const t = setTimeout(async () => {
       if (!texte) return setResultats(null);
       const motif = `%${escapeLike(texte)}%`;
@@ -36,9 +38,11 @@ export default function Accueil() {
       const fiches = [...(parNom.data ?? []), ...(parInsta.data ?? [])]
         .filter((f, i, tous) => tous.findIndex((g) => g.id === f.id) === i).slice(0, 20) as Fiche[];
       const { data: stats } = await supabase.from('fiche_stats').select('*').in('fiche_id', fiches.map((f) => f.id));
+      // Une réponse lente ne doit pas remplacer celle d'une recherche plus récente.
+      if (perime) return;
       setResultats(fiches.map((f) => ({ ...f, stats: (stats as Stats[] | null)?.find((s) => s.fiche_id === f.id) })));
     }, texte ? 300 : 0);
-    return () => clearTimeout(t);
+    return () => { perime = true; clearTimeout(t); };
   }, [q]);
 
   return (

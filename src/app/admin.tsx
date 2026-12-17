@@ -68,12 +68,15 @@ export default function Admin() {
                 Avis {s.avis.note}/5 : {s.avis.texte ?? '(sans texte)'}
               </Link>
             ) : <Doux>Contenu déjà supprimé.</Doux>}
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <View style={{ flex: 1 }}><Bouton titre={s.fiche ? 'Supprimer la fiche' : "Supprimer l'avis"}
-                onPress={() => agir('traiter_signalement', { p_id: s.id, p_supprimer: true })} /></View>
-              <View style={{ flex: 1 }}><Bouton titre="Rejeter" secondaire
-                onPress={() => agir('traiter_signalement', { p_id: s.id, p_supprimer: false })} /></View>
-            </View>
+            <Choix options={[
+              s.fiche
+                ? { titre: 'Supprimer la fiche', question: 'La fiche et tous ses avis seront supprimés, et son @Insta bloqué pour toujours. Sûr ?',
+                    faire: () => agir('traiter_signalement', { p_id: s.id, p_supprimer: true }) }
+                : { titre: "Supprimer l'avis", question: "L'avis sera supprimé définitivement. Sûr ?",
+                    faire: () => agir('traiter_signalement', { p_id: s.id, p_supprimer: true }) },
+              { titre: 'Rejeter', secondaire: true, question: 'Le signalement sera rejeté et le contenu restera en ligne. Sûr ?',
+                faire: () => agir('traiter_signalement', { p_id: s.id, p_supprimer: false }) },
+            ]} />
           </Carte>
         ))}
 
@@ -87,14 +90,36 @@ export default function Admin() {
             </Link>
           )}
           <Doux>Code attendu dans la bio : {c.code}</Doux>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <View style={{ flex: 1 }}><Bouton titre="Valider"
-              onPress={() => agir('valider_claim', { p_claim_id: c.id, p_ok: true })} /></View>
-            <View style={{ flex: 1 }}><Bouton titre="Refuser" secondaire
-              onPress={() => agir('valider_claim', { p_claim_id: c.id, p_ok: false })} /></View>
-          </View>
+          <Choix options={[
+            { titre: 'Valider', question: `${c.user?.pseudo ?? '?'} deviendra propriétaire de la fiche, et son avis sur elle sera supprimé. Sûr ?`,
+              faire: () => agir('valider_claim', { p_claim_id: c.id, p_ok: true }) },
+            { titre: 'Refuser', secondaire: true, question: 'La demande sera refusée. Sûr ?',
+              faire: () => agir('valider_claim', { p_claim_id: c.id, p_ok: false }) },
+          ]} />
         </Carte>
       ))}
     </Ecran>
+  );
+}
+
+// Toute action admin est définitive : on la confirme en deux temps (Alert ne marche pas sur le web).
+type Option = { titre: string; question: string; faire: () => void; secondaire?: boolean };
+function Choix({ options }: { options: Option[] }) {
+  const [choisi, setChoisi] = useState<Option | null>(null);
+  if (choisi) {
+    return (
+      <View style={{ gap: 8 }}>
+        <Doux>{choisi.question}</Doux>
+        <Bouton titre={`Oui, ${choisi.titre.toLowerCase()}`} onPress={() => { setChoisi(null); choisi.faire(); }} />
+        <Bouton titre="Annuler" secondaire onPress={() => setChoisi(null)} />
+      </View>
+    );
+  }
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      {options.map((o) => (
+        <View key={o.titre} style={{ flex: 1 }}><Bouton titre={o.titre} secondaire={o.secondaire} onPress={() => setChoisi(o)} /></View>
+      ))}
+    </View>
   );
 }
