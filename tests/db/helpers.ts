@@ -1,9 +1,12 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 
-process.loadEnvFile('.env');
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const publishable = process.env.EXPO_PUBLIC_SUPABASE_KEY!;
-const secret = process.env.SUPABASE_SECRET_KEY!;
+// Lu à la main : jest isole process.env, et Expo remplace process.env.EXPO_PUBLIC_* à la compilation.
+const env = parseEnv(readFileSync('.env', 'utf8')) as Record<string, string>;
+const url = env['EXPO_PUBLIC_SUPABASE_URL']!;
+const publishable = env['EXPO_PUBLIC_SUPABASE_KEY']!;
+const secret = env['SUPABASE_SECRET_KEY']!;
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 
 export const adminClient = () => createClient(url, secret, opts);
