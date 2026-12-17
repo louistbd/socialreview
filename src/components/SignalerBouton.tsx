@@ -75,8 +75,8 @@ export function SignalerBouton({ cible }: { cible: { fiche_id: string } | { avis
           <Pressable key={m} onPress={() => setMotif(m)} accessibilityRole="radio" accessibilityLabel={MOTIFS[m]}
             accessibilityState={{ selected: motif === m }}
             style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: C.bord,
-              backgroundColor: motif === m ? C.accent : 'white' }}>
-            <Text style={{ color: motif === m ? 'white' : C.texte, fontSize: 13 }}>{MOTIFS[m]}</Text>
+              backgroundColor: motif === m ? C.accent : C.carte }}>
+            <Text style={{ color: motif === m ? C.surAccent : C.texte, fontSize: 13 }}>{MOTIFS[m]}</Text>
           </Pressable>
         ))}
       </View>

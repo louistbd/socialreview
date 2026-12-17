@@ -31,14 +31,20 @@ export default function Noter() {
     if (!loading && !session) router.replace('/connexion');
   }, [loading, session]);
 
-  // Fiche existante : on la charge, avec mon avis s'il y en a un.
+  // Fiche existante : on la charge.
   useEffect(() => {
     if (!params.fiche || !session) return;
     supabase.from('fiches').select(SELECT_FICHE).eq('id', params.fiche).maybeSingle()
       .then(({ data }) => setFiche(data as unknown as Fiche | null));
-    supabase.from('avis').select('note, texte').eq('fiche_id', params.fiche).eq('author_id', session.user.id).maybeSingle()
-      .then(({ data }) => { if (data) { setNote(data.note); setTexte(data.texte ?? ''); } });
   }, [params.fiche, session]);
+
+  // Fiche choisie (lien ou suggestion) : on reprend mon avis s'il y en a un, pour ne pas l'écraser sans le voir.
+  const uid = session?.user.id;
+  useEffect(() => {
+    if (!fiche || !uid) return;
+    supabase.from('avis').select('note, texte').eq('fiche_id', fiche.id).eq('author_id', uid).maybeSingle()
+      .then(({ data }) => { if (data) { setNote(data.note); setTexte(data.texte ?? ''); } });
+  }, [fiche, uid]);
 
   // Nouvelle fiche : on propose les fiches qui ressemblent, pour éviter les doublons.
   useEffect(() => {
@@ -139,7 +145,7 @@ export default function Noter() {
       )}
 
       <Text style={{ fontWeight: '600', color: C.texte }}>Ta note</Text>
-      <Etoiles valeur={note} onChange={setNote} taille={36} />
+      <Etoiles valeur={note} onChange={setNote} taille={36} demi />
       <Champ label={`Ton avis (facultatif) · ${texte.length}/1000`} value={texte} onChangeText={setTexte}
         multiline maxLength={1000} style={{ minHeight: 110, textAlignVertical: 'top' }} />
       <Doux>Ton pseudo sera affiché avec ton avis.</Doux>

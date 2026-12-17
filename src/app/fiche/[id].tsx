@@ -28,14 +28,16 @@ export default function FichePage() {
       supabase.from('avis').select(`${SELECT_AVIS}, reponse:reponses(texte)`).eq('fiche_id', id)
         .order('created_at', { ascending: false }),
     ]);
-    setFiche(f.data as unknown as Fiche | null);
+    // Erreur réseau : on ne dit pas « n'existe pas » (un id invalide, lui, renvoie 22P02 = fiche introuvable).
+    setErreur(f.error && f.error.code !== '22P02' ? messageErreur(f.error) : null);
+    setFiche(f.error && f.error.code !== '22P02' ? undefined : (f.data as unknown as Fiche | null));
     setStats(s.data as Stats | null);
     setAvis((a.data as unknown as Avis[]) ?? []);
   }, [id]);
 
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
-  if (fiche === undefined) return <Ecran><Doux>Chargement…</Doux></Ecran>;
+  if (fiche === undefined) return <Ecran>{erreur ? <Erreur texte={erreur} /> : <Doux>Chargement…</Doux>}</Ecran>;
   if (fiche === null) return <Ecran><Doux>Cette fiche n'existe pas ou a été supprimée.</Doux></Ecran>;
 
   const proprietaire = session?.user.id === fiche.owner_id;
