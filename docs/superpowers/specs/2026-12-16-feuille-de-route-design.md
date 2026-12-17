@@ -27,8 +27,8 @@ d'une décision du pôle Produit, passe par Qualité, puis le Pilotage le fusion
 3. Deux ou trois conversations actives à la fois, pas plus.
 
 **État au 2026-12-16** : la vision est remise en question (voir ci-dessous). Le pôle Produit
-la tranche en premier. Design et Juridique sont en pause en attendant. Le pôle Qualité sera
-créé après.
+la tranche en premier. Design et Juridique sont en pause en attendant. Le pôle Qualité
+contrôle l'appli actuelle (il ne dépend pas de la vision).
 
 ## Vision — À TRANCHER par le pôle Produit
 
