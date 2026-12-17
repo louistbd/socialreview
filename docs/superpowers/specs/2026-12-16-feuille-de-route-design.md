@@ -5,7 +5,39 @@ récupération, admin, tests), mais il est vide et pas beau. Ce document fixe la
 découpe le travail en chantiers, chacun mené dans sa propre conversation
 (discussion → plan → construction).
 
-## Vision (proposée par Claude, validée par Louis)
+## Organisation (décidée par Louis le 2026-12-16)
+
+**Pôles permanents**, une conversation chacun, pour toute la durée du projet :
+
+| Pôle | Rôle |
+|------|------|
+| Pilotage | Chef de projet : tient ce fichier, lance les chantiers, vérifie leur travail et le fusionne dans `main`. |
+| Produit et innovation | Seul à décider ce qu'est l'appli et quelles fonctions on ajoute. Chaque idée validée devient un chantier. |
+| Design | Look de l'appli : maquettes, couleurs, police, écrans. |
+| Qualité et sécurité | Bugs, sécurité de la base (RLS, RPC), tests. Relit chaque chantier avant fusion. Reçoit tous les bugs. |
+| Juridique et modération | Loi 25, règles des stores, modération des avis. |
+
+**Chantiers temporaires** : un par fonction à construire, sur sa propre branche. Chacun naît
+d'une décision du pôle Produit, passe par Qualité, puis le Pilotage le fusionne.
+
+**Règles**
+1. Une seule vision : seul le pôle Produit la décide, et il l'écrit dans ce fichier.
+   Tout le monde part de ce fichier.
+2. Rien n'entre dans `main` sans relecture du pôle Qualité.
+3. Deux ou trois conversations actives à la fois, pas plus.
+
+**État au 2026-12-16** : la vision est remise en question (voir ci-dessous). Le pôle Produit
+la tranche en premier. Design et Juridique sont en pause en attendant. Le pôle Qualité sera
+créé après.
+
+## Vision — À TRANCHER par le pôle Produit
+
+Deux questions ouvertes :
+- **Le but premier** : dire du bien de ses potes (vision ci-dessous) ou prévenir les
+  mauvaises rencontres (avis d'alerte) ?
+- **La zone** : Montréal et le Québec, ou le monde entier ?
+
+Vision d'origine, proposée par Claude et validée par Louis, valable jusqu'à décision :
 
 - **Pour qui** : les 18–25 ans de Montréal (cégep, université, cercles d'amis), très présents
   sur Instagram. On démarre dans les cercles de Louis.
