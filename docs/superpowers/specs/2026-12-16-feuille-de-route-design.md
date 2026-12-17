@@ -26,36 +26,45 @@ d'une décision du pôle Produit, passe par Qualité, puis le Pilotage le fusion
 2. Rien n'entre dans `main` sans relecture du pôle Qualité.
 3. Deux ou trois conversations actives à la fois, pas plus.
 
-**État au 2026-12-16** : la vision est remise en question (voir ci-dessous). Le pôle Produit
-la tranche en premier. Design et Juridique sont en pause en attendant. Le pôle Qualité
-contrôle l'appli actuelle (il ne dépend pas de la vision).
+**État au 2026-12-16 (soir)** : vision tranchée par le Pilotage, à qui Louis a donné carte
+blanche (« Prends des décisions… je te fais vraiment confiance »), à partir de ce que Louis a
+dit aux pôles Produit et Design. Les choix marqués *(Pilotage)* sont à confirmer par Louis.
 
-## Vision — À TRANCHER par le pôle Produit
+## Vision (décidée le 2026-12-16)
 
-Deux questions ouvertes :
-- **Le but premier** : dire du bien de ses potes (vision ci-dessous) ou prévenir les
-  mauvaises rencontres (avis d'alerte) ?
-- **La zone** : Montréal et le Québec, ou le monde entier ?
-
-Vision d'origine, proposée par Claude et validée par Louis, valable jusqu'à décision :
-
-- **Pour qui** : les 18–25 ans de Montréal (cégep, université, cercles d'amis), très présents
-  sur Instagram. On démarre dans les cercles de Louis.
-- **Où** : Québec. Régions du Québec (plus les régions françaises actuelles), Loi 25 pour les
-  données personnelles.
-- **L'esprit** : bienveillant et fun. On dit du bien de ses potes : étoiles + **qualités**
-  à cocher (« drôle », « fiable », « bon conseil »…) + badges. Avis toujours signés.
-- **Ce qui fait venir** : la personne notée partage sa fiche en story Insta
-  (« regarde ce qu'on dit de moi ») → ses amis arrivent et laissent des avis.
-- **Ce qui fait revenir** : notification « quelqu'un t'a laissé un avis », fil d'activité des
-  amis, top de la semaine.
+- **Ce que c'est** : l'appli où l'on note les gens qu'on connaît, **en bien comme en mal**,
+  honnêtement, comme on note un resto. Des avis signés, sur des personnes retrouvables par
+  leur nom, leur @Insta et leur ville.
+- **Notes** : de 0,5 à 5 étoiles, demi-étoiles comprises. Texte facultatif.
+- **Où** : le monde entier, en commençant par le Québec. Le lieu d'une fiche est une **ville**
+  choisie dans une barre avec autocomplétion (fini les régions).
+- **Modération forte**, condition pour exister sur les stores (cf. Tea, retirée par Apple en
+  2025) :
+  - filtre d'insultes avant publication ;
+  - règle claire : on donne son avis, on n'accuse pas d'un crime ;
+  - un avis signalé est masqué jusqu'à vérification *(Pilotage : dès 3 signalements)* ;
+  - limite d'avis par jour ;
+  - la personne notée peut répondre (déjà fait) ;
+  - bloquer un utilisateur, supprimer son compte.
+- **Danger réel** : jamais affiché publiquement. On le signale en privé à la modération
+  (motif « Danger ») et l'appli montre les numéros d'aide (911, lignes d'écoute).
+- **Pas de photos de personnes.**
+- **Une appli vivante** : recherche par nom, **top du mois** des mieux notés avec leurs
+  meilleurs avis, remis à zéro chaque mois, fil des derniers avis, tableau des scores.
+  *(Pilotage)* Le top ne montre que les personnes qui ont **récupéré leur fiche** : elles ont
+  accepté d'être visibles, ce qui évite l'effet « hot or not » refusé par Apple. Pas de
+  classement des pires.
+- **Look** : façon Uber et Instagram, noir et blanc, beaucoup d'espace, une seule couleur sur
+  les étoiles (style « Nuit blanche » sobre, mode sombre et clair).
+- **Nom** : à choisir par le pôle Design (« Vouch » écarté par Louis).
 
 ## Anti-objectifs
 
-- Devenir un outil de harcèlement ou de démolition anonyme (cf. Peeple, Lulu).
+- Devenir un outil de harcèlement, de diffamation ou d'accusation publique (cf. Peeple, Lulu,
+  Tea).
 - Des fiches sur des mineurs.
-- Une appli refusée par Apple ou Google faute de modération (règles sur le contenu publié
-  par les utilisateurs : filtrer, signaler, bloquer, supprimer son compte).
+- Publier des photos de gens sans leur accord.
+- Une appli refusée par Apple ou Google faute de modération.
 
 ## Contraintes
 
@@ -64,20 +73,20 @@ Vision d'origine, proposée par Claude et validée par Louis, valable jusqu'à d
 - Lire `AGENTS.md` (docs Expo versionnées, `npx expo install`, lint + tsc avant de finir).
 - Les secrets restent dans `.env` (jamais affiché ni commité). Comptes de démo dans
   `.test-accounts.local`. Le compte de Louis (`loxis`) est admin.
-- Toute migration de la base partagée se fait avec l'accord de Louis.
+- Migrations de la base partagée : seulement **additives** (on ajoute, on ne détruit pas de
+  données) et testées. Toute suppression de données ou de colonne attend l'accord de Louis.
 - Textes de l'interface en français, tutoiement.
 
-## Chantiers, dans l'ordre
+## Chantiers
 
-| # | Chantier | Contenu | Dépend de |
-|---|----------|---------|-----------|
-| 1 | Identité visuelle | Nom, logo, couleurs, typo, composants de base (refonte de `src/components/ui.tsx`), icône et écran de démarrage | — |
-| 2 | Passage au Québec | Régions du Québec (enum en base + `src/lib/regions.ts`), Loi 25, pages légales | — |
-| 3 | Refonte des écrans | Accueil, fiche, Noter, compte, admin avec le nouveau look | 1 |
-| 4 | Qualités, badges, partage | Qualités à cocher sur un avis, badges de fiche, carte image à partager en story Insta | 1, 3 |
-| 5 | Social | Suivre des amis, fil des amis, inviter quelqu'un, top de la semaine | 3 |
-| 6 | Notifications | Notifications push (nouvel avis, réponse, récupération validée) | 5 |
-| 7 | Modération renforcée | Filtre de mots, bloquer un utilisateur, limite d'avis par jour, suppression de compte | 3 |
-| 8 | Publication | Vrai envoi d'e-mails (SMTP), confirmation d'e-mail réactivée, builds EAS iPhone/Android, stores | 7 |
-
-Les chantiers 1 et 2 peuvent avancer en même temps (fichiers différents).
+| Chantier | Mené par | Contenu | État |
+|----------|----------|---------|------|
+| Identité visuelle | Pôle Design | Nom, logo, couleurs, police, composants (`ui.tsx`, `Etoiles.tsx` avec saisie en demi-étoiles), icône, écran de démarrage | lancé |
+| Cœur v2 | Chantier dédié | Villes avec autocomplétion, notes en demi-étoiles, avis bons et mauvais, modération forte (filtre, masquage, limite/jour, motif Danger, blocage, suppression de compte) | lancé |
+| Page légale et charte | Pôle Juridique | Loi 25, charte de la communauté (ce qu'on peut écrire ou pas) | lancé |
+| Petits bugs + confirmations admin | Pôle Qualité | Les 4 bugs trouvés, confirmation avant les actions admin | lancé |
+| Idées et top du mois | Pôle Produit | Recherche, idées de fonctions classées, conception du top du mois | lancé |
+| Refonte des écrans | à lancer | Tous les écrans avec le nouveau look | après Design |
+| Top du mois et tableau des scores | à lancer | D'après la conception du pôle Produit | après Cœur v2 |
+| Notifications | à lancer | Nouvel avis, réponse, récupération validée | plus tard |
+| Publication | à lancer | Vrais e-mails, builds iPhone/Android, stores | à la fin |
