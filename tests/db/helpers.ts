@@ -13,6 +13,11 @@ export const adminClient = () => createClient(url, secret, opts);
 export const anonClient = () => createClient(url, publishable, opts);
 export const uniq = () => Math.random().toString(36).slice(2, 7);
 
+// Jest charge ce module une fois par fichier de test : chaque fichier a son préfixe d'@Insta,
+// et cleanup() n'efface que ses propres données (les fichiers tournent en parallèle).
+const PREFIXE = `t_${uniq()}_`;
+export const insta = () => PREFIXE + uniq();
+
 export type TestUser = SupabaseClient & { uid: string };
 const created: string[] = [];
 
@@ -34,7 +39,10 @@ export async function makeUser(base: string): Promise<TestUser> {
 
 export async function cleanup() {
   const admin = adminClient();
-  await admin.from('fiches').delete().like('nom', 't\\_%');
-  await admin.from('blocked_instas').delete().like('insta', 't\\_%');
+  if (created.length) {
+    const ids = created.join(',');
+    await admin.from('fiches').delete().or(`created_by.in.(${ids}),owner_id.in.(${ids})`);
+  }
+  await admin.from('blocked_instas').delete().like('insta', PREFIXE.replace(/_/g, '\\_') + '%');
   for (const id of created) await admin.auth.admin.deleteUser(id);
 }

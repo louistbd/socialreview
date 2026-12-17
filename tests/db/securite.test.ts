@@ -1,6 +1,6 @@
 /** @jest-environment node */
 // Ce qu'un utilisateur malin ne doit pas pouvoir faire avec la clé publique et son propre compte.
-import { adminClient, anonClient, cleanup, makeUser, TestUser, uniq } from './helpers';
+import { adminClient, anonClient, cleanup, insta, makeUser, TestUser } from './helpers';
 
 jest.setTimeout(60000);
 let A: TestUser, B: TestUser;
@@ -12,7 +12,7 @@ afterAll(cleanup);
 
 const noter = (c: TestUser, args: Record<string, unknown> = {}) =>
   c.rpc('noter', {
-    p_fiche_id: null, p_nom: 't_Sec', p_insta: `t_sec${uniq()}`, p_region: 'Bretagne',
+    p_fiche_id: null, p_nom: 't_Sec', p_insta: insta(), p_region: 'Bretagne',
     p_adulte: true, p_note: 4, p_texte: null, ...args,
   });
 
@@ -45,7 +45,7 @@ test('pas de lecture ni d\'écriture directe des tables protégées', async () =
   expect(a!.note).toBe(4);
   expect((await A.from('claims').insert({ fiche_id: fiche, user_id: A.uid, code: 'AAAAAA' })).error).not.toBeNull();
   expect((await A.from('blocked_instas').select('insta')).error).not.toBeNull();
-  expect((await A.from('blocked_instas').insert({ insta: 't_x' })).error).not.toBeNull();
+  expect((await A.from('blocked_instas').insert({ insta: insta() })).error).not.toBeNull();
   expect((await A.from('fiches').delete({ count: 'exact' }).eq('id', fiche)).count).toBe(0);
 });
 
