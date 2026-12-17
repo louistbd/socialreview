@@ -12,7 +12,7 @@ const CONNUES: Record<string, string> = {
 };
 
 const MOTIFS: [RegExp, string][] = [
-  [/Database error saving new user/i, 'Pseudo invalide ou déjà pris (3 à 20 caractères : lettres, chiffres, _ et .).'],
+  [/Database error saving new user/i, 'Pseudo invalide, interdit ou déjà pris (3 à 20 caractères : lettres, chiffres, _ et .).'],
   [/already registered/i, 'Un compte existe déjà avec cet e-mail.'],
   [/Invalid login credentials/i, 'E-mail ou mot de passe incorrect.'],
   [/Email not confirmed/i, "Confirme d'abord ton e-mail (regarde ta boîte mail)."],

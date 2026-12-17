@@ -163,3 +163,14 @@ test("inscription refusée sans la case « J'ai 18 ans ou plus »", async () => 
     expect(error).not.toBeNull();
   }
 });
+
+test('pseudo insultant refusé, même avec _ ou .', async () => {
+  for (const pseudo of [`connard_${uniq()}`, `gros_connard${uniq().slice(0, 3)}`, `t.salope.${uniq()}`]) {
+    const { data, error } = await adminClient().auth.admin.createUser({
+      email: `t_${uniq()}@example.com`, password: `Pw-${uniq()}${uniq()}`,
+      email_confirm: true, user_metadata: { pseudo, majeur: true },
+    });
+    if (data.user) await adminClient().auth.admin.deleteUser(data.user.id);
+    expect(error).not.toBeNull();
+  }
+});
