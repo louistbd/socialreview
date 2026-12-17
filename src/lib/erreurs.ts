@@ -1,0 +1,25 @@
+const CONNUES: Record<string, string> = {
+  fiche_bloquee: 'Cette fiche a été supprimée par la personne concernée et ne peut pas être recréée.',
+  auto_avis: 'Tu ne peux pas te noter toi-même.',
+  interdit: "Tu n'as pas le droit de faire ça.",
+  non_recuperable: 'Cette fiche ne peut pas être récupérée.',
+  non_connecte: "Connecte-toi d'abord.",
+  introuvable: 'Introuvable (déjà traité ?).',
+};
+
+const MOTIFS: [RegExp, string][] = [
+  [/Database error saving new user/i, 'Pseudo invalide ou déjà pris (3 à 20 caractères : lettres, chiffres, _ et .).'],
+  [/already registered/i, 'Un compte existe déjà avec cet e-mail.'],
+  [/Invalid login credentials/i, 'E-mail ou mot de passe incorrect.'],
+  [/Email not confirmed/i, "Confirme d'abord ton e-mail (regarde ta boîte mail)."],
+  [/Password should be/i, 'Mot de passe trop court (6 caractères minimum).'],
+  [/rate limit/i, 'Trop de tentatives, réessaie dans un moment.'],
+  [/fiches_insta_check/i, '@Insta invalide.'],
+  [/fiches_nom_check/i, 'Le nom doit faire entre 1 et 60 caractères.'],
+  [/fiches_adulte_check/i, 'Coche « Cette personne a 18 ans ou plus ».'],
+  [/texte_check/i, 'Texte trop long (1000 caractères maximum).'],
+];
+
+export function messageErreur(e: { message: string }): string {
+  return CONNUES[e.message] ?? MOTIFS.find(([re]) => re.test(e.message))?.[1] ?? 'Une erreur est survenue.';
+}

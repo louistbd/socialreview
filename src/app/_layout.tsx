@@ -1,5 +1,14 @@
 import { Stack } from 'expo-router';
+import { SessionProvider } from '@/lib/useSession';
+import { C } from '@/components/ui';
 
 export default function Layout() {
-  return <Stack />;
+  return (
+    <SessionProvider>
+      <Stack screenOptions={{ headerStyle: { backgroundColor: C.fond }, headerTintColor: C.texte, headerShadowVisible: false }}>
+        <Stack.Screen name="index" options={{ title: 'Avis' }} />
+        <Stack.Screen name="connexion" options={{ title: 'Connexion', presentation: 'modal' }} />
+      </Stack>
+    </SessionProvider>
+  );
 }
