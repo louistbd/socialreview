@@ -29,14 +29,20 @@ export default function Noter() {
     if (!loading && !session) router.replace('/connexion');
   }, [loading, session]);
 
-  // Fiche existante : on la charge, avec mon avis s'il y en a un.
+  // Fiche existante : on la charge.
   useEffect(() => {
     if (!params.fiche || !session) return;
     supabase.from('fiches').select('id, nom, insta, region, owner_id').eq('id', params.fiche).maybeSingle()
       .then(({ data }) => setFiche(data as Fiche | null));
-    supabase.from('avis').select('note, texte').eq('fiche_id', params.fiche).eq('author_id', session.user.id).maybeSingle()
-      .then(({ data }) => { if (data) { setNote(data.note); setTexte(data.texte ?? ''); } });
   }, [params.fiche, session]);
+
+  // Fiche choisie (lien ou suggestion) : on reprend mon avis s'il y en a un, pour ne pas l'écraser sans le voir.
+  const uid = session?.user.id;
+  useEffect(() => {
+    if (!fiche || !uid) return;
+    supabase.from('avis').select('note, texte').eq('fiche_id', fiche.id).eq('author_id', uid).maybeSingle()
+      .then(({ data }) => { if (data) { setNote(data.note); setTexte(data.texte ?? ''); } });
+  }, [fiche, uid]);
 
   // Nouvelle fiche : on propose les fiches qui ressemblent, pour éviter les doublons.
   useEffect(() => {
