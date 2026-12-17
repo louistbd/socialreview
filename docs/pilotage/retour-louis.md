@@ -27,6 +27,15 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
+## Bloqué, en attente de ton feu vert
+
+- **Chantier Cœur v2** (branche `claude/coeur-v2-911c25`) : le code est écrit, mais les 3 migrations de base ne sont
+  pas appliquées. L'outil de sécurité refuse qu'un agent les pousse seul, parce qu'elles suppriment puis recréent une vue,
+  une contrainte et une règle d'accès. Le Pilotage les a relues : chaque élément supprimé est recréé juste après
+  (avec ses droits), et aucune donnée n'est effacée. Les notes entières restent valables.
+  Ensuite : importer les villes (GeoNames), lancer les tests de base, vérifier dans le navigateur, faire relire par le
+  pôle Qualité, puis fusionner (il y aura des conflits avec les fusions Qualité et Design à résoudre).
+
 ## À remplir ou faire faire (pôle Juridique)
 
 1. Les [crochets] de la page légale : nom et titre du responsable, e-mail de contact, date de l'EFVP, durée de
