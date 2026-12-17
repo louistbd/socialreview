@@ -12,6 +12,7 @@ export default function Layout() {
         <Stack.Screen name="compte" options={{ title: 'Mon compte' }} />
         <Stack.Screen name="admin" options={{ title: 'Admin' }} />
         <Stack.Screen name="legal" options={{ title: 'Mentions légales' }} />
+        <Stack.Screen name="charte" options={{ title: 'Charte' }} />
         <Stack.Screen name="connexion" options={{ title: 'Connexion', presentation: 'modal' }} />
       </Stack>
     </SessionProvider>
