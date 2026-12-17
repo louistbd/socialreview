@@ -20,8 +20,8 @@ const noter = (c: TestUser, args: Record<string, unknown> = {}) =>
     p_fiche_id: null, p_nom: 't_Coeur', p_insta: insta(), p_ville_id: montreal,
     p_adulte: true, p_note: 4, p_texte: null, ...args,
   });
-const avisDe = async (fiche: string) =>
-  (await adminClient().from('avis').select('id').eq('fiche_id', fiche).single()).data!.id as string;
+const avisDe = async (fiche: string, auteur = A) =>
+  (await adminClient().from('avis').select('id').eq('fiche_id', fiche).eq('author_id', auteur.uid).single()).data!.id as string;
 
 // Fiche récupérée par `owner` (flux réel : demande puis validation admin).
 async function ficheDe(owner: TestUser) {
