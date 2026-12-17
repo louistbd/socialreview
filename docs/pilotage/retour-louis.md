@@ -34,6 +34,8 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
 3. **Faire relire par un avocat** : publier des avis, même négatifs, sur des gens qui n'ont rien
    accepté (Loi 25, Code civil art. 35-37, diffamation).
 4. Numéros d'aide hors du Canada (aujourd'hui : 911 et 988).
+5. **Vérifier l'écran Admin** avec ton compte (1 minute) : chaque bouton demande maintenant une
+   confirmation. Aucun pôle n'a pu le tester, il fallait un compte admin.
 
 ## Questions pour toi
 
