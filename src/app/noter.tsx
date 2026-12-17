@@ -1,6 +1,6 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { Etoiles } from '@/components/Etoiles';
 import { Bouton, C, Carte, Champ, Doux, Ecran, Erreur, Titre } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
