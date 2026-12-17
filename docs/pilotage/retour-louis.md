@@ -21,6 +21,8 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - un bouton « utile » ;
   - contester un avis ;
   - le top du mois avec son palmarès (voir `docs/produit/top-du-mois.md`).
+- **Nom de l'appli : Avisé** (choisi par le pôle Design). Les deux autres pistes étaient Cote (« avoir la cote ») et Noté.
+- **Look** : noir et blanc, étoiles jaune or, police Instrument Sans, mode sombre et clair selon le téléphone.
 - **Provisoire, à confirmer** :
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
