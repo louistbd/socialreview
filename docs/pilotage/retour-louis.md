@@ -27,14 +27,17 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
-## Bloqué, en attente de ton feu vert
+## Fait pendant ton absence
 
-- **Chantier Cœur v2** (branche `claude/coeur-v2-911c25`) : le code est écrit, mais les 3 migrations de base ne sont
-  pas appliquées. L'outil de sécurité refuse qu'un agent les pousse seul, parce qu'elles suppriment puis recréent une vue,
-  une contrainte et une règle d'accès. Le Pilotage les a relues : chaque élément supprimé est recréé juste après
-  (avec ses droits), et aucune donnée n'est effacée. Les notes entières restent valables.
-  Ensuite : importer les villes (GeoNames), lancer les tests de base, vérifier dans le navigateur, faire relire par le
-  pôle Qualité, puis fusionner (il y aura des conflits avec les fusions Qualité et Design à résoudre).
+- **Cœur v2 fusionné** : villes du monde (71 442), demi-étoiles, filtre d'insultes, 10 avis par jour, avis masqué à
+  3 signalements, signalement Danger avec les numéros d'aide, blocage, suppression de compte, inscription 18+.
+  Relu par le pôle Qualité, 38 tests sur 38.
+
+## Suites notées (pas urgentes)
+
+- **Produit** : quand le propriétaire d'une fiche bloque quelqu'un, les anciens avis de cette personne sur sa fiche
+  restent visibles pour les autres. Les réponses d'un avis masqué restent aussi visibles. À trancher au prochain chantier.
+- **Ménage** : supprimer l'ancienne version de « noter » (région, note entière) quand plus rien ne l'utilise.
 
 ## À remplir ou faire faire (pôle Juridique)
 
