@@ -1,11 +1,32 @@
+import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/400Regular';
+import { InstrumentSans_500Medium } from '@expo-google-fonts/instrument-sans/500Medium';
+import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/600SemiBold';
+import { InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans/700Bold';
 import { ReactNode } from 'react';
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View,
+  ActivityIndicator, Appearance, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View,
 } from 'react-native';
 
-export const C = {
-  fond: '#FFF8F4', carte: '#FFFFFF', texte: '#2B2024', doux: '#7A6A70',
-  accent: '#E8505B', bord: '#EADDD7', erreur: '#B42318', etoile: '#F5A524',
+// Identité « Nuit blanche » : noir et blanc façon Uber/Instagram, la seule couleur est sur les étoiles.
+const CLAIR = {
+  fond: '#FFFFFF', carte: '#F3F3F3', texte: '#000000', doux: '#6B6B6B',
+  accent: '#000000', surAccent: '#FFFFFF', bord: '#E8E8E8', erreur: '#D92D20', etoile: '#FFB800', etoileVide: '#D6D6D6',
+};
+const SOMBRE: typeof CLAIR = {
+  fond: '#000000', carte: '#1C1C1E', texte: '#FFFFFF', doux: '#A0A0A0',
+  accent: '#FFFFFF', surAccent: '#000000', bord: '#2C2C2E', erreur: '#FF6B5E', etoile: '#FFC400', etoileVide: '#48484A',
+};
+// ponytail: thème lu une fois au lancement (changer le mode du téléphone demande de relancer l'appli).
+// Passer à un hook useColorScheme() quand les écrans seront refaits (chantier 3).
+export const C = Appearance.getColorScheme() === 'dark' ? SOMBRE : CLAIR;
+
+// Une police par graisse : sur Android, fontWeight ne choisit pas la graisse d'une police chargée.
+export const F = {
+  normal: 'InstrumentSans_400Regular', moyen: 'InstrumentSans_500Medium',
+  demi: 'InstrumentSans_600SemiBold', gras: 'InstrumentSans_700Bold',
+};
+export const POLICES = {
+  InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold,
 };
 
 export function Ecran({ children }: { children: ReactNode }) {
@@ -20,13 +41,14 @@ export function Bouton({ titre, onPress, secondaire, desactive, chargement }: {
   titre: string; onPress: () => void; secondaire?: boolean; desactive?: boolean; chargement?: boolean;
 }) {
   const off = desactive || chargement;
+  const couleur = secondaire ? C.texte : C.surAccent;
   return (
     <Pressable
       accessibilityRole="button" onPress={onPress} disabled={off}
-      style={({ pressed }) => [s.bouton, secondaire && s.boutonSec, off && { opacity: 0.5 }, pressed && { opacity: 0.8 }]}>
+      style={({ pressed }) => [s.bouton, secondaire && s.boutonSec, off && { opacity: 0.4 }, pressed && { opacity: 0.75 }]}>
       {chargement
-        ? <ActivityIndicator color={secondaire ? C.accent : '#fff'} />
-        : <Text style={[s.boutonTxt, secondaire && { color: C.accent }]}>{titre}</Text>}
+        ? <ActivityIndicator color={couleur} />
+        : <Text style={[s.boutonTxt, { color: couleur }]}>{titre}</Text>}
     </Pressable>
   );
 }
@@ -41,20 +63,21 @@ export function Champ({ label, style, ...props }: TextInputProps & { label: stri
 }
 
 export const Erreur = ({ texte }: { texte: string | null }) =>
-  texte ? <Text accessibilityRole="alert" style={{ color: C.erreur }}>{texte}</Text> : null;
+  texte ? <Text accessibilityRole="alert" style={{ color: C.erreur, fontFamily: F.moyen }}>{texte}</Text> : null;
 
-export const Titre = ({ children }: { children: ReactNode }) => <Text style={s.titre}>{children}</Text>;
-export const Doux = ({ children }: { children: ReactNode }) => <Text style={{ color: C.doux }}>{children}</Text>;
+export const Titre = ({ children }: { children: ReactNode }) => <Text accessibilityRole="header" style={s.titre}>{children}</Text>;
+export const Doux = ({ children }: { children: ReactNode }) => <Text style={s.doux}>{children}</Text>;
 export const Carte = ({ children }: { children: ReactNode }) => <View style={s.carte}>{children}</View>;
 
 const s = StyleSheet.create({
-  ecran: { padding: 16, paddingBottom: 48, alignItems: 'center' },
-  colonne: { width: '100%', maxWidth: 560, gap: 14 },
-  bouton: { backgroundColor: C.accent, paddingVertical: 13, paddingHorizontal: 18, borderRadius: 12, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
-  boutonSec: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: C.accent },
-  boutonTxt: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  label: { color: C.texte, fontWeight: '600' },
-  champ: { backgroundColor: C.carte, borderWidth: 1, borderColor: C.bord, borderRadius: 10, padding: 12, fontSize: 16, color: C.texte },
-  titre: { fontSize: 24, fontWeight: '800', color: C.texte },
-  carte: { backgroundColor: C.carte, borderRadius: 14, padding: 14, gap: 8, borderWidth: 1, borderColor: C.bord },
+  ecran: { padding: 20, paddingBottom: 48, alignItems: 'center' },
+  colonne: { width: '100%', maxWidth: 560, gap: 16 },
+  bouton: { backgroundColor: C.accent, paddingVertical: 15, paddingHorizontal: 20, borderRadius: 12, alignItems: 'center', minHeight: 52, justifyContent: 'center' },
+  boutonSec: { backgroundColor: C.carte },
+  boutonTxt: { fontFamily: F.demi, fontSize: 16 },
+  label: { color: C.texte, fontFamily: F.demi, fontSize: 15 },
+  champ: { backgroundColor: C.carte, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 16, fontSize: 16, color: C.texte, fontFamily: F.normal },
+  titre: { fontSize: 28, fontFamily: F.gras, letterSpacing: -0.6, color: C.texte },
+  doux: { color: C.doux, fontFamily: F.normal, fontSize: 14 },
+  carte: { backgroundColor: C.carte, borderRadius: 16, padding: 16, gap: 8 },
 });
