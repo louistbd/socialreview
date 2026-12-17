@@ -7,6 +7,17 @@ import { C, F, POLICES } from '@/components/ui';
 
 SplashScreen.preventAutoHideAsync();
 
+// Web : barres de défilement et contrôles sombres, couleur de la barre du téléphone, pas de flash au toucher.
+if (typeof document !== 'undefined') {
+  document.documentElement.style.colorScheme = 'dark';
+  document.documentElement.style.backgroundColor = C.fond;
+  const meta = document.querySelector('meta[name="theme-color"]') ?? document.head.appendChild(document.createElement('meta'));
+  meta.setAttribute('name', 'theme-color');
+  meta.setAttribute('content', C.fond);
+  const style = document.head.appendChild(document.createElement('style'));
+  style.textContent = 'body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}';
+}
+
 export default function Layout() {
   const [pret, erreur] = useFonts(POLICES);
   useEffect(() => { if (pret || erreur) SplashScreen.hideAsync(); }, [pret, erreur]);
@@ -16,7 +27,7 @@ export default function Layout() {
     <SessionProvider>
       <Stack screenOptions={{
         headerStyle: { backgroundColor: C.fond }, headerTintColor: C.texte, headerShadowVisible: false,
-        headerTitleStyle: { fontFamily: F.gras }, contentStyle: { backgroundColor: C.fond },
+        headerTitleStyle: { fontFamily: F.demi, fontSize: 17 }, headerTitleAlign: 'center', contentStyle: { backgroundColor: C.fond },
       }}>
         <Stack.Screen name="index" options={{ title: 'Avisé' }} />
         <Stack.Screen name="noter" options={{ title: 'Noter' }} />
