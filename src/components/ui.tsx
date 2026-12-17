@@ -31,11 +31,11 @@ export function Bouton({ titre, onPress, secondaire, desactive, chargement }: {
   );
 }
 
-export function Champ({ label, ...props }: TextInputProps & { label: string }) {
+export function Champ({ label, style, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={{ gap: 6 }}>
       <Text style={s.label}>{label}</Text>
-      <TextInput placeholderTextColor={C.doux} style={s.champ} accessibilityLabel={label} {...props} />
+      <TextInput placeholderTextColor={C.doux} style={[s.champ, style]} accessibilityLabel={label} {...props} />
     </View>
   );
 }

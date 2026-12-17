@@ -4,9 +4,9 @@
     {
       "name": "web",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["expo", "start", "--web", "--port", "8081"],
+      "runtimeArgs": ["expo", "start", "--web", "--port", "8081", "--clear"],
       "port": 8081,
-      "env": { "CI": "1", "BROWSER": "none" }
+      "env": { "BROWSER": "none" }
     }
   ]
 }
