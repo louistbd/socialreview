@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Etoiles } from '@/components/Etoiles';
@@ -151,6 +151,7 @@ export default function Noter() {
       <Doux>Ton pseudo sera affiché avec ton avis.</Doux>
       <Erreur texte={erreur} />
       <Bouton titre="Publier" onPress={publier} desactive={!pret} chargement={chargement} />
+      <Link href="/charte" style={{ color: C.doux, fontSize: 12, textAlign: 'center' }}>Lis la charte</Link>
     </Ecran>
   );
 }

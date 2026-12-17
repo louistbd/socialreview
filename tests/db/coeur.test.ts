@@ -1,6 +1,6 @@
 /** @jest-environment node */
 // Cœur v2 : villes, demi-étoiles, modération forte.
-import { adminClient, anonClient, cleanup, insta, makeUser, TestUser } from './helpers';
+import { adminClient, anonClient, cleanup, insta, makeUser, TestUser, uniq } from './helpers';
 
 jest.setTimeout(120000);
 let A: TestUser, B: TestUser, C: TestUser, ADM: TestUser;
@@ -151,4 +151,15 @@ test('supprimer mon compte', async () => {
   expect((await adminClient().from('avis').select('id').eq('fiche_id', fiche)).data).toEqual([]);
   expect((await adminClient().auth.admin.getUserById(U.uid)).data.user).toBeNull();
   await adminClient().from('fiches').delete().eq('id', fiche);
+});
+
+test("inscription refusée sans la case « J'ai 18 ans ou plus »", async () => {
+  for (const meta of [{}, { majeur: false }]) {
+    const { data, error } = await adminClient().auth.admin.createUser({
+      email: `t_${uniq()}@example.com`, password: `Pw-${uniq()}${uniq()}`,
+      email_confirm: true, user_metadata: { pseudo: `t_min_${uniq()}`, ...meta },
+    });
+    if (data.user) await adminClient().auth.admin.deleteUser(data.user.id);
+    expect(error).not.toBeNull();
+  }
 });
