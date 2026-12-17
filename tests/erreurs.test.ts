@@ -15,6 +15,13 @@ test("traduit les erreurs d'inscription et de réseau", () => {
   expect(messageErreur({ message: 'Failed to fetch' })).toContain('connexion');
 });
 
+test('traduit les erreurs de modération et de villes', () => {
+  expect(messageErreur({ message: 'texte_interdit' })).toContain('mot interdit');
+  expect(messageErreur({ message: 'limite_jour' })).toContain('10 avis');
+  expect(messageErreur({ message: 'bloque' })).toContain('bloqué');
+  expect(messageErreur({ message: 'new row for relation "fiches" violates check constraint "fiches_lieu_check"' })).toContain('ville');
+});
+
 test('message par défaut, avec la raison technique', () => {
   expect(messageErreur({ message: 'xyz' })).toBe('Une erreur est survenue (xyz).');
 });

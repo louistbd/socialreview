@@ -6,10 +6,10 @@ import { Bouton, C, Carte, Champ, Doux, Ecran, Erreur, Titre } from '@/component
 import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
 import { escapeLike } from '@/lib/recherche';
-import { REGIONS, type Region } from '@/lib/regions';
 import { supabase } from '@/lib/supabase';
-import type { Fiche } from '@/lib/types';
+import { SELECT_FICHE, type Fiche, type Ville } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
+import { libelleVille, lieu } from '@/lib/villes';
 
 export default function Noter() {
   const params = useLocalSearchParams<{ fiche?: string }>();
@@ -17,7 +17,9 @@ export default function Noter() {
   const [fiche, setFiche] = useState<Fiche | null>(null);
   const [nom, setNom] = useState('');
   const [insta, setInsta] = useState('');
-  const [region, setRegion] = useState<Region | null>(null);
+  const [ville, setVille] = useState<Ville | null>(null);
+  const [rechVille, setRechVille] = useState('');
+  const [villes, setVilles] = useState<Ville[]>([]);
   const [adulte, setAdulte] = useState(false);
   const [note, setNote] = useState(0);
   const [texte, setTexte] = useState('');
@@ -32,8 +34,8 @@ export default function Noter() {
   // Fiche existante : on la charge, avec mon avis s'il y en a un.
   useEffect(() => {
     if (!params.fiche || !session) return;
-    supabase.from('fiches').select('id, nom, insta, region, owner_id').eq('id', params.fiche).maybeSingle()
-      .then(({ data }) => setFiche(data as Fiche | null));
+    supabase.from('fiches').select(SELECT_FICHE).eq('id', params.fiche).maybeSingle()
+      .then(({ data }) => setFiche(data as unknown as Fiche | null));
     supabase.from('avis').select('note, texte').eq('fiche_id', params.fiche).eq('author_id', session.user.id).maybeSingle()
       .then(({ data }) => { if (data) { setNote(data.note); setTexte(data.texte ?? ''); } });
   }, [params.fiche, session]);
@@ -46,22 +48,35 @@ export default function Noter() {
     const court = !i && n.length < 2;
     const t = setTimeout(async () => {
       if (court) return setSuggestions([]);
-      const q = supabase.from('fiches').select('id, nom, insta, region, owner_id').limit(5);
+      const q = supabase.from('fiches').select(SELECT_FICHE).limit(5);
       const { data } = i ? await q.eq('insta', i) : await q.ilike('nom', `%${escapeLike(n)}%`);
-      setSuggestions((data as Fiche[]) ?? []);
+      setSuggestions((data as unknown as Fiche[]) ?? []);
     }, court ? 0 : 300);
     return () => clearTimeout(t);
   }, [nom, insta, fiche]);
 
+  // Ville : autocomplétion dès 2 lettres.
+  useEffect(() => {
+    const t = rechVille.trim();
+    const court = !!ville || t.length < 2;
+    let actuel = true;
+    const minuteur = setTimeout(async () => {
+      if (court) return setVilles([]);
+      const { data } = await supabase.rpc('chercher_villes', { p_texte: t });
+      if (actuel) setVilles((data as Ville[]) ?? []);
+    }, court ? 0 : 250);
+    return () => { actuel = false; clearTimeout(minuteur); };
+  }, [rechVille, ville]);
+
   const instaNorm = insta.trim() ? normalizeInsta(insta) : null;
   const instaInvalide = insta.trim() !== '' && !instaNorm;
-  const pret = note > 0 && (fiche || (nom.trim() && region && adulte && !instaInvalide));
+  const pret = note > 0 && (fiche || (nom.trim() && ville && adulte && !instaInvalide));
 
   const publier = async () => {
     setErreur(null); setChargement(true);
     const { data, error } = await supabase.rpc('noter', {
       p_fiche_id: fiche?.id ?? null,
-      p_nom: nom.trim(), p_insta: instaNorm, p_region: region ?? 'Bretagne', p_adulte: adulte,
+      p_nom: nom.trim(), p_insta: instaNorm, p_ville_id: ville?.id ?? null, p_adulte: adulte,
       p_note: note, p_texte: texte.trim(),
     });
     setChargement(false);
@@ -74,7 +89,7 @@ export default function Noter() {
       {fiche ? (
         <>
           <Titre>Noter {fiche.nom}</Titre>
-          <Doux>{fiche.insta ? `@${fiche.insta} · ` : ''}{fiche.region}</Doux>
+          <Doux>{fiche.insta ? `@${fiche.insta} · ` : ''}{lieu(fiche)}</Doux>
         </>
       ) : (
         <>
@@ -90,23 +105,30 @@ export default function Noter() {
               {suggestions.map((s) => (
                 <Pressable key={s.id} accessibilityRole="button" onPress={() => { setFiche(s); setSuggestions([]); }}>
                   <Text style={{ color: C.accent, fontWeight: '700', paddingVertical: 4 }}>
-                    {s.nom}{s.insta ? ` @${s.insta}` : ''} · {s.region}
+                    {s.nom}{s.insta ? ` @${s.insta}` : ''} · {lieu(s)}
                   </Text>
                 </Pressable>
               ))}
             </Carte>
           )}
 
-          <Text style={{ fontWeight: '600', color: C.texte }}>Région</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {REGIONS.map((r) => (
-              <Pressable key={r} onPress={() => setRegion(r)} accessibilityRole="radio" accessibilityLabel={r} accessibilityState={{ selected: region === r }}
-                style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1,
-                  borderColor: region === r ? C.accent : C.bord, backgroundColor: region === r ? C.accent : C.carte }}>
-                <Text style={{ color: region === r ? '#fff' : C.texte }}>{r}</Text>
-              </Pressable>
-            ))}
-          </View>
+          {ville ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Changer de ville" onPress={() => { setVille(null); setRechVille(''); }}>
+              <Text style={{ fontWeight: '600', color: C.texte }}>Ville</Text>
+              <Text style={{ color: C.texte, paddingVertical: 4 }}>{libelleVille(ville)}  <Text style={{ color: C.accent, fontWeight: '700' }}>Changer</Text></Text>
+            </Pressable>
+          ) : (
+            <>
+              <Champ label="Ville" placeholder="Montréal, Québec, Sherbrooke…" value={rechVille}
+                onChangeText={setRechVille} autoCorrect={false} />
+              {villes.map((v) => (
+                <Pressable key={v.id} accessibilityRole="button" onPress={() => setVille(v)}>
+                  <Text style={{ color: C.texte, paddingVertical: 6 }}>{libelleVille(v)}</Text>
+                </Pressable>
+              ))}
+              <Text style={{ color: C.doux, fontSize: 11 }}>Villes : GeoNames (CC BY 4.0)</Text>
+            </>
+          )}
 
           <Pressable onPress={() => setAdulte(!adulte)} accessibilityRole="checkbox" accessibilityLabel="Cette personne a 18 ans ou plus" accessibilityState={{ checked: adulte }}
             style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>

@@ -5,10 +5,11 @@ import { AvisCard } from '@/components/AvisCard';
 import { Bouton, C, Doux, Ecran, Erreur, Titre } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
-import { SELECT_AVIS, type Avis, type Fiche } from '@/lib/types';
+import { SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
 type Claim = { id: string; code: string; statut: 'en_attente' | 'valide' | 'rejete'; fiche: { id: string; nom: string } | null };
+type Bloque = { bloque_id: string; bloque: { pseudo: string } | null };
 const STATUT = { en_attente: 'en attente', valide: 'validée', rejete: 'refusée' };
 
 export default function Compte() {
@@ -17,20 +18,24 @@ export default function Compte() {
   const [fiches, setFiches] = useState<Fiche[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [aSupprimer, setASupprimer] = useState<string | null>(null);
+  const [bloques, setBloques] = useState<Bloque[]>([]);
+  const [quitter, setQuitter] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const uid = session?.user.id;
 
   const charger = useCallback(async () => {
     if (!uid) return;
-    const [a, f, c] = await Promise.all([
+    const [a, f, c, b] = await Promise.all([
       supabase.from('avis').select(`${SELECT_AVIS}, fiche:fiches(id, nom, insta)`).eq('author_id', uid)
         .order('created_at', { ascending: false }),
-      supabase.from('fiches').select('id, nom, insta, region, owner_id').eq('owner_id', uid),
+      supabase.from('fiches').select(SELECT_FICHE).eq('owner_id', uid),
       supabase.from('claims').select('id, code, statut, fiche:fiches(id, nom)').eq('user_id', uid)
         .order('created_at', { ascending: false }),
+      supabase.from('blocages').select('bloque_id, bloque:profiles!blocages_bloque_id_fkey(pseudo)'),
     ]);
     setAvis((a.data as unknown as Avis[]) ?? []);
-    setFiches((f.data as Fiche[]) ?? []);
+    setFiches((f.data as unknown as Fiche[]) ?? []);
+    setBloques((b.data as unknown as Bloque[]) ?? []);
     setClaims((c.data as unknown as Claim[]) ?? []);
   }, [uid]);
 
@@ -43,6 +48,19 @@ export default function Compte() {
     setErreur(null);
     const { error } = await supabase.from('avis').delete().eq('id', id);
     if (error) setErreur(messageErreur(error)); else { setASupprimer(null); charger(); }
+  };
+
+  const debloquer = async (id: string) => {
+    const { error } = await supabase.from('blocages').delete().eq('bloque_id', id);
+    if (error) setErreur(messageErreur(error)); else charger();
+  };
+
+  const supprimerCompte = async () => {
+    setErreur(null);
+    const { error } = await supabase.rpc('supprimer_mon_compte');
+    if (error) return setErreur(messageErreur(error));
+    await supabase.auth.signOut({ scope: 'local' });
+    router.replace('/');
   };
 
   const deconnexion = async () => {
@@ -88,7 +106,24 @@ export default function Compte() {
         } />
       ))}
 
+      {bloques.length > 0 && <Text style={{ fontWeight: '700', fontSize: 18, color: C.texte }}>Comptes bloqués</Text>}
+      {bloques.map((b) => (
+        <View key={b.bloque_id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Doux>{b.bloque?.pseudo ?? 'Compte supprimé'}</Doux>
+          <Pressable accessibilityRole="button" onPress={() => debloquer(b.bloque_id)}>
+            <Text style={{ color: C.accent, fontWeight: '700' }}>Débloquer</Text>
+          </Pressable>
+        </View>
+      ))}
+
       <Bouton titre="Se déconnecter" secondaire onPress={deconnexion} />
+      {quitter ? (
+        <View style={{ gap: 8 }}>
+          <Doux>Ton compte, tes avis et ta fiche seront supprimés pour de bon. Sûr ?</Doux>
+          <Bouton titre="Oui, supprimer mon compte" onPress={supprimerCompte} />
+          <Bouton titre="Annuler" secondaire onPress={() => setQuitter(false)} />
+        </View>
+      ) : <Bouton titre="Supprimer mon compte" secondaire onPress={() => setQuitter(true)} />}
       <Link href="/legal" style={{ color: C.doux, fontSize: 12 }}>Mentions légales et confidentialité</Link>
     </Ecran>
   );
