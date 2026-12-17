@@ -54,17 +54,20 @@
         "displayName": "app",
         "preset": "jest-expo",
         "testMatch": [
-          "<rootDir>/tests/*.test.ts"
+          "**/tests/*.test.ts"
         ],
         "moduleNameMapper": {
           "^@/(.*)$": "<rootDir>/src/$1"
-        }
+        },
+        "roots": [
+          "<rootDir>/tests"
+        ]
       },
       {
         "displayName": "db",
         "testEnvironment": "node",
         "testMatch": [
-          "<rootDir>/tests/db/*.test.ts"
+          "**/tests/db/*.test.ts"
         ],
         "transform": {
           "\\.[jt]sx?$": [
@@ -75,7 +78,10 @@
               ]
             }
           ]
-        }
+        },
+        "roots": [
+          "<rootDir>/tests/db"
+        ]
       }
     ]
   }

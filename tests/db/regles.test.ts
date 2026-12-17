@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { adminClient, anonClient, cleanup, makeUser, TestUser, uniq } from './helpers';
+import { adminClient, anonClient, cleanup, insta, makeUser, TestUser, uniq } from './helpers';
 
 jest.setTimeout(60000);
 let A: TestUser, B: TestUser, ADM: TestUser;
@@ -16,7 +16,6 @@ const noter = (c: TestUser, args: Record<string, unknown> = {}) =>
     p_fiche_id: null, p_nom: 't_Tom', p_insta: null, p_region: 'Bretagne',
     p_adulte: true, p_note: 5, p_texte: 'top', ...args,
   });
-const insta = () => `t_tom${uniq()}`;
 
 test('lecture possible sans compte', async () => {
   const { error } = await anonClient().from('fiches').select('id').limit(1);
