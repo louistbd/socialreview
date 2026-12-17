@@ -1,0 +1,127 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Etoiles } from '@/components/Etoiles';
+import { Bouton, C, Carte, Champ, Doux, Ecran, Erreur, Titre } from '@/components/ui';
+import { messageErreur } from '@/lib/erreurs';
+import { normalizeInsta } from '@/lib/insta';
+import { escapeLike } from '@/lib/recherche';
+import { REGIONS, type Region } from '@/lib/regions';
+import { supabase } from '@/lib/supabase';
+import type { Fiche } from '@/lib/types';
+import { useSession } from '@/lib/useSession';
+
+export default function Noter() {
+  const params = useLocalSearchParams<{ fiche?: string }>();
+  const { session, loading } = useSession();
+  const [fiche, setFiche] = useState<Fiche | null>(null);
+  const [nom, setNom] = useState('');
+  const [insta, setInsta] = useState('');
+  const [region, setRegion] = useState<Region | null>(null);
+  const [adulte, setAdulte] = useState(false);
+  const [note, setNote] = useState(0);
+  const [texte, setTexte] = useState('');
+  const [suggestions, setSuggestions] = useState<Fiche[]>([]);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [chargement, setChargement] = useState(false);
+
+  useEffect(() => {
+    if (!loading && !session) router.replace('/connexion');
+  }, [loading, session]);
+
+  // Fiche existante : on la charge, avec mon avis s'il y en a un.
+  useEffect(() => {
+    if (!params.fiche || !session) return;
+    supabase.from('fiches').select('id, nom, insta, region, owner_id').eq('id', params.fiche).maybeSingle()
+      .then(({ data }) => setFiche(data as Fiche | null));
+    supabase.from('avis').select('note, texte').eq('fiche_id', params.fiche).eq('author_id', session.user.id).maybeSingle()
+      .then(({ data }) => { if (data) { setNote(data.note); setTexte(data.texte ?? ''); } });
+  }, [params.fiche, session]);
+
+  // Nouvelle fiche : on propose les fiches qui ressemblent, pour éviter les doublons.
+  useEffect(() => {
+    if (fiche) return;
+    const i = normalizeInsta(insta);
+    const n = nom.trim();
+    if (!i && n.length < 2) return setSuggestions([]);
+    const t = setTimeout(async () => {
+      const q = supabase.from('fiches').select('id, nom, insta, region, owner_id').limit(5);
+      const { data } = i ? await q.eq('insta', i) : await q.ilike('nom', `%${escapeLike(n)}%`);
+      setSuggestions((data as Fiche[]) ?? []);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [nom, insta, fiche]);
+
+  const instaNorm = insta.trim() ? normalizeInsta(insta) : null;
+  const instaInvalide = insta.trim() !== '' && !instaNorm;
+  const pret = note > 0 && (fiche || (nom.trim() && region && adulte && !instaInvalide));
+
+  const publier = async () => {
+    setErreur(null); setChargement(true);
+    const { data, error } = await supabase.rpc('noter', {
+      p_fiche_id: fiche?.id ?? null,
+      p_nom: nom.trim(), p_insta: instaNorm, p_region: region ?? 'Bretagne', p_adulte: adulte,
+      p_note: note, p_texte: texte.trim(),
+    });
+    setChargement(false);
+    if (error) return setErreur(messageErreur(error));
+    router.replace(`/fiche/${data}`);
+  };
+
+  return (
+    <Ecran>
+      {fiche ? (
+        <>
+          <Titre>Noter {fiche.nom}</Titre>
+          <Doux>{fiche.insta ? `@${fiche.insta} · ` : ''}{fiche.region}</Doux>
+        </>
+      ) : (
+        <>
+          <Titre>Qui veux-tu noter ?</Titre>
+          <Champ label="Nom" placeholder="Prénom Nom" value={nom} onChangeText={setNom} maxLength={60} />
+          <Champ label="@Insta (facultatif)" placeholder="@pseudo ou lien du profil" value={insta}
+            onChangeText={setInsta} autoCapitalize="none" autoCorrect={false} />
+          {instaInvalide && <Erreur texte="Ce @Insta n'est pas valide (lettres, chiffres, . et _)." />}
+
+          {suggestions.length > 0 && (
+            <Carte>
+              <Doux>C'est peut-être quelqu'un qui a déjà sa fiche :</Doux>
+              {suggestions.map((s) => (
+                <Pressable key={s.id} accessibilityRole="button" onPress={() => { setFiche(s); setSuggestions([]); }}>
+                  <Text style={{ color: C.accent, fontWeight: '700', paddingVertical: 4 }}>
+                    {s.nom}{s.insta ? ` @${s.insta}` : ''} · {s.region}
+                  </Text>
+                </Pressable>
+              ))}
+            </Carte>
+          )}
+
+          <Text style={{ fontWeight: '600', color: C.texte }}>Région</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {REGIONS.map((r) => (
+              <Pressable key={r} onPress={() => setRegion(r)} accessibilityRole="radio" accessibilityLabel={r} accessibilityState={{ selected: region === r }}
+                style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1,
+                  borderColor: region === r ? C.accent : C.bord, backgroundColor: region === r ? C.accent : C.carte }}>
+                <Text style={{ color: region === r ? '#fff' : C.texte }}>{r}</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <Pressable onPress={() => setAdulte(!adulte)} accessibilityRole="checkbox" accessibilityLabel="Cette personne a 18 ans ou plus" accessibilityState={{ checked: adulte }}
+            style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+            <Text style={{ fontSize: 22, color: adulte ? C.accent : C.doux }}>{adulte ? '☑' : '☐'}</Text>
+            <Text style={{ color: C.texte, flexShrink: 1 }}>Cette personne a 18 ans ou plus</Text>
+          </Pressable>
+        </>
+      )}
+
+      <Text style={{ fontWeight: '600', color: C.texte }}>Ta note</Text>
+      <Etoiles valeur={note} onChange={setNote} taille={36} />
+      <Champ label={`Ton avis (facultatif) · ${texte.length}/1000`} value={texte} onChangeText={setTexte}
+        multiline maxLength={1000} style={{ minHeight: 110, textAlignVertical: 'top' }} />
+      <Doux>Ton pseudo sera affiché avec ton avis.</Doux>
+      <Erreur texte={erreur} />
+      <Bouton titre="Publier" onPress={publier} desactive={!pret} chargement={chargement} />
+    </Ecran>
+  );
+}

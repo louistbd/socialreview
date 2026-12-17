@@ -7,6 +7,8 @@ export default function Layout() {
     <SessionProvider>
       <Stack screenOptions={{ headerStyle: { backgroundColor: C.fond }, headerTintColor: C.texte, headerShadowVisible: false }}>
         <Stack.Screen name="index" options={{ title: 'Avis' }} />
+        <Stack.Screen name="noter" options={{ title: 'Noter' }} />
+        <Stack.Screen name="fiche/[id]" options={{ title: 'Fiche' }} />
         <Stack.Screen name="connexion" options={{ title: 'Connexion', presentation: 'modal' }} />
       </Stack>
     </SessionProvider>
