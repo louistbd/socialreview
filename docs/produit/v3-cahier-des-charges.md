@@ -33,6 +33,8 @@ accepté en spectacle. On garde l'outil, mais on retire la vitrine.
 
 ## Navigation (4 onglets en bas, comme une appli)
 
+> **Mis à jour d'après `recherche-v3.md`** : les onglets sont Accueil · Top · Chercher · Moi, et « Noter » n'est pas un onglet (règle Apple). Le tableau ci-dessous est remplacé par cette ligne.
+
 | Onglet | Contenu |
 |--------|---------|
 | **Accueil** | Le top du mois (Montréal par défaut, ville modifiable), les bons avis récents, l'invitation « Récupère ta fiche ». |
