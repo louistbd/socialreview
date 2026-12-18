@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { ilYa } from '@/lib/recherche';
-import type { Avis } from '@/lib/types';
+import { nomDe, type Avis } from '@/lib/types';
 import { Etoiles } from './Etoiles';
 import { C, Carte, F, T } from './ui';
 
@@ -16,7 +16,7 @@ export function AvisCard({ avis, avecFiche, actions }: { avis: Avis; avecFiche?:
             <Text style={{ fontFamily: F.normal, color: C.doux }}>
               {' → '}
               <Link href={`/fiche/${avis.fiche.id}`} style={{ color: C.accent, fontFamily: F.moyen }}>
-                {avis.fiche.nom}
+                {nomDe(avis.fiche)}
               </Link>
             </Text>
           )}

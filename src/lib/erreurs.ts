@@ -9,6 +9,8 @@ const CONNUES: Record<string, string> = {
   texte_interdit: "Ton texte contient un mot interdit. Donne ton avis sans insulter ni accuser d'un crime.",
   limite_jour: "Tu as publié 10 avis en 24 h. Reviens demain pour en publier d'autres.",
   bloque: 'Cette personne t’a bloqué : tu ne peux pas noter sa fiche.',
+  insta_requis: 'Indique ton Instagram : tu y mettras le code pour prouver que c’est toi.',
+  deja_relie: 'Cette fiche a déjà un Instagram.',
 };
 
 const MOTIFS: [RegExp, string][] = [
@@ -25,6 +27,7 @@ const MOTIFS: [RegExp, string][] = [
   [/fiches_nom_check/i, 'Le nom doit faire entre 1 et 60 caractères.'],
   [/fiches_adulte_check/i, 'Coche « Cette personne a 18 ans ou plus ».'],
   [/texte_check/i, 'Texte trop long (1000 caractères maximum).'],
+  [/fiches_nom_ou_insta_check/i, 'Donne au moins son nom ou son Instagram.'],
   [/fiches_lieu_check/i, 'Choisis une ville dans la liste.'],
   [/avis_note_demi_check/i, 'La note va de 0,5 à 5 étoiles.'],
   [/blocages_pkey/i, 'Tu as déjà bloqué cette personne.'],

@@ -51,7 +51,7 @@ describe('villes', () => {
     expect(error).toBeNull();
     const { data } = await anonClient().from('fiches').select('region, ville:villes(nom)').eq('id', fiche).single();
     expect(data).toEqual({ region: null, ville: { nom: 'Montréal' } });
-    expect((await noter(A, { p_ville_id: null })).error?.message).toMatch(/fiches_lieu_check/);
+    expect((await noter(A, { p_ville_id: null, p_insta: null })).error?.message).toMatch(/fiches_lieu_check/);
   });
 });
 
