@@ -21,7 +21,7 @@ const SECTIONS: [string, string][] = [
     "Ton e-mail et tes signalements ne sont jamais publics. Un signalement « Danger » n’est vu que par la modération."],
   ['Hébergement hors du Québec',
     "Les données sont hébergées par Supabase Inc., sur des serveurs Amazon Web Services situés aux États-Unis (région us-east-2). " +
-    "Avant ce transfert, nous avons évalué la protection offerte : [évaluation des facteurs relatifs à la vie privée faite le …]."],
+    "L’évaluation des facteurs relatifs à la vie privée qu’exige ce transfert n’est pas encore faite : elle le sera avant l’ouverture de l’appli au public."],
   ['Combien de temps',
     "Tes données sont gardées tant que ton compte existe, puis effacées dans les [durée] qui suivent sa suppression, " +
     "sauf ce que la loi nous oblige à garder."],
