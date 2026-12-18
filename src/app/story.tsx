@@ -1,0 +1,87 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Etoiles } from '@/components/Etoiles';
+import { LogoTemporaire } from '@/components/LogoTemporaire';
+import { Bouton, BoutonIcone, C, F, Info, Squelette, T, virgule } from '@/components/ui';
+import { QUALITES, qualitesDe, type Qualite } from '@/lib/api-faux';
+import { lienNoteMoi, partager } from '@/lib/lien';
+import { supabase } from '@/lib/supabase';
+import { nomDe, type Fiche, type Stats } from '@/lib/types';
+
+// Carte story : « 4,6 ★ · 12 avis · drôle, fiable », au format 9:16, faite pour une capture d'écran.
+// ponytail: capture d'écran manuelle ; une image générée demande react-native-view-shot + expo-sharing.
+export default function Story() {
+  const { fiche: id } = useLocalSearchParams<{ fiche: string }>();
+  const { top, bottom } = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const [fiche, setFiche] = useState<Fiche | null>(null);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [qualites, setQualites] = useState<Qualite[]>([]);
+  const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    Promise.all([
+      supabase.from('fiches').select('id, nom, insta, region, owner_id').eq('id', id).maybeSingle(),
+      supabase.from('fiche_stats').select('*').eq('fiche_id', id).maybeSingle(),
+      qualitesDe(id).catch(() => []),
+    ]).then(([f, s, q]) => {
+      setFiche(f.data as unknown as Fiche | null);
+      setStats(s.data as Stats | null);
+      setQualites(q.slice(0, 3).map((x) => x.qualite));
+    });
+  }, [id]);
+
+  const lien = lienNoteMoi(id);
+  const largeur = Math.min(width - 48, (height - top - bottom - 220) * 9 / 16, 380);
+  const fermer = () => (router.canGoBack() ? router.back() : router.replace('/moi'));
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.fond, paddingTop: top + 8, paddingBottom: bottom + 16, alignItems: 'center' }}>
+      <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12 }}>
+        <BoutonIcone nom="fermer" label="Fermer" onPress={fermer} />
+        <Text accessibilityRole="header" style={[T.label, { fontFamily: F.demi }]}>Carte story</Text>
+        <View style={{ width: 44 }} />
+      </View>
+
+      <View style={{ flex: 1, justifyContent: 'center' }}>
+        <View accessible accessibilityLabel={fiche ? `${nomDe(fiche)}, ${stats?.moyenne != null ? `${virgule(Number(stats.moyenne))} sur 5, ${stats.nb} avis` : 'pas encore de note'}` : 'Chargement'}
+          style={{ width: largeur, aspectRatio: 9 / 16, borderRadius: 28, backgroundColor: '#000', borderWidth: 1, borderColor: C.bord, padding: largeur * 0.08, justifyContent: 'space-between' }}>
+          <LogoTemporaire taille={largeur * 0.06} />
+          {fiche ? (
+            <View style={{ gap: largeur * 0.04 }}>
+              <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.085, lineHeight: largeur * 0.1, color: C.texte, letterSpacing: -0.5 }} numberOfLines={2}>{nomDe(fiche)}</Text>
+              {stats?.moyenne != null ? (
+                <>
+                  <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.3, lineHeight: largeur * 0.32, color: C.accent, letterSpacing: -largeur * 0.012 }}>
+                    {virgule(Number(stats.moyenne))}
+                  </Text>
+                  <Etoiles valeur={Number(stats.moyenne)} taille={largeur * 0.09} />
+                </>
+              ) : (
+                // Pas encore de note : la carte devient une invitation, pas un zéro.
+                <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.1, lineHeight: largeur * 0.12, color: C.accent, letterSpacing: -0.5 }}>À toi de commencer.</Text>
+              )}
+              <Text style={{ fontFamily: F.moyen, fontSize: largeur * 0.05, color: C.texte }}>
+                {[stats?.moyenne != null && `${stats.nb} avis`, qualites.length && qualites.map((q) => QUALITES[q].toLowerCase()).join(', ')].filter(Boolean).join(', ')}
+              </Text>
+            </View>
+          ) : <View style={{ gap: 12 }}><Squelette h={largeur * 0.1} l="70%" /><Squelette h={largeur * 0.3} l="50%" /></View>}
+          <View style={{ gap: 4 }}>
+            <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.05, color: C.texte }}>Note-moi sur Avisé</Text>
+            <Text style={{ fontFamily: F.normal, fontSize: largeur * 0.036, color: C.doux }} numberOfLines={1}>{lien.replace(/^https?:\/\//, '')}</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={{ width: '100%', maxWidth: 420, paddingHorizontal: 24, gap: 10 }}>
+        <Info texte={info} />
+        <Text style={[T.mention, { textAlign: 'center' }]}>Fais une capture d'écran de la carte, publie-la en story et ajoute ton lien.</Text>
+        <Bouton titre="Partager mon lien" icone="partager" onPress={async () => {
+          if ((await partager('Laisse-moi un avis sur Avisé', lien)) === 'copie') setInfo('Lien copié.');
+        }} />
+      </View>
+    </View>
+  );
+}

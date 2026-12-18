@@ -92,7 +92,9 @@ function Saisie({ valeur, onChange, taille, pas }: { valeur: number; onChange: (
       accessibilityValue={{ min: 0, max: 5, now: valeur, text: valeur ? `${virgule(valeur)} sur 5` : 'Pas encore de note' }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => onChange(borne(valeur + (e.nativeEvent.actionName === 'increment' ? pas : -pas)))}
-      onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+      // Sur le web, l'anneau ne s'affiche que pour le clavier (:focus-visible), pas au clic.
+      onFocus={(e) => setFocus(Platform.OS !== 'web' || !!(e.target as unknown as Element)?.matches?.(':focus-visible'))}
+      onBlur={() => setFocus(false)}
       {...({ onKeyDown: clavier } as object)}
       style={[
         { flexDirection: 'row', borderRadius: 12, borderWidth: 2, borderColor: focus ? C.accent : 'transparent' },

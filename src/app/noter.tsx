@@ -1,374 +1,386 @@
-import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Linking, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvisCard } from '@/components/AvisCard';
+import { PuceVille, useVilleAccueil, type VilleCourte } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
-import { Bouton, C, Case, Champ, Ecran, Erreur, F, T, useMoinsDeMouvement } from '@/components/ui';
+import {
+  Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Groupe, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T,
+  useMarge, useMoinsDeMouvement, useOrdi, virgule,
+} from '@/components/ui';
+import { MAX_QUALITES, noterV3, QUALITES, RELATIONS, type AvisV3, type Qualite, type Relation } from '@/lib/api-faux';
 import { messageErreur } from '@/lib/erreurs';
+import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
 import { escapeLike } from '@/lib/recherche';
 import { supabase } from '@/lib/supabase';
-import { type Avis, type Fiche, nomDe, SELECT_FICHE, type Ville } from '@/lib/types';
+import { type Fiche, nomDe, SELECT_FICHE } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
-import { lieu, regionEtPays } from '@/lib/villes';
+import { lieu } from '@/lib/villes';
 
 // Le libellé décrit l'expérience vécue, jamais la valeur de la personne.
 const LIBELLES = ['Très mauvaise expérience', 'Mauvaise expérience', 'Expérience mitigée', 'Bonne expérience', 'Excellente expérience'];
-const virgule = (n: number) => String(n).replace('.', ',');
-const enListe = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`);
+type Etape = 'qui' | 'note' | 'contexte';
+const natif = Platform.OS !== 'web';
+// « @x », un lien de profil, ou un mot sans espace avec . _ ou chiffre : c'est un Instagram.
+const resembleInsta = (t: string) => t.startsWith('@') || t.includes('instagram.com') || (/^[A-Za-z0-9._]+$/.test(t) && /[._0-9]/.test(t));
 
 export default function Noter() {
-  const params = useLocalSearchParams<{ fiche?: string }>();
-  const { session, loading } = useSession();
-  const largeur = useWindowDimensions().width;
-  const large = largeur >= 900;
+  const params = useLocalSearchParams<{ fiche?: string; nom?: string; insta?: string }>();
+  const { session, profil, loading } = useSession();
+  const { top, bottom } = useSafeAreaInsets();
+  const marge = useMarge();
+  const ordi = useOrdi();
+  const etroit = useWindowDimensions().width < 360;
   const moins = useMoinsDeMouvement();
+  const [villeDefaut] = useVilleAccueil();
+
+  // Qui
+  const [recherche, setRecherche] = useState(params.insta ? `@${params.insta}` : params.nom ?? '');
+  const [resultats, setResultats] = useState<Fiche[] | null>(null);
   const [fiche, setFiche] = useState<Fiche | null>(null);
-  const [nom, setNom] = useState('');
-  const [insta, setInsta] = useState('');
-  const [ville, setVille] = useState<Ville | null>(null);
-  const [rechVille, setRechVille] = useState('');
-  const [villes, setVilles] = useState<Ville[] | null>(null);
-  const [villesEtat, setVillesEtat] = useState<'repos' | 'chargement' | 'erreur'>('repos');
+  const [nouvelle, setNouvelle] = useState(!!(params.nom || params.insta));
+  const [nom, setNom] = useState(params.nom ?? '');
+  const [insta, setInsta] = useState(params.insta ?? '');
+  const [villeChoisie, setVille] = useState<VilleCourte | null>(null);
+  const ville = villeChoisie ?? villeDefaut ?? null;
   const [adulte, setAdulte] = useState(false);
+  // Note et contexte
   const [note, setNote] = useState(0);
+  const [relation, setRelation] = useState<Relation | null>(null);
+  const [qualites, setQualites] = useState<Qualite[]>([]);
   const [texte, setTexte] = useState('');
   const [dejaNote, setDejaNote] = useState(false);
-  const [pseudo, setPseudo] = useState<string | null>(null);
-  const [suggestions, setSuggestions] = useState<Fiche[]>([]);
+  const [i, setI] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState<'non' | 'en_cours' | 'publie'>('non');
   const verrou = useRef(false);
+  const [entree] = useState(() => new Animated.Value(1));
+  const uid = session?.user.id;
 
-  useEffect(() => {
-    if (!loading && !session) router.replace('/connexion');
-  }, [loading, session]);
+  useEffect(() => { if (!loading && !session) router.replace('/connexion'); }, [loading, session]);
 
-  // Fiche existante : on la charge.
+  // Fiche passée en lien : on la charge.
   useEffect(() => {
     if (!params.fiche || !session) return;
     supabase.from('fiches').select(SELECT_FICHE).eq('id', params.fiche).maybeSingle()
       .then(({ data }) => setFiche(data as unknown as Fiche | null));
   }, [params.fiche, session]);
 
-  // Mon pseudo, pour l'aperçu de l'avis.
-  const uid = session?.user.id;
-  useEffect(() => {
-    if (!uid) return;
-    supabase.from('profiles').select('pseudo').eq('id', uid).maybeSingle().then(({ data }) => setPseudo(data?.pseudo ?? null));
-  }, [uid]);
-
-  // Fiche choisie (lien ou suggestion) : on reprend mon avis s'il y en a un, pour ne pas l'écraser sans le voir.
+  // Fiche choisie : on reprend mon avis s'il y en a un, pour ne pas l'écraser sans le voir.
   useEffect(() => {
     if (!fiche || !uid) return;
-    supabase.from('avis').select('note, texte').eq('fiche_id', fiche.id).eq('author_id', uid).maybeSingle()
-      .then(({ data }) => { setDejaNote(!!data); if (data) { setNote(data.note); setTexte(data.texte ?? ''); } });
+    supabase.from('avis').select('note, texte, relation, qualites').eq('fiche_id', fiche.id).eq('author_id', uid).maybeSingle().then(({ data }) => {
+      setDejaNote(!!data);
+      if (!data) return;
+      const a = data as Pick<AvisV3, 'note' | 'texte' | 'relation' | 'qualites'>;
+      setNote(a.note); setTexte(a.texte ?? ''); setRelation(a.relation); setQualites(a.qualites ?? []);
+    });
   }, [fiche, uid]);
 
-  // Nouvelle fiche : on propose les fiches qui ressemblent, pour éviter les doublons.
+  // Une seule recherche « Nom ou @ » : on touche une fiche existante, sinon on crée la fiche.
   useEffect(() => {
-    if (fiche) return;
-    const i = normalizeInsta(insta);
-    const n = nom.trim();
-    const court = !i && n.length < 2;
-    const t = setTimeout(async () => {
-      if (court) return setSuggestions([]);
-      const q = () => supabase.from('fiches').select(SELECT_FICHE).limit(5);
-      const [parInsta, parNom] = await Promise.all([
-        i ? q().eq('insta', i) : null,
-        n.length >= 2 ? q().ilike('nom', `%${escapeLike(n)}%`) : null,
-      ]);
-      const toutes = [...(parInsta?.data ?? []), ...(parNom?.data ?? [])] as unknown as Fiche[];
-      setSuggestions(toutes.filter((f, k) => toutes.findIndex((g) => g.id === f.id) === k).slice(0, 5));
-    }, court ? 0 : 300);
-    return () => clearTimeout(t);
-  }, [nom, insta, fiche]);
-
-  // Ville : autocomplétion dès 2 lettres.
-  useEffect(() => {
-    const t = rechVille.trim();
-    const court = !!ville || t.length < 2;
-    let actuel = true;
+    if (fiche || nouvelle) return;
+    const t = recherche.trim();
+    const i = resembleInsta(t) ? normalizeInsta(t) : null;
+    const texteNom = t.replace(/^@/, '');
+    let perime = false;
     const minuteur = setTimeout(async () => {
-      if (court) { setVilles(null); setVillesEtat('repos'); return; }
-      const { data, error } = await supabase.rpc('chercher_villes', { p_texte: t });
-      if (!actuel) return;
-      setVilles(error ? null : (data as Ville[]) ?? []);
-      setVillesEtat(error ? 'erreur' : 'repos');
-    }, court ? 0 : 250);
-    return () => { actuel = false; clearTimeout(minuteur); };
-  }, [rechVille, ville]);
+      if (texteNom.length < 2) return setResultats(null);
+      const q = () => supabase.from('fiches').select(SELECT_FICHE).limit(6);
+      const motif = `%${escapeLike(i ?? texteNom)}%`;
+      const [parNom, parInsta] = await Promise.all([q().ilike('nom', motif), q().ilike('insta', motif)]);
+      if (perime) return;
+      const toutes = [...(parInsta.data ?? []), ...(parNom.data ?? [])] as unknown as Fiche[];
+      setResultats(toutes.filter((f, k) => toutes.findIndex((g) => g.id === f.id) === k).slice(0, 6));
+    }, texteNom.length < 2 ? 0 : 260);
+    return () => { perime = true; clearTimeout(minuteur); };
+  }, [recherche, fiche, nouvelle]);
 
   const instaNorm = insta.trim() ? normalizeInsta(insta) : null;
   const instaInvalide = insta.trim() !== '' && !instaNorm;
-  const manque = [
-    ...(fiche ? [] : [
-      !nom.trim() && !instaNorm && 'son nom ou son Instagram', !ville && !instaNorm && 'la ville',
-      !adulte && 'la confirmation des 18 ans',
-    ]),
-    instaInvalide && 'un Instagram valide',
-    !note && 'ta note',
-  ].filter((x): x is string => !!x);
+  const nomAffiche = fiche ? nomDe(fiche) : nom.trim() || (instaNorm ? `@${instaNorm}` : 'cette personne');
+  const prenom = fiche?.nom?.split(' ')[0] ?? (fiche ? nomAffiche : nom.trim().split(' ')[0] || nomAffiche);
+  const villeRequise = !fiche && !instaNorm;
+
+  // Venue d'une fiche qui a déjà son @ : on saute « Qui ».
+  const etapes: Etape[] = [...(params.fiche && fiche?.insta ? [] : ['qui' as const]), 'note', 'contexte'];
+  const etape = etapes[Math.min(i, etapes.length - 1)];
+  const quiPret = !instaInvalide && (!!fiche || (nouvelle && (!!nom.trim() || !!instaNorm) && (!villeRequise || !!ville) && adulte));
+  const pret: Record<Etape, boolean> = { qui: quiPret, note: note > 0, contexte: !!relation };
+
+  const aller = (n: number) => {
+    setErreur(null);
+    setI(Math.max(0, Math.min(etapes.length - 1, n)));
+    if (moins) return;
+    entree.setValue(0);
+    Animated.timing(entree, { toValue: 1, duration: 220, useNativeDriver: natif }).start();
+  };
+  const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  const choisirFiche = (f: Fiche) => {
+    haptique.choix(); setFiche(f); setResultats(null);
+    if (f.insta) aller(i + 1); // rien d'autre à demander
+  };
+  const creer = () => {
+    const t = recherche.trim();
+    if (resembleInsta(t)) { setInsta(normalizeInsta(t) ?? t.replace(/^@/, '')); setNom(''); } else { setNom(t); setInsta(''); }
+    haptique.choix(); setNouvelle(true);
+  };
+  const changerDePersonne = () => {
+    setFiche(null); setNouvelle(false); setDejaNote(false); setInsta(params.insta ?? '');
+    if (dejaNote) { setNote(0); setTexte(''); setRelation(null); setQualites([]); }
+  };
 
   const publier = async () => {
-    if (verrou.current || manque.length) return;
+    if (verrou.current) return;
+    if (!relation) return setErreur('Dis comment tu connais cette personne.');
     verrou.current = true;
     setErreur(null); setEnvoi('en_cours');
-    const { data, error } = await supabase.rpc('noter', {
-      p_fiche_id: fiche?.id ?? null,
-      p_nom: nom.trim(), p_insta: instaNorm, p_ville_id: ville?.id ?? null, p_adulte: adulte,
-      p_note: note, p_texte: texte.trim(),
-    });
-    if (error) { verrou.current = false; setEnvoi('non'); return setErreur(messageErreur(error)); }
+    let id: string;
+    try {
+      id = await noterV3({
+        ficheId: fiche?.id ?? null, nom: fiche ? null : nom.trim() || null, insta: instaNorm,
+        villeId: villeRequise ? ville?.id ?? null : null, adulte, note, texte: texte.trim() || null, relation, qualites,
+      });
+    } catch (e) { verrou.current = false; setEnvoi('non'); haptique.erreur(); return setErreur(messageErreur(e as Error)); }
+    haptique.succes();
     setEnvoi('publie');
-    setTimeout(() => router.replace(`/fiche/${data}`), moins ? 0 : 450);
+    setTimeout(() => router.replace(`/fiche/${id}`), moins ? 0 : 650);
   };
 
-  const changerDePersonne = () => {
-    setFiche(null); setDejaNote(false);
-    if (dejaNote) { setNote(0); setTexte(''); }
+  const choisirNote = (n: number) => { haptique.choix(); setNote(n); };
+  const basculerQualite = (q: Qualite) => {
+    if (!qualites.includes(q) && qualites.length >= MAX_QUALITES) {
+      haptique.erreur(); return setErreur('Trois qualités au maximum : enlève-en une pour en choisir une autre.');
+    }
+    haptique.choix(); setErreur(null);
+    setQualites((l) => (l.includes(q) ? l.filter((x) => x !== q) : [...l, q]));
   };
 
-  const retour = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const nomAffiche = fiche ? nomDe(fiche) : nom.trim() || (instaNorm ? `@${instaNorm}` : '');
+  if (loading || (params.fiche && !fiche)) {
+    return <Boite ordi={ordi}><View style={{ padding: 24, paddingTop: top + 80, gap: 16 }}><Squelette h={32} l="70%" /><Squelette h={56} rond={14} /></View></Boite>;
+  }
 
   // ——— 1. Qui ———
   const qui = fiche ? (
-    <View style={{ gap: 12 }}>
-      <Text accessibilityRole="header" style={T.titre}>{dejaNote ? `Ton avis sur ${nomDe(fiche)}` : `Noter ${nomDe(fiche)}`}</Text>
-      <View style={{ gap: 6 }}>
-        {fiche.nom && fiche.insta && <Ligne icone="instagram">@{fiche.insta}</Ligne>}
-        {!!lieu(fiche) && <Ligne icone="lieu">{lieu(fiche)}</Ligne>}
-      </View>
+    <Bloc titre={dejaNote ? 'Tu as déjà noté cette personne' : 'Tu notes'} texte={dejaNote ? 'Tu vas modifier ton avis.' : undefined}>
+      <Groupe>
+        <Ligne titre={nomDe(fiche)} gauche={<Monogramme nom={nomDe(fiche)} />} chevron={false}
+          detail={[fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ') || undefined}
+          droite={!params.fiche ? <Action titre="Changer" onPress={changerDePersonne} /> : undefined} />
+      </Groupe>
       {!fiche.insta && (
-        <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide}
-          aide={instaNorm ? `On proposera de relier cette fiche à @${instaNorm}. Rien ne change avant notre vérification.`
-            : 'Si tu connais son Instagram, on pourra le relier à cette fiche après vérification.'} />
+        <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} label="Son Instagram"
+          aide={instaNorm ? `On proposera de relier cette fiche à @${instaNorm}. Rien ne change avant notre vérification.` : 'Si tu le connais. On vérifie avant de le relier à la fiche.'} />
       )}
-      {!params.fiche && (
-        <Pressable onPress={changerDePersonne} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
-          <Text style={[T.doux, { color: C.accent, fontFamily: F.moyen }]}>Ce n'est pas cette personne ? Changer</Text>
-        </Pressable>
-      )}
-    </View>
-  ) : (
-    <View style={{ gap: 20 }}>
-      <View style={{ gap: 10 }}>
-        <Text accessibilityRole="header" style={T.titre}>Qui veux-tu noter ?</Text>
-        <Text style={T.doux}>Donne son nom, son Instagram ou les deux. Une expérience que tu as vraiment vécue, racontée avec respect.</Text>
-      </View>
-
-      <Champ label="Nom de la personne" optionnel={!!instaNorm} placeholder="ex. Camille Tremblay" value={nom} onChangeText={setNom} maxLength={60}
-        autoCapitalize="words" autoComplete="off" autoCorrect={false} textContentType="none"
-        aide="Prénom et nom, comme tout le monde la connaît." />
-
-      <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} optionnel={!!nom.trim()}
-        aide={instaNorm ? `Profil reconnu : instagram.com/${instaNorm}` : 'Pour la retrouver plus facilement. Tu peux coller le lien de son profil.'} />
-
-      {suggestions.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <Text style={T.label}>Déjà sur Avisé ?</Text>
-          <Liste>
-            {suggestions.map((f, i) => (
-              <Option key={f.id} dernier={i === suggestions.length - 1} titre={nomDe(f)} detail={[f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ')}
-                onPress={() => { setFiche(f); setSuggestions([]); }} label={`Noter ${nomDe(f)}, qui a déjà une fiche`} />
-            ))}
-          </Liste>
-        </View>
-      )}
-
-      {ville ? (
+    </Bloc>
+  ) : nouvelle ? (
+    <Bloc titre="Nouvelle fiche" texte="Son nom, son @ ou les deux. Rien d'autre : ni photo, ni adresse.">
+      <Champ label="Nom" optionnel={!!instaNorm} value={nom} onChangeText={setNom} maxLength={60}
+        autoCapitalize="words" autoComplete="off" autoCorrect={false} textContentType="none" />
+      <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} optionnel={!!nom.trim()} label="Instagram" />
+      {villeRequise && (
         <View style={{ gap: 8 }}>
           <Text style={T.label}>Ville</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, backgroundColor: C.carte, borderRadius: 14, borderWidth: 1, borderColor: C.bord, paddingLeft: 16 }}>
-            <Icone nom="lieu" couleur={C.accent} />
-            <View style={{ flex: 1, paddingHorizontal: 10, paddingVertical: 8 }}>
-              <Text style={T.corps} numberOfLines={1}>{ville.nom}</Text>
-              <Text style={T.mention} numberOfLines={1}>{regionEtPays(ville)}</Text>
-            </View>
-            <Pressable onPress={() => { setVille(null); setRechVille(''); }} accessibilityRole="button" accessibilityLabel="Changer de ville"
-              style={({ pressed }) => ({ minHeight: 44, minWidth: 44, paddingHorizontal: 16, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-              <Text style={[T.doux, { color: C.accent, fontFamily: F.moyen }]}>Changer</Text>
-            </Pressable>
-          </View>
-        </View>
-      ) : (
-        <View style={{ gap: 8 }}>
-          <Champ label="Ville" optionnel={!!instaNorm} icone="lieu" placeholder="ex. Montréal" value={rechVille} onChangeText={(v) => { setRechVille(v); if (v.trim().length >= 2) setVillesEtat('chargement'); }}
-            autoCorrect={false} autoComplete="off" chargement={villesEtat === 'chargement'}
-            erreur={villesEtat === 'erreur' ? 'La recherche de villes ne répond pas. Vérifie ta connexion et réessaie.' : null}
-            aide={rechVille.trim().length < 2 ? 'Tape au moins 2 lettres, puis choisis dans la liste.' : undefined} />
-          {villes && (villes.length ? (
-            <Liste pied={
-              <Text style={[T.mention, { paddingHorizontal: 16, paddingVertical: 10 }]}>
-                Villes : <Text style={{ textDecorationLine: 'underline' }} accessibilityRole="link"
-                  onPress={() => Linking.openURL('https://www.geonames.org')}>GeoNames</Text>, licence CC BY 4.0
-              </Text>
-            }>
-              {villes.map((v) => (
-                <Option key={v.id} dernier={false} titre={v.nom} detail={regionEtPays(v)} onPress={() => setVille(v)} />
-              ))}
-            </Liste>
-          ) : (
-            <Text style={T.doux}>Aucune ville ne correspond à « {rechVille.trim()} ». Vérifie l'orthographe ou essaie une ville proche.</Text>
-          ))}
+          <PuceVille ville={ville} onChoix={setVille} />
+          <Text style={T.mention}>Avec un nom seul, la ville évite de confondre deux personnes.</Text>
         </View>
       )}
-
-      <Case coche={adulte} onChange={setAdulte} label="Je confirme que cette personne a 18 ans ou plus."
+      <Case coche={adulte} onChange={setAdulte} label="Cette personne a 18 ans ou plus"
         aide="Avisé est réservé aux adultes. C'est ta déclaration : l'appli ne vérifie pas l'âge." />
-    </View>
+      {!params.nom && !params.insta && <Action titre="Revenir à la recherche" onPress={changerDePersonne} />}
+    </Bloc>
+  ) : (
+    <Bloc titre="Qui veux-tu noter ?" texte="Une personne que tu connais vraiment, de 18 ans ou plus.">
+      <Champ label="Nom ou @" value={recherche} onChangeText={setRecherche} autoCapitalize="none" autoCorrect={false}
+        spellCheck={false} autoComplete="off" grand autoFocus={!natif} returnKeyType="search" />
+      {resultats === null ? (
+        recherche.trim().length >= 2 ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : null
+      ) : (
+        <Groupe>
+          {resultats.map((f) => (
+            <Ligne key={f.id} titre={nomDe(f)} gauche={<Monogramme nom={nomDe(f)} />} label={`Noter ${nomDe(f)}`}
+              detail={[f.nom && f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ') || undefined}
+              onPress={() => choisirFiche(f)} />
+          ))}
+          <Ligne titre={`Créer la fiche de « ${recherche.trim()} »`} detail={resultats.length ? 'Ce n’est personne de cette liste.' : 'Personne ne porte ce nom ici pour l’instant.'}
+            gauche={<View style={s.plus}><Icone nom="plus" taille={20} couleur={C.accent} /></View>} onPress={creer} />
+        </Groupe>
+      )}
+    </Bloc>
   );
 
-  // ——— 2. L'expérience ———
-  const experience = (
-    <View style={{ gap: 16 }}>
-      <Text accessibilityRole="header" style={T.section}>Ton expérience</Text>
-      <View style={{ alignItems: 'center', gap: 12, paddingVertical: 8 }}>
-        <Etoiles valeur={note} onChange={setNote} taille={largeur < 360 ? 38 : 44} demi />
-        <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, minHeight: 28 }}>
+  // ——— 2. La note ———
+  const laNote = (
+    <Bloc titre={`Ton expérience avec ${prenom}`} texte={dejaNote ? `Tu as déjà noté ${prenom} : tu modifies ton avis.` : undefined} centre>
+      <View style={{ alignItems: 'center', gap: 20, paddingVertical: 24 }}>
+        <Etoiles valeur={note} onChange={choisirNote} taille={etroit ? 42 : 48} demi />
+        <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 4, minHeight: 72 }}>
           {note ? (
             <>
-              <Text style={{ fontFamily: F.demi, fontSize: 22, lineHeight: 28, color: C.accent }}>{virgule(note)}</Text>
-              <Text style={T.corps}>{LIBELLES[Math.ceil(note) - 1]}</Text>
+              <Text style={{ fontFamily: F.demi, fontSize: 44, lineHeight: 48, letterSpacing: -1.2, color: C.accent }}>{virgule(note)}</Text>
+              <Text style={[T.corps, { fontSize: 18 }]}>{LIBELLES[Math.ceil(note) - 1]}</Text>
             </>
           ) : (
-            <Text style={T.doux}>Touche une étoile ou fais glisser ton doigt</Text>
+            <Text style={[T.doux, { textAlign: 'center' }]}>Touche une étoile ou fais glisser ton doigt.{'\n'}Les demi-étoiles comptent.</Text>
           )}
         </View>
       </View>
-    </View>
+    </Bloc>
   );
 
-  // ——— 3. L'avis ———
-  const avis = (
-    <View style={{ gap: 16 }}>
-      <Text accessibilityRole="header" style={T.section}>Ton avis</Text>
-      <Champ label="Ce qui s'est passé" optionnel multiline max={1000} value={texte} onChangeText={setTexte}
-        placeholder={`Décris ton expérience avec ${nomAffiche || 'cette personne'}…`}
-        aide="Reste sur les faits et ce que tu as ressenti. Pas d'insulte, de rumeur ni d'info privée (adresse, santé, vie intime)." />
-    </View>
-  );
-
-  const apercu: Avis = {
-    id: 'apercu', note, texte: texte.trim() || null, created_at: new Date().toISOString(), author_id: uid ?? '',
-    fiche_id: '', masque: false, auteur: { pseudo: pseudo ?? 'toi' },
+  // ——— 3. Le contexte : relation, qualités, un mot, l'aperçu ———
+  const apercu: AvisV3 = {
+    id: 'apercu', note, texte: texte.trim() || null, created_at: new Date().toISOString(), visible_le: new Date().toISOString(),
+    author_id: uid ?? '', fiche_id: '', masque: false, auteur: { pseudo: profil?.pseudo ?? 'toi' }, relation: relation ?? 'autre', qualites,
+    nb_utiles: 0, mon_utile: false, compte_recent: false,
   };
+  const contexte = (
+    <Bloc titre={`Comment tu connais ${prenom} ?`} texte="Ce sera écrit sur ton avis, pour que chacun sache d'où tu parles.">
+      <View accessibilityRole="radiogroup" accessibilityLabel="Comment tu connais cette personne" style={s.puces}>
+        {(Object.keys(RELATIONS) as Relation[]).map((r) => (
+          <Puce key={r} titre={RELATIONS[r]} choisie={relation === r} seule onPress={() => { haptique.choix(); setRelation(r); setErreur(null); }} />
+        ))}
+      </View>
 
-  // Ce qui sera public : seulement ce que l'appli fait vraiment.
-  const confiance = (
-    <View style={{ gap: 16 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Icone nom="bouclier" couleur={C.doux} />
-        <Text accessibilityRole="header" style={T.section}>Ce qui sera public</Text>
+      <View style={{ gap: 12, marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+          <Text accessibilityRole="header" style={T.section}>Ses qualités</Text>
+          <Text style={T.mention} accessibilityLiveRegion="polite">{qualites.length} sur {MAX_QUALITES}, facultatif</Text>
+        </View>
+        <View style={s.puces}>
+          {(Object.keys(QUALITES) as Qualite[]).map((q) => (
+            <Puce key={q} titre={QUALITES[q]} choisie={qualites.includes(q)} onPress={() => basculerQualite(q)} />
+          ))}
+        </View>
       </View>
-      <View style={{ gap: 10 }}>
-        <Point>Tout le monde peut lire ton avis, même sans compte, signé de ton pseudo{pseudo ? <Text style={{ color: C.texte }}> {pseudo}</Text> : null}.</Point>
-        <Point>La fiche montre le nom, l'Instagram et la ville de la personne, jamais ton e-mail.</Point>
-        <Point>La personne peut récupérer sa fiche et te répondre. Un avis signalé par 3 personnes est masqué en attendant la modération.</Point>
-        <Point>Tu peux modifier ou supprimer ton avis à tout moment, depuis Mon compte.</Point>
+
+      <View style={{ marginTop: 12 }}>
+        <Champ label="Un mot" optionnel multiline max={1000} value={texte} onChangeText={setTexte}
+          aide="Raconte ce que tu as vécu. Pas d'insulte, de rumeur ni d'info privée (adresse, santé, vie intime)." />
       </View>
-      {note > 0 && (
-        <View style={{ gap: 8 }}>
-          <Text style={T.label}>Aperçu</Text>
-          <AvisCard avis={apercu} />
+
+      {note > 0 && relation && (
+        <View style={{ gap: 12, marginTop: 12 }}>
+          <Text accessibilityRole="header" style={T.section}>Aperçu</Text>
+          <AvisCard apercu avis={apercu} fiche={fiche ? { id: fiche.id, nom: fiche.nom, insta: fiche.insta } : { id: '', nom: nom.trim() || null, insta: instaNorm }} />
+          {note <= 2 && (
+            <View style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.accentFond }}>
+              <Icone nom="alerte" taille={18} couleur={C.accent} />
+              <Text style={[T.doux, { color: C.texte, flex: 1 }]}>Un avis à 2 étoiles ou moins est publié 24 h plus tard. D'ici là, tu peux encore le modifier.</Text>
+            </View>
+          )}
+          <View style={{ gap: 8 }}>
+            <Point>Signé de ton pseudo, jamais de ton e-mail.</Point>
+            <Point>La personne peut récupérer sa fiche, te répondre ou contester l'avis.</Point>
+            <Point>Tu peux le modifier ou le supprimer à tout moment, depuis Moi.</Point>
+          </View>
+          <Text style={T.doux}>
+            En publiant, tu respectes la{' '}
+            <Link href="/charte" style={{ color: C.accent, fontFamily: F.moyen, textDecorationLine: 'underline' }}>charte de la communauté</Link>.
+          </Text>
         </View>
       )}
-      <Text style={T.doux}>
-        Avant de publier, lis la{' '}
-        <Link href="/charte" style={{ color: C.accent, fontFamily: F.moyen, textDecorationLine: 'underline' }}>charte de la communauté</Link>
-        {' '}: pas d'insulte, pas d'accusation de crime, pas d'info privée.
-      </Text>
-    </View>
+    </Bloc>
   );
 
-  const publication = (
-    <View style={{ gap: 12 }}>
-      <Erreur texte={erreur} />
-      {manque.length > 0 && envoi === 'non' && (
-        <Text style={[T.doux, { textAlign: 'center' }]} accessibilityLiveRegion="polite">Pour publier, il manque {enListe(manque)}.</Text>
-      )}
-      <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier mon avis'} onPress={publier}
-        desactive={manque.length > 0} chargement={envoi === 'en_cours'} titreChargement="Publication…"
-        etat={envoi === 'publie' ? 'publie' : undefined} />
-    </View>
-  );
+  const contenu: Record<Etape, ReactNode> = { qui, note: laNote, contexte };
+  const dernier = etape === 'contexte';
+  const progres = (i + 1) / etapes.length;
+  const quiSansBouton = etape === 'qui' && !fiche && !nouvelle; // on choisit dans la liste
 
   return (
-    <>
-      <Stack.Screen options={{
-        title: dejaNote ? 'Modifier ton avis' : 'Nouvel avis',
-        headerLeft: () => (
-          <Pressable onPress={retour} accessibilityRole="button" accessibilityLabel="Retour" hitSlop={4}
-            style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: Platform.OS === 'web' ? 8 : -8, opacity: pressed ? 0.5 : 1 })}>
-            <Icone nom="retour" taille={24} couleur={C.texte} />
-          </Pressable>
-        ),
-      }} />
-      <Ecran large={large}>
-        {large ? (
-          <View style={{ flexDirection: 'row', gap: 64, alignItems: 'flex-start', paddingTop: 24 }}>
-            <View style={{ flex: 1, maxWidth: 560, gap: 40 }}>{qui}{experience}{avis}{publication}</View>
-            <View style={[{ width: 380, gap: 16 }, { position: 'sticky', top: 24 } as object]}>{confiance}</View>
+    <Boite ordi={ordi}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        {/* En-tête : retour, progression, fermer */}
+        <View style={{ paddingTop: (ordi ? 0 : top) + 6, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {i > 0 ? <BoutonIcone nom="retour" label="Étape précédente" onPress={() => aller(i - 1)} /> : <View style={{ width: 44 }} />}
+          <View accessibilityRole="progressbar" accessibilityLabel={`Étape ${i + 1} sur ${etapes.length}`}
+            accessibilityValue={{ min: 1, max: etapes.length, now: i + 1 }} style={s.progres}>
+            <View style={[s.rempli, { width: `${progres * 100}%` },
+              !moins && Platform.OS === 'web' && ({ transitionProperty: 'width', transitionDuration: '220ms' } as object)]} />
           </View>
-        ) : (
-          <View style={{ gap: 40, paddingTop: 8 }}>{qui}{experience}{avis}{confiance}{publication}</View>
+          <BoutonIcone nom="fermer" label="Fermer sans publier" onPress={fermer} />
+        </View>
+
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+          contentContainerStyle={{ paddingHorizontal: marge, paddingTop: 20, paddingBottom: 24, alignItems: 'center', flexGrow: 1 }}>
+          <Animated.View style={{ width: '100%', maxWidth: 520, flexGrow: 1, opacity: entree,
+            transform: [{ translateX: entree.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }}>
+            {contenu[etape]}
+          </Animated.View>
+        </ScrollView>
+
+        {/* Le bouton reste en bas, au-dessus du clavier. */}
+        {!quiSansBouton && (
+          <View style={{ paddingHorizontal: marge, paddingTop: 12, paddingBottom: ordi ? 20 : Math.max(bottom, 16), borderTopWidth: 1, borderTopColor: C.bord, alignItems: 'center' }}>
+            <View style={{ width: '100%', maxWidth: 520, gap: 10 }}>
+              <Erreur texte={erreur} />
+              {dernier ? (
+                <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier'} onPress={publier} desactive={!relation}
+                  chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (dejaNote ? 'Mis à jour' : 'Publié') : undefined} />
+              ) : (
+                <Bouton titre="Continuer" onPress={() => aller(i + 1)} desactive={!pret[etape]} />
+              )}
+            </View>
+          </View>
         )}
-      </Ecran>
-    </>
+      </KeyboardAvoidingView>
+    </Boite>
   );
 }
 
-function ChampInsta({ valeur, onChange, norm, invalide, optionnel = true, aide }: {
-  valeur: string; onChange: (v: string) => void; norm: string | null; invalide: boolean; optionnel?: boolean; aide: string;
+// Sur ordinateur, la feuille est une boîte au centre, sur un voile (le web n'a pas de vraie feuille).
+function Boite({ ordi, children }: { ordi: boolean; children: ReactNode }) {
+  if (!ordi) return <View style={{ flex: 1, backgroundColor: C.fond }}>{children}</View>;
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: C.voile, alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
+      <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Fermer" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <View accessibilityViewIsModal style={{ width: 600, maxWidth: '100%', height: '100%', maxHeight: 820, backgroundColor: C.fond, borderRadius: 24, borderWidth: 1, borderColor: C.bord, overflow: 'hidden', paddingTop: 14 }}>
+        {children}
+      </View>
+    </View>
+  );
+}
+
+function Bloc({ titre, texte, children, centre }: { titre: string; texte?: string; children: ReactNode; centre?: boolean }) {
+  return (
+    <View style={{ gap: 20, flexGrow: centre ? 1 : 0, justifyContent: centre ? 'center' : 'flex-start' }}>
+      <View style={{ gap: 8 }}>
+        <Text accessibilityRole="header" style={[T.titre, centre && { textAlign: 'center' }]}>{titre}</Text>
+        {texte && <Text style={[T.doux, centre && { textAlign: 'center' }]}>{texte}</Text>}
+      </View>
+      {children}
+    </View>
+  );
+}
+
+function ChampInsta({ valeur, onChange, norm, invalide, optionnel = true, aide, label }: {
+  valeur: string; onChange: (v: string) => void; norm: string | null; invalide: boolean; optionnel?: boolean; aide?: string; label: string;
 }) {
   return (
-    <Champ label="Instagram" optionnel={optionnel} icone="instagram" prefixe="@" placeholder="nom.utilisateur"
-      value={valeur} onChangeText={(v) => onChange(v.replace(/^@+/, ''))}
+    <Champ label={label} optionnel={optionnel} prefixe="@" value={valeur} onChangeText={(v) => onChange(v.replace(/^@+/, ''))}
       autoCapitalize="none" autoCorrect={false} spellCheck={false} autoComplete="off" inputMode="url" maxLength={120}
-      valide={!!norm} aide={aide}
-      erreur={invalide ? 'Utilise seulement des lettres, des chiffres, des points et des _ (30 au maximum).' : null} />
-  );
-}
-
-function Ligne({ icone, children }: { icone: 'instagram' | 'lieu'; children: ReactNode }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Icone nom={icone} taille={18} />
-      <Text style={[T.doux, { flex: 1 }]}>{children}</Text>
-    </View>
+      valide={!!norm} aide={aide ?? 'Tu peux aussi coller le lien de son profil.'}
+      erreur={invalide ? 'Lettres, chiffres, points et _ seulement (30 au maximum).' : null} />
   );
 }
 
 function Point({ children }: { children: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 12 }}>
-      <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: C.faible, marginTop: 9 }} />
+    <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ marginTop: 1 }}><Icone nom="coche" taille={18} couleur={C.ok} /></View>
       <Text style={[T.doux, { flex: 1 }]}>{children}</Text>
     </View>
   );
 }
 
-// Liste de choix (villes, fiches existantes) : une surface, des lignes séparées par un filet.
-function Liste({ children, pied }: { children: ReactNode; pied?: ReactNode }) {
-  return (
-    <View style={{ backgroundColor: C.carte, borderRadius: 14, borderWidth: 1, borderColor: C.bord, overflow: 'hidden' }}>
-      {children}
-      {pied}
-    </View>
-  );
-}
-
-function Option({ titre, detail, onPress, label, dernier }: { titre: string; detail?: string; onPress: () => void; label?: string; dernier: boolean }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label ?? [titre, detail].filter(Boolean).join(', ')}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
-        minHeight: 56, paddingHorizontal: 16, paddingVertical: 9, justifyContent: 'center',
-        backgroundColor: pressed || hovered ? C.haute : 'transparent', borderBottomWidth: dernier ? 0 : 1, borderBottomColor: C.bord,
-      })}>
-      <Text style={T.corps} numberOfLines={1}>{titre}</Text>
-      {!!detail && <Text style={T.mention} numberOfLines={1}>{detail}</Text>}
-    </Pressable>
-  );
-}
+const s = StyleSheet.create({
+  puces: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  progres: { flex: 1, height: 4, borderRadius: 2, backgroundColor: C.haute, overflow: 'hidden' },
+  rempli: { height: 4, borderRadius: 2, backgroundColor: C.accent },
+  plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.accentFond, alignItems: 'center', justifyContent: 'center' },
+});

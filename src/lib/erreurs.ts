@@ -11,6 +11,11 @@ const CONNUES: Record<string, string> = {
   bloque: 'Cette personne t’a bloqué : tu ne peux pas noter sa fiche.',
   insta_requis: 'Indique ton Instagram : tu y mettras le code pour prouver que c’est toi.',
   deja_relie: 'Cette fiche a déjà un Instagram.',
+  // v3 (codes donnés par le pôle Fonctions dans api.ts, ERREURS_V3)
+  relation_requise: 'Dis comment tu connais cette personne.',
+  auto_utile: 'Tu ne peux pas trouver ton propre avis utile.',
+  raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
+  charte_requise: "Coche « J'ai lu et j'accepte la charte ».",
 };
 
 const MOTIFS: [RegExp, string][] = [
@@ -31,6 +36,8 @@ const MOTIFS: [RegExp, string][] = [
   [/fiches_lieu_check/i, 'Choisis une ville dans la liste.'],
   [/avis_note_demi_check/i, 'La note va de 0,5 à 5 étoiles.'],
   [/blocages_pkey/i, 'Tu as déjà bloqué cette personne.'],
+  [/avis_qualites_check/i, 'Choisis au plus 3 qualités dans la liste.'],
+  [/avis_relation_check/i, 'Choisis comment tu connais cette personne dans la liste.'],
 ];
 
 export function messageErreur(e: { message: string }): string {

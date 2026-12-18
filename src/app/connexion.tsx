@@ -1,57 +1,102 @@
-import { Link, router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
-import { Bouton, C, Champ, Doux, Ecran, Erreur, Titre } from '@/components/ui';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LogoTemporaire } from '@/components/LogoTemporaire';
+import { Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, T, useMarge } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
+import { haptique } from '@/lib/haptique';
 import { supabase } from '@/lib/supabase';
 
 export default function Connexion() {
-  const [inscription, setInscription] = useState(false);
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const { top, bottom } = useSafeAreaInsets();
+  const marge = useMarge();
+  const [inscription, setInscription] = useState(params.mode === 'inscription');
   const [email, setEmail] = useState('');
   const [mdp, setMdp] = useState('');
   const [pseudo, setPseudo] = useState('');
   const [majeur, setMajeur] = useState(false);
+  const [charte, setCharte] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
 
+  const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const pseudoOk = /^[A-Za-z0-9_.]{3,20}$/.test(pseudo.trim());
+
   const valider = async () => {
     setErreur(null); setInfo(null); setChargement(true);
     const { data, error } = inscription
-      ? await supabase.auth.signUp({ email: email.trim(), password: mdp, options: { data: { pseudo: pseudo.trim(), majeur } } })
+      ? await supabase.auth.signUp({ email: email.trim(), password: mdp, options: { data: { pseudo: pseudo.trim(), majeur, charte } } })
       : await supabase.auth.signInWithPassword({ email: email.trim(), password: mdp });
     setChargement(false);
-    if (error) return setErreur(messageErreur(error));
-    if (!data.session) return setInfo('Compte créé ! Clique sur le lien reçu par e-mail, puis connecte-toi.');
-    if (router.canGoBack()) router.back(); else router.replace('/');
+    if (error) { haptique.erreur(); return setErreur(messageErreur(error)); }
+    haptique.succes();
+    if (!data.session) return setInfo('Compte créé. Ouvre le lien reçu par e-mail, puis connecte-toi.');
+    fermer();
   };
 
+  const manque = inscription
+    ? [!email.trim() && 'ton e-mail', mdp.length < 6 && 'un mot de passe de 6 caractères ou plus', !pseudoOk && 'un pseudo',
+      !majeur && 'la confirmation de tes 18 ans', !charte && "l'accord avec la charte"].filter(Boolean)
+    : [!email.trim() && 'ton e-mail', !mdp && 'ton mot de passe'].filter(Boolean);
+
   return (
-    <Ecran>
-      <Titre>{inscription ? 'Créer un compte' : 'Se connecter'}</Titre>
-      <Champ label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-      <Champ label="Mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete={inscription ? 'new-password' : 'current-password'} />
-      {inscription && (
-        <>
-          <Champ label="Pseudo (visible sur tes avis)" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" maxLength={20} />
-          <Pressable onPress={() => setMajeur(!majeur)} accessibilityRole="checkbox" accessibilityLabel="J'ai 18 ans ou plus" accessibilityState={{ checked: majeur }}
-            style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-            <Text style={{ fontSize: 22, color: majeur ? C.accent : C.doux }}>{majeur ? '☑' : '☐'}</Text>
-            <Text style={{ color: C.texte, flexShrink: 1 }}>J'ai 18 ans ou plus</Text>
-          </Pressable>
-          <Text style={{ color: C.doux, fontSize: 12 }}>
-            En créant ton compte, tu acceptes la <Link href="/charte" style={{ color: C.texte, textDecorationLine: 'underline' }}>charte</Link>.
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: C.fond }}>
+      <View style={{ paddingTop: top + 6, paddingHorizontal: 8, flexDirection: 'row' }}>
+        <BoutonIcone nom="fermer" label="Fermer" onPress={fermer} />
+      </View>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: marge, paddingBottom: 32 + bottom, alignItems: 'center' }}>
+        <View style={{ width: '100%', maxWidth: 440, gap: 20 }}>
+          <View style={{ gap: 10, paddingTop: 8 }}>
+            <View style={{ marginBottom: 14 }}><LogoTemporaire taille={26} /></View>
+            <Text accessibilityRole="header" style={T.grand}>{inscription ? 'Crée ton compte' : 'Content de te revoir'}</Text>
+            <Text style={T.doux}>{inscription ? 'Ton pseudo signe tes avis. Ton e-mail reste privé.' : 'Connecte-toi pour noter, voir toutes les fiches et gérer la tienne.'}</Text>
+          </View>
+
+          <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.carte, borderRadius: 14, padding: 4 }}>
+            {[false, true].map((ins) => (
+              <Pressable key={String(ins)} accessibilityRole="tab" accessibilityState={{ selected: inscription === ins }}
+                onPress={() => { setInscription(ins); setErreur(null); setInfo(null); }}
+                style={{ flex: 1, minHeight: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: inscription === ins ? C.haute : 'transparent' }}>
+                <Text style={[T.label, { fontFamily: inscription === ins ? F.demi : F.moyen, color: inscription === ins ? C.texte : C.doux }]}>
+                  {ins ? 'Créer un compte' : 'Se connecter'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <Champ label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
+          <Champ label="Mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete={inscription ? 'new-password' : 'current-password'}
+            aide={inscription ? '6 caractères au minimum.' : undefined} />
+          {inscription && (
+            <>
+              <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" autoCorrect={false} maxLength={20}
+                valide={pseudoOk} aide="Visible sur tes avis. De 3 à 20 lettres, chiffres, points ou tirets bas." />
+              <View>
+                <Case coche={majeur} onChange={setMajeur} label="J'ai 18 ans ou plus" />
+                <Case coche={charte} onChange={setCharte} label="J'ai lu et j'accepte la charte de la communauté">
+                  <Text style={T.corps}>
+                    J'ai lu et j'accepte la{' '}
+                    <Text accessibilityRole="link" onPress={() => router.push('/charte')} style={{ color: C.accent, textDecorationLine: 'underline' }}>charte de la communauté</Text>
+                  </Text>
+                </Case>
+              </View>
+            </>
+          )}
+          <Erreur texte={erreur} />
+          <Info texte={info} />
+          {manque.length > 0 && !chargement && !!(email || mdp) && (
+            <Text style={[T.mention, { textAlign: 'center' }]}>Il manque {manque.join(', ')}.</Text>
+          )}
+          <Bouton titre={inscription ? 'Créer mon compte' : 'Se connecter'} onPress={valider} chargement={chargement}
+            titreChargement={inscription ? 'Création…' : 'Connexion…'} desactive={manque.length > 0} />
+          <Text style={[T.mention, { textAlign: 'center' }]}>
+            <Text accessibilityRole="link" onPress={() => router.push('/legal')} style={{ textDecorationLine: 'underline' }}>Confidentialité et mentions légales</Text>
           </Text>
-        </>
-      )}
-      <Erreur texte={erreur} />
-      {info && <Text style={{ color: C.texte }}>{info}</Text>}
-      <Bouton titre={inscription ? 'Créer mon compte' : 'Se connecter'} onPress={valider} chargement={chargement}
-        desactive={!email || !mdp || (inscription && (pseudo.trim().length < 3 || !majeur))} />
-      <Pressable accessibilityRole="button" onPress={() => { setInscription(!inscription); setErreur(null); setInfo(null); }}>
-        <Doux>{inscription ? 'Déjà un compte ? Se connecter' : 'Pas de compte ? En créer un'}</Doux>
-      </Pressable>
-      <Link href="/legal" style={{ color: C.doux, fontSize: 12 }}>Mentions légales et confidentialité</Link>
-    </Ecran>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
