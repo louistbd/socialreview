@@ -22,19 +22,25 @@ export type TestUser = SupabaseClient & { uid: string };
 const created: string[] = [];
 
 // Tous les comptes et fiches de test commencent par « t_ » pour pouvoir les nettoyer.
-export async function makeUser(base: string): Promise<TestUser> {
+// Compte sans session : la connexion par mot de passe est limitée par Supabase Auth (par IP).
+export async function makeCompte(base: string) {
   const pseudo = `t_${base}_${uniq()}`;
   const email = `${pseudo}@example.com`;
   const password = `Pw-${uniq()}${uniq()}`;
   const { data, error } = await adminClient().auth.admin.createUser({
-    email, password, email_confirm: true, user_metadata: { pseudo, majeur: true },
+    email, password, email_confirm: true, user_metadata: { pseudo, majeur: true, charte: true },
   });
   if (error) throw error;
   created.push(data.user.id);
+  return { uid: data.user.id, email, password };
+}
+
+export async function makeUser(base: string): Promise<TestUser> {
+  const { uid, email, password } = await makeCompte(base);
   const c = anonClient();
   const r = await c.auth.signInWithPassword({ email, password });
   if (r.error) throw r.error;
-  return Object.assign(c, { uid: data.user.id });
+  return Object.assign(c, { uid });
 }
 
 export async function cleanup() {

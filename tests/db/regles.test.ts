@@ -63,7 +63,7 @@ test("on ne supprime pas l'avis de quelqu'un d'autre", async () => {
   const { data: fiche } = await noter(A, { p_insta: insta() });
   const del = await B.from('avis').delete({ count: 'exact' }).eq('fiche_id', fiche);
   expect(del.count).toBe(0);
-  const { data } = await anonClient().from('avis').select('id').eq('fiche_id', fiche);
+  const { data } = await B.from('avis').select('id').eq('fiche_id', fiche);
   expect(data).toHaveLength(1);
 });
 
@@ -79,22 +79,22 @@ test('récupération de fiche puis suppression qui bloque le @Insta', async () =
   expect((await A.rpc('valider_claim', { p_claim_id: claim!.id, p_ok: true })).error?.message).toBe('interdit');
   expect((await ADM.rpc('valider_claim', { p_claim_id: claim!.id, p_ok: true })).error).toBeNull();
 
-  const { data: f } = await anonClient().from('fiches').select('owner_id').eq('id', fiche).single();
+  const { data: f } = await B.from('fiches').select('owner_id').eq('id', fiche).single();
   expect(f!.owner_id).toBe(B.uid);
-  const { data: avisB } = await anonClient().from('avis').select('id').eq('fiche_id', fiche).eq('author_id', B.uid);
+  const { data: avisB } = await B.from('avis').select('id').eq('fiche_id', fiche).eq('author_id', B.uid);
   expect(avisB).toHaveLength(0);
   expect((await noter(B, { p_fiche_id: fiche })).error?.message).toBe('auto_avis');
 
   expect((await A.rpc('supprimer_ma_fiche', { p_fiche_id: fiche })).error?.message).toBe('interdit');
   expect((await B.rpc('supprimer_ma_fiche', { p_fiche_id: fiche })).error).toBeNull();
-  const { data: gone } = await anonClient().from('fiches').select('id').eq('id', fiche);
+  const { data: gone } = await B.from('fiches').select('id').eq('id', fiche);
   expect(gone).toHaveLength(0);
   expect((await noter(A, { p_insta: i })).error?.message).toBe('fiche_bloquee');
 });
 
 test("signalements lus et traités par l'admin seulement", async () => {
   const { data: fiche } = await noter(A, { p_insta: insta() });
-  const { data: avis } = await anonClient().from('avis').select('id').eq('fiche_id', fiche).single();
+  const { data: avis } = await B.from('avis').select('id').eq('fiche_id', fiche).single();
   // Pas de .select() : celui qui signale ne peut pas relire les signalements.
   const id = crypto.randomUUID();
   const ins = await B.from('signalements').insert({ id, avis_id: avis!.id, motif: 'harcelement', reporter_id: B.uid });
@@ -103,6 +103,6 @@ test("signalements lus et traités par l'admin seulement", async () => {
   expect((await B.from('signalements').select('id')).data).toEqual([]);
   expect((await B.rpc('traiter_signalement', { p_id: id, p_supprimer: true })).error?.message).toBe('interdit');
   expect((await ADM.rpc('traiter_signalement', { p_id: id, p_supprimer: true })).error).toBeNull();
-  const { data: left } = await anonClient().from('avis').select('id').eq('id', avis!.id);
+  const { data: left } = await B.from('avis').select('id').eq('id', avis!.id);
   expect(left).toHaveLength(0);
 });
