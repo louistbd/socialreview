@@ -7,6 +7,13 @@
     "icon": "./assets/images/icon.png",
     "scheme": "appliavis",
     "userInterfaceStyle": "dark",
+    "ios": {
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon-ios-dark.png",
+        "tinted": "./assets/images/icon-ios-tinted.png"
+      }
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#0E0E10",

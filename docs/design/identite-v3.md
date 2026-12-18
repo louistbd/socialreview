@@ -3,11 +3,11 @@
 Pôle Identité, 2026-12-18. Ce guide complète `DESIGN.md` (« Ambre nocturne ») : il ne change ni les jetons
 ni les composants, il donne à l'appli un logo, une icône et une voix.
 
-Fichiers sources : `docs/design/identite-v3/` (SVG). Comparaison des trois pistes : `identite-v3/planche.png`.
+Fichiers sources : `docs/design/identite-v3/` (SVG). Comparaison des quatre pistes : `identite-v3/planche.png`.
 
-![Planche des trois pistes](identite-v3/planche.png)
+![Planche des quatre pistes](identite-v3/planche.png)
 
-## 1. Trois pistes
+## 1. Les pistes
 
 | Piste | Symbole | Logo-mot | Idée |
 |---|---|---|---|
@@ -26,6 +26,38 @@ vérifié à 16 px).
 - **B** : la forme tient dans le carré et reste lisible à 16 px. Elle se reconnaît d'abord à sa silhouette
   d'étoile, puis à la coupure entre les deux couleurs.
 - **C** : lisible à 16 px, mais le trait de l'œil devient gris et l'étoile se réduit à un point.
+
+### La piste du Pilotage : D · Accent-étoile
+
+La recherche v3 (`docs/produit/recherche-v3.md`, § 7) recommande une autre piste : l'accent du « é » remplacé
+par une petite étoile ambre à 4 branches inclinée de 20°, un grand « é » en icône, l'étoile seule en favicon.
+Elle est dessinée pour la comparer (`piste-d-accent-etoile-*.svg`, 4ᵉ ligne de la planche).
+
+**Ce qui est bon** : tout part du nom. Le « é » est la lettre qui rend « avisé » français, et l'étoile y est
+posée sans symbole à côté. Le logo-mot seul suffit, ce qui va bien dans l'en-tête de l'accueil.
+
+**Pourquoi elle n'est pas retenue** :
+1. **L'étoile à 4 branches est le symbole de l'IA.** Depuis 2024, Gemini, Copilot et la plupart des boutons
+   « générer » ont adopté cette étincelle. Une appli d'avis humains et signés qui la porterait aurait l'air
+   d'un outil d'IA : c'est le cliché générique qu'il faut éviter.
+2. **Elle crée deux familles d'étoiles.** Les notes de l'appli ont 5 branches, le logo en aurait 4. La
+   demi-étoile, elle, est l'étoile des notes.
+3. **L'accent perd son sens.** Une étoile n'a pas de pente : en petit, on lit « avisė » ou « avisè », pas
+   « avisé ». Pour un nom français, l'accent compte.
+4. **Deux marques au lieu d'une.** L'icône est un « é » et le favicon une étoile seule : on n'apprend pas un
+   signe, on en apprend deux. En 16 px, l'étincelle inclinée ressemble à une tache.
+5. **Une lettre seule sur fond sombre**, c'est l'icône par défaut de beaucoup d'applis.
+
+**Sur la critique de la demi-étoile** (« moitié pleine, moitié contour, générique ») : elle vise une
+demi-étoile en contour, comme l'icône `star_half` de Material, qui disparaît en petit. La nôtre est pleine des
+deux côtés, ambre et blanc cassé, et le « é » ambre du logo-mot la relie au nom. Le risque d'une forme connue
+reste réel : c'est pour ça que la coupure, les couleurs et l'accent ambre ne doivent jamais varier (§ 2).
+
+**La bulle-étoile** (une branche en queue de bulle) n'a pas été dessinée : le Pilotage relève lui-même qu'elle
+évoque une messagerie, et une bulle est le premier cliché des applis d'avis.
+
+Ce que la piste D apporte quand même : le logo-mot « avisé » doit pouvoir vivre seul. Il le peut ici,
+puisque l'accent ambre porte déjà la couleur de la note.
 
 ### Le choix : **B · Demi-étoile**
 
@@ -69,6 +101,8 @@ vérifié à 16 px).
 | `android-icon-foreground.png` | 1024 × 1024, transparent | `android-foreground.svg` | Le canevas fait 108 dp. Tout le dessin tient dans le cercle de sécurité de 66 dp (rayon 313 px) : le point le plus éloigné est à 290 px du centre. Fond `#0E0E10` réglé dans `app.json`. |
 | `android-icon-monochrome.png` | 1024 × 1024, transparent | `android-monochrome.svg` | Même cadrage, blanc et alpha seulement. |
 | `splash-icon.png` | 1024 × 1024, transparent | `splash.svg` | Affiché à 120 px de large sur `#0E0E10` (`imageWidth`). |
+| `icon-ios-dark.png` | 1024 × 1024, transparent | `ios-sombre.svg` | Icône sombre d'iOS 18 et plus : le système pose son propre fond sombre (`ios.icon.dark`). `ios.icon.light` reprend `icon.png`. |
+| `icon-ios-tinted.png` | 1024 × 1024, transparent | `ios-teinte.svg` | Icône teintée : niveaux de gris que le système colore. Moitié gauche blanche, moitié droite grise (`#7A7A7A`). |
 | `favicon.png` | 48 × 48 | `favicon.svg` | Carré arrondi sombre, pour rester lisible sur un onglet clair comme sombre. |
 
 Pour régénérer après une retouche d'un SVG (l'outil n'est pas une dépendance de l'appli) :
@@ -79,6 +113,8 @@ $R --fit-width 1024 $D/icone.svg $I/icon.png
 $R --fit-width 1024 $D/android-foreground.svg $I/android-icon-foreground.png
 $R --fit-width 1024 $D/android-monochrome.svg $I/android-icon-monochrome.png
 $R --fit-width 1024 $D/splash.svg $I/splash-icon.png
+$R --fit-width 1024 $D/ios-sombre.svg $I/icon-ios-dark.png
+$R --fit-width 1024 $D/ios-teinte.svg $I/icon-ios-tinted.png
 $R --fit-width 48 $D/favicon.svg $I/favicon.png
 ```
 
