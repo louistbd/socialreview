@@ -85,7 +85,8 @@ accepté en spectacle. On garde l'outil, mais on retire la vitrine.
 | Session **Fonctions** | Base de données, règles et tests des fonctions 1 à 8 | `supabase/migrations/`, `tests/db/`, `src/lib/api.ts` (nouveau : appels et types) |
 | Session **Identité** | Logo, icône d'appli, écran de démarrage, favicon, guide de marque | `assets/`, `src/components/Logo.tsx`, `docs/design/identite-v3.md`, champs icône et splash de `app.json` |
 | Session **Juridique** | Textes : charte, mentions légales, conditions, fiche App Store / Play Store, liste de contrôle avant publication | `docs/juridique/` |
-| **Pilotage** (moi) | Interface : navigation, écrans, composants, intégration | `src/app/`, `src/components/` (sauf `Logo.tsx`), le reste de `src/lib/` |
+| Session **Interface** | Navigation, écrans, composants, parcours Noter, carte story | `src/app/`, `src/components/` (sauf `Logo.tsx`), `src/lib/` (sauf `api.ts`), `DESIGN.md`, dépendances d'interface |
+| **Pilotage** | Recherche, arbitrages, intégration, critique en boucle, fusions, bilan pour Louis | `docs/pilotage/`, `docs/produit/` |
 | Session **Qualité** | Relecture de l'ensemble avant fusion | lecture seule, puis corrections |
 
 Personne ne pousse de migration sur la base de production sans l'accord de Louis : le Pilotage la
