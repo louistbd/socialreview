@@ -7,7 +7,8 @@ import { SignalerBouton } from '@/components/SignalerBouton';
 import { Bouton, C, Champ, Doux, Ecran, Erreur, Titre } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
-import { SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche, type Stats } from '@/lib/types';
+import { normalizeInsta } from '@/lib/insta';
+import { nomDe, SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche, type Stats } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { lieu } from '@/lib/villes';
 
@@ -19,6 +20,7 @@ export default function FichePage() {
   const [avis, setAvis] = useState<Avis[]>([]);
   const [code, setCode] = useState<string | null>(null);
   const [confirmer, setConfirmer] = useState(false);
+  const [monInsta, setMonInsta] = useState<string | null>(null); // fiche sans @Insta : celui de la personne
   const [erreur, setErreur] = useState<string | null>(null);
 
   const charger = useCallback(async () => {
@@ -41,12 +43,16 @@ export default function FichePage() {
   if (fiche === null) return <Ecran><Doux>Cette fiche n'existe pas ou a été supprimée.</Doux></Ecran>;
 
   const proprietaire = session?.user.id === fiche.owner_id;
-  const prenom = fiche.nom.split(' ')[0];
+  const nom = nomDe(fiche);
+  const prenom = nom.split(' ')[0];
+  const instaNorm = monInsta ? normalizeInsta(monInsta) : null;
 
   const recuperer = async () => {
     if (!session) return router.push('/connexion');
     setErreur(null);
-    const { data, error } = await supabase.rpc('demander_claim', { p_fiche_id: fiche.id });
+    // Sans @Insta sur la fiche, la personne donne le sien : la preuve se fait dans sa bio.
+    if (!fiche.insta && monInsta === null) return setMonInsta('');
+    const { data, error } = await supabase.rpc('demander_claim', { p_fiche_id: fiche.id, p_insta: instaNorm });
     if (error) setErreur(messageErreur(error)); else setCode(data);
   };
 
@@ -58,9 +64,9 @@ export default function FichePage() {
 
   return (
     <Ecran>
-      <Stack.Screen options={{ title: fiche.nom }} />
-      <Titre>{fiche.nom}</Titre>
-      <Doux>{fiche.insta ? `@${fiche.insta} · ` : ''}{lieu(fiche)}</Doux>
+      <Stack.Screen options={{ title: nom }} />
+      <Titre>{nom}</Titre>
+      <Doux>{[fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(' · ')}</Doux>
       {stats ? (
         <Text style={{ color: C.texte }}>
           <Etoiles valeur={Number(stats.moyenne)} taille={24} />  {String(stats.moyenne).replace('.', ',')} ({stats.nb} avis)
@@ -69,8 +75,16 @@ export default function FichePage() {
       {!proprietaire && (
         <Bouton titre={`Noter ${prenom}`} onPress={() => router.push(session ? `/noter?fiche=${fiche.id}` : '/connexion')} />
       )}
-      {fiche.insta && !fiche.owner_id && (code ? (
-        <Doux>Ton code : {code}. Mets ce code dans ta bio Insta, on valide sous peu.</Doux>
+      {!fiche.owner_id && (code ? (
+        <Doux>Ton code : {code}. Mets ce code dans la bio de @{fiche.insta ?? instaNorm}, on valide sous peu.</Doux>
+      ) : monInsta !== null ? (
+        <View style={{ gap: 8 }}>
+          <Champ label="Ton Instagram" icone="instagram" prefixe="@" placeholder="nom.utilisateur"
+            value={monInsta} onChangeText={(v) => setMonInsta(v.replace(/^@+/, ''))}
+            autoCapitalize="none" autoCorrect={false} valide={!!instaNorm}
+            aide="Tu mettras un code dans sa bio pour prouver que c'est toi. Ta fiche sera alors reliée à ton Instagram." />
+          <Bouton titre="Recevoir mon code" onPress={recuperer} desactive={!instaNorm} />
+        </View>
       ) : (
         <Pressable accessibilityRole="button" onPress={recuperer}>
           <Text style={{ color: C.accent, fontWeight: '700' }}>C'est toi ? Récupère ta fiche</Text>

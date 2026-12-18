@@ -9,7 +9,7 @@ import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
 import { escapeLike } from '@/lib/recherche';
 import { supabase } from '@/lib/supabase';
-import { SELECT_FICHE, type Avis, type Fiche, type Ville } from '@/lib/types';
+import { type Avis, type Fiche, nomDe, SELECT_FICHE, type Ville } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { lieu, regionEtPays } from '@/lib/villes';
 
@@ -74,9 +74,13 @@ export default function Noter() {
     const court = !i && n.length < 2;
     const t = setTimeout(async () => {
       if (court) return setSuggestions([]);
-      const q = supabase.from('fiches').select(SELECT_FICHE).limit(5);
-      const { data } = i ? await q.eq('insta', i) : await q.ilike('nom', `%${escapeLike(n)}%`);
-      setSuggestions((data as unknown as Fiche[]) ?? []);
+      const q = () => supabase.from('fiches').select(SELECT_FICHE).limit(5);
+      const [parInsta, parNom] = await Promise.all([
+        i ? q().eq('insta', i) : null,
+        n.length >= 2 ? q().ilike('nom', `%${escapeLike(n)}%`) : null,
+      ]);
+      const toutes = [...(parInsta?.data ?? []), ...(parNom?.data ?? [])] as unknown as Fiche[];
+      setSuggestions(toutes.filter((f, k) => toutes.findIndex((g) => g.id === f.id) === k).slice(0, 5));
     }, court ? 0 : 300);
     return () => clearTimeout(t);
   }, [nom, insta, fiche]);
@@ -100,8 +104,10 @@ export default function Noter() {
   const instaInvalide = insta.trim() !== '' && !instaNorm;
   const manque = [
     ...(fiche ? [] : [
-      !nom.trim() && 'le nom', instaInvalide && 'un Instagram valide', !ville && 'la ville', !adulte && 'la confirmation des 18 ans',
+      !nom.trim() && !instaNorm && 'son nom ou son Instagram', !ville && !instaNorm && 'la ville',
+      !adulte && 'la confirmation des 18 ans',
     ]),
+    instaInvalide && 'un Instagram valide',
     !note && 'ta note',
   ].filter((x): x is string => !!x);
 
@@ -125,16 +131,21 @@ export default function Noter() {
   };
 
   const retour = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const nomAffiche = fiche?.nom ?? nom.trim();
+  const nomAffiche = fiche ? nomDe(fiche) : nom.trim() || (instaNorm ? `@${instaNorm}` : '');
 
   // ——— 1. Qui ———
   const qui = fiche ? (
     <View style={{ gap: 12 }}>
-      <Text accessibilityRole="header" style={T.titre}>{dejaNote ? `Ton avis sur ${fiche.nom}` : `Noter ${fiche.nom}`}</Text>
+      <Text accessibilityRole="header" style={T.titre}>{dejaNote ? `Ton avis sur ${nomDe(fiche)}` : `Noter ${nomDe(fiche)}`}</Text>
       <View style={{ gap: 6 }}>
-        {fiche.insta && <Ligne icone="instagram">@{fiche.insta}</Ligne>}
+        {fiche.nom && fiche.insta && <Ligne icone="instagram">@{fiche.insta}</Ligne>}
         {!!lieu(fiche) && <Ligne icone="lieu">{lieu(fiche)}</Ligne>}
       </View>
+      {!fiche.insta && (
+        <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide}
+          aide={instaNorm ? `On proposera de relier cette fiche à @${instaNorm}. Rien ne change avant notre vérification.`
+            : 'Si tu connais son Instagram, on pourra le relier à cette fiche après vérification.'} />
+      )}
       {!params.fiche && (
         <Pressable onPress={changerDePersonne} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
           <Text style={[T.doux, { color: C.accent, fontFamily: F.moyen }]}>Ce n'est pas cette personne ? Changer</Text>
@@ -145,18 +156,14 @@ export default function Noter() {
     <View style={{ gap: 20 }}>
       <View style={{ gap: 10 }}>
         <Text accessibilityRole="header" style={T.titre}>Qui veux-tu noter ?</Text>
-        <Text style={T.doux}>Une expérience que tu as vraiment vécue avec cette personne, racontée avec respect.</Text>
+        <Text style={T.doux}>Donne son nom, son Instagram ou les deux. Une expérience que tu as vraiment vécue, racontée avec respect.</Text>
       </View>
 
-      <Champ label="Nom de la personne" placeholder="ex. Camille Tremblay" value={nom} onChangeText={setNom} maxLength={60}
+      <Champ label="Nom de la personne" optionnel={!!instaNorm} placeholder="ex. Camille Tremblay" value={nom} onChangeText={setNom} maxLength={60}
         autoCapitalize="words" autoComplete="off" autoCorrect={false} textContentType="none"
         aide="Prénom et nom, comme tout le monde la connaît." />
 
-      <Champ label="Instagram" optionnel icone="instagram" prefixe="@" placeholder="nom.utilisateur"
-        value={insta} onChangeText={(v) => setInsta(v.replace(/^@+/, ''))}
-        autoCapitalize="none" autoCorrect={false} spellCheck={false} autoComplete="off" inputMode="url" maxLength={120}
-        valide={!!instaNorm}
-        erreur={instaInvalide ? 'Utilise seulement des lettres, des chiffres, des points et des _ (30 au maximum).' : null}
+      <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} optionnel={!!nom.trim()}
         aide={instaNorm ? `Profil reconnu : instagram.com/${instaNorm}` : 'Pour la retrouver plus facilement. Tu peux coller le lien de son profil.'} />
 
       {suggestions.length > 0 && (
@@ -164,8 +171,8 @@ export default function Noter() {
           <Text style={T.label}>Déjà sur Avisé ?</Text>
           <Liste>
             {suggestions.map((f, i) => (
-              <Option key={f.id} dernier={i === suggestions.length - 1} titre={f.nom} detail={[f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ')}
-                onPress={() => { setFiche(f); setSuggestions([]); }} label={`Noter ${f.nom}, qui a déjà une fiche`} />
+              <Option key={f.id} dernier={i === suggestions.length - 1} titre={nomDe(f)} detail={[f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ')}
+                onPress={() => { setFiche(f); setSuggestions([]); }} label={`Noter ${nomDe(f)}, qui a déjà une fiche`} />
             ))}
           </Liste>
         </View>
@@ -188,7 +195,7 @@ export default function Noter() {
         </View>
       ) : (
         <View style={{ gap: 8 }}>
-          <Champ label="Ville" icone="lieu" placeholder="ex. Montréal" value={rechVille} onChangeText={(v) => { setRechVille(v); if (v.trim().length >= 2) setVillesEtat('chargement'); }}
+          <Champ label="Ville" optionnel={!!instaNorm} icone="lieu" placeholder="ex. Montréal" value={rechVille} onChangeText={(v) => { setRechVille(v); if (v.trim().length >= 2) setVillesEtat('chargement'); }}
             autoCorrect={false} autoComplete="off" chargement={villesEtat === 'chargement'}
             erreur={villesEtat === 'erreur' ? 'La recherche de villes ne répond pas. Vérifie ta connexion et réessaie.' : null}
             aide={rechVille.trim().length < 2 ? 'Tape au moins 2 lettres, puis choisis dans la liste.' : undefined} />
@@ -310,6 +317,18 @@ export default function Noter() {
         )}
       </Ecran>
     </>
+  );
+}
+
+function ChampInsta({ valeur, onChange, norm, invalide, optionnel = true, aide }: {
+  valeur: string; onChange: (v: string) => void; norm: string | null; invalide: boolean; optionnel?: boolean; aide: string;
+}) {
+  return (
+    <Champ label="Instagram" optionnel={optionnel} icone="instagram" prefixe="@" placeholder="nom.utilisateur"
+      value={valeur} onChangeText={(v) => onChange(v.replace(/^@+/, ''))}
+      autoCapitalize="none" autoCorrect={false} spellCheck={false} autoComplete="off" inputMode="url" maxLength={120}
+      valide={!!norm} aide={aide}
+      erreur={invalide ? 'Utilise seulement des lettres, des chiffres, des points et des _ (30 au maximum).' : null} />
   );
 }
 

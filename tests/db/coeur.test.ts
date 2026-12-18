@@ -51,7 +51,7 @@ describe('villes', () => {
     expect(error).toBeNull();
     const { data } = await anonClient().from('fiches').select('region, ville:villes(nom)').eq('id', fiche).single();
     expect(data).toEqual({ region: null, ville: { nom: 'Montréal' } });
-    expect((await noter(A, { p_ville_id: null })).error?.message).toMatch(/fiches_lieu_check/);
+    expect((await noter(A, { p_ville_id: null, p_insta: null })).error?.message).toMatch(/fiches_lieu_check/);
   });
 });
 
@@ -164,9 +164,8 @@ test("inscription refusée sans la case « J'ai 18 ans ou plus »", async () => 
   }
 });
 
-// En attente de la migration 20261217100004_durcissement, pas encore appliquée (accord de Louis).
-test.skip('pseudo insultant refusé, même avec _ ou .', async () => {
-  for (const pseudo of [`connard_${uniq()}`, `gros_connard${uniq().slice(0, 3)}`, `t.salope.${uniq()}`]) {
+test('pseudo insultant refusé, même avec _ ou .', async () => {
+  for (const pseudo of [`connard_${uniq()}`, `gros_connard_${uniq().slice(0, 3)}`, `t.salope.${uniq()}`]) {
     const { data, error } = await adminClient().auth.admin.createUser({
       email: `t_${uniq()}@example.com`, password: `Pw-${uniq()}${uniq()}`,
       email_confirm: true, user_metadata: { pseudo, majeur: true },

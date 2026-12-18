@@ -6,7 +6,7 @@ import { Etoiles } from '@/components/Etoiles';
 import { Bouton, C, Carte, Champ, Doux, Ecran } from '@/components/ui';
 import { escapeLike } from '@/lib/recherche';
 import { supabase } from '@/lib/supabase';
-import { SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche, type Stats } from '@/lib/types';
+import { nomDe, SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche, type Stats } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { lieu } from '@/lib/villes';
 
@@ -64,7 +64,7 @@ export default function Accueil() {
             <Carte>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <Text style={{ fontWeight: '700', color: C.texte, flexShrink: 1 }}>
-                  {f.nom}{f.insta ? `  @${f.insta}` : ''}
+                  {nomDe(f)}{f.nom && f.insta ? `  @${f.insta}` : ''}
                 </Text>
                 {f.stats && <Etoiles valeur={Number(f.stats.moyenne)} />}
               </View>

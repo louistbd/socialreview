@@ -5,10 +5,10 @@ import { AvisCard } from '@/components/AvisCard';
 import { Bouton, C, Doux, Ecran, Erreur, Titre } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
-import { SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche } from '@/lib/types';
+import { nomDe, SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
-type Claim = { id: string; code: string; statut: 'en_attente' | 'valide' | 'rejete'; fiche: { id: string; nom: string } | null };
+type Claim = { id: string; code: string; statut: 'en_attente' | 'valide' | 'rejete'; fiche: { id: string; nom: string | null; insta: string | null } | null };
 type Bloque = { bloque_id: string; bloque: { pseudo: string } | null };
 const STATUT = { en_attente: 'en attente', valide: 'validée', rejete: 'refusée' };
 
@@ -29,7 +29,7 @@ export default function Compte() {
       supabase.from('avis').select(`${SELECT_AVIS}, fiche:fiches(id, nom, insta)`).eq('author_id', uid)
         .order('created_at', { ascending: false }),
       supabase.from('fiches').select(SELECT_FICHE).eq('owner_id', uid),
-      supabase.from('claims').select('id, code, statut, fiche:fiches(id, nom)').eq('user_id', uid)
+      supabase.from('claims').select('id, code, statut, fiche:fiches(id, nom, insta)').eq('user_id', uid)
         .order('created_at', { ascending: false }),
       supabase.from('blocages').select('bloque_id, bloque:profiles!blocages_bloque_id_fkey(pseudo)'),
     ]);
@@ -76,12 +76,12 @@ export default function Compte() {
 
       <Text style={{ fontWeight: '700', fontSize: 18, color: C.texte }}>Ma fiche</Text>
       {avis === null ? <Doux>Chargement…</Doux> : fiches.length === 0 ? <Doux>Aucune fiche à ton nom.</Doux> : fiches.map((f) => (
-        <Link key={f.id} href={`/fiche/${f.id}`} style={{ color: C.accent, fontWeight: '700' }}>{f.nom}</Link>
+        <Link key={f.id} href={`/fiche/${f.id}`} style={{ color: C.accent, fontWeight: '700' }}>{nomDe(f)}</Link>
       ))}
 
       {claims.length > 0 && <Text style={{ fontWeight: '700', fontSize: 18, color: C.texte }}>Mes demandes de récupération</Text>}
       {claims.map((c) => (
-        <Doux key={c.id}>{c.fiche?.nom ?? 'Fiche supprimée'} · code {c.code} · {STATUT[c.statut]}</Doux>
+        <Doux key={c.id}>{c.fiche ? nomDe(c.fiche) : 'Fiche supprimée'} · code {c.code} · {STATUT[c.statut]}</Doux>
       ))}
 
       <Text style={{ fontWeight: '700', fontSize: 18, color: C.texte }}>Mes avis</Text>
