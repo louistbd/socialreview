@@ -90,3 +90,36 @@ accepté en spectacle. On garde l'outil, mais on retire la vitrine.
 
 Personne ne pousse de migration sur la base de production sans l'accord de Louis : le Pilotage la
 lui demande en une seule fois, à la fusion.
+
+## Contrat entre la base et l'interface
+
+Les sessions Fonctions et Interface travaillent en même temps. Elles respectent ces noms. Si
+Fonctions doit en changer un, elle le note dans `src/lib/api.ts` et prévient le Pilotage.
+
+`src/lib/api.ts`, écrit par Fonctions et lu par Interface, contient :
+
+- **Types et libellés**
+  - `type Relation = 'ami' | 'coloc' | 'collegue' | 'etudes' | 'date' | 'ex' | 'famille' | 'voisin' | 'client' | 'autre'`
+    et `RELATIONS: Record<Relation, string>`.
+  - `type Qualite = 'drole' | 'fiable' | 'genereux' | 'ponctuel' | 'bon_conseil' | 'ecoute' | 'honnete' | 'respectueux' | 'motivant' | 'creatif' | 'calme' | 'bon_vivant'`
+    et `QUALITES: Record<Qualite, string>`.
+- **Écriture des avis**
+  - `noterV3({ ficheId, nom, insta, villeId, adulte, note, texte, relation, qualites })` appelle la RPC
+    `noter_v3` et renvoie l'id de la fiche. L'ancienne RPC `noter` reste en place jusqu'à la fusion de l'interface.
+  - L'avis porte `relation` et `qualites text[]` (3 au plus), plus `visible_le timestamptz`, qui vaut
+    `created_at + 24 h` si la note est de 2 ★ ou moins, sinon `created_at`.
+- **Bouton « Utile »** : `utile(avisId, oui: boolean)`, avec le nombre de votes et « j'ai voté » lisibles
+  sur l'avis : `nb_utiles` et `mon_utile`, par une vue ou par `SELECT_AVIS_V3`.
+- **Contester un avis** : `contester(avisId, raison)`, réservé à la personne propriétaire de la fiche.
+- **Top du mois**
+  - `topDuMois(villeId?: number, mois?: string)` renvoie
+    `{ rang, fiche_id, nom, insta, ville, moyenne, nb, score, qualites: Qualite[], meilleur_avis }`.
+  - `reglerTop(ficheId, oui)` règle l'interrupteur `fiches.dans_le_top`.
+  - `palmaresDe(ficheId)` renvoie les badges `{ mois, ville, rang }`.
+- **Accueil** : `aLaUne(villeId?)` renvoie les bons avis récents (4 ★ et plus) sur des fiches récupérées
+  qui ont accepté d'apparaître dans le top.
+- **Fiche** : `qualitesDe(ficheId)` renvoie les qualités les plus citées, avec leur nombre.
+- **Inscription** : les métadonnées portent `charte: true` en plus de `majeur: true`. La base refuse
+  l'inscription si l'une des deux manque. La case « J'ai lu et j'accepte la charte » s'affiche à l'inscription.
+- **Lecture** : une personne non connectée ne lit que les fiches récupérées et leurs avis. Une personne
+  connectée lit aussi les fiches non récupérées.
