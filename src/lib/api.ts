@@ -8,6 +8,9 @@
 // - En plus du contrat : SELECT_AVIS_V3, type AvisV3, ERREURS_V3, et pour l'admin
 //   aSurveiller(), exclureDuTop(), figerPalmares(). File de l'admin : signalements en attente triés
 //   par `conteste` décroissant puis `created_at` (une contestation est un signalement avec conteste = true).
+// - Demandes du Pilotage après le contrat : `compte_recent` sur l'avis (compte de moins de 7 jours : avis visible,
+//   à griser, hors de la moyenne), repartitionDe(ficheId). La vue fiche_stats change : `nb` compte les avis
+//   pris dans la moyenne, `nb_total` tous les avis visibles, et `moyenne` est nulle si aucun avis n'est compté.
 import { supabase } from './supabase';
 import { SELECT_AVIS, type Avis } from './types';
 
@@ -40,10 +43,14 @@ export const MOTIFS_V3: [RegExp, string][] = [
 
 // Un avis lu avec SELECT_AVIS_V3. Un avis à 2 ★ ou moins n'est visible des autres qu'à partir de
 // visible_le (created_at + 24 h) ; son auteur le voit et peut le modifier avant.
+// compte_recent : l'auteur a un compte de moins de 7 jours ; l'avis s'affiche grisé et ne compte pas.
 export type AvisV3 = Avis & {
   relation: Relation; qualites: Qualite[]; visible_le: string; nb_utiles: number; mon_utile: boolean;
+  compte_recent: boolean;
 };
-export const SELECT_AVIS_V3 = `${SELECT_AVIS}, relation, qualites, visible_le, nb_utiles, mon_utile`;
+export const SELECT_AVIS_V3 = `${SELECT_AVIS}, relation, qualites, visible_le, nb_utiles, mon_utile, compte_recent`;
+// Lu dans la vue fiche_stats.
+export type StatsV3 = { fiche_id: string; moyenne: number | null; nb: number; nb_total: number };
 export const enAttente = (a: Pick<AvisV3, 'visible_le'>) => new Date(a.visible_le).getTime() > Date.now();
 
 const ok = <T>({ data, error }: { data: T; error: unknown }): T => {
@@ -98,6 +105,10 @@ export const aLaUne = async (villeId?: number): Promise<AvisALaUne[]> =>
 
 export const qualitesDe = async (ficheId: string): Promise<{ qualite: Qualite; nb: number }[]> =>
   ok(await supabase.rpc('qualites_de', { p_fiche_id: ficheId }));
+
+// Les 10 demi-étoiles (0,5 à 5) avec leur nombre d'avis comptés, 0 compris : pour l'histogramme.
+export const repartitionDe = async (ficheId: string): Promise<{ note: number; nb: number }[]> =>
+  ok(await supabase.rpc('repartition_de', { p_fiche_id: ficheId }));
 
 // Admin ------------------------------------------------------------------------------------------
 export type ASurveiller = {

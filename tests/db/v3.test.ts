@@ -214,6 +214,31 @@ describe('à la une', () => {
   });
 });
 
+describe('comptes récents (moins de 7 jours)', () => {
+  test('avis visibles et marqués, hors de la moyenne et de la répartition', async () => {
+    const fiche = await ficheA(O);
+    const [vieux, recent] = await Promise.all([makeCompte('cv'), makeCompte('cr')]);
+    await admin.from('profiles').update({ created_at: new Date(Date.now() - 8 * 86400e3).toISOString() }).eq('id', vieux.uid);
+    const { error } = await admin.from('avis').insert([
+      { fiche_id: fiche, author_id: vieux.uid, note: 4.5 },
+      { fiche_id: fiche, author_id: recent.uid, note: 2.5 },
+    ]);
+    expect(error).toBeNull();
+
+    const { data: avis } = await A.from('avis').select('author_id, compte_recent').eq('fiche_id', fiche);
+    expect(avis).toEqual(expect.arrayContaining([
+      { author_id: vieux.uid, compte_recent: false }, { author_id: recent.uid, compte_recent: true }]));
+    expect((await anonClient().from('fiche_stats').select('moyenne, nb, nb_total').eq('fiche_id', fiche).single()).data)
+      .toEqual({ moyenne: 4.5, nb: 1, nb_total: 2 });
+
+    const { data: rep, error: e2 } = await anonClient().rpc('repartition_de', { p_fiche_id: fiche });
+    expect(e2).toBeNull();
+    expect(rep).toHaveLength(10);
+    expect(rep![0]).toEqual({ note: 0.5, nb: 0 });
+    expect((rep as { note: number; nb: number }[]).filter((r) => r.nb > 0)).toEqual([{ note: 4.5, nb: 1 }]);
+  });
+});
+
 describe('top du mois', () => {
   type Ligne = { rang: number; fiche_id: string; score: number; nb: number; moyenne: number; qualites: string[]; meilleur_avis: { texte: string; pseudo: string } | null };
   let ville: number;
