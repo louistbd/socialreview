@@ -54,7 +54,8 @@ y répondre, le contester ou faire retirer sa fiche. Sois juste.
 
 - **Récupère-la** : tu pourras répondre à chaque avis, choisir d'apparaître ou non dans le top
   du mois, et partager ton lien « Note-moi ».
-- **Conteste un avis** que tu trouves faux ou injuste : la modération le vérifie en priorité.
+- **Conteste un avis** faux, insultant, qui révèle une info privée ou écrit par quelqu'un que tu ne
+  connais pas : la modération le vérifie en priorité.
 - **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou écris-nous à
   [À REMPLIR PAR LOUIS : e-mail de contact]. Une fiche retirée ne peut plus être recréée.
 
@@ -71,11 +72,13 @@ Ne l'écris pas dans un avis. Signale-le avec le motif **Danger** : seule la mod
 
 - Un avis signalé par 3 personnes est masqué en attendant la vérification.
 - Un contenu qui enfreint la charte est **supprimé**.
-- Selon la gravité, ton compte reçoit un **avertissement** ou est **expulsé** : il est supprimé et
-  tu ne peux plus revenir avec la même adresse e-mail.
+- Selon la gravité, ton compte reçoit un **avertissement** ou est **expulsé** : tes avis sont
+  masqués, tu ne peux plus rien publier, voter, signaler ni contester, et ton adresse e-mail ne
+  peut plus servir à t'inscrire.
 - Les menaces, les accusations de crime répétées, les infos privées publiées exprès et tout
   contenu sur un mineur entraînent l'**expulsion immédiate**, sans avertissement.
 - Si la loi nous y oblige, on transmet des informations à la police.
 
 Tu peux signaler n'importe quel avis ou fiche avec **⚑ Signaler**, et bloquer un auteur : tu ne
-verras plus ses avis, et il ne pourra plus noter ta fiche.
+verras plus ses avis, et il ne pourra plus noter ta fiche. Les avis qu'il a déjà publiés sur ta fiche
+restent visibles pour les autres : si l'un d'eux enfreint la charte, conteste-le.

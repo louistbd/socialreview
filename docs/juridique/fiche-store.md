@@ -206,9 +206,11 @@ HOW WE PREVENT ABUSE (Guideline 1.2)
   false, minor, "this is me", danger, other. A review reported by 3 different users is hidden
   automatically until a moderator decides. "Danger" reports are private and show emergency numbers.
 - Blocking: any user can block a review author; the author's reviews disappear for them and the author
-  can no longer review their profile.
+  can no longer review their profile. A profile owner can also contest any review on their profile
+  (reasons: false, I don't know this person, private information, insulting, other).
 - Moderation: reports are reviewed by our moderator [daily / within 24 h for danger reports]. Abusive
-  content is removed and abusive users are expelled (account deleted, email banned).
+  content is removed and abusive users are expelled (account disabled, all their reviews hidden,
+  e-mail banned from signing up again).
 - Contact: [contact e-mail], shown in the app (Me → Legal) and on our support page.
 
 PEOPLE WHO ARE REVIEWED (Guideline 5.1)

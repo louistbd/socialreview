@@ -67,3 +67,17 @@ examinateur.
 6. Plus de fil « derniers avis » ; `noindex` partout sauf l'accueil.
 7. Le bouton « Expulser » dans l'Espace admin, avec confirmation.
 8. La mention sous les fiches non récupérées (point 8), non bloquante.
+
+## Mise à jour du 2e tour (2026-12-18, soir)
+
+Lu dans `claude/fonctions-v3-e8e3cc` (jusqu'à c20d286) :
+- Points 1, 2, 3, 4, 5, 7, 10, 15 et 16 (réponses masquées) : faits en base. Le point 6 aussi (motifs de
+  contestation `faux`, `pas_moi`, `prive`, `insultant`, `autre`, et `prive` en tête de file).
+- **Expulsion** : le compte est désactivé et ses avis masqués, pas supprimés ; l'e-mail est banni. Les
+  textes juridiques ont été corrigés en ce sens.
+- **Blocage par la propriétaire** : le Pilotage a tranché que les anciens avis restent visibles pour les
+  autres. La migration `20261218140000_v3_moderation.sql` fait l'inverse (`private.doit_masquer` masque
+  pour tout le monde les avis d'un auteur bloqué par la propriétaire). À corriger par Fonctions avant la
+  fusion. Les textes juridiques suivent la décision du Pilotage.
+
+La relecture des écrans de l'Interface est dans `relecture-interface.md`.
