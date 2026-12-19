@@ -27,6 +27,32 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
+## v3 (2026-12-18) : où on en est
+
+Quatre pôles travaillent en parallèle d'après `docs/produit/v3-cahier-des-charges.md` et
+`docs/produit/recherche-v3.md`. Le Pilotage fusionne leur travail, la Qualité relit le tout, puis ça passe dans `main`.
+
+**Décisions prises par le Pilotage (tu peux revenir sur chacune)**
+- Onglets **Accueil · Top · Chercher · Moi**. « Noter » est un grand bouton, pas un onglet (règle Apple).
+- **Logo : la demi-étoile** (moitié ambre, moitié blanc cassé). L'étoile à 4 branches a été écartée parce qu'elle est
+  devenue le symbole de l'IA.
+- Une fiche **non récupérée** ne se lit qu'avec un compte et n'apparaît dans aucun fil.
+- **« Apparaître dans le top » est désactivé par défaut** : la Loi 25 (art. 9.1) l'exige.
+- « Date » et « Ex » deviennent **« Relation perso »**, pour éviter l'effet « Tea ».
+- Les avis des comptes de moins de 7 jours **comptent dans la moyenne de la fiche** et portent un petit
+  « Nouveau compte ». Ils ne comptent pas pour le top. Sans cette règle, aucune fiche n'aurait de note pendant la première semaine.
+- **Ordre de lancement** : le web d'abord, puis Android, puis iOS. Pour iOS, il faudra sans doute une version qui ne montre que
+  les fiches récupérées : la règle Apple 5.1.1 (viii) interdit de compiler des données sur des gens sans leur accord.
+
+**Ce que toi seul peux faire avant d'ouvrir** (le détail est dans `docs/juridique/liste-publication.md`, section C)
+1. Décider du sort des 2 avis sur de vraies personnes (« romane » et « Charles Bruneau »). Le Juridique recommande de les supprimer.
+2. Créer un e-mail de contact et me le donner.
+3. Accepter le DPA de Supabase (supabase.com/legal/dpa) et faire l'**EFVP**.
+4. **Consulter un avocat** : les questions sont prêtes dans la liste.
+5. Remplir les [À REMPLIR PAR LOUIS] (ton nom, ton titre, ton adresse).
+6. Réactiver « Confirm email » dans Supabase (Authentication, puis Email).
+7. Pour Android : un compte Google Play Console et **12 testeurs pendant 14 jours**. Commence à les recruter maintenant.
+
 ## Fait pendant ton absence
 
 - **Cœur v2 fusionné** : villes du monde (71 442), demi-étoiles, filtre d'insultes, 10 avis par jour, avis masqué à
