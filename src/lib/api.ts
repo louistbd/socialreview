@@ -22,16 +22,15 @@
 // - Formes v3 gardées pour que l'interface actuelle compile : topDuMois(villeId?, mois?) (dépréciée, top des colocs),
 //   qualitesDe(ficheId) et repartitionDe(ficheId) sans rôle (tous les avis qui ont un rôle). Le rôle y est facultatif.
 // - Qualite et QUALITES couvrent les codes v3 et v4 (libellés pour l'affichage) ; pour choisir, QUALITES_PAR_ROLE.
-// - noterV3 n'accepte plus que relation 'coloc' (rôle coloc) ou 'client' (rôle prestataire) ; l'ancienne noter refuse.
+// - noterV3, RELATIONS et les messages de relation sont retirés (relecture v4) : on note avec noterV4.
+// - 2 rôles au plus par auteur et par fiche (erreur trop_de_roles) ; l'auteur lit et supprime ses anciens avis sans rôle.
 // - L'avis porte `role` dans SELECT_AVIS_V3 (pas de SELECT_AVIS_V4) ; LigneTop, MeilleurAvis, Badge, AvisALaUne aussi.
 import { supabase } from './supabase';
 import { SELECT_AVIS, type Avis } from './types';
 
+// Colonne héritée de la v3, à ne pas afficher : 'coloc', 'client' ou 'autre' pour un avis v4 ; les autres valeurs
+// ne restent que sur les anciens avis sans rôle.
 export type Relation = 'ami' | 'coloc' | 'collegue' | 'etudes' | 'perso' | 'famille' | 'voisin' | 'client' | 'autre';
-export const RELATIONS: Record<Relation, string> = {
-  ami: 'Ami·e', coloc: 'Coloc', collegue: 'Collègue', etudes: "Camarade d'études", perso: 'Relation perso',
-  famille: 'Famille', voisin: 'Voisin·e', client: 'Client·e / prestataire', autre: 'Autre',
-};
 
 // v4 : les rôles et leurs qualités (mêmes codes que private.qualites_du_role en base).
 export type Role = 'coloc' | 'proprio' | 'vendeur' | 'acheteur' | 'prestataire' | 'equipe';
@@ -80,7 +79,6 @@ export const MAX_QUALITES = 3;
 
 // Codes d'erreur v3, à ajouter à erreurs.ts (fichier de la session Interface).
 export const ERREURS_V3: Record<string, string> = {
-  relation_requise: 'Dis comment tu connais cette personne.',
   auto_utile: 'Tu ne peux pas trouver ton propre avis utile.',
   raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
   charte_requise: "Coche « J'ai lu et j'accepte la charte ».",
@@ -90,11 +88,10 @@ export const ERREURS_V3: Record<string, string> = {
   role_requis: 'Dis à quel titre tu as croisé cette personne.',
   role_invalide: 'Choisis un titre dans la liste.',
   qualite_hors_role: 'Choisis des qualités qui vont avec ce titre.',
-  relation_hors_role: 'On ne note plus la vie privée : choisis coloc, proprio, vente, service ou équipe.',
+  trop_de_roles: 'Tu as déjà noté cette personne dans 2 rôles : modifie plutôt un de tes avis.',
 };
 export const MOTIFS_V3: [RegExp, string][] = [
   [/avis_qualites_check/i, 'Choisis au plus 3 qualités dans la liste.'],
-  [/avis_relation_check/i, 'Choisis comment tu connais cette personne dans la liste.'],
   [/motif_contestation_check/i, 'Choisis un motif dans la liste.'],
   [/avis_role_check/i, 'Choisis un titre dans la liste.'],
 ];
@@ -102,7 +99,8 @@ export const MOTIFS_V3: [RegExp, string][] = [
 // Un avis lu avec SELECT_AVIS_V3. Un avis à 2 ★ ou moins n'est visible des autres qu'à partir de
 // visible_le (created_at + 24 h) ; son auteur le voit et peut le modifier avant.
 // compte_recent : l'auteur a un compte de moins de 7 jours (« Nouveau compte ») ; l'avis ne compte pas pour le top.
-// role : toujours lu par SELECT_AVIS_V3 ; null seulement pour l'admin (anciens avis sans rôle). Facultatif dans le
+// role : toujours lu par SELECT_AVIS_V3 ; null pour les anciens avis sans rôle, que seuls l'admin et leur auteur
+// lisent (l'auteur peut le supprimer). Facultatif dans le
 // type pour que les avis construits à la main par l'interface v3 compilent encore.
 export type AvisV3 = Avis & {
   role?: Role | null; relation: Relation; qualites: Qualite[]; visible_le: string; nb_utiles: number; mon_utile: boolean;
@@ -117,15 +115,6 @@ const ok = <T>({ data, error }: { data: T; error: unknown }): T => {
   if (error) throw error;
   return data;
 };
-
-export type NoterV3 = {
-  ficheId: string | null; nom: string | null; insta: string | null; villeId: number | null; adulte: boolean;
-  note: number; texte: string | null; relation: Relation; qualites: Qualite[];
-};
-export const noterV3 = async (a: NoterV3): Promise<string> => ok(await supabase.rpc('noter_v3', {
-  p_fiche_id: a.ficheId, p_nom: a.nom, p_insta: a.insta, p_ville_id: a.villeId, p_adulte: a.adulte,
-  p_note: a.note, p_texte: a.texte, p_relation: a.relation, p_qualites: a.qualites,
-}));
 
 export type NoterV4 = {
   ficheId: string | null; nom: string | null; insta: string | null; villeId: number | null; adulte: boolean;
