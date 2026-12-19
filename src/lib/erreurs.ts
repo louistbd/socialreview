@@ -12,7 +12,9 @@ const CONNUES: Record<string, string> = {
   insta_requis: 'Indique ton Instagram : tu y mettras le code pour prouver que c’est toi.',
   deja_relie: 'Cette fiche a déjà un Instagram.',
   // v3 (codes donnés par le pôle Fonctions dans api.ts, ERREURS_V3)
-  relation_requise: 'Dis comment tu connais cette personne.',
+  relation_requise: 'Dis à quel titre tu as eu affaire à cette personne.',
+  role_requis: 'Dis à quel titre tu as eu affaire à cette personne.',
+  qualite_hors_role: 'Choisis des qualités qui vont avec ce rôle.',
   auto_utile: 'Tu ne peux pas trouver ton propre avis utile.',
   raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
   charte_requise: "Coche « J'ai lu et j'accepte la charte et les conditions d'utilisation ».",
@@ -40,7 +42,7 @@ const MOTIFS: [RegExp, string][] = [
   [/avis_note_demi_check/i, 'La note va de 0,5 à 5 étoiles.'],
   [/blocages_pkey/i, 'Tu as déjà bloqué cette personne.'],
   [/avis_qualites_check/i, 'Choisis au plus 3 qualités dans la liste.'],
-  [/avis_relation_check/i, 'Choisis comment tu connais cette personne dans la liste.'],
+  [/avis_(relation|role)_check/i, 'Choisis un rôle dans la liste.'],
   [/motif_contestation_check/i, 'Choisis un motif dans la liste.'],
 ];
 

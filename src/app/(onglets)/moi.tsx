@@ -4,25 +4,24 @@ import { useCallback, useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
-import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { Logo } from '@/components/Logo';
 import {
-  Action, Bouton, C, Ecran, Erreur, F, Feuille, Groupe, Info, Ligne, Monogramme, Section, SqueletteLigne, T, Vide, virgule,
+  Action, Bouton, C, Ecran, Erreur, Feuille, Groupe, Info, Ligne, Monogramme, Section, SqueletteLigne, T, Vide, virgule,
 } from '@/components/ui';
-import { reglerTop, SELECT_AVIS_V3, type AvisV3 } from '@/lib/api';
+import { reglerTop, ROLES, SELECT_AVIS_V4, statsParRole, type AvisV4, type StatRole } from '@/lib/api-faux';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { lienNoteMoi, partager } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
-import { nomDe, type Fiche, type Stats } from '@/lib/types';
+import { nomDe, type Fiche } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { CONTACT } from '@/lib/textes';
 
 type MaFiche = Fiche & { dans_le_top?: boolean };
 type Claim = { id: string; code: string; statut: 'en_attente' | 'valide' | 'rejete'; fiche: { id: string; nom: string | null; insta: string | null } | null };
 type Bloque = { bloque_id: string; bloque: { pseudo: string } | null };
-type AvisAvecFiche = AvisV3 & { fiche: Pick<Fiche, 'id' | 'nom' | 'insta'> | null };
+type AvisAvecFiche = AvisV4 & { fiche: Pick<Fiche, 'id' | 'nom' | 'insta'> | null };
 const STATUT = { en_attente: 'En attente de vérification', valide: 'Validée', rejete: 'Refusée' };
 
 export default function Moi() {
@@ -38,7 +37,7 @@ function MoiSansCompte() {
       <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
         <Logo taille={32} />
         <Text style={[T.doux, { textAlign: 'center', maxWidth: 340 }]}>
-          Avec un compte, tu notes les gens que tu connais, tu vois toutes les fiches et tu peux récupérer la tienne.
+          Avec un compte, tu notes tes colocs, ton proprio, les gens à qui tu as acheté, vendu ou payé un service, tu vois toutes les fiches et tu peux récupérer la tienne.
         </Text>
       </View>
       <Bouton titre="Créer un compte" onPress={() => router.push('/connexion?mode=inscription')} />
@@ -58,7 +57,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const noter = useOuvrirNoter();
   const [avis, setAvis] = useState<AvisAvecFiche[] | null>(null);
   const [fiche, setFiche] = useState<MaFiche | null>(null);
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<StatRole[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [bloques, setBloques] = useState<Bloque[]>([]);
   const [dansLeTop, setDansLeTop] = useState(false);
@@ -70,22 +69,21 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
 
   const charger = useCallback(async () => {
     const [a, f, c, b] = await Promise.all([
-      supabase.from('avis').select(`${SELECT_AVIS_V3}, fiche:fiches(id, nom, insta)`).eq('author_id', uid).order('created_at', { ascending: false }),
+      supabase.from('avis').select(`${SELECT_AVIS_V4}, fiche:fiches(id, nom, insta)`).eq('author_id', uid).order('created_at', { ascending: false }),
       supabase.from('fiches').select('*, ville:villes(id, nom, region, pays)').eq('owner_id', uid).limit(1).maybeSingle(),
       supabase.from('claims').select('id, code, statut, fiche:fiches(id, nom, insta)').eq('user_id', uid).order('created_at', { ascending: false }),
       supabase.from('blocages').select('bloque_id, bloque:profiles!blocages_bloque_id_fkey(pseudo)'),
     ]);
     const e = a.error ?? f.error ?? c.error ?? b.error;
     if (e) setErreur(messageErreur(e));
+    // La base ne rend plus les avis sans rôle (anciennes relations hors rôle), même à leur auteur.
     setAvis((a.data ?? []) as unknown as AvisAvecFiche[]);
     const maFiche = f.data as MaFiche | null;
     setFiche(maFiche);
     setDansLeTop(maFiche?.dans_le_top ?? false);
     if (maFiche && !maFiche.dans_le_top) setQuestionTop(!(await AsyncStorage.getItem(`avise.question-top.${maFiche.id}`)));
     if (maFiche) {
-      const { data, error } = await supabase.from('fiche_stats').select('*').eq('fiche_id', maFiche.id).maybeSingle();
-      if (error) setErreur(messageErreur(error));
-      setStats(data as Stats | null);
+      try { setStats(await statsParRole(maFiche.id)); } catch (x) { setErreur(messageErreur(x as Error)); }
     }
     setClaims((c.data as unknown as Claim[]) ?? []);
     setBloques((b.data as unknown as Bloque[]) ?? []);
@@ -101,7 +99,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   };
   const partagerLien = async () => {
     if (!fiche) return;
-    const r = await partager('Tu me connais ? Note-moi sur Avisé. Ça prend trente secondes.', lienNoteMoi(fiche.id));
+    const r = await partager('Coloc, vente, service : on a eu affaire ensemble ? Note-moi sur Avisé. Ça prend trente secondes.', lienNoteMoi(fiche.id));
     if (r === 'copie') setInfo('Lien copié. Colle-le dans ta bio ou en story.');
   };
   const supprimerAvis = async (id: string) => {
@@ -133,17 +131,11 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         <>
           <Groupe>
             <Ligne titre={nomDe(fiche)} onPress={() => router.push(`/fiche/${fiche.id}`)} gauche={<Monogramme nom={nomDe(fiche)} />}
-              detail={stats?.moyenne != null ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text style={[T.mention, { color: C.texte, fontFamily: F.demi }]}>{virgule(Number(stats.moyenne))}</Text>
-                  <Etoiles valeur={Number(stats.moyenne)} taille={11} />
-                  <Text style={T.mention}>{stats.nb} avis</Text>
-                </View>
-              ) : 'Pas encore de note'} />
+              detail={stats.length ? stats.map((x) => `${ROLES[x.role]} ${virgule(x.moyenne)} ★, ${x.nb} avis`).join(' · ') : 'Pas encore de note'} />
             <Ligne titre="Lien « Note-moi »" detail="Partage-le pour recevoir des avis." gauche={<Icone nom="lien" couleur={C.accent} />} onPress={partagerLien} />
             <Ligne titre="Carte story" detail="Ta note en image, à partager en story." gauche={<Icone nom="partager" couleur={C.accent} />}
               onPress={() => router.push(`/story?fiche=${fiche.id}`)} />
-            <Ligne titre="Apparaître dans le top" detail="Ton nom, ta ville, ta moyenne, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte."
+            <Ligne titre="Apparaître dans le top" detail="Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte."
               gauche={<Icone nom="trophee" couleur={C.accent} />}
               droite={<Switch value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
                 trackColor={{ true: C.accent, false: C.haute }} thumbColor={C.texte} {...({ activeThumbColor: C.texte } as object)} />} />
@@ -151,7 +143,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
           {questionTop && !dansLeTop && (
             <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
               <Text style={T.section}>Veux-tu apparaître dans le top du mois de ta ville ?</Text>
-              <Text style={[T.doux, { color: C.texte }]}>Ton nom, ta ville, ta moyenne, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte. Tu peux changer d'avis à tout moment.</Text>
+              <Text style={[T.doux, { color: C.texte }]}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte. Tu peux changer d'avis à tout moment.</Text>
               <Bouton titre="Oui, m'y faire apparaître" onPress={() => { setQuestionTop(false); basculerTop(true); }} />
               <Bouton titre="Pas maintenant" variante="discret" onPress={() => {
                 setQuestionTop(false); if (fiche) AsyncStorage.setItem(`avise.question-top.${fiche.id}`, 'non');
@@ -177,12 +169,12 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
 
       <Section titre="Mes avis" action={avis && avis.length > 0 ? <Text style={T.mention}>{avis.length}</Text> : undefined} />
       {avis === null ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : avis.length === 0 ? (
-        <Vide icone="plus" titre="Tu n'as encore noté personne" texte="Pense à quelqu'un que tu connais bien : coloc, collègue, ami·e. Ton avis aide les autres à bien choisir."
+        <Vide icone="plus" titre="Tu n'as encore noté personne" texte="Un coloc, ton proprio, quelqu'un à qui tu as acheté ou vendu, un prestataire : ton avis aide les autres avant de signer, d'acheter ou d'engager."
           action="Noter quelqu'un" onAction={() => noter()} />
       ) : avis.map((a) => (
         <AvisCard key={a.id} avis={a} fiche={a.fiche} moi={uid} pied={
           <View style={{ flexDirection: 'row', gap: 20, marginBottom: -8 }}>
-            <Action titre="Modifier" onPress={() => noter(a.fiche_id)} />
+            <Action titre="Modifier" onPress={() => noter(a.fiche_id, a.role)} />
             <Action titre="Supprimer" couleur={C.doux} onPress={() => setPanneau({ type: 'supprimerAvis', id: a.id })} />
           </View>
         } />
