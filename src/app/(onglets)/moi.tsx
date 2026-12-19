@@ -191,7 +191,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       {anciens.length > 0 && (
         <>
           <Section titre="Anciens avis masqués" action={<Text style={T.mention}>{anciens.length}</Text>} />
-          <Text style={[T.doux, { marginTop: -8 }]}>Ils ne sont visibles que par toi et la modération. Ils seront effacés le 19 mars 2027.</Text>
+          <Text style={[T.doux, { marginTop: -8 }]}>Ils ne sont visibles que par toi et la modération, en attendant une décision. Tu peux les supprimer quand tu veux.</Text>
           {anciens.map((a) => (
             <AvisCard key={a.id} avis={a} fiche={a.fiche} moi={uid} pied={
               <View style={{ flexDirection: 'row', marginBottom: -8 }}>
