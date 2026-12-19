@@ -7,12 +7,16 @@
 // - palmaresDe renvoie `ville: null` pour le top monde.
 // - En plus du contrat : SELECT_AVIS_V3, type AvisV3, ERREURS_V3, et pour l'admin
 //   aSurveiller(), exclureDuTop(), figerPalmares(). File de l'admin : signalements en attente triés
-//   par `conteste` décroissant puis `created_at` (une contestation est un signalement avec conteste = true).
+//   par `priorite` décroissante puis `created_at` (2 : motif « info privée » ou « danger », 1 : autre
+//   contestation, 0 : signalement). Une contestation est un signalement avec conteste = true et motif_contestation.
+// - contester(avisId, motif, raison?) remplace contester(avisId, raison) : motif dans MOTIFS_CONTESTATION,
+//   raison obligatoire seulement pour « autre ».
 // - Demandes du Pilotage après le contrat : `compte_recent` sur l'avis (compte de moins de 7 jours : afficher
 //   « Nouveau compte » ; ces avis comptent dans la moyenne de la fiche mais pas dans le top du mois),
 //   repartitionDe(ficheId), `nb_total` dans fiche_stats (égal à `nb`).
 // - Arbitrages juridiques : `date` et `ex` remplacés par `perso` ; fiches.dans_le_top vaut false par défaut,
-//   y compris à la récupération (la personne l'active avec reglerTop) ; expulser(userId) et expulses() (admin).
+//   y compris à la récupération (la personne l'active avec reglerTop) ; expulser(userId) et expulses() (admin) ;
+//   un e-mail expulsé ne peut plus servir à s'inscrire ; archives() (admin) : retraits de la modération, gardés 1 an.
 import { supabase } from './supabase';
 import { SELECT_AVIS, type Avis } from './types';
 
@@ -38,10 +42,12 @@ export const ERREURS_V3: Record<string, string> = {
   raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
   charte_requise: "Coche « J'ai lu et j'accepte la charte ».",
   expulse: 'Ton compte a été exclu par la modération.',
+  email_banni: 'Cette adresse e-mail ne peut plus être utilisée sur Avisé.',
 };
 export const MOTIFS_V3: [RegExp, string][] = [
   [/avis_qualites_check/i, 'Choisis au plus 3 qualités dans la liste.'],
   [/avis_relation_check/i, 'Choisis comment tu connais cette personne dans la liste.'],
+  [/motif_contestation_check/i, 'Choisis un motif dans la liste.'],
 ];
 
 // Un avis lu avec SELECT_AVIS_V3. Un avis à 2 ★ ou moins n'est visible des autres qu'à partir de
@@ -73,8 +79,14 @@ export const noterV3 = async (a: NoterV3): Promise<string> => ok(await supabase.
 export const utile = async (avisId: string, oui: boolean): Promise<void> =>
   ok(await supabase.rpc('utile', { p_avis_id: avisId, p_oui: oui }));
 
-export const contester = async (avisId: string, raison: string): Promise<void> =>
-  ok(await supabase.rpc('contester', { p_avis_id: avisId, p_raison: raison }));
+export type MotifContestation = 'faux' | 'pas_moi' | 'prive' | 'insultant' | 'autre';
+export const MOTIFS_CONTESTATION: Record<MotifContestation, string> = {
+  faux: 'Ce qui est dit est faux', pas_moi: 'Je ne connais pas cette personne',
+  prive: 'Il révèle une info privée', insultant: 'Il est insultant', autre: 'Autre raison',
+};
+// Réservé à la propriétaire de la fiche. La raison n'est obligatoire que pour « autre ».
+export const contester = async (avisId: string, motif: MotifContestation, raison?: string): Promise<void> =>
+  ok(await supabase.rpc('contester', { p_avis_id: avisId, p_motif: motif, p_raison: raison ?? null }));
 
 export type MeilleurAvis = {
   id: string; note: number; texte: string; relation: Relation; pseudo: string; created_at: string;
@@ -136,3 +148,12 @@ export type Expulse = { user_id: string; created_at: string; profil: { pseudo: s
 export const expulses = async (): Promise<Expulse[]> =>
   ok(await supabase.from('expulsions').select('user_id, created_at, profil:profiles!expulsions_user_id_fkey(pseudo)')
     .order('created_at', { ascending: false })) as unknown as Expulse[];
+
+// Retraits de la modération (avis avec sa réponse, ou fiche avec ses avis), effacés après 1 an.
+export type Archive = {
+  id: string; type: 'avis' | 'fiche'; objet_id: string; contenu: Record<string, unknown>;
+  signalement: Record<string, unknown> | null; retire_le: string;
+};
+export const archives = async (): Promise<Archive[]> =>
+  ok(await supabase.from('archives').select('id, type, objet_id, contenu, signalement, retire_le')
+    .order('retire_le', { ascending: false })) as Archive[];
