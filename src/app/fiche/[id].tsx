@@ -137,7 +137,7 @@ export default function FichePage() {
       <View style={{ backgroundColor: C.carte, borderRadius: 20, padding: 20, gap: 14, alignItems: 'center' }}>
         {stats && stats.moyenne === null && stats.nb_total > 0 ? (
           <Text style={[T.doux, { textAlign: 'center' }]}>
-            {stats.nb_total} avis, pas encore de note. Les avis des comptes créés il y a moins de 7 jours ne comptent pas tout de suite.
+            {stats.nb_total} avis, pas encore de note.
           </Text>
         ) : stats && stats.moyenne !== null ? (
           <>
@@ -231,7 +231,7 @@ export default function FichePage() {
 
       <Feuille visible={panneau?.type === 'confiance'} onClose={fermer} titre="Comment ça marche">
         <Text style={T.corps}>Chaque avis est signé d'un pseudo et dit d'où il parle : coloc, collègue, ex…</Text>
-        <Text style={T.corps}>Un avis à 2 étoiles ou moins attend 24 h avant d'être publié, et les comptes de moins de 7 jours ne comptent pas dans la note.</Text>
+        <Text style={T.corps}>Un avis à 2 étoiles ou moins attend 24 h avant d'être publié. Un avis d'un compte de moins de 7 jours porte la mention « Nouveau compte ».</Text>
         <Text style={T.corps}>La personne peut récupérer sa fiche, répondre à chaque avis et en contester un. Tout le monde peut signaler : la modération relit selon la charte.</Text>
         <Bouton titre="Lire la charte" variante="secondaire" onPress={() => { fermer(); router.push('/charte'); }} />
       </Feuille>

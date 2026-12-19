@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
@@ -27,6 +27,7 @@ const versAvis = (a: AvisALaUne): AvisV3 => ({
 export default function Accueil() {
   const { session } = useSession();
   const ordi = useOrdi();
+  const etroit = useWindowDimensions().width < 360;
   const noter = useOuvrirNoter();
   const [ville, choisirVille] = useVilleAccueil();
   const [premier, setPremier] = useState<LigneTop | null | undefined>(undefined);
@@ -60,7 +61,8 @@ export default function Accueil() {
       )}
 
       <View style={{ gap: 10, paddingTop: ordi ? 0 : 12 }}>
-        <Text accessibilityRole="header" style={T.grand}>Le bouche-à-oreille, signé.</Text>
+        {/* Tirets insécables : « bouche-à-oreille » ne se coupe jamais. */}
+        <Text accessibilityRole="header" style={[T.grand, etroit && { fontSize: 26, lineHeight: 32, letterSpacing: -0.6 }]}>{'Le bouche\u2011à\u2011oreille, signé.'}</Text>
         <Text style={[T.corps, { color: C.doux }]}>Des avis signés, écrits par des gens qui connaissent vraiment la personne.</Text>
       </View>
 

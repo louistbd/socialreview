@@ -57,20 +57,23 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
       )}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-          <Text style={T.label} numberOfLines={1}>{avis.auteur?.pseudo ?? 'Compte supprimé'}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={[T.label, { flexShrink: 1 }]} numberOfLines={1}>{avis.auteur?.pseudo ?? 'Compte supprimé'}</Text>
+            {/* Pilotage : l'avis compte dans la moyenne, on signale juste un compte de moins de 7 jours. */}
+            {avis.compte_recent && <Text style={NOUVEAU}>Nouveau compte</Text>}
+          </View>
           <Text style={T.mention}>{meta}</Text>
         </View>
-        <View style={avis.compte_recent && { opacity: 0.5 }}><Etoiles valeur={avis.note} taille={16} /></View>
+        <Etoiles valeur={avis.note} taille={16} />
       </View>
       {avis.masque && <Text style={T.mention}>Masqué : en attente de vérification par la modération.</Text>}
-      {avis.compte_recent && <Text style={T.mention}>Compte de moins de 7 jours : cet avis ne compte pas encore dans la moyenne.</Text>}
       {mien && enAttente && (
         <View style={{ flexDirection: 'row', gap: 8, padding: 12, borderRadius: 12, backgroundColor: C.accentFond }}>
           <Icone nom="alerte" taille={18} couleur={C.accent} />
           <Text style={[T.doux, { color: C.texte, flex: 1 }]}>{quandPublie(avis.visible_le)}. Tu peux encore le modifier.</Text>
         </View>
       )}
-      {avis.texte && <Text style={[T.corps, avis.compte_recent && { color: C.doux }]}>{avis.texte}</Text>}
+      {avis.texte && <Text style={T.corps}>{avis.texte}</Text>}
       {avis.qualites.length > 0 && (
         <Text style={T.doux}>{avis.qualites.map((q) => QUALITES[q]).join(', ')}</Text>
       )}
@@ -100,3 +103,8 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
     </Cadre>
   );
 }
+
+const NOUVEAU = {
+  fontSize: 12, lineHeight: 16, color: C.doux, borderWidth: 1, borderColor: C.bord, borderRadius: 999,
+  paddingHorizontal: 8, paddingVertical: 1, overflow: 'hidden' as const,
+};

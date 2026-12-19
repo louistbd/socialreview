@@ -81,13 +81,13 @@ Tous les textes respectent WCAG 2.2 AA. Une information n'est jamais portée par
 | Accueil | `(onglets)/index.tsx` | Accroche « Le bouche-à-oreille, signé. », fausse barre de recherche, bouton ambre Noter, le n° 1 du mois de la ville, les avis à la une, l'invitation « On parle peut-être de toi ». |
 | Top | `(onglets)/top.tsx` | Puce ville, compte à rebours jusqu'au palmarès du 1er. Le n° 1 en grande carte avec son meilleur avis, le podium 2-3, puis la liste. Jamais de classement des pires. |
 | Chercher | `(onglets)/chercher.tsx` | Un champ « Nom ou @ ». Sans compte, seulement les fiches récupérées. Pas de résultat : on propose de noter la personne. |
-| Moi | `(onglets)/moi.tsx` | Ma fiche, lien Note-moi, carte story, interrupteur « Apparaître dans le top », mes avis, comptes bloqués, réglages, déconnexion, suppression du compte. |
-| Fiche | `fiche/[id].tsx` | Monogramme, nom, badge « Fiche récupérée ». Note, histogramme des notes de ½ à 5 (façon Letterboxd), qualités les plus citées, badges du palmarès. Ligne de confiance discrète qui ouvre « Comment ça marche ». Avis en lignes denses séparées par des filets, triés par Utile. Signaler et Bloquer sont dans des menus « ··· », jamais en bouton rouge. |
+| Moi | `(onglets)/moi.tsx` | Ma fiche, lien Note-moi, carte story, interrupteur « Apparaître dans le top » (coupé par défaut, une carte pose la question une fois), mes avis, comptes bloqués, réglages, déconnexion, suppression du compte. |
+| Fiche | `fiche/[id].tsx` | Monogramme, nom, badge « Fiche récupérée ». Note, histogramme des notes de ½ à 5 (façon Letterboxd), qualités les plus citées, badges du palmarès. Ligne de confiance discrète qui ouvre « Comment ça marche ». Avis en lignes denses séparées par des filets, triés par Utile ; un compte de moins de 7 jours porte la puce « Nouveau compte ». Les relations Date et Ex s'affichent « Relation perso ». Signaler et Bloquer sont dans des menus « ··· », jamais en bouton rouge. |
 | Noter | `noter.tsx` | Trois étapes (voir plus bas). |
-| Connexion | `connexion.tsx` | Contrôle segmenté Se connecter / Créer un compte. À l'inscription, deux cases obligatoires : 18 ans ou plus, charte lue. |
+| Connexion | `connexion.tsx` | Contrôle segmenté Se connecter / Créer un compte. À l'inscription, deux cases obligatoires : 18 ans ou plus, et « J'ai lu et j'accepte la charte et les conditions d'utilisation ». |
 | Carte story | `story.tsx` | Une carte 9:16 à capturer et le bouton « Partager mon lien ». |
-| Modération | `admin.tsx` | Contestations en premier, puis signalements (danger en tête), liens proposés, récupérations. |
-| Charte, mentions | `charte.tsx`, `legal.tsx` | Le texte du pôle Juridique, rendu par `Markdown`. |
+| Modération | `admin.tsx` | Contestations en premier, puis signalements (danger en tête) avec « Expulser » l'auteur, liens proposés, récupérations. |
+| Charte, mentions, conditions | `charte.tsx`, `legal.tsx`, `conditions.tsx` | Les textes du pôle Juridique (`src/lib/textes.ts`), rendus par `Markdown`. Le courriel de contact est visible dans Moi. |
 
 **Règle de visibilité** : sans compte, une fiche non récupérée affiche « Connecte-toi pour voir cette fiche », et la
 recherche ne montre que les fiches récupérées.

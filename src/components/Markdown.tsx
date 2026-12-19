@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { C, F, T } from './ui';
+import { blocsMarkdown } from '@/lib/markdown';
 
 // Le peu de Markdown des textes juridiques : titres ##/###, paragraphes, listes, **gras**, tableaux.
 // ponytail: pas de liens ni d'imbrication ; passer à une bibliothèque si les textes en ont besoin.
@@ -8,7 +9,7 @@ const gras = (s: string): ReactNode[] =>
   s.split(/(\*\*[^*]+\*\*)/).map((p, i) => (p.startsWith('**') ? <Text key={i} style={{ fontFamily: F.demi }}>{p.slice(2, -2)}</Text> : p));
 
 export function Markdown({ texte }: { texte: string }) {
-  const blocs = texte.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const blocs = blocsMarkdown(texte);
   return (
     <View style={{ gap: 14 }}>
       {blocs.map((b, i) => {
