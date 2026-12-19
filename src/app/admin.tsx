@@ -7,7 +7,7 @@ import { archives, type Archive, type MotifContestation } from '@/lib/api';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
-import { nomDe } from '@/lib/types';
+import { nomDe, SELECT_AVIS, type Avis } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
 type Signalement = {
@@ -40,6 +40,12 @@ export default function Admin() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [archive, setArchive] = useState<Archive[] | null>(null);
   const [archiveOuverte, setArchiveOuverte] = useState(false);
+  // Avis d'avant la v4 sans rôle : lus par l'admin seulement, à relire avant leur effacement (19 mars 2027).
+  const [sansRole, setSansRole] = useState<(Avis & { relation: string })[] | null>(null);
+  const [sansRoleOuvert, setSansRoleOuvert] = useState(false);
+  const chargerSansRole = () => supabase.from('avis').select(`${SELECT_AVIS}, relation`).is('role', null)
+    .order('created_at', { ascending: false })
+    .then(({ data, error }) => (error ? setErreur(messageErreur(error)) : setSansRole(data as unknown as (Avis & { relation: string })[])));
   const admin = !!profil?.is_admin;
 
   const charger = useCallback(async () => {
@@ -167,6 +173,29 @@ export default function Admin() {
             </View>
           ))}
         </Groupe>
+      ))}
+
+      <Section titre="Anciens avis sans rôle" action={
+        <Action titre={sansRoleOuvert ? 'Replier' : 'Afficher'} onPress={() => {
+          setSansRoleOuvert(!sansRoleOuvert);
+          if (!sansRole) chargerSansRole();
+        }} />} />
+      <Text style={[T.mention, { marginTop: -8 }]}>Écrits avant la v4 sur une relation qui n'est pas un rôle. Visibles par leur auteur et la modération seulement, effacés le 19 mars 2027.</Text>
+      {sansRoleOuvert && (sansRole === null ? <Groupe><SqueletteLigne /></Groupe> : sansRole.length === 0 ? <Vide icone="coche" titre="Aucun ancien avis" /> : (
+        sansRole.map((a) => (
+          <Carte key={a.id}>
+            <Text style={T.label}>{a.auteur?.pseudo ?? 'Compte supprimé'}, relation « {a.relation} », le {new Date(a.created_at).toLocaleDateString('fr-CA')}</Text>
+            <AvisCite note={a.note} texte={a.texte} fiche={a.fiche_id} masque={a.masque} />
+            <Boutons onChoix={setChoix} options={[{
+              titre: "Supprimer l'avis", danger: true, question: "L'avis sera effacé pour de bon, sans copie dans l'archive.",
+              faire: () => agir(async () => {
+                const r = await supabase.from('avis').delete().eq('id', a.id).select('id');
+                setSansRole(null); chargerSansRole();
+                return { error: r.error ?? (r.data?.length ? null : { message: "L'avis n'a pas pu être supprimé." }) };
+              }),
+            }]} />
+          </Carte>
+        ))
       ))}
 
       {/* Toute action admin est définitive : on la confirme (Alert ne marche pas sur le web). */}

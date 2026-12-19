@@ -57,6 +57,8 @@ function MoiSansCompte() {
 function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admin: boolean }) {
   const noter = useOuvrirNoter();
   const [avis, setAvis] = useState<AvisAvecFiche[] | null>(null);
+  // Mes avis d'avant la v4, sans rôle : masqués pour les autres, visibles par moi et la modération.
+  const [anciens, setAnciens] = useState<AvisAvecFiche[]>([]);
   const [fiche, setFiche] = useState<MaFiche | null>(null);
   const [stats, setStats] = useState<StatRole[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
@@ -77,8 +79,10 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     ]);
     const e = a.error ?? f.error ?? c.error ?? b.error;
     if (e) setErreur(messageErreur(e));
-    // Un avis sans rôle (ancienne relation hors rôle) n'est lu que par l'admin : on ne le montre qu'à l'écran Admin.
-    setAvis(((a.data ?? []) as unknown as AvisAvecFiche[]).filter((x) => x.role));
+    // Un avis sans rôle (ancienne relation hors rôle) n'est lu que par son auteur et l'admin : section à part.
+    const lus = (a.data ?? []) as unknown as AvisAvecFiche[];
+    setAvis(lus.filter((x) => x.role));
+    setAnciens(lus.filter((x) => !x.role));
     const maFiche = f.data as MaFiche | null;
     setFiche(maFiche);
     setDansLeTop(maFiche?.dans_le_top ?? false);
@@ -104,9 +108,12 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     if (r === 'copie') setInfo('Lien copié. Colle-le dans ta bio ou en story.');
   };
   const supprimerAvis = async (id: string) => {
-    const { error } = await supabase.from('avis').delete().eq('id', id);
+    // Sans droit de lecture, la base ne supprime rien et ne dit rien : on vérifie qu'une ligne est partie.
+    const { data, error } = await supabase.from('avis').delete().eq('id', id).select('id');
     setPanneau(null);
-    if (error) setErreur(messageErreur(error)); else { setInfo('Avis supprimé.'); charger(); }
+    if (error) setErreur(messageErreur(error));
+    else if (!data?.length) setErreur("Cet avis n'a pas pu être supprimé. Réessaie plus tard.");
+    else { setInfo('Avis supprimé.'); charger(); }
   };
   const debloquer = async (id: string) => {
     const { error } = await supabase.from('blocages').delete().eq('bloque_id', id);
@@ -180,6 +187,20 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
           </View>
         } />
       ))}
+
+      {anciens.length > 0 && (
+        <>
+          <Section titre="Anciens avis masqués" action={<Text style={T.mention}>{anciens.length}</Text>} />
+          <Text style={[T.doux, { marginTop: -8 }]}>Ils ne sont visibles que par toi et la modération. Ils seront effacés le 19 mars 2027.</Text>
+          {anciens.map((a) => (
+            <AvisCard key={a.id} avis={a} fiche={a.fiche} moi={uid} pied={
+              <View style={{ flexDirection: 'row', marginBottom: -8 }}>
+                <Action titre="Supprimer" couleur={C.doux} onPress={() => setPanneau({ type: 'supprimerAvis', id: a.id })} />
+              </View>
+            } />
+          ))}
+        </>
+      )}
 
       {bloques.length > 0 && (
         <>

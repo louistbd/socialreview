@@ -231,16 +231,16 @@ export function Case({ coche, onChange, label, aide, children }: { coche: boolea
 }
 
 // Puce à choisir (rôle, qualités, filtre) : seule ou parmi plusieurs. Avec `aide`, une carte de deux lignes.
-export function Puce({ titre, choisie, onPress, seule, aide, style }: {
-  titre: string; choisie: boolean; onPress: () => void; seule?: boolean; aide?: string; style?: StyleProp<ViewStyle>;
+export function Puce({ titre, choisie, onPress, seule, aide, style, desactive }: {
+  titre: string; choisie: boolean; onPress: () => void; seule?: boolean; aide?: string; style?: StyleProp<ViewStyle>; desactive?: boolean;
 }) {
   const couleur = choisie ? C.surAccent : C.texte;
   return (
-    <Pressable onPress={onPress} accessibilityRole={seule ? 'radio' : 'checkbox'}
-      accessibilityState={seule ? { selected: choisie } : { checked: choisie }} accessibilityLabel={aide ? `${titre}. ${aide}` : titre}
+    <Pressable onPress={onPress} disabled={desactive} accessibilityRole={seule ? 'radio' : 'checkbox'}
+      accessibilityState={seule ? { selected: choisie, disabled: desactive } : { checked: choisie, disabled: desactive }} accessibilityLabel={aide ? `${titre}. ${aide}` : titre}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         s.puce, aide && s.puceAide, choisie && s.puceChoisie, !choisie && (pressed || hovered) && { backgroundColor: C.haute },
-        pressed && { transform: [{ scale: 0.97 }] }, style,
+        pressed && { transform: [{ scale: 0.97 }] }, desactive && { opacity: 0.4 }, style,
       ]}>
       {aide ? (
         <>

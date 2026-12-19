@@ -2,6 +2,8 @@ import type { Qualite, Role, statsParRole } from './api';
 import { QUALITES_PAR_ROLE } from './api';
 
 // Textes d'interface des rôles (v4). Les codes et libellés viennent d'api.ts.
+// Une même fiche ne se note que dans 2 rôles au plus par auteur (relecture Qualité v4 : contre le harcèlement).
+export const MAX_ROLES = 2;
 export const ORDRE_ROLES: Role[] = ['coloc', 'proprio', 'vendeur', 'acheteur', 'prestataire', 'equipe'];
 
 // La ligne d'aide sous chaque puce de « À quel titre ? ».

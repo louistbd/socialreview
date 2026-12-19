@@ -82,8 +82,8 @@ relation amoureuse, amitié, famille, voisinage, ni le travail d'un collègue, n
   La charte l'interdit, et la modération retire tout avis qui le fait.
 - Une fiche ne contient **jamais** d'adresse, de téléphone, de photo ni de date de naissance.
 - Les avis écrits avant le [À REMPLIR PAR LOUIS : date de mise en ligne de la v4] qui ne portent sur
-  aucun de ces rôles ne sont plus affichés à personne. Seule l'administration peut les lire, jusqu'à leur
-  effacement (voir section 9).
+  aucun de ces rôles ne sont plus affichés aux autres. Ils restent visibles seulement par leur auteur et la
+  modération, et seront effacés le 19 mars 2027 (voir section 9).
 - On ne crée pas de fiche sur une personne de moins de 18 ans. Celui qui crée une fiche confirme
   que la personne est majeure.
 - Un lien entre un nom et un @Instagram n'est fait qu'après vérification par l'administration.
@@ -161,7 +161,7 @@ d'accès des autorités américaines.
 | Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie, avec le signalement qui a mené au retrait, est gardée **1 an** dans une archive que seule l'administration peut lire, pour répondre à une éventuelle action en justice, puis effacée automatiquement. C'est vrai même si l'auteur supprime son compte entre-temps. |
 | Tes signalements et contestations | Effacés quand tu supprimes ton compte, ou quand le contenu signalé est retiré (sauf la copie archivée ci-dessus), et au plus tard **12 mois** après leur traitement. |
 | Un compte expulsé | Le compte reste, désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Son adresse e-mail est gardée sans limite de durée dans une liste qui empêche de se réinscrire, et nulle part ailleurs. |
-| Un avis écrit avant la v4 qui ne porte sur aucun rôle | Masqué pour tous dès la mise en ligne de la v4, lisible par l'administration seulement, puis effacé au plus tard le [À REMPLIR PAR LOUIS : date, 90 jours après la mise en ligne recommandés]. Son auteur peut le supprimer avant. |
+| Un avis écrit avant la v4 qui ne porte sur aucun rôle | Masqué pour les autres dès la mise en ligne de la v4 : il reste visible seulement par son auteur et la modération, et sera effacé le 19 mars 2027. Son auteur peut le supprimer avant, depuis Moi. |
 | Une fiche créée par un membre qui supprime son compte | Elle reste, sans les avis de ce membre. |
 | L'@Instagram d'une fiche retirée à la demande de la personne | Gardé sans limite de durée, seul, pour empêcher qu'on recrée la fiche. |
 | Copies de sauvegarde de l'hébergeur | [À REMPLIR PAR LOUIS : durée de rétention des sauvegardes de ton forfait Supabase]. |
