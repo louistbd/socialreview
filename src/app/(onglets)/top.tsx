@@ -6,7 +6,7 @@ import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { BoutonIcone, C, Ecran, Erreur, F, Groupe, Monogramme, Puce, Squelette, SqueletteLigne, T, Vide, virgule } from '@/components/ui';
-import { QUALITES, ROLES, topDuMois, type LigneTop } from '@/lib/api-faux';
+import { QUALITES, ROLES, topDuMois, type LigneTop } from '@/lib/api';
 import { estRole, ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { nomDe } from '@/lib/types';

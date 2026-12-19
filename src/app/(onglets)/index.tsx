@@ -8,7 +8,7 @@ import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { Logo } from '@/components/Logo';
 import { Bouton, BoutonIcone, C, Ecran, Erreur, F, Monogramme, Section, Squelette, T, useMarge, useOrdi, Vide, virgule } from '@/components/ui';
-import { aLaUne, topDuMois, type AvisALaUne, type AvisV4, type LigneTop, type Role } from '@/lib/api-faux';
+import { aLaUne, topDuMois, type AvisALaUne, type AvisV3, type LigneTop, type Role } from '@/lib/api';
 import { ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
@@ -19,8 +19,8 @@ import { CONTACT } from '@/lib/textes';
 const MOIS_COURANT = new Date().toLocaleDateString('fr-CA', { month: 'long' });
 
 // « À la une » arrive à plat ; la carte d'avis attend la forme d'un avis.
-const versAvis = (a: AvisALaUne): AvisV4 => ({
-  id: a.id, note: a.note, texte: a.texte, role: a.role, qualites: a.qualites, created_at: a.created_at,
+const versAvis = (a: AvisALaUne): AvisV3 => ({
+  id: a.id, note: a.note, texte: a.texte, role: a.role, relation: a.relation, qualites: a.qualites, created_at: a.created_at,
   visible_le: a.created_at, author_id: '', fiche_id: a.fiche_id, masque: false, auteur: { pseudo: a.pseudo },
   nb_utiles: 0, mon_utile: false, compte_recent: false,
 });

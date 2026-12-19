@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { QUALITES, ROLES, utile, type AvisV4 } from '@/lib/api-faux';
+import { QUALITES, ROLES, utile, type AvisV3 } from '@/lib/api';
 import { haptique } from '@/lib/haptique';
 import { ilYa } from '@/lib/recherche';
 import { nomDe, type Fiche } from '@/lib/types';
@@ -21,7 +21,7 @@ export function quandPublie(visibleLe: string, maintenant = new Date()) {
 
 // `plat` : une ligne séparée par un filet (fiche, accueil), sinon une carte (aperçu, Moi).
 export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
-  avis: AvisV4; fiche?: Pick<Fiche, 'id' | 'nom' | 'insta'> | null; moi?: string | null; onOptions?: () => void; apercu?: boolean; pied?: ReactNode;
+  avis: AvisV3; fiche?: Pick<Fiche, 'id' | 'nom' | 'insta'> | null; moi?: string | null; onOptions?: () => void; apercu?: boolean; pied?: ReactNode;
   plat?: boolean;
 }) {
   const [vote, setVote] = useState({ oui: avis.mon_utile, nb: avis.nb_utiles });

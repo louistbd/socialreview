@@ -13,10 +13,10 @@ import {
   Puce,
 } from '@/components/ui';
 import {
-  contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, ROLES, SELECT_AVIS_V4, statsParRole,
-  type AvisV4, type Badge, type Qualite, type Role, type StatRole,
-} from '@/lib/api-faux';
-import { PLURIEL_ROLE } from '@/lib/roles';
+  contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, ROLES, SELECT_AVIS_V3, statsParRole,
+  type AvisV3, type Badge, type Qualite, type Role,
+} from '@/lib/api';
+import { PLURIEL_ROLE, type StatRole } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
 import { lienNoteMoi, partager } from '@/lib/lien';
@@ -27,8 +27,8 @@ import { lieu } from '@/lib/villes';
 import { CONTACT } from '@/lib/textes';
 
 type Panneau =
-  | { type: 'options'; avis: AvisV4 } | { type: 'signaler'; cible: { fiche_id: string } | { avis_id: string }; motif?: 'cest_moi' }
-  | { type: 'repondre'; avis: AvisV4 } | { type: 'contester'; avis: AvisV4 } | { type: 'bloquer'; avis: AvisV4 }
+  | { type: 'options'; avis: AvisV3 } | { type: 'signaler'; cible: { fiche_id: string } | { avis_id: string }; motif?: 'cest_moi' }
+  | { type: 'repondre'; avis: AvisV3 } | { type: 'contester'; avis: AvisV3 } | { type: 'bloquer'; avis: AvisV3 }
   | { type: 'recuperer' } | { type: 'supprimer' } | { type: 'fiche' } | { type: 'confiance' };
 
 const MOIS = (m: string) => new Date(`${m.slice(0, 7)}-15`).toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' });
@@ -43,7 +43,7 @@ export default function FichePage() {
   const [stats, setStats] = useState<StatRole[]>([]);
   const [filtre, setFiltre] = useState<Role | null>(null);
   const [repartition, setRepartition] = useState<{ note: number; nb: number }[]>([]);
-  const [avis, setAvis] = useState<AvisV4[]>([]);
+  const [avis, setAvis] = useState<AvisV3[]>([]);
   const [qualites, setQualites] = useState<{ qualite: Qualite; nb: number }[]>([]);
   const [badges, setBadges] = useState<Badge[]>([]);
   const [panneau, setPanneau] = useState<Panneau | null>(null);
@@ -55,7 +55,7 @@ export default function FichePage() {
     const [f, s, a, b] = await Promise.all([
       supabase.from('fiches').select('id, nom, insta, region, owner_id, ville:villes(id, nom, region, pays)').eq('id', id).maybeSingle(),
       statsParRole(id).catch(() => []),
-      supabase.from('avis').select(`${SELECT_AVIS_V4}, reponse:reponses(texte)`).eq('fiche_id', id).order('created_at', { ascending: false }),
+      supabase.from('avis').select(`${SELECT_AVIS_V3}, reponse:reponses(texte)`).eq('fiche_id', id).order('created_at', { ascending: false }),
       palmaresDe(id).catch(() => []),
     ]);
     // Erreur réseau : on ne dit pas « n'existe pas » (un id invalide, lui, renvoie 22P02 = fiche introuvable).
@@ -63,7 +63,7 @@ export default function FichePage() {
     setFiche(f.error && f.error.code !== '22P02' ? undefined : (f.data as unknown as Fiche | null));
     setStats(s);
     // « Utile » fait remonter les meilleurs avis. Les avis à 2 ★ ou moins restent cachés 24 h, sauf pour leur auteur.
-    const tous = ((a.data ?? []) as unknown as AvisV4[])
+    const tous = ((a.data ?? []) as unknown as AvisV3[])
       .filter((x) => x.author_id === uid || new Date(x.visible_le) <= new Date())
       .sort((x, y) => y.nb_utiles - x.nb_utiles || y.created_at.localeCompare(x.created_at));
     setAvis(tous);
@@ -206,7 +206,7 @@ export default function FichePage() {
         )}
         {badgesVus.length > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-            {badgesVus.map((b) => <Etiquette key={`${b.mois}${b.ville}${b.role}`} icone="trophee">{rang(b.rang)} des {PLURIEL_ROLE[b.role]} {b.ville ? `à ${b.ville}` : 'dans le monde'}, {MOIS(b.mois)}</Etiquette>)}
+            {badgesVus.map((b) => <Etiquette key={`${b.mois}${b.ville}${b.role}`} icone="trophee">{rang(b.rang)}{b.role ? ` des ${PLURIEL_ROLE[b.role]}` : ''} {b.ville ? `à ${b.ville}` : 'dans le monde'}, {MOIS(b.mois)}</Etiquette>)}
           </View>
         )}
       </View>
@@ -256,7 +256,7 @@ export default function FichePage() {
           <Groupe>
             {proprietaire && <Ligne titre={panneau.avis.reponse ? 'Modifier ma réponse' : 'Répondre'} gauche={<Icone nom="repondre" />} onPress={() => setPanneau({ type: 'repondre', avis: panneau.avis })} />}
             {proprietaire && <Ligne titre="Contester cet avis" detail="Demander une vérification à la modération." gauche={<Icone nom="balance" />} onPress={() => setPanneau({ type: 'contester', avis: panneau.avis })} />}
-            {panneau.avis.author_id === uid && <Ligne titre="Modifier mon avis" gauche={<Icone nom="repondre" />} onPress={() => { fermer(); noter(fiche.id, panneau.avis.role); }} />}
+            {panneau.avis.author_id === uid && <Ligne titre="Modifier mon avis" gauche={<Icone nom="repondre" />} onPress={() => { fermer(); noter(fiche.id, panneau.avis.role ?? undefined); }} />}
             {panneau.avis.author_id !== uid && <Ligne titre="Signaler" gauche={<Icone nom="drapeau" />} onPress={() => setPanneau({ type: 'signaler', cible: { avis_id: panneau.avis.id } })} />}
             {panneau.avis.author_id !== uid && <Ligne titre={`Bloquer ${panneau.avis.auteur?.pseudo ?? 'ce compte'}`} gauche={<Icone nom="bloquer" />} onPress={() => setPanneau({ type: 'bloquer', avis: panneau.avis })} />}
           </Groupe>
@@ -339,7 +339,7 @@ function Histogramme({ repartition }: { repartition: { note: number; nb: number 
   );
 }
 
-function Repondre({ avis, onFait }: { avis: AvisV4; onFait: () => void }) {
+function Repondre({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
   const [texte, setTexte] = useState(avis.reponse?.texte ?? '');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -359,7 +359,7 @@ function Repondre({ avis, onFait }: { avis: AvisV4; onFait: () => void }) {
   );
 }
 
-function Contester({ avis, onFait }: { avis: AvisV4; onFait: () => void }) {
+function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
   const [motif, setMotif] = useState<MotifContestation | null>(null);
   const [raison, setRaison] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);

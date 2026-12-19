@@ -10,11 +10,11 @@ import {
   Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Groupe, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T,
   useMarge, useMoinsDeMouvement, useOrdi, virgule,
 } from '@/components/ui';
-import { MAX_QUALITES, noterV4, QUALITES, QUALITES_PAR_ROLE, ROLES, SELECT_AVIS_V4, type AvisV4, type Qualite, type Role } from '@/lib/api-faux';
+import { MAX_QUALITES, noterV4, QUALITES, ROLES, SELECT_AVIS_V3, type AvisV3, type Qualite, type Role } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
-import { AIDE_ROLE, estRole, ORDRE_ROLES } from '@/lib/roles';
+import { AIDE_ROLE, estRole, ORDRE_ROLES, qualitesDuRole } from '@/lib/roles';
 import { escapeLike } from '@/lib/recherche';
 import { supabase } from '@/lib/supabase';
 import { type Fiche, nomDe, SELECT_FICHE } from '@/lib/types';
@@ -54,7 +54,7 @@ export default function Noter() {
   const [qualites, setQualites] = useState<Qualite[]>([]);
   const [texte, setTexte] = useState('');
   // Un avis par rôle : mes avis déjà publiés sur cette fiche, rangés par rôle.
-  const [mesAvis, setMesAvis] = useState<Partial<Record<Role, AvisV4>>>({});
+  const [mesAvis, setMesAvis] = useState<Partial<Record<Role, AvisV3>>>({});
   const [i, setI] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState<'non' | 'en_cours' | 'publie'>('non');
@@ -74,9 +74,9 @@ export default function Noter() {
   // Fiche choisie : mes avis sur elle, par rôle. Venu avec un rôle déjà noté, on reprend cet avis pour ne pas l'écraser sans le voir.
   useEffect(() => {
     if (!fiche || !uid) return;
-    supabase.from('avis').select(SELECT_AVIS_V4).eq('fiche_id', fiche.id).eq('author_id', uid).then(({ data }) => {
-      const parRole: Partial<Record<Role, AvisV4>> = {};
-      for (const a of (data ?? []) as unknown as AvisV4[]) parRole[a.role] = a;
+    supabase.from('avis').select(SELECT_AVIS_V3).eq('fiche_id', fiche.id).eq('author_id', uid).then(({ data }) => {
+      const parRole: Partial<Record<Role, AvisV3>> = {};
+      for (const a of (data ?? []) as unknown as AvisV3[]) if (a.role) parRole[a.role] = a;
       setMesAvis(parRole);
       const m = estRole(params.role) ? parRole[params.role] : undefined;
       if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); }
@@ -163,7 +163,7 @@ export default function Noter() {
     haptique.choix(); setErreur(null); setRole(r);
     const m = mesAvis[r];
     if (m) { setQualites(m.qualites); if (!texte.trim()) setTexte(m.texte ?? ''); }
-    else setQualites((l) => l.filter((q) => QUALITES_PAR_ROLE[r].includes(q)));
+    else setQualites((l) => l.filter((q) => qualitesDuRole(r).includes(q)));
   };
   const basculerQualite = (q: Qualite) => {
     if (!qualites.includes(q) && qualites.length >= MAX_QUALITES) {
@@ -246,9 +246,9 @@ export default function Noter() {
   );
 
   // ——— 3. À quel titre : le rôle, ses qualités, un mot, l'aperçu ———
-  const apercu: AvisV4 = {
+  const apercu: AvisV3 = {
     id: 'apercu', note, texte: texte.trim() || null, created_at: new Date().toISOString(), visible_le: new Date().toISOString(),
-    author_id: uid ?? '', fiche_id: '', masque: false, auteur: { pseudo: profil?.pseudo ?? 'toi' }, role: role ?? 'coloc', qualites, // affiché seulement avec un rôle
+    author_id: uid ?? '', fiche_id: '', masque: false, auteur: { pseudo: profil?.pseudo ?? 'toi' }, role: role ?? 'coloc', relation: 'autre', qualites, // affiché seulement avec un rôle
     nb_utiles: 0, mon_utile: false, compte_recent: false,
   };
   const leRole = role ? ROLES[role].toLowerCase() : null;
@@ -268,7 +268,7 @@ export default function Noter() {
             <Text style={T.mention} accessibilityLiveRegion="polite">{qualites.length} sur {MAX_QUALITES}, facultatif</Text>
           </View>
           <View style={s.puces}>
-            {QUALITES_PAR_ROLE[role].map((q) => (
+            {qualitesDuRole(role).map((q) => (
               <Puce key={q} titre={QUALITES[q]} choisie={qualites.includes(q)} onPress={() => basculerQualite(q)} />
             ))}
           </View>

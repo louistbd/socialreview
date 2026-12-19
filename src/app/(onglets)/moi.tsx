@@ -9,7 +9,8 @@ import { Logo } from '@/components/Logo';
 import {
   Action, Bouton, C, Ecran, Erreur, Feuille, Groupe, Info, Ligne, Monogramme, Section, SqueletteLigne, T, Vide, virgule,
 } from '@/components/ui';
-import { reglerTop, ROLES, SELECT_AVIS_V4, statsParRole, type AvisV4, type StatRole } from '@/lib/api-faux';
+import { reglerTop, ROLES, SELECT_AVIS_V3, statsParRole, type AvisV3 } from '@/lib/api';
+import type { StatRole } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { lienNoteMoi, partager } from '@/lib/lien';
@@ -21,7 +22,7 @@ import { CONTACT } from '@/lib/textes';
 type MaFiche = Fiche & { dans_le_top?: boolean };
 type Claim = { id: string; code: string; statut: 'en_attente' | 'valide' | 'rejete'; fiche: { id: string; nom: string | null; insta: string | null } | null };
 type Bloque = { bloque_id: string; bloque: { pseudo: string } | null };
-type AvisAvecFiche = AvisV4 & { fiche: Pick<Fiche, 'id' | 'nom' | 'insta'> | null };
+type AvisAvecFiche = AvisV3 & { fiche: Pick<Fiche, 'id' | 'nom' | 'insta'> | null };
 const STATUT = { en_attente: 'En attente de vérification', valide: 'Validée', rejete: 'Refusée' };
 
 export default function Moi() {
@@ -69,7 +70,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
 
   const charger = useCallback(async () => {
     const [a, f, c, b] = await Promise.all([
-      supabase.from('avis').select(`${SELECT_AVIS_V4}, fiche:fiches(id, nom, insta)`).eq('author_id', uid).order('created_at', { ascending: false }),
+      supabase.from('avis').select(`${SELECT_AVIS_V3}, fiche:fiches(id, nom, insta)`).eq('author_id', uid).order('created_at', { ascending: false }),
       supabase.from('fiches').select('*, ville:villes(id, nom, region, pays)').eq('owner_id', uid).limit(1).maybeSingle(),
       supabase.from('claims').select('id, code, statut, fiche:fiches(id, nom, insta)').eq('user_id', uid).order('created_at', { ascending: false }),
       supabase.from('blocages').select('bloque_id, bloque:profiles!blocages_bloque_id_fkey(pseudo)'),
@@ -174,7 +175,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       ) : avis.map((a) => (
         <AvisCard key={a.id} avis={a} fiche={a.fiche} moi={uid} pied={
           <View style={{ flexDirection: 'row', gap: 20, marginBottom: -8 }}>
-            <Action titre="Modifier" onPress={() => noter(a.fiche_id, a.role)} />
+            <Action titre="Modifier" onPress={() => noter(a.fiche_id, a.role ?? undefined)} />
             <Action titre="Supprimer" couleur={C.doux} onPress={() => setPanneau({ type: 'supprimerAvis', id: a.id })} />
           </View>
         } />

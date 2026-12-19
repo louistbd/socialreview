@@ -1,4 +1,5 @@
-import type { Role } from './api-faux';
+import type { Qualite, Role, statsParRole } from './api';
+import { QUALITES_PAR_ROLE } from './api';
 
 // Textes d'interface des rôles (v4). Les codes et libellés viennent d'api.ts.
 export const ORDRE_ROLES: Role[] = ['coloc', 'proprio', 'vendeur', 'acheteur', 'prestataire', 'equipe'];
@@ -19,3 +20,6 @@ export const PLURIEL_ROLE: Record<Role, string> = {
   prestataire: 'prestataires', equipe: 'coéquipier·ères',
 };
 export const estRole = (r: unknown): r is Role => typeof r === 'string' && (ORDRE_ROLES as string[]).includes(r);
+export type StatRole = Awaited<ReturnType<typeof statsParRole>>[number];
+// Les codes des qualités d'un rôle, dans l'ordre de la base.
+export const qualitesDuRole = (r: Role) => Object.keys(QUALITES_PAR_ROLE[r]) as Qualite[];
