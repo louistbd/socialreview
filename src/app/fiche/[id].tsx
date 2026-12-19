@@ -9,9 +9,10 @@ import { Signaler } from '@/components/Signaler';
 import {
   Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
   T, Vide, virgule,
+  Puce,
 } from '@/components/ui';
 import {
-  contester, palmaresDe, QUALITES, qualitesDe, repartitionDe, SELECT_AVIS_V3, type AvisV3, type Badge, type Qualite, type StatsV3,
+  contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, SELECT_AVIS_V3, type AvisV3, type Badge, type Qualite, type StatsV3,
 } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
@@ -313,21 +314,30 @@ function Repondre({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
 }
 
 function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
+  const [motif, setMotif] = useState<MotifContestation | null>(null);
   const [raison, setRaison] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const envoyer = async () => {
     setEnvoi(true);
-    try { await contester(avis.id, raison.trim()); onFait(); } catch (e) { setErreur(messageErreur(e as Error)); }
+    try { await contester(avis.id, motif!, raison.trim() || undefined); onFait(); } catch (e) { setErreur(messageErreur(e as Error)); }
     setEnvoi(false);
   };
   return (
     <>
       <Text style={T.doux}>La modération relit l'avis en priorité. Il reste visible pendant la vérification, puis il est gardé ou supprimé selon la charte.</Text>
-      <Champ label="Ce qui ne va pas" value={raison} onChangeText={setRaison} max={500} multiline
-        aide="Par exemple : on ne s'est jamais rencontrés, ou l'avis contient une info privée." />
+      <View accessibilityRole="radiogroup" accessibilityLabel="Motif" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {(Object.keys(MOTIFS_CONTESTATION) as MotifContestation[]).map((m) => (
+          <Puce key={m} titre={MOTIFS_CONTESTATION[m]} choisie={motif === m} onPress={() => setMotif(m)} seule />
+        ))}
+      </View>
+      {motif && (
+        <Champ label="Précise" optionnel={motif !== 'autre'} value={raison} onChangeText={setRaison} max={500} multiline
+          aide={motif === 'prive' ? "Dis quelle info est privée. L'avis passe en tête de la file." : 'Ce qui aidera la modération à trancher.'} />
+      )}
       <Erreur texte={erreur} />
-      <Bouton titre="Envoyer la demande" onPress={envoyer} desactive={raison.trim().length < 5} chargement={envoi} />
+      <Bouton titre="Envoyer la demande" onPress={envoyer} chargement={envoi}
+        desactive={!motif || (motif === 'autre' && raison.trim().length < 5)} />
     </>
   );
 }

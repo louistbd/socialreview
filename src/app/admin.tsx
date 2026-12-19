@@ -3,13 +3,14 @@ import { ReactNode, useCallback, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Etoiles } from '@/components/Etoiles';
 import { Action, Bouton, C, Carte, Ecran, Erreur, F, Feuille, Groupe, Section, SqueletteLigne, T, Vide } from '@/components/ui';
+import { archives, type Archive, MOTIFS_CONTESTATION, type MotifContestation } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
 type Signalement = {
-  id: string; motif: string; detail: string | null; conteste: boolean;
+  id: string; motif: string; detail: string | null; conteste: boolean; priorite: number; motif_contestation: MotifContestation | null;
   fiche: { id: string; nom: string | null; insta: string | null } | null;
   avis: { texte: string | null; note: number; fiche_id: string; masque: boolean; author_id: string; auteur: { pseudo: string } | null } | null;
   reporter: { pseudo: string } | null;
@@ -33,14 +34,16 @@ export default function Admin() {
   const [liens, setLiens] = useState<Lien[]>([]);
   const [choix, setChoix] = useState<Choix | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [archive, setArchive] = useState<Archive[] | null>(null);
+  const [archiveOuverte, setArchiveOuverte] = useState(false);
   const admin = !!profil?.is_admin;
 
   const charger = useCallback(async () => {
     if (!admin) return;
     const [s, c, l] = await Promise.all([
       supabase.from('signalements')
-        .select('id, motif, detail, conteste, fiche:fiches(id, nom, insta), avis:avis(texte, note, fiche_id, masque, author_id, auteur:profiles!avis_author_id_fkey(pseudo)), reporter:profiles(pseudo)')
-        .eq('statut', 'en_attente').order('created_at'),
+          .select('id, motif, detail, conteste, priorite, motif_contestation, fiche:fiches(id, nom, insta), avis:avis(texte, note, fiche_id, masque, author_id, auteur:profiles!avis_author_id_fkey(pseudo)), reporter:profiles(pseudo)')
+        .eq('statut', 'en_attente').order('priorite', { ascending: false }).order('created_at'),
       supabase.from('claims').select('id, code, insta, fiche:fiches(id, nom, insta), user:profiles(pseudo)')
         .eq('statut', 'en_attente').order('created_at'),
       supabase.from('liens').select('id, insta, fiche:fiches(id, nom, insta), par:profiles(pseudo)')
@@ -48,8 +51,8 @@ export default function Admin() {
     ]);
     const e = s.error ?? c.error ?? l.error;
     setErreur(e ? messageErreur(e) : null);
-    // Une contestation est un signalement de la personne notée (conteste = true). Le danger passe avant le reste.
-    setTous(((s.data as unknown as Signalement[]) ?? []).sort((a, b) => Number(b.motif === 'danger') - Number(a.motif === 'danger')));
+    // Triés par la base : priorite 2 (info privée, danger), 1 (contestation), 0 (signalement).
+    setTous((s.data as unknown as Signalement[]) ?? []);
     setClaims((c.data as unknown as Claim[]) ?? []);
     setLiens((l.data as unknown as Lien[]) ?? []);
   }, [admin]);
@@ -77,8 +80,11 @@ export default function Admin() {
       <Section titre="Contestations" action={<Compte n={contestations.length} />} />
       <Text style={[T.mention, { marginTop: -8 }]}>Demandées par la personne notée. L'avis reste visible en attendant : à traiter en premier.</Text>
       {contestations.length === 0 ? <Rien /> : contestations.map((k) => (
-        <Carte key={k.id}>
-          <Text style={T.label}>{k.reporter?.pseudo ?? '?'} conteste un avis sur sa fiche</Text>
+        <Carte key={k.id} style={k.priorite === 2 && { borderWidth: 1, borderColor: C.erreur }}>
+          <Text style={[T.label, k.priorite === 2 && { color: C.erreur }]}>
+            {k.motif_contestation ? MOTIFS_CONTESTATION[k.motif_contestation] : 'Contestation'}
+          </Text>
+          <Text style={T.mention}>{k.reporter?.pseudo ?? '?'} conteste un avis sur sa fiche</Text>
           {k.detail && <Text style={T.doux}>« {k.detail} »</Text>}
           {k.avis ? <AvisCite note={k.avis.note} texte={k.avis.texte} fiche={k.avis.fiche_id} /> : <Text style={T.mention}>Avis déjà supprimé.</Text>}
           <Boutons options={[
@@ -103,9 +109,8 @@ export default function Admin() {
             { titre: 'Rejeter', question: 'Le signalement sera rejeté et le contenu restera en ligne.', faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: false })) },
           ]} onChoix={setChoix} />
           {s.avis && (
-            // ponytail: RPC « expulser » du 2e tour de Fonctions ; vérifier le nom de l'argument à la fusion.
             <Boutons options={[{ titre: `Expulser ${s.avis.auteur?.pseudo ?? "l'auteur"}`, danger: true,
-              question: "Son compte et tous ses avis seront supprimés, et son courriel ne pourra plus servir à s'inscrire. C'est définitif.",
+              question: "Il ne pourra plus noter, voter, signaler ni répondre, ses avis seront masqués, et son courriel ne pourra plus servir à s'inscrire.",
               faire: () => agir(rpc('expulser', { p_user_id: s.avis!.author_id })) }]} onChoix={setChoix} />
           )}
         </Carte>
@@ -144,6 +149,24 @@ export default function Admin() {
           </Carte>
         );
       })}
+
+      <Section titre="Archive des retraits" action={
+        <Action titre={archiveOuverte ? 'Replier' : 'Afficher'} onPress={() => {
+          setArchiveOuverte(!archiveOuverte);
+          if (!archive) archives().then(setArchive, (e) => setErreur(messageErreur(e)));
+        }} />} />
+      <Text style={[T.mention, { marginTop: -8 }]}>Avis et fiches retirés par la modération, gardés 1 an puis effacés.</Text>
+      {archiveOuverte && (archive === null ? <Groupe><SqueletteLigne /></Groupe> : archive.length === 0 ? <Vide icone="coche" titre="Aucun retrait" /> : (
+        <Groupe>
+          {archive.map((a) => (
+            <View key={a.id} style={{ padding: 16, gap: 4 }}>
+              <Text style={T.label}>{a.type === 'avis' ? 'Avis retiré' : 'Fiche retirée'}, le {new Date(a.retire_le).toLocaleDateString('fr-CA')}</Text>
+              {typeof a.contenu.texte === 'string' && <Text style={T.doux} numberOfLines={3}>« {a.contenu.texte} »</Text>}
+              {typeof a.contenu.nom === 'string' && <Text style={T.doux}>{a.contenu.nom}</Text>}
+            </View>
+          ))}
+        </Groupe>
+      ))}
 
       {/* Toute action admin est définitive : on la confirme (Alert ne marche pas sur le web). */}
       <Feuille visible={!!choix} onClose={() => setChoix(null)} titre={`${choix?.titre ?? ''} ?`}>

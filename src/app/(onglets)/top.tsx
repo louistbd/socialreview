@@ -9,7 +9,6 @@ import { BoutonIcone, C, Ecran, Erreur, F, Groupe, Monogramme, Squelette, Squele
 import { QUALITES, RELATIONS, topDuMois, type LigneTop } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { nomDe } from '@/lib/types';
-import { relationPublique } from '@/components/AvisCard';
 
 const MOIS_COURANT = new Date().toLocaleDateString('fr-CA', { month: 'long' });
 
@@ -109,7 +108,7 @@ function Premier({ l }: { l: LigneTop }) {
       {l.meilleur_avis?.texte && (
         <View style={{ borderLeftWidth: 2, borderLeftColor: C.accent, paddingLeft: 12, gap: 4 }}>
           <Text style={T.corps} numberOfLines={3}>« {l.meilleur_avis.texte} »</Text>
-          <Text style={T.mention}>{l.meilleur_avis.pseudo}, {relationPublique(l.meilleur_avis.relation, RELATIONS).toLowerCase()}</Text>
+          <Text style={T.mention}>{l.meilleur_avis.pseudo}, {RELATIONS[l.meilleur_avis.relation].toLowerCase()}</Text>
         </View>
       )}
     </Pressable>

@@ -15,7 +15,9 @@ const CONNUES: Record<string, string> = {
   relation_requise: 'Dis comment tu connais cette personne.',
   auto_utile: 'Tu ne peux pas trouver ton propre avis utile.',
   raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
-  charte_requise: "Coche « J'ai lu et j'accepte la charte ».",
+  charte_requise: "Coche « J'ai lu et j'accepte la charte et les conditions d'utilisation ».",
+  expulse: 'Ton compte a été exclu par la modération.',
+  email_banni: 'Ce courriel ne peut plus servir à créer un compte sur Avisé.',
 };
 
 const MOTIFS: [RegExp, string][] = [
@@ -38,6 +40,7 @@ const MOTIFS: [RegExp, string][] = [
   [/blocages_pkey/i, 'Tu as déjà bloqué cette personne.'],
   [/avis_qualites_check/i, 'Choisis au plus 3 qualités dans la liste.'],
   [/avis_relation_check/i, 'Choisis comment tu connais cette personne dans la liste.'],
+  [/motif_contestation_check/i, 'Choisis un motif dans la liste.'],
 ];
 
 export function messageErreur(e: { message: string }): string {
