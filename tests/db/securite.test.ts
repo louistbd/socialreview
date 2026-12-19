@@ -11,9 +11,10 @@ beforeAll(async () => {
 afterAll(cleanup);
 
 const noter = (c: TestUser, args: Record<string, unknown> = {}) =>
-  c.rpc('noter', {
-    p_fiche_id: null, p_nom: 't_Sec', p_insta: insta(), p_region: 'Bretagne',
-    p_adulte: true, p_note: 4, p_texte: null, ...args,
+  // v4 : on note dans un rôle ; l'ancienne RPC noter refuse tout (role_requis).
+  c.rpc('noter_v4', {
+    p_fiche_id: null, p_nom: 't_Sec', p_insta: insta(), p_ville_id: null,
+    p_adulte: true, p_note: 4, p_texte: null, p_role: 'coloc', p_qualites: [], ...args,
   });
 
 test('on ne peut pas se rendre admin ni changer de pseudo', async () => {

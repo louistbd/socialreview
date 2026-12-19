@@ -16,9 +16,10 @@ beforeAll(async () => {
 afterAll(cleanup);
 
 const noter = (c: TestUser, args: Record<string, unknown> = {}) =>
-  c.rpc('noter', {
+  // v4 : on note dans un rôle ; l'ancienne RPC noter refuse tout (role_requis).
+  c.rpc('noter_v4', {
     p_fiche_id: null, p_nom: 't_Coeur', p_insta: insta(), p_ville_id: montreal,
-    p_adulte: true, p_note: 4, p_texte: null, ...args,
+    p_adulte: true, p_note: 4, p_texte: null, p_role: 'coloc', p_qualites: [], ...args,
   });
 const avisDe = async (fiche: string, auteur = A) =>
   (await adminClient().from('avis').select('id').eq('fiche_id', fiche).eq('author_id', auteur.uid).single()).data!.id as string;
@@ -75,10 +76,10 @@ describe('filtre', () => {
     expect((await noter(A, { p_texte: 'what a bitch' })).error?.message).toBe('texte_interdit');
     expect((await noter(A, { p_texte: "C'est un violeur" })).error?.message).toBe('texte_interdit');
     expect((await noter(A, { p_nom: 'Enculé Tom' })).error?.message).toBe('texte_interdit');
-    // L'ancienne signature passe aussi par le filtre.
+    // L'ancienne signature (région) refuse tout depuis la v4 : un avis doit avoir un rôle.
     expect((await A.rpc('noter', {
       p_fiche_id: null, p_nom: 't_Old', p_insta: insta(), p_region: 'Bretagne', p_adulte: true, p_note: 3, p_texte: 'salope',
-    })).error?.message).toBe('texte_interdit');
+    })).error?.message).toBe('role_requis');
     expect((await noter(A, { p_texte: 'Contrat respecté, super concert, classe.' })).error).toBeNull();
   });
 
