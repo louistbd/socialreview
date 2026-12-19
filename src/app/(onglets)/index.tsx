@@ -13,6 +13,7 @@ import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
+import { CONTACT } from '@/lib/textes';
 
 const MOIS_COURANT = new Date().toLocaleDateString('fr-CA', { month: 'long' });
 
@@ -128,6 +129,13 @@ export default function Accueil() {
           </Text>
           <Bouton titre="Récupérer ma fiche" variante="secondaire" onPress={() => router.navigate('/chercher')} />
         </View>
+      )}
+
+      {/* Sans compte, la voie pour faire retirer une fiche (Juridique, risques-v3 n° 19). */}
+      {!uid && (
+        <Text style={[T.mention, { textAlign: 'center', marginTop: 16 }]} selectable>
+          Une fiche te concerne ? Écris-nous : {CONTACT}
+        </Text>
       )}
     </Ecran>
   );

@@ -11,7 +11,7 @@ import { useSession } from '@/lib/useSession';
 type Signalement = {
   id: string; motif: string; detail: string | null; conteste: boolean;
   fiche: { id: string; nom: string | null; insta: string | null } | null;
-  avis: { texte: string | null; note: number; fiche_id: string; masque: boolean } | null;
+  avis: { texte: string | null; note: number; fiche_id: string; masque: boolean; author_id: string; auteur: { pseudo: string } | null } | null;
   reporter: { pseudo: string } | null;
 };
 type Claim = {
@@ -39,7 +39,7 @@ export default function Admin() {
     if (!admin) return;
     const [s, c, l] = await Promise.all([
       supabase.from('signalements')
-        .select('id, motif, detail, conteste, fiche:fiches(id, nom, insta), avis:avis(texte, note, fiche_id, masque), reporter:profiles(pseudo)')
+        .select('id, motif, detail, conteste, fiche:fiches(id, nom, insta), avis:avis(texte, note, fiche_id, masque, author_id, auteur:profiles!avis_author_id_fkey(pseudo)), reporter:profiles(pseudo)')
         .eq('statut', 'en_attente').order('created_at'),
       supabase.from('claims').select('id, code, insta, fiche:fiches(id, nom, insta), user:profiles(pseudo)')
         .eq('statut', 'en_attente').order('created_at'),
@@ -64,7 +64,7 @@ export default function Admin() {
     const { error } = await appel();
     if (error) setErreur(messageErreur(error)); else charger();
   };
-  const rpc = (nom: 'traiter_signalement' | 'valider_claim' | 'valider_lien', args: Record<string, unknown>) => () => supabase.rpc(nom, args);
+  const rpc = (nom: 'traiter_signalement' | 'valider_claim' | 'valider_lien' | 'expulser', args: Record<string, unknown>) => () => supabase.rpc(nom, args);
   const contestations = tous?.filter((x) => x.conteste) ?? [];
   const signalements = tous && tous.filter((x) => !x.conteste);
   const total = contestations.length + (signalements?.length ?? 0) + claims.length + liens.length;
@@ -102,6 +102,12 @@ export default function Admin() {
               : { titre: "Supprimer l'avis", danger: true, question: "L'avis sera supprimé définitivement.", faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: true })) },
             { titre: 'Rejeter', question: 'Le signalement sera rejeté et le contenu restera en ligne.', faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: false })) },
           ]} onChoix={setChoix} />
+          {s.avis && (
+            // ponytail: RPC « expulser » du 2e tour de Fonctions ; vérifier le nom de l'argument à la fusion.
+            <Boutons options={[{ titre: `Expulser ${s.avis.auteur?.pseudo ?? "l'auteur"}`, danger: true,
+              question: "Son compte et tous ses avis seront supprimés, et son courriel ne pourra plus servir à s'inscrire. C'est définitif.",
+              faire: () => agir(rpc('expulser', { p_user_id: s.avis!.author_id })) }]} onChoix={setChoix} />
+          )}
         </Carte>
       ))}
 

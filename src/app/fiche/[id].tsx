@@ -20,6 +20,7 @@ import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { lieu } from '@/lib/villes';
+import { CONTACT } from '@/lib/textes';
 
 type Panneau =
   | { type: 'options'; avis: AvisV3 } | { type: 'signaler'; cible: { fiche_id: string } | { avis_id: string } }
@@ -184,7 +185,7 @@ export default function FichePage() {
 
       {!fiche.owner_id && (
         <Groupe>
-          <Ligne titre="C'est toi ? Récupère ta fiche" detail="Réponds aux avis et choisis d'apparaître dans le top."
+          <Ligne titre="Fiche créée par un membre" detail="C'est toi ? Récupère-la ou demande son retrait."
             gauche={<Icone nom="bouclier" couleur={C.accent} />} onPress={() => (session ? setPanneau({ type: 'recuperer' }) : router.push('/connexion'))} />
         </Groupe>
       )}
@@ -360,6 +361,9 @@ function Recuperer({ fiche }: { fiche: Fiche }) {
         {fiche.insta
           ? `On te donne un code à mettre dans la bio de @${fiche.insta}. C'est la preuve que ce compte est le tien.`
           : "Cette fiche n'a pas d'Instagram. Donne le tien : tu y mettras un code pour prouver que c'est toi, et ta fiche y sera reliée."}
+      </Text>
+      <Text style={T.mention} selectable>
+        Tu préfères la faire retirer, ou tu n'as pas d'Instagram ? Écris à {CONTACT} depuis l'adresse de ton choix.
       </Text>
       {!fiche.insta && (
         <Champ label="Ton Instagram" prefixe="@" value={insta} onChangeText={(v) => setInsta(v.replace(/^@+/, ''))}

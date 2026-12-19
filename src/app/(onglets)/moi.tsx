@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Switch, Text, View } from 'react-native';
@@ -16,6 +17,7 @@ import { lienNoteMoi, partager } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche, type Stats } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
+import { CONTACT } from '@/lib/textes';
 
 type MaFiche = Fiche & { dans_le_top?: boolean };
 type Claim = { id: string; code: string; statut: 'en_attente' | 'valide' | 'rejete'; fiche: { id: string; nom: string | null; insta: string | null } | null };
@@ -45,6 +47,8 @@ function MoiSansCompte() {
       <Groupe>
         <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
         <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
+        <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
+        <Ligne titre="Nous écrire" detail={CONTACT} gauche={<Icone nom="repondre" />} chevron={false} />
       </Groupe>
     </Ecran>
   );
@@ -57,7 +61,9 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const [stats, setStats] = useState<Stats | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [bloques, setBloques] = useState<Bloque[]>([]);
-  const [dansLeTop, setDansLeTop] = useState(true);
+  const [dansLeTop, setDansLeTop] = useState(false);
+  // Question explicite du top (Loi 25 : désactivé par défaut) ; « Pas maintenant » est retenu sur l'appareil.
+  const [questionTop, setQuestionTop] = useState(false);
   const [panneau, setPanneau] = useState<null | { type: 'supprimerAvis'; id: string } | { type: 'quitter' }>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -72,7 +78,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     setAvis((a.data ?? []) as unknown as AvisAvecFiche[]);
     const maFiche = f.data as MaFiche | null;
     setFiche(maFiche);
-    setDansLeTop(maFiche?.dans_le_top ?? true);
+    setDansLeTop(maFiche?.dans_le_top ?? false);
+    if (maFiche && !maFiche.dans_le_top) setQuestionTop(!(await AsyncStorage.getItem(`avise.question-top.${maFiche.id}`)));
     if (maFiche) {
       const { data } = await supabase.from('fiche_stats').select('*').eq('fiche_id', maFiche.id).maybeSingle();
       setStats(data as Stats | null);
@@ -133,11 +140,21 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
             <Ligne titre="Lien « Note-moi »" detail="Partage-le pour recevoir des avis." gauche={<Icone nom="lien" couleur={C.accent} />} onPress={partagerLien} />
             <Ligne titre="Carte story" detail="Ta note en image, à partager en story." gauche={<Icone nom="partager" couleur={C.accent} />}
               onPress={() => router.push(`/story?fiche=${fiche.id}`)} />
-            <Ligne titre="Apparaître dans le top" detail="Ta fiche peut entrer dans le top du mois de ta ville."
+            <Ligne titre="Apparaître dans le top" detail="Ton nom, ta moyenne et ton meilleur avis seront visibles par tout le monde."
               gauche={<Icone nom="trophee" couleur={C.accent} />}
               droite={<Switch value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
                 trackColor={{ true: C.accent, false: C.haute }} thumbColor={C.texte} {...({ activeThumbColor: C.texte } as object)} />} />
           </Groupe>
+          {questionTop && !dansLeTop && (
+            <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
+              <Text style={T.section}>Veux-tu apparaître dans le top du mois de ta ville ?</Text>
+              <Text style={[T.doux, { color: C.texte }]}>Ton nom, ta moyenne et ton meilleur avis seront visibles par tout le monde. Tu peux changer d'avis à tout moment.</Text>
+              <Bouton titre="Oui, m'y faire apparaître" onPress={() => { setQuestionTop(false); basculerTop(true); }} />
+              <Bouton titre="Pas maintenant" variante="discret" onPress={() => {
+                setQuestionTop(false); if (fiche) AsyncStorage.setItem(`avise.question-top.${fiche.id}`, 'non');
+              }} />
+            </View>
+          )}
         </>
       ) : (
         <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
@@ -185,6 +202,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         {admin && <Ligne titre="Modération" detail="Contestations, signalements, récupérations et liens." gauche={<Icone nom="bouclier" couleur={C.accent} />} onPress={() => router.push('/admin')} />}
         <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
         <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
+        <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
+        <Ligne titre="Nous écrire" detail={CONTACT} gauche={<Icone nom="repondre" />} chevron={false} />
         <Ligne titre="Se déconnecter" onPress={deconnexion} chevron={false} />
       </Groupe>
       <Groupe>

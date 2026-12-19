@@ -8,6 +8,8 @@ import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { supabase } from '@/lib/supabase';
 
+const lienStyle = { color: C.accent, textDecorationLine: 'underline' as const };
+
 export default function Connexion() {
   const params = useLocalSearchParams<{ mode?: string }>();
   const { top, bottom } = useSafeAreaInsets();
@@ -39,7 +41,7 @@ export default function Connexion() {
 
   const manque = inscription
     ? [!email.trim() && 'ton courriel', mdp.length < 6 && 'un mot de passe de 6 caractères ou plus', !pseudoOk && 'un pseudo',
-      !majeur && 'la confirmation de tes 18 ans', !charte && "l'accord avec la charte"].filter(Boolean)
+      !majeur && 'la confirmation de tes 18 ans', !charte && "l'accord avec la charte et les conditions"].filter(Boolean)
     : [!email.trim() && 'ton courriel', !mdp && 'ton mot de passe'].filter(Boolean);
 
   return (
@@ -76,10 +78,13 @@ export default function Connexion() {
                 valide={pseudoOk} aide="Visible sur tes avis. De 3 à 20 lettres, chiffres, points ou tirets bas." />
               <View>
                 <Case coche={majeur} onChange={setMajeur} label="J'ai 18 ans ou plus" />
-                <Case coche={charte} onChange={setCharte} label="J'ai lu et j'accepte la charte de la communauté">
+                {/* Une seule case pour les deux textes ; la clé `charte: true` du contrat vaut pour les deux. */}
+                <Case coche={charte} onChange={setCharte} label="J'ai lu et j'accepte la charte et les conditions d'utilisation">
                   <Text style={T.corps}>
                     J'ai lu et j'accepte la{' '}
-                    <Text accessibilityRole="link" onPress={() => router.push('/charte')} style={{ color: C.accent, textDecorationLine: 'underline' }}>charte de la communauté</Text>
+                    <Text accessibilityRole="link" onPress={() => router.push('/charte')} style={lienStyle}>charte</Text>
+                    {' '}et les{' '}
+                    <Text accessibilityRole="link" onPress={() => router.push('/conditions')} style={lienStyle}>conditions d'utilisation</Text>
                   </Text>
                 </Case>
               </View>

@@ -9,6 +9,11 @@ import { Etoiles } from './Etoiles';
 import { Icone } from './Icone';
 import { BoutonIcone, C, Carte, F, Monogramme, T } from './ui';
 
+// Juridique (risques-v3 n° 7) : « Date » et « Ex » révèlent la vie amoureuse de la personne notée.
+// On les garde en base, mais l'avis public affiche « Relation perso ».
+export const relationPublique = (r: string, libelles: Record<string, string>) =>
+  r === 'date' || r === 'ex' ? 'Relation perso' : libelles[r];
+
 // « Publié demain à 14 h » : le délai de 24 h des avis à 2 ★ ou moins.
 export function quandPublie(visibleLe: string, maintenant = new Date()) {
   const d = new Date(visibleLe);
@@ -27,7 +32,7 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
   const [vote, setVote] = useState({ oui: avis.mon_utile, nb: avis.nb_utiles });
   const enAttente = new Date(avis.visible_le) > new Date();
   const mien = !!moi && moi === avis.author_id;
-  const meta = [RELATIONS[avis.relation], apercu ? "à l'instant" : ilYa(avis.created_at)].filter(Boolean).join(' · ');
+  const meta = [relationPublique(avis.relation, RELATIONS), apercu ? "à l'instant" : ilYa(avis.created_at)].filter(Boolean).join(' · ');
 
   const voter = async () => {
     const oui = !vote.oui;

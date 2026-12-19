@@ -58,6 +58,7 @@ export default function Layout() {
       <Stack.Screen name="admin" options={{ title: 'Modération' }} />
       <Stack.Screen name="legal" options={{ title: 'Mentions légales' }} />
       <Stack.Screen name="charte" options={{ title: 'Charte' }} />
+      <Stack.Screen name="conditions" options={{ title: 'Conditions' }} />
     </Stack>
   );
 

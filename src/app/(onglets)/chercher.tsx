@@ -27,7 +27,7 @@ export default function Chercher() {
     const texte = q.includes('instagram.com') ? normalizeInsta(q) ?? '' : q.trim().replace(/^@/, '');
     let perime = false;
     const t = setTimeout(async () => {
-      if (!texte) { setResultats(null); setCherche(false); return; }
+      if (texte.length < 3) { setResultats(null); setCherche(false); return; }
       setCherche(true);
       const motif = `%${escapeLike(texte)}%`;
       // Règle de visibilité : sans compte, seulement les fiches récupérées.

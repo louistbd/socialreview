@@ -88,14 +88,14 @@ export default function Noter() {
     const texteNom = t.replace(/^@/, '');
     let perime = false;
     const minuteur = setTimeout(async () => {
-      if (texteNom.length < 2) return setResultats(null);
+      if (texteNom.length < 3) return setResultats(null);
       const q = () => supabase.from('fiches').select(SELECT_FICHE).limit(6);
       const motif = `%${escapeLike(i ?? texteNom)}%`;
       const [parNom, parInsta] = await Promise.all([q().ilike('nom', motif), q().ilike('insta', motif)]);
       if (perime) return;
       const toutes = [...(parInsta.data ?? []), ...(parNom.data ?? [])] as unknown as Fiche[];
       setResultats(toutes.filter((f, k) => toutes.findIndex((g) => g.id === f.id) === k).slice(0, 6));
-    }, texteNom.length < 2 ? 0 : 260);
+    }, texteNom.length < 3 ? 0 : 260);
     return () => { perime = true; clearTimeout(minuteur); };
   }, [recherche, fiche, nouvelle]);
 
@@ -198,7 +198,7 @@ export default function Noter() {
       <Champ label="Nom ou @" value={recherche} onChangeText={setRecherche} autoCapitalize="none" autoCorrect={false}
         spellCheck={false} autoComplete="off" grand autoFocus={!natif} returnKeyType="search" />
       {resultats === null ? (
-        recherche.trim().length >= 2 ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : null
+        recherche.trim().length >= 3 ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : null
       ) : (
         <Groupe>
           {resultats.map((f) => (
