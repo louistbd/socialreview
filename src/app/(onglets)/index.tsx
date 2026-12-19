@@ -8,7 +8,7 @@ import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { Logo } from '@/components/Logo';
 import { Bouton, BoutonIcone, C, Ecran, Erreur, F, Monogramme, Section, Squelette, T, useOrdi, Vide, virgule } from '@/components/ui';
-import { aLaUne, topDuMois, type AvisALaUne, type AvisV3, type LigneTop } from '@/lib/api-faux';
+import { aLaUne, topDuMois, type AvisALaUne, type AvisV3, type LigneTop } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
 import { nomDe } from '@/lib/types';

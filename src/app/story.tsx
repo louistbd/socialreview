@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Etoiles } from '@/components/Etoiles';
 import { Logo } from '@/components/Logo';
 import { Bouton, BoutonIcone, C, F, Info, Squelette, T, virgule } from '@/components/ui';
-import { QUALITES, qualitesDe, type Qualite } from '@/lib/api-faux';
+import { QUALITES, qualitesDe, type Qualite } from '@/lib/api';
 import { lienNoteMoi, partager } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche, type Stats } from '@/lib/types';

@@ -10,7 +10,7 @@ import { Logo } from '@/components/Logo';
 import {
   Action, Bouton, C, Ecran, Erreur, F, Feuille, Groupe, Info, Ligne, Monogramme, Section, SqueletteLigne, T, Vide, virgule,
 } from '@/components/ui';
-import { reglerTop, SELECT_AVIS_V3, type AvisV3 } from '@/lib/api-faux';
+import { reglerTop, SELECT_AVIS_V3, type AvisV3 } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { lienNoteMoi, partager } from '@/lib/lien';

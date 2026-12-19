@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { RELATIONS, utile, type AvisV3, QUALITES } from '@/lib/api-faux';
+import { RELATIONS, utile, type AvisV3, QUALITES } from '@/lib/api';
 import { haptique } from '@/lib/haptique';
 import { ilYa } from '@/lib/recherche';
 import { nomDe, type Fiche } from '@/lib/types';

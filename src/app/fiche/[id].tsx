@@ -12,7 +12,7 @@ import {
 } from '@/components/ui';
 import {
   contester, palmaresDe, QUALITES, qualitesDe, repartitionDe, SELECT_AVIS_V3, type AvisV3, type Badge, type Qualite, type StatsV3,
-} from '@/lib/api-faux';
+} from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
 import { lienNoteMoi, partager } from '@/lib/lien';

@@ -10,7 +10,7 @@ import {
   Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Groupe, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T,
   useMarge, useMoinsDeMouvement, useOrdi, virgule,
 } from '@/components/ui';
-import { MAX_QUALITES, noterV3, QUALITES, RELATIONS, type AvisV3, type Qualite, type Relation } from '@/lib/api-faux';
+import { MAX_QUALITES, noterV3, QUALITES, RELATIONS, type AvisV3, type Qualite, type Relation } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
