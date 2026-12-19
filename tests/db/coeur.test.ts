@@ -64,9 +64,6 @@ describe('demi-étoiles', () => {
   test('la moyenne tient compte des demi-étoiles', async () => {
     const { data: fiche } = await noter(A, { p_note: 3.5 });
     await noter(B, { p_fiche_id: fiche, p_note: 4 });
-    // La moyenne ne compte que les comptes de plus de 7 jours (v3).
-    await adminClient().from('profiles').update({ created_at: new Date(Date.now() - 8 * 86400e3).toISOString() })
-      .in('id', [A.uid, B.uid]);
     const { data } = await A.from('fiche_stats').select('moyenne, nb').eq('fiche_id', fiche).single();
     expect(data).toEqual({ moyenne: 3.8, nb: 2 });
   });

@@ -20,6 +20,7 @@ export const insta = () => PREFIXE + uniq();
 
 export type TestUser = SupabaseClient & { uid: string };
 const created: string[] = [];
+const emails: string[] = [];
 
 // Tous les comptes et fiches de test commencent par « t_ » pour pouvoir les nettoyer.
 // Compte sans session : la connexion par mot de passe est limitée par Supabase Auth (par IP).
@@ -32,6 +33,7 @@ export async function makeCompte(base: string) {
   });
   if (error) throw error;
   created.push(data.user.id);
+  emails.push(email);
   return { uid: data.user.id, email, password };
 }
 
@@ -48,7 +50,9 @@ export async function cleanup() {
   if (created.length) {
     const ids = created.join(',');
     await admin.from('fiches').delete().or(`created_by.in.(${ids}),owner_id.in.(${ids})`);
+    await admin.from('archives').delete().in('retire_par', created);
   }
+  await admin.from('emails_bannis').delete().in('email', emails);
   await admin.from('blocked_instas').delete().like('insta', PREFIXE.replace(/_/g, '\\_') + '%');
   for (const id of created) await admin.auth.admin.deleteUser(id);
 }

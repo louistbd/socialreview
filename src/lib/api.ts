@@ -7,16 +7,22 @@
 // - palmaresDe renvoie `ville: null` pour le top monde.
 // - En plus du contrat : SELECT_AVIS_V3, type AvisV3, ERREURS_V3, et pour l'admin
 //   aSurveiller(), exclureDuTop(), figerPalmares(). File de l'admin : signalements en attente triés
-//   par `conteste` décroissant puis `created_at` (une contestation est un signalement avec conteste = true).
-// - Demandes du Pilotage après le contrat : `compte_recent` sur l'avis (compte de moins de 7 jours : avis visible,
-//   à griser, hors de la moyenne), repartitionDe(ficheId). La vue fiche_stats change : `nb` compte les avis
-//   pris dans la moyenne, `nb_total` tous les avis visibles, et `moyenne` est nulle si aucun avis n'est compté.
+//   par `priorite` décroissante puis `created_at` (2 : motif « info privée » ou « danger », 1 : autre
+//   contestation, 0 : signalement). Une contestation est un signalement avec conteste = true et motif_contestation.
+// - contester(avisId, motif, raison?) remplace contester(avisId, raison) : motif dans MOTIFS_CONTESTATION,
+//   raison obligatoire seulement pour « autre ».
+// - Demandes du Pilotage après le contrat : `compte_recent` sur l'avis (compte de moins de 7 jours : afficher
+//   « Nouveau compte » ; ces avis comptent dans la moyenne de la fiche mais pas dans le top du mois),
+//   repartitionDe(ficheId), `nb_total` dans fiche_stats (égal à `nb`).
+// - Arbitrages juridiques : `date` et `ex` remplacés par `perso` ; fiches.dans_le_top vaut false par défaut,
+//   y compris à la récupération (la personne l'active avec reglerTop) ; expulser(userId) et expulses() (admin) ;
+//   un e-mail expulsé ne peut plus servir à s'inscrire ; archives() (admin) : retraits de la modération, gardés 1 an.
 import { supabase } from './supabase';
 import { SELECT_AVIS, type Avis } from './types';
 
-export type Relation = 'ami' | 'coloc' | 'collegue' | 'etudes' | 'date' | 'ex' | 'famille' | 'voisin' | 'client' | 'autre';
+export type Relation = 'ami' | 'coloc' | 'collegue' | 'etudes' | 'perso' | 'famille' | 'voisin' | 'client' | 'autre';
 export const RELATIONS: Record<Relation, string> = {
-  ami: 'Ami·e', coloc: 'Coloc', collegue: 'Collègue', etudes: "Camarade d'études", date: 'Date', ex: 'Ex',
+  ami: 'Ami·e', coloc: 'Coloc', collegue: 'Collègue', etudes: "Camarade d'études", perso: 'Relation perso',
   famille: 'Famille', voisin: 'Voisin·e', client: 'Client·e / prestataire', autre: 'Autre',
 };
 
@@ -35,22 +41,25 @@ export const ERREURS_V3: Record<string, string> = {
   auto_utile: 'Tu ne peux pas trouver ton propre avis utile.',
   raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
   charte_requise: "Coche « J'ai lu et j'accepte la charte ».",
+  expulse: 'Ton compte a été exclu par la modération.',
+  email_banni: 'Cette adresse e-mail ne peut plus être utilisée sur Avisé.',
 };
 export const MOTIFS_V3: [RegExp, string][] = [
   [/avis_qualites_check/i, 'Choisis au plus 3 qualités dans la liste.'],
   [/avis_relation_check/i, 'Choisis comment tu connais cette personne dans la liste.'],
+  [/motif_contestation_check/i, 'Choisis un motif dans la liste.'],
 ];
 
 // Un avis lu avec SELECT_AVIS_V3. Un avis à 2 ★ ou moins n'est visible des autres qu'à partir de
 // visible_le (created_at + 24 h) ; son auteur le voit et peut le modifier avant.
-// compte_recent : l'auteur a un compte de moins de 7 jours ; l'avis s'affiche grisé et ne compte pas.
+// compte_recent : l'auteur a un compte de moins de 7 jours (« Nouveau compte ») ; l'avis ne compte pas pour le top.
 export type AvisV3 = Avis & {
   relation: Relation; qualites: Qualite[]; visible_le: string; nb_utiles: number; mon_utile: boolean;
   compte_recent: boolean;
 };
 export const SELECT_AVIS_V3 = `${SELECT_AVIS}, relation, qualites, visible_le, nb_utiles, mon_utile, compte_recent`;
-// Lu dans la vue fiche_stats.
-export type StatsV3 = { fiche_id: string; moyenne: number | null; nb: number; nb_total: number };
+// Lu dans la vue fiche_stats : tous les avis visibles (nb = nb_total).
+export type StatsV3 = { fiche_id: string; moyenne: number; nb: number; nb_total: number };
 export const enAttente = (a: Pick<AvisV3, 'visible_le'>) => new Date(a.visible_le).getTime() > Date.now();
 
 const ok = <T>({ data, error }: { data: T; error: unknown }): T => {
@@ -70,8 +79,14 @@ export const noterV3 = async (a: NoterV3): Promise<string> => ok(await supabase.
 export const utile = async (avisId: string, oui: boolean): Promise<void> =>
   ok(await supabase.rpc('utile', { p_avis_id: avisId, p_oui: oui }));
 
-export const contester = async (avisId: string, raison: string): Promise<void> =>
-  ok(await supabase.rpc('contester', { p_avis_id: avisId, p_raison: raison }));
+export type MotifContestation = 'faux' | 'pas_moi' | 'prive' | 'insultant' | 'autre';
+export const MOTIFS_CONTESTATION: Record<MotifContestation, string> = {
+  faux: 'Ce qui est dit est faux', pas_moi: 'Je ne connais pas cette personne',
+  prive: 'Il révèle une info privée', insultant: 'Il est insultant', autre: 'Autre raison',
+};
+// Réservé à la propriétaire de la fiche. La raison n'est obligatoire que pour « autre ».
+export const contester = async (avisId: string, motif: MotifContestation, raison?: string): Promise<void> =>
+  ok(await supabase.rpc('contester', { p_avis_id: avisId, p_motif: motif, p_raison: raison ?? null }));
 
 export type MeilleurAvis = {
   id: string; note: number; texte: string; relation: Relation; pseudo: string; created_at: string;
@@ -85,6 +100,7 @@ const jourDuMois = (mois?: string) => (mois ? `${mois.slice(0, 7)}-01` : undefin
 export const topDuMois = async (villeId?: number, mois?: string): Promise<LigneTop[]> =>
   ok(await supabase.rpc('top_du_mois', { p_ville_id: villeId ?? null, p_mois: jourDuMois(mois) ?? null }));
 
+// Le top est désactivé par défaut : la personne l'active elle-même (Loi 25, art. 9.1).
 export const reglerTop = async (ficheId: string, oui: boolean): Promise<void> =>
   ok(await supabase.rpc('regler_top', { p_fiche_id: ficheId, p_oui: oui }));
 
@@ -106,7 +122,7 @@ export const aLaUne = async (villeId?: number): Promise<AvisALaUne[]> =>
 export const qualitesDe = async (ficheId: string): Promise<{ qualite: Qualite; nb: number }[]> =>
   ok(await supabase.rpc('qualites_de', { p_fiche_id: ficheId }));
 
-// Les 10 demi-étoiles (0,5 à 5) avec leur nombre d'avis comptés, 0 compris : pour l'histogramme.
+// Les 10 demi-étoiles (0,5 à 5) avec leur nombre d'avis visibles, 0 compris : pour l'histogramme.
 export const repartitionDe = async (ficheId: string): Promise<{ note: number; nb: number }[]> =>
   ok(await supabase.rpc('repartition_de', { p_fiche_id: ficheId }));
 
@@ -123,3 +139,21 @@ export const exclureDuTop = async (ficheId: string, exclure: boolean): Promise<v
 // Fige le palmarès d'un mois ('AAAA-MM', par défaut le mois écoulé). La tâche planifiée le fait le 1er.
 export const figerPalmares = async (mois?: string): Promise<void> =>
   ok(await supabase.rpc('figer_palmares', { p_mois: jourDuMois(mois) ?? null }));
+
+// Bannit un compte : il ne note, ne vote, ne signale, ne conteste ni ne répond plus ; ses avis sont masqués.
+export const expulser = async (userId: string): Promise<void> =>
+  ok(await supabase.rpc('expulser', { p_user_id: userId }));
+
+export type Expulse = { user_id: string; created_at: string; profil: { pseudo: string } | null };
+export const expulses = async (): Promise<Expulse[]> =>
+  ok(await supabase.from('expulsions').select('user_id, created_at, profil:profiles!expulsions_user_id_fkey(pseudo)')
+    .order('created_at', { ascending: false })) as unknown as Expulse[];
+
+// Retraits de la modération (avis avec sa réponse, ou fiche avec ses avis), effacés après 1 an.
+export type Archive = {
+  id: string; type: 'avis' | 'fiche'; objet_id: string; contenu: Record<string, unknown>;
+  signalement: Record<string, unknown> | null; retire_le: string;
+};
+export const archives = async (): Promise<Archive[]> =>
+  ok(await supabase.from('archives').select('id, type, objet_id, contenu, signalement, retire_le')
+    .order('retire_le', { ascending: false })) as Archive[];

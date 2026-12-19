@@ -31,10 +31,10 @@ const noterV3 = (c: TestUser, args: Record<string, unknown> = {}) =>
   });
 const avisDe = async (fiche: string, auteur: TestUser) =>
   (await admin.from('avis').select('*').eq('fiche_id', fiche).eq('author_id', auteur.uid).single()).data!;
-// Fiche récupérée par `owner`, créée directement (le parcours de récupération est testé ailleurs).
+// Fiche récupérée par `owner`, créée directement, top activé (le défaut et la récupération sont testés à part).
 async function ficheA(owner: TestUser | null, ville = montreal) {
   const { data, error } = await admin.from('fiches')
-    .insert({ nom: 't_V3', insta: insta(), ville_id: ville, adulte: true, owner_id: owner?.uid ?? null })
+    .insert({ nom: 't_V3', insta: insta(), ville_id: ville, adulte: true, owner_id: owner?.uid ?? null, dans_le_top: true })
     .select('id').single();
   if (error) throw error;
   return data.id as string;
@@ -50,6 +50,8 @@ describe('comment tu le connais ? et qualités', () => {
   test('relation obligatoire et dans la liste', async () => {
     expect((await noterV3(A, { p_relation: null })).error?.message).toBe('relation_requise');
     expect((await noterV3(A, { p_relation: 'amant' })).error?.message).toMatch(/avis_relation_check/);
+    // « date » et « ex » sont devenus « perso » (vie amoureuse : renseignement sensible).
+    for (const r of ['date', 'ex']) expect((await noterV3(A, { p_relation: r })).error?.message).toMatch(/avis_relation_check/);
   });
 
   test('4 qualités ou une qualité inventée : refusé', async () => {
@@ -126,6 +128,7 @@ describe('bouton « Utile »', () => {
     expect((await anonClient().rpc('utile', { p_avis_id: id, p_oui: true })).error).not.toBeNull();
     expect((await B.rpc('utile', { p_avis_id: id, p_oui: true })).error?.message).toBe('introuvable');
     expect((await B.from('utiles').insert({ avis_id: id, user_id: A.uid })).error).not.toBeNull();
+    expect((await B.from('utiles').select('user_id')).data ?? []).toEqual([]); // qui a voté reste secret
   });
 });
 
@@ -215,7 +218,7 @@ describe('à la une', () => {
 });
 
 describe('comptes récents (moins de 7 jours)', () => {
-  test('avis visibles et marqués, hors de la moyenne et de la répartition', async () => {
+  test('avis visibles et marqués « nouveau compte », comptés dans la moyenne et la répartition', async () => {
     const fiche = await ficheA(O);
     const [vieux, recent] = await Promise.all([makeCompte('cv'), makeCompte('cr')]);
     await admin.from('profiles').update({ created_at: new Date(Date.now() - 8 * 86400e3).toISOString() }).eq('id', vieux.uid);
@@ -229,13 +232,168 @@ describe('comptes récents (moins de 7 jours)', () => {
     expect(avis).toEqual(expect.arrayContaining([
       { author_id: vieux.uid, compte_recent: false }, { author_id: recent.uid, compte_recent: true }]));
     expect((await anonClient().from('fiche_stats').select('moyenne, nb, nb_total').eq('fiche_id', fiche).single()).data)
-      .toEqual({ moyenne: 4.5, nb: 1, nb_total: 2 });
+      .toEqual({ moyenne: 3.5, nb: 2, nb_total: 2 });
 
     const { data: rep, error: e2 } = await anonClient().rpc('repartition_de', { p_fiche_id: fiche });
     expect(e2).toBeNull();
     expect(rep).toHaveLength(10);
     expect(rep![0]).toEqual({ note: 0.5, nb: 0 });
-    expect((rep as { note: number; nb: number }[]).filter((r) => r.nb > 0)).toEqual([{ note: 4.5, nb: 1 }]);
+    expect((rep as { note: number; nb: number }[]).filter((r) => r.nb > 0)).toEqual([{ note: 2.5, nb: 1 }, { note: 4.5, nb: 1 }]);
+  });
+});
+
+describe('top désactivé par défaut (Loi 25, art. 9.1)', () => {
+  test('nouvelle fiche et fiche récupérée : hors du top tant que la personne ne l’active pas', async () => {
+    const fiche = (await noterV3(A)).data as string;
+    expect((await admin.from('fiches').select('dans_le_top').eq('id', fiche).single()).data).toEqual({ dans_le_top: false });
+    await B.rpc('demander_claim', { p_fiche_id: fiche });
+    const { data: claim } = await admin.from('claims').select('id').eq('fiche_id', fiche).single();
+    expect((await ADM.rpc('valider_claim', { p_claim_id: claim!.id, p_ok: true })).error).toBeNull();
+    expect((await admin.from('fiches').select('dans_le_top').eq('id', fiche).single()).data).toEqual({ dans_le_top: false });
+    expect((await B.rpc('regler_top', { p_fiche_id: fiche, p_oui: true })).error).toBeNull();
+    expect((await admin.from('fiches').select('dans_le_top').eq('id', fiche).single()).data).toEqual({ dans_le_top: true });
+  });
+});
+
+describe('expulser', () => {
+  test("le compte expulsé ne note, ne vote, ne signale, ne conteste ni ne répond plus ; ses avis sont masqués", async () => {
+    const E = await makeUser('vexp');
+    const chezO = await ficheA(O);
+    const chezE = await ficheA(E);
+    expect((await noterV3(E, { p_fiche_id: chezO })).error).toBeNull();
+    await noterV3(B, { p_fiche_id: chezE, p_note: 3 });
+    const avisB = (await avisDe(chezE, B)).id;
+
+    expect((await A.rpc('expulser', { p_user_id: E.uid })).error?.message).toBe('interdit');
+    expect((await ADM.rpc('expulser', { p_user_id: ADM.uid })).error?.message).toBe('interdit');
+    expect((await ADM.rpc('expulser', { p_user_id: E.uid })).error).toBeNull();
+    expect((await ADM.rpc('expulser', { p_user_id: E.uid })).error).toBeNull(); // rejouable
+
+    expect((await B.from('avis').select('id').eq('fiche_id', chezO).eq('author_id', E.uid)).data).toEqual([]);
+    // Même requête que expulses() dans api.ts.
+    const { data: liste } = await ADM.from('expulsions')
+      .select('user_id, profil:profiles!expulsions_user_id_fkey(pseudo)').eq('user_id', E.uid);
+    expect(liste).toEqual([{ user_id: E.uid, profil: { pseudo: expect.stringMatching(/^t_vexp_/) } }]);
+    expect((await B.from('expulsions').select('user_id')).data ?? []).toEqual([]);
+
+    expect((await noterV3(E)).error?.message).toBe('expulse');
+    expect((await E.rpc('noter', {
+      p_fiche_id: chezO, p_nom: null, p_insta: null, p_ville_id: montreal, p_adulte: true, p_note: 5, p_texte: null,
+    })).error?.message).toBe('expulse');
+    expect((await E.rpc('utile', { p_avis_id: avisB, p_oui: true })).error?.message).toBe('expulse');
+    expect((await E.rpc('contester', { p_avis_id: avisB, p_raison: 'x' })).error?.message).toBe('expulse');
+    expect((await E.from('signalements').insert({ avis_id: avisB, motif: 'faux', reporter_id: E.uid })).error).not.toBeNull();
+    expect((await E.from('reponses').insert({ avis_id: avisB, texte: 'merci' })).error).not.toBeNull();
+
+    // Un signalement rejeté ne démasque pas l'avis d'un compte expulsé.
+    const { data: s } = await adminClient().from('signalements')
+      .insert({ avis_id: (await avisDe(chezO, E)).id, motif: 'faux', reporter_id: B.uid }).select('id').single();
+    expect((await ADM.rpc('traiter_signalement', { p_id: s!.id, p_supprimer: false })).error).toBeNull();
+    expect((await avisDe(chezO, E)).masque).toBe(true);
+
+    // Même supprimé, le compte ne revient pas avec le même e-mail (casse comprise).
+    const email = (await admin.auth.admin.getUserById(E.uid)).data.user!.email!;
+    await admin.from('fiches').delete().eq('id', chezE);
+    expect((await admin.auth.admin.deleteUser(E.uid)).error).toBeNull();
+    const { data: retour, error } = await admin.auth.admin.createUser({
+      email: email.toUpperCase(), password: `Pw-${uniq()}${uniq()}`, email_confirm: true,
+      user_metadata: { pseudo: `t_ret_${uniq()}`, majeur: true, charte: true },
+    });
+    if (retour.user) await admin.auth.admin.deleteUser(retour.user.id);
+    expect(error).not.toBeNull();
+  });
+});
+
+describe('modération (liste de publication, section B)', () => {
+  test('contester : motif dans une liste fermée, « info privée » tout en haut de la file', async () => {
+    const fiche = await ficheA(O);
+    await noterV3(ADM, { p_fiche_id: fiche, p_note: 3 });
+    const { id } = await avisDe(fiche, ADM);
+    expect((await O.rpc('contester', { p_avis_id: id, p_motif: 'menteur', p_raison: null })).error?.message)
+      .toMatch(/motif_contestation_check/);
+    expect((await O.rpc('contester', { p_avis_id: id, p_motif: 'autre', p_raison: null })).error?.message).toBe('raison_requise');
+    expect((await O.rpc('contester', { p_avis_id: id, p_motif: 'prive', p_raison: null })).error).toBeNull();
+
+    const { data: file } = await ADM.from('signalements').select('avis_id, motif_contestation, priorite')
+      .eq('statut', 'en_attente').order('priorite', { ascending: false }).order('created_at').limit(1);
+    expect(file![0].priorite).toBe(2);
+    expect((await ADM.from('signalements').select('motif_contestation, priorite').eq('avis_id', id).single()).data)
+      .toEqual({ motif_contestation: 'prive', priorite: 2 });
+  });
+
+  test("les réponses d'un avis masqué sont masquées avec lui", async () => {
+    const fiche = await ficheA(O);
+    await noterV3(B, { p_fiche_id: fiche, p_note: 3 });
+    const { id } = await avisDe(fiche, B);
+    expect((await O.from('reponses').insert({ avis_id: id, texte: 't_reponse' })).error).toBeNull();
+    expect((await A.from('reponses').select('texte').eq('avis_id', id)).data).toHaveLength(1);
+    await admin.from('avis').update({ masque: true }).eq('id', id);
+    expect((await A.from('reponses').select('texte').eq('avis_id', id)).data).toEqual([]);
+    // Même l'auteur de l'avis, qui voit encore son avis masqué, ne voit plus la réponse.
+    expect((await B.from('reponses').select('texte').eq('avis_id', id)).data).toEqual([]);
+    expect((await anonClient().from('reponses').select('texte').eq('avis_id', id)).data).toEqual([]);
+    expect((await ADM.from('reponses').select('texte').eq('avis_id', id)).data).toHaveLength(1);
+  });
+
+  test('la propriétaire bloque : les anciens avis de la personne sur sa fiche sont masqués pour tous', async () => {
+    const fiche = await ficheA(O);
+    await noterV3(ADM, { p_fiche_id: fiche, p_note: 3 });
+    const { id } = await avisDe(fiche, ADM);
+    expect((await O.from('blocages').insert({ bloqueur_id: O.uid, bloque_id: ADM.uid })).error).toBeNull();
+    expect((await B.from('avis').select('id').eq('id', id)).data).toEqual([]);
+    expect((await avisDe(fiche, ADM)).masque).toBe(true);
+    await O.from('blocages').delete().eq('bloque_id', ADM.uid);
+    expect((await B.from('avis').select('id').eq('id', id)).data).toHaveLength(1);
+  });
+
+  test("retrait par la modération : copie dans l'archive, lisible par l'admin seulement", async () => {
+    const fiche = await ficheA(O);
+    await noterV3(ADM, { p_fiche_id: fiche, p_note: 3, p_texte: 't_archive' });
+    const { id } = await avisDe(fiche, ADM);
+    const sid = crypto.randomUUID();
+    await B.from('signalements').insert({ id: sid, avis_id: id, motif: 'faux', reporter_id: B.uid });
+    expect((await ADM.rpc('traiter_signalement', { p_id: sid, p_supprimer: true })).error).toBeNull();
+
+    const { data } = await ADM.from('archives').select('type, objet_id, contenu, signalement').eq('objet_id', id);
+    expect(data).toEqual([expect.objectContaining({ type: 'avis', objet_id: id })]);
+    expect(data![0].contenu).toMatchObject({ texte: 't_archive', note: 3 });
+    expect(data![0].signalement).toMatchObject({ motif: 'faux' });
+    expect((await B.from('archives').select('id')).data ?? []).toEqual([]);
+
+    // Une fiche retirée part dans l'archive avec ses avis.
+    const autre = await ficheA(O);
+    await noterV3(B, { p_fiche_id: autre, p_note: 4 });
+    const sf = crypto.randomUUID();
+    await B.from('signalements').insert({ id: sf, fiche_id: autre, motif: 'faux', reporter_id: B.uid });
+    expect((await ADM.rpc('traiter_signalement', { p_id: sf, p_supprimer: true })).error).toBeNull();
+    const { data: f } = await ADM.from('archives').select('type, contenu').eq('objet_id', autre).single();
+    expect(f!.type).toBe('fiche');
+    expect(f!.contenu.avis).toHaveLength(1);
+  });
+
+  test('purge : archive après 1 an, signalements traités après 12 mois ; admin seulement', async () => {
+    const fiche = await ficheA(O);
+    await noterV3(ADM, { p_fiche_id: fiche, p_note: 3 });
+    const { id } = await avisDe(fiche, ADM);
+    const vieux = new Date(Date.now() - 400 * 86400e3).toISOString();
+    const recent = new Date(Date.now() - 300 * 86400e3).toISOString();
+    const { data: arch } = await admin.from('archives').insert([
+      { type: 'avis', objet_id: crypto.randomUUID(), contenu: {}, retire_par: ADM.uid, retire_le: vieux },
+      { type: 'avis', objet_id: crypto.randomUUID(), contenu: {}, retire_par: ADM.uid, retire_le: recent },
+    ]).select('id, retire_le');
+    expect(arch).toHaveLength(2);
+    const { data: sig } = await admin.from('signalements').insert([
+      { avis_id: id, motif: 'faux', reporter_id: B.uid, statut: 'rejete', traite_le: vieux, created_at: vieux },
+      { avis_id: id, motif: 'faux', reporter_id: A.uid, statut: 'rejete', traite_le: recent, created_at: vieux },
+      { avis_id: id, motif: 'faux', reporter_id: O.uid, statut: 'en_attente', traite_le: null, created_at: vieux },
+    ]).select('id');
+    expect(sig).toHaveLength(3);
+
+    expect((await A.rpc('purger')).error?.message).toBe('interdit');
+    expect((await ADM.rpc('purger')).error).toBeNull();
+    const restantes = (await admin.from('archives').select('id').in('id', arch!.map((a) => a.id))).data!;
+    expect(restantes.map((a) => a.id)).toEqual([arch!.find((a) => a.retire_le.startsWith(recent.slice(0, 10)))!.id]);
+    expect((await admin.from('signalements').select('id').in('id', sig!.map((s) => s.id))).data).toHaveLength(2);
   });
 });
 
@@ -258,7 +416,7 @@ describe('top du mois', () => {
 
     const fiche = async (owner: string | null) => {
       const { data, error } = await admin.from('fiches')
-        .insert({ nom: 't_Top', insta: insta(), ville_id: ville, adulte: true, owner_id: owner }).select('id').single();
+        .insert({ nom: 't_Top', insta: insta(), ville_id: ville, adulte: true, owner_id: owner, dans_le_top: true }).select('id').single();
       if (error) throw error;
       return data.id as string;
     };
