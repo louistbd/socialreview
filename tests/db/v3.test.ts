@@ -269,11 +269,20 @@ describe('expulser', () => {
     expect((await ADM.rpc('expulser', { p_user_id: E.uid })).error).toBeNull();
     expect((await ADM.rpc('expulser', { p_user_id: E.uid })).error).toBeNull(); // rejouable
 
+    // Ses avis sont archivés dès l'expulsion.
+    const avisE = (await avisDe(chezO, E)).id;
+    const { data: arch } = await ADM.from('archives').select('type, signalement').eq('objet_id', avisE);
+    expect(arch).toEqual([{ type: 'avis', signalement: { motif: 'expulsion' } }]);
+    // Plus aucune action : récupérer une fiche, régler le top, bloquer, supprimer ses avis.
+    expect((await E.rpc('demander_claim', { p_fiche_id: chezO })).error?.message).toBe('expulse');
+    expect((await E.rpc('regler_top', { p_fiche_id: chezE, p_oui: true })).error?.message).toBe('expulse');
+    expect((await E.from('blocages').insert({ bloqueur_id: E.uid, bloque_id: B.uid })).error).not.toBeNull();
+    expect((await E.from('avis').delete({ count: 'exact' }).eq('id', avisE)).count).toBe(0);
+
     expect((await B.from('avis').select('id').eq('fiche_id', chezO).eq('author_id', E.uid)).data).toEqual([]);
     // Même requête que expulses() dans api.ts.
-    const { data: liste } = await ADM.from('expulsions')
-      .select('user_id, profil:profiles!expulsions_user_id_fkey(pseudo)').eq('user_id', E.uid);
-    expect(liste).toEqual([{ user_id: E.uid, profil: { pseudo: expect.stringMatching(/^t_vexp_/) } }]);
+    const { data: liste } = await ADM.from('expulsions').select('user_id, pseudo').eq('user_id', E.uid);
+    expect(liste).toEqual([{ user_id: E.uid, pseudo: expect.stringMatching(/^t_vexp_/) }]);
     expect((await B.from('expulsions').select('user_id')).data ?? []).toEqual([]);
 
     expect((await noterV3(E)).error?.message).toBe('expulse');
@@ -291,20 +300,73 @@ describe('expulser', () => {
     expect((await ADM.rpc('traiter_signalement', { p_id: s!.id, p_supprimer: false })).error).toBeNull();
     expect((await avisDe(chezO, E)).masque).toBe(true);
 
-    // Même supprimé, le compte ne revient pas avec le même e-mail (casse comprise).
+    // L'expulsé supprime son compte : l'expulsion, l'archive et l'e-mail banni restent.
     const email = (await admin.auth.admin.getUserById(E.uid)).data.user!.email!;
-    await admin.from('fiches').delete().eq('id', chezE);
-    expect((await admin.auth.admin.deleteUser(E.uid)).error).toBeNull();
-    const { data: retour, error } = await admin.auth.admin.createUser({
-      email: email.toUpperCase(), password: `Pw-${uniq()}${uniq()}`, email_confirm: true,
-      user_metadata: { pseudo: `t_ret_${uniq()}`, majeur: true, charte: true },
-    });
-    if (retour.user) await admin.auth.admin.deleteUser(retour.user.id);
-    expect(error).not.toBeNull();
+    expect((await E.rpc('supprimer_mon_compte')).error).toBeNull();
+    expect((await admin.from('expulsions').select('user_id').eq('user_id', E.uid)).data).toEqual([{ user_id: E.uid }]);
+    expect((await admin.from('archives').select('id').eq('objet_id', avisE)).data).toHaveLength(1);
+
+    // Il ne revient ni avec le même e-mail (casse comprise) ni avec un alias +suffixe.
+    const [local, domaine] = email.split('@');
+    for (const autre of [email.toUpperCase(), `${local}+bis@${domaine}`]) {
+      const { data: retour, error } = await admin.auth.admin.createUser({
+        email: autre, password: `Pw-${uniq()}${uniq()}`, email_confirm: true,
+        user_metadata: { pseudo: `t_ret_${uniq()}`, majeur: true, charte: true },
+      });
+      if (retour.user) await admin.auth.admin.deleteUser(retour.user.id);
+      expect(error).not.toBeNull();
+    }
+  });
+
+  test('Gmail : points et +suffixe ne contournent pas le bannissement', async () => {
+    const base = `tgm${uniq()}`;
+    // La base range les e-mails bannis sous leur forme normalisée.
+    expect((await admin.from('emails_bannis').insert({ email: `t.gm.${base}@gmail.com` })).error).not.toBeNull();
+    expect((await admin.from('emails_bannis').insert({ email: `tgm${base}@gmail.com` })).error).toBeNull();
+    try {
+      for (const autre of [`T.GM.${base}+x@gmail.com`, `tgm.${base}@googlemail.com`]) {
+        const { data: retour, error } = await admin.auth.admin.createUser({
+          email: autre, password: `Pw-${uniq()}${uniq()}`, email_confirm: true,
+          user_metadata: { pseudo: `t_gm_${uniq()}`, majeur: true, charte: true },
+        });
+        if (retour.user) await admin.auth.admin.deleteUser(retour.user.id);
+        expect(error).not.toBeNull();
+      }
+    } finally {
+      await admin.from('emails_bannis').delete().eq('email', `tgm${base}@gmail.com`);
+    }
   });
 });
 
 describe('modération (liste de publication, section B)', () => {
+  test('un signalement ne peut pas forger sa priorité ni naître déjà traité', async () => {
+    const fiche = await ficheA(O);
+    await noterV3(ADM, { p_fiche_id: fiche, p_note: 3 });
+    const { id } = await avisDe(fiche, ADM);
+    const base = { avis_id: id, motif: 'faux', reporter_id: B.uid };
+    expect((await B.from('signalements').insert({ ...base, motif_contestation: 'prive' })).error).not.toBeNull();
+    expect((await B.from('signalements').insert({ ...base, statut: 'rejete' })).error).not.toBeNull();
+    expect((await B.from('signalements').insert({ ...base, traite_le: '2020-01-01' })).error).not.toBeNull();
+    expect((await B.from('signalements').insert({ ...base, detail: 'ok' })).error).toBeNull();
+    expect((await ADM.from('signalements').select('statut, priorite, motif_contestation').eq('avis_id', id).single()).data)
+      .toEqual({ statut: 'en_attente', priorite: 0, motif_contestation: null });
+  });
+
+  test('filtre : ni téléphone ni adresse dans les avis, les réponses et les noms', async () => {
+    for (const texte of [
+      'Appelle-la au 514-555-1234', 'Son numéro : (438) 555 9876', '+1 514 555 1234',
+      'Son 06 12 34 56 78', 'Au +33 6 12 34 56 78', 'Elle habite au 12 rue des Lilas',
+      'Il vit au 1234, boul. Saint-Laurent', 'Au 45 bis avenue Foch', 'au 3 chemin du Lac', '7 rang Saint-Joseph',
+    ]) expect([texte, (await noterV3(ADM, { p_texte: texte })).error?.message]).toEqual([texte, 'info_privee']);
+    expect((await noterV3(ADM, { p_nom: 't_Julie 8 avenue Foch' })).error?.message).toBe('info_privee');
+    expect((await noterV3(ADM, { p_texte: 'Note 4,5 : 2 ans de coloc rue calme, 3 cours ensemble en 2024.' })).error).toBeNull();
+
+    const fiche = await ficheA(O);
+    await noterV3(ADM, { p_fiche_id: fiche, p_note: 4 });
+    const { id } = await avisDe(fiche, ADM);
+    expect((await O.from('reponses').insert({ avis_id: id, texte: 'Écris-moi au 514.555.1234' })).error?.message).toBe('info_privee');
+  });
+
   test('contester : motif dans une liste fermée, « info privée » tout en haut de la file', async () => {
     const fiche = await ficheA(O);
     await noterV3(ADM, { p_fiche_id: fiche, p_note: 3 });
@@ -420,7 +482,8 @@ describe('top du mois', () => {
 
     const fiche = async (owner: string | null) => {
       const { data, error } = await admin.from('fiches')
-        .insert({ nom: 't_Top', insta: insta(), ville_id: ville, adulte: true, owner_id: owner, dans_le_top: true }).select('id').single();
+        .insert({ nom: 't_Top', insta: insta(), ville_id: ville, adulte: true, owner_id: owner, created_by: OWN[0], dans_le_top: true })
+        .select('id').single();
       if (error) throw error;
       return data.id as string;
     };
