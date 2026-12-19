@@ -88,6 +88,7 @@ Tous les textes respectent WCAG 2.2 AA. Une information n'est jamais portée par
 | Carte story | `story.tsx` | Une carte 9:16 à capturer et le bouton « Partager mon lien ». |
 | Modération | `admin.tsx` | Contestations en premier, puis signalements (danger en tête) avec « Expulser » l'auteur, liens proposés, récupérations. |
 | Charte, mentions, conditions | `charte.tsx`, `legal.tsx`, `conditions.tsx` | Les textes du pôle Juridique (`src/lib/textes.ts`), rendus par `Markdown`. Le courriel de contact est visible dans Moi. |
+| Supprimer ton compte | `supprimer-compte.tsx` | Page publique, sans compte (URL demandée par Google Play), liée depuis les mentions. |
 
 **Règle de visibilité** : sans compte, une fiche non récupérée affiche « Connecte-toi pour voir cette fiche », et la
 recherche ne montre que les fiches récupérées.

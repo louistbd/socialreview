@@ -42,9 +42,11 @@ function AideDanger() {
 }
 
 // Contenu de la feuille « Signaler » (fiche ou avis). Visible seulement connecté.
-export function Signaler({ cible, onFini }: { cible: { fiche_id: string } | { avis_id: string }; onFini: () => void }) {
+export function Signaler({ cible, onFini, motif: motifInitial }: {
+  cible: { fiche_id: string } | { avis_id: string }; onFini: () => void; motif?: Motif;
+}) {
   const { session } = useSession();
-  const [motif, setMotif] = useState<Motif | null>(null);
+  const [motif, setMotif] = useState<Motif | null>(motifInitial ?? null);
   const [detail, setDetail] = useState('');
   const [etat, setEtat] = useState<'saisie' | 'envoi' | 'merci'>('saisie');
   const [erreur, setErreur] = useState<string | null>(null);

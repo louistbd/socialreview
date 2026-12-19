@@ -23,7 +23,7 @@ import { lieu } from '@/lib/villes';
 import { CONTACT } from '@/lib/textes';
 
 type Panneau =
-  | { type: 'options'; avis: AvisV3 } | { type: 'signaler'; cible: { fiche_id: string } | { avis_id: string } }
+  | { type: 'options'; avis: AvisV3 } | { type: 'signaler'; cible: { fiche_id: string } | { avis_id: string }; motif?: 'cest_moi' }
   | { type: 'repondre'; avis: AvisV3 } | { type: 'contester'; avis: AvisV3 } | { type: 'bloquer'; avis: AvisV3 }
   | { type: 'recuperer' } | { type: 'supprimer' } | { type: 'fiche' } | { type: 'confiance' };
 
@@ -237,7 +237,7 @@ export default function FichePage() {
       </Feuille>
 
       <Feuille visible={panneau?.type === 'signaler'} onClose={fermer} titre="Signaler">
-        {panneau?.type === 'signaler' && <Signaler cible={panneau.cible} onFini={fermer} />}
+        {panneau?.type === 'signaler' && <Signaler cible={panneau.cible} motif={panneau.motif} onFini={fermer} />}
       </Feuille>
 
       <Feuille visible={panneau?.type === 'bloquer'} onClose={fermer} titre="Bloquer ce compte ?">
@@ -259,7 +259,9 @@ export default function FichePage() {
       </Feuille>
 
       <Feuille visible={panneau?.type === 'recuperer'} onClose={fermer} titre="Récupérer ta fiche">
-        {panneau?.type === 'recuperer' && <Recuperer fiche={fiche} />}
+        {panneau?.type === 'recuperer' && (
+          <Recuperer fiche={fiche} onRetrait={() => setPanneau({ type: 'signaler', cible: { fiche_id: fiche.id }, motif: 'cest_moi' })} />
+        )}
       </Feuille>
 
       <Feuille visible={panneau?.type === 'supprimer'} onClose={fermer} titre="Supprimer ta fiche ?">
@@ -331,7 +333,7 @@ function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
 }
 
 // La preuve se fait par un code à mettre dans la bio Instagram.
-function Recuperer({ fiche }: { fiche: Fiche }) {
+function Recuperer({ fiche, onRetrait }: { fiche: Fiche; onRetrait: () => void }) {
   const [insta, setInsta] = useState('');
   const [code, setCode] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -363,7 +365,7 @@ function Recuperer({ fiche }: { fiche: Fiche }) {
           : "Cette fiche n'a pas d'Instagram. Donne le tien : tu y mettras un code pour prouver que c'est toi, et ta fiche y sera reliée."}
       </Text>
       <Text style={T.mention} selectable>
-        Tu préfères la faire retirer, ou tu n'as pas d'Instagram ? Écris à {CONTACT} depuis l'adresse de ton choix.
+        Pas d'Instagram ? Écris à {CONTACT} depuis l'adresse de ton choix.
       </Text>
       {!fiche.insta && (
         <Champ label="Ton Instagram" prefixe="@" value={insta} onChangeText={(v) => setInsta(v.replace(/^@+/, ''))}
@@ -372,6 +374,7 @@ function Recuperer({ fiche }: { fiche: Fiche }) {
       )}
       <Erreur texte={erreur} />
       <Bouton titre="Recevoir mon code" onPress={demander} desactive={!instaNorm} chargement={envoi} />
+      <Bouton titre="Demander son retrait" variante="secondaire" onPress={onRetrait} />
     </>
   );
 }
