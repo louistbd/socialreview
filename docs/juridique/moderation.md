@@ -12,10 +12,10 @@
 - **Chaque jour** : ouvrir Moi → Espace admin et vider la file, dans cet ordre : Danger, contestations,
   Mineur, Harcèlement, Faux, C'est moi, Autre, puis récupérations et liens.
 - **Chaque jour** : lire la boîte e-mail de contact.
-- **Tenir un journal** (un tableau suffit) : date, contenu (copie du texte avant suppression), fiche,
-  auteur, motif, décision, raison. Les suppressions sont définitives dans l'appli ; ce journal est ta
-  seule trace si quelqu'un conteste ou poursuit. Garde-le 1 an (délai pour agir en diffamation,
-  C.c.Q. art. 2929), puis efface-le.
+- **Tenir un journal** (un tableau suffit) : date, fiche, motif, décision, raison. La base garde 1 an une
+  copie de chaque avis ou fiche retirés (table `archives`, v3), mais pas la raison de ta décision ni les
+  signalements rejetés : le journal la complète. Garde-le 1 an (délai pour agir en diffamation, C.c.Q.
+  art. 2929), puis efface-le.
 - Avant de supprimer, **lis la fiche entière** : un avis isolé peut être limite, une série d'avis du même
   auteur ou postés le même jour peut révéler une campagne.
 
@@ -54,9 +54,10 @@ rejetés avec lui (`traiter_signalement`). S'il avait été masqué par 3 signal
 3. expulsion : au 2e avertissement, ou tout de suite pour une menace, une info privée publiée exprès,
    un contenu sur un mineur, un faux compte.
 
-Tant que le bouton « Expulser » n'existe pas (voir `liste-publication.md`, partie B), l'expulsion se fait
-dans le tableau de bord Supabase (Authentication → Users → supprimer l'utilisateur). Cela supprime aussi
-ses avis, mais ne l'empêche pas de revenir avec un autre e-mail.
+**Expulser** (bouton de l'Espace admin, v3) : le compte reste mais ne peut plus noter, voter, signaler,
+contester ni répondre ; tous ses avis sont masqués ; son e-mail ne peut plus servir à s'inscrire. Rien
+n'est effacé : supprime ensuite, un par un, les avis qui enfreignent la charte (ils iront dans l'archive).
+Un avis masqué par l'expulsion ne redevient pas visible si l'on rejette un signalement.
 
 **Modèle d'avertissement** :
 > Bonjour, ton avis sur [fiche] a été retiré parce qu'il [contenait une insulte / accusait d'un crime /
@@ -68,9 +69,16 @@ ses avis, mais ne l'empêche pas de revenir avec un autre e-mail.
 
 ### 4.1 Contester un avis (fiche récupérée)
 
-La contestation arrive en tête de file. L'avis reste visible pendant la vérification (cahier des charges
-v3), **sauf** s'il contient une info privée, une menace ou une accusation de crime : dans ce cas, masque-le
-ou supprime-le dès la lecture.
+La contestation arrive en tête de file avec son motif : **c'est faux** (`faux`), **je ne connais pas
+cette personne** (`pas_moi`), **info privée** (`prive`, placée tout en haut avec les signalements Danger),
+**insultant** (`insultant`) ou **autre** (`autre`, explication obligatoire). L'avis reste visible pendant la
+vérification (cahier des charges v3), **sauf** s'il contient une info privée, une menace ou une accusation
+de crime : dans ce cas, supprime-le dès la lecture.
+
+Quand la propriétaire d'une fiche bloque un auteur, les anciens avis de cet auteur sont cachés pour elle
+seule et restent visibles pour les autres (décision du Pilotage, 2026-12-18). Elle peut les contester :
+traite-les comme les autres contestations, sans tenir compte du blocage. Un blocage n'est pas une preuve
+qu'un avis est faux.
 
 1. Lis l'avis, la raison de la contestation et la réponse éventuelle de la personne.
 2. Applique le tableau de la section 3 comme pour un signalement.

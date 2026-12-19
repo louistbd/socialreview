@@ -85,8 +85,9 @@ Avisé ne tolère **aucun contenu abusif** ni **aucun utilisateur abusif**. Sont
 Selon la gravité, et sans préavis quand c'est grave :
 1. le contenu est supprimé ;
 2. tu reçois un avertissement par e-mail ;
-3. ton compte est **expulsé** : il est supprimé avec tes avis, et tu ne peux plus en créer un avec la même
-   adresse e-mail.
+3. ton compte est **expulsé** : tes avis sont masqués, tu ne peux plus publier, voter, signaler, contester
+   ni répondre, et ton adresse e-mail ne peut plus servir à t'inscrire. Tu peux toujours supprimer ton
+   compte.
 
 Entraînent l'expulsion immédiate : une menace, la publication volontaire d'un renseignement privé, une
 accusation de crime répétée, tout contenu concernant un mineur, un faux compte, ou deux avertissements.
