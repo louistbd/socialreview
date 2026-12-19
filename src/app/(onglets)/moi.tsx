@@ -5,7 +5,7 @@ import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
-import { LogoTemporaire } from '@/components/LogoTemporaire';
+import { Logo } from '@/components/Logo';
 import {
   Action, Bouton, C, Ecran, Erreur, F, Feuille, Groupe, Info, Ligne, Monogramme, Section, SqueletteLigne, T, Vide, virgule,
 } from '@/components/ui';
@@ -34,7 +34,7 @@ function MoiSansCompte() {
   return (
     <Ecran plein titre="Moi">
       <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
-        <LogoTemporaire taille={30} />
+        <Logo taille={32} />
         <Text style={[T.doux, { textAlign: 'center', maxWidth: 340 }]}>
           Avec un compte, tu notes les gens que tu connais, tu vois toutes les fiches et tu peux récupérer la tienne.
         </Text>
@@ -91,7 +91,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   };
   const partagerLien = async () => {
     if (!fiche) return;
-    const r = await partager(`Laisse-moi un avis sur Avisé`, lienNoteMoi(fiche.id));
+    const r = await partager('Tu me connais ? Note-moi sur Avisé. Ça prend trente secondes.', lienNoteMoi(fiche.id));
     if (r === 'copie') setInfo('Lien copié. Colle-le dans ta bio ou en story.');
   };
   const supprimerAvis = async (id: string) => {

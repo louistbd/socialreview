@@ -215,7 +215,7 @@ export default function Noter() {
 
   // ——— 2. La note ———
   const laNote = (
-    <Bloc titre={`Ton expérience avec ${prenom}`} texte={dejaNote ? `Tu as déjà noté ${prenom} : tu modifies ton avis.` : undefined} centre>
+    <Bloc titre={`Comment ça s'est passé avec ${prenom} ?`} texte={dejaNote ? `Tu as déjà noté ${prenom} : tu modifies ton avis.` : undefined} centre>
       <View style={{ alignItems: 'center', gap: 20, paddingVertical: 24 }}>
         <Etoiles valeur={note} onChange={choisirNote} taille={etroit ? 42 : 48} demi />
         <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 4, minHeight: 72 }}>
@@ -260,7 +260,7 @@ export default function Noter() {
 
       <View style={{ marginTop: 12 }}>
         <Champ label="Un mot" optionnel multiline max={1000} value={texte} onChangeText={setTexte}
-          aide="Raconte ce que tu as vécu. Pas d'insulte, de rumeur ni d'info privée (adresse, santé, vie intime)." />
+          aide="Raconte ce que tu as vécu. Les faits, pas les insultes, et rien de privé (adresse, santé, vie intime)." />
       </View>
 
       {note > 0 && relation && (
@@ -274,7 +274,7 @@ export default function Noter() {
             </View>
           )}
           <View style={{ gap: 8 }}>
-            <Point>Signé de ton pseudo, jamais de ton e-mail.</Point>
+            <Point>Signé de ton pseudo, jamais de ton courriel.</Point>
             <Point>La personne peut récupérer sa fiche, te répondre ou contester l'avis.</Point>
             <Point>Tu peux le modifier ou le supprimer à tout moment, depuis Moi.</Point>
           </View>
@@ -320,8 +320,8 @@ export default function Noter() {
             <View style={{ width: '100%', maxWidth: 520, gap: 10 }}>
               <Erreur texte={erreur} />
               {dernier ? (
-                <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier'} onPress={publier} desactive={!relation}
-                  chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (dejaNote ? 'Mis à jour' : 'Publié') : undefined} />
+                <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier mon avis'} onPress={publier} desactive={!relation}
+                  chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (dejaNote ? 'Mis à jour' : "C'est en ligne") : undefined} />
               ) : (
                 <Bouton titre="Continuer" onPress={() => aller(i + 1)} desactive={!pret[etape]} />
               )}

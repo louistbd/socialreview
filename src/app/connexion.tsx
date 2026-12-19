@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LogoTemporaire } from '@/components/LogoTemporaire';
+import { Logo } from '@/components/Logo';
 import { Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, T, useMarge } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
@@ -33,14 +33,14 @@ export default function Connexion() {
     setChargement(false);
     if (error) { haptique.erreur(); return setErreur(messageErreur(error)); }
     haptique.succes();
-    if (!data.session) return setInfo('Compte créé. Ouvre le lien reçu par e-mail, puis connecte-toi.');
+    if (!data.session) return setInfo('Compte créé. Ouvre le lien reçu par courriel, puis connecte-toi.');
     fermer();
   };
 
   const manque = inscription
-    ? [!email.trim() && 'ton e-mail', mdp.length < 6 && 'un mot de passe de 6 caractères ou plus', !pseudoOk && 'un pseudo',
+    ? [!email.trim() && 'ton courriel', mdp.length < 6 && 'un mot de passe de 6 caractères ou plus', !pseudoOk && 'un pseudo',
       !majeur && 'la confirmation de tes 18 ans', !charte && "l'accord avec la charte"].filter(Boolean)
-    : [!email.trim() && 'ton e-mail', !mdp && 'ton mot de passe'].filter(Boolean);
+    : [!email.trim() && 'ton courriel', !mdp && 'ton mot de passe'].filter(Boolean);
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: C.fond }}>
@@ -50,9 +50,9 @@ export default function Connexion() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: marge, paddingBottom: 32 + bottom, alignItems: 'center' }}>
         <View style={{ width: '100%', maxWidth: 440, gap: 20 }}>
           <View style={{ gap: 10, paddingTop: 8 }}>
-            <View style={{ marginBottom: 14 }}><LogoTemporaire taille={26} /></View>
+            <View style={{ marginBottom: 14 }}><Logo taille={28} /></View>
             <Text accessibilityRole="header" style={T.grand}>{inscription ? 'Crée ton compte' : 'Content de te revoir'}</Text>
-            <Text style={T.doux}>{inscription ? 'Ton pseudo signe tes avis. Ton e-mail reste privé.' : 'Connecte-toi pour noter, voir toutes les fiches et gérer la tienne.'}</Text>
+            <Text style={T.doux}>{inscription ? 'Ton pseudo signe tes avis. Ton courriel reste privé.' : 'Connecte-toi pour noter, voir toutes les fiches et gérer la tienne.'}</Text>
           </View>
 
           <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.carte, borderRadius: 14, padding: 4 }}>
@@ -67,7 +67,7 @@ export default function Connexion() {
             ))}
           </View>
 
-          <Champ label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
+          <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
           <Champ label="Mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete={inscription ? 'new-password' : 'current-password'}
             aide={inscription ? '6 caractères au minimum.' : undefined} />
           {inscription && (

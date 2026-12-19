@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Etoiles } from '@/components/Etoiles';
-import { LogoTemporaire } from '@/components/LogoTemporaire';
+import { Logo } from '@/components/Logo';
 import { Bouton, BoutonIcone, C, F, Info, Squelette, T, virgule } from '@/components/ui';
 import { QUALITES, qualitesDe, type Qualite } from '@/lib/api-faux';
 import { lienNoteMoi, partager } from '@/lib/lien';
@@ -18,6 +18,8 @@ export default function Story() {
   const { width, height } = useWindowDimensions();
   const [fiche, setFiche] = useState<Fiche | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
+  // Guide de marque : avec moins de 3 avis, on n'affiche pas la note.
+  const noteLisible = stats?.moyenne != null && stats.nb >= 3;
   const [qualites, setQualites] = useState<Qualite[]>([]);
   const [info, setInfo] = useState<string | null>(null);
 
@@ -46,13 +48,13 @@ export default function Story() {
       </View>
 
       <View style={{ flex: 1, justifyContent: 'center' }}>
-        <View accessible accessibilityLabel={fiche ? `${nomDe(fiche)}, ${stats?.moyenne != null ? `${virgule(Number(stats.moyenne))} sur 5, ${stats.nb} avis` : 'pas encore de note'}` : 'Chargement'}
+        <View accessible accessibilityLabel={fiche ? `${nomDe(fiche)}, ${noteLisible ? `${virgule(Number(stats.moyenne))} sur 5, ${stats.nb} avis` : 'pas encore de note'}` : 'Chargement'}
           style={{ width: largeur, aspectRatio: 9 / 16, borderRadius: 28, backgroundColor: '#000', borderWidth: 1, borderColor: C.bord, padding: largeur * 0.08, justifyContent: 'space-between' }}>
-          <LogoTemporaire taille={largeur * 0.06} />
+          <Logo taille={largeur * 0.075} />
           {fiche ? (
             <View style={{ gap: largeur * 0.04 }}>
               <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.085, lineHeight: largeur * 0.1, color: C.texte, letterSpacing: -0.5 }} numberOfLines={2}>{nomDe(fiche)}</Text>
-              {stats?.moyenne != null ? (
+              {noteLisible ? (
                 <>
                   <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.3, lineHeight: largeur * 0.32, color: C.accent, letterSpacing: -largeur * 0.012 }}>
                     {virgule(Number(stats.moyenne))}
@@ -61,15 +63,15 @@ export default function Story() {
                 </>
               ) : (
                 // Pas encore de note : la carte devient une invitation, pas un zéro.
-                <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.1, lineHeight: largeur * 0.12, color: C.accent, letterSpacing: -0.5 }}>À toi de commencer.</Text>
+                <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.1, lineHeight: largeur * 0.12, color: C.accent, letterSpacing: -0.5 }}>Note-moi.</Text>
               )}
               <Text style={{ fontFamily: F.moyen, fontSize: largeur * 0.05, color: C.texte }}>
-                {[stats?.moyenne != null && `${stats.nb} avis`, qualites.length && qualites.map((q) => QUALITES[q].toLowerCase()).join(', ')].filter(Boolean).join(', ')}
+                {[noteLisible && `${stats.nb} avis`, qualites.length && qualites.map((q) => QUALITES[q].toLowerCase()).join(', ')].filter(Boolean).join(', ')}
               </Text>
             </View>
           ) : <View style={{ gap: 12 }}><Squelette h={largeur * 0.1} l="70%" /><Squelette h={largeur * 0.3} l="50%" /></View>}
           <View style={{ gap: 4 }}>
-            <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.05, color: C.texte }}>Note-moi sur Avisé</Text>
+            <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.05, color: C.texte }}>{fiche ? `Cherche ${fiche.insta ? `@${fiche.insta}` : nomDe(fiche)} sur Avisé` : "Note-moi sur Avisé"}</Text>
             <Text style={{ fontFamily: F.normal, fontSize: largeur * 0.036, color: C.doux }} numberOfLines={1}>{lien.replace(/^https?:\/\//, '')}</Text>
           </View>
         </View>
@@ -79,7 +81,7 @@ export default function Story() {
         <Info texte={info} />
         <Text style={[T.mention, { textAlign: 'center' }]}>Fais une capture d'écran de la carte, publie-la en story et ajoute ton lien.</Text>
         <Bouton titre="Partager mon lien" icone="partager" onPress={async () => {
-          if ((await partager('Laisse-moi un avis sur Avisé', lien)) === 'copie') setInfo('Lien copié.');
+          if ((await partager('Tu me connais ? Note-moi sur Avisé. Ça prend trente secondes.', lien)) === 'copie') setInfo('Lien copié.');
         }} />
       </View>
     </View>

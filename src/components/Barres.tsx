@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/lib/useSession';
 import { haptique } from '@/lib/haptique';
 import { Icone, type NomIcone } from './Icone';
-import { LogoTemporaire } from './LogoTemporaire';
+import { Logo } from './Logo';
 import { Bouton, C, F, useOrdi } from './ui';
 
 type Onglet = { chemin: '/' | '/top' | '/chercher' | '/moi'; titre: string; icone: NomIcone };
@@ -61,7 +61,7 @@ export function BarreLaterale() {
   return (
     <View accessibilityRole="navigation" style={s.laterale}>
       <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" accessibilityLabel="Avisé, accueil" style={{ paddingHorizontal: 12, paddingVertical: 8, marginBottom: 20 }}>
-        <LogoTemporaire taille={24} />
+        <Logo taille={26} />
       </Pressable>
       {ONGLETS.map((o) => <Item key={o.chemin} o={o} chemin={chemin} lateral />)}
       <View style={{ marginTop: 20 }}>

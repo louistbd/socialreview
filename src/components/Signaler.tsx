@@ -26,7 +26,7 @@ const AIDE: [string, string, string][] = [
 function AideDanger() {
   return (
     <View style={{ gap: 12 }}>
-      <Info texte="Merci, la modération est prévenue en privé." />
+      <Info texte="Merci, c'est transmis. On vérifie chaque signalement." />
       <Text style={T.corps}>Si quelqu’un est en danger maintenant, appelle :</Text>
       <Groupe>
         {AIDE.map(([num, quoi, tel]) => (
@@ -52,7 +52,7 @@ export function Signaler({ cible, onFini }: { cible: { fiche_id: string } | { av
   if (etat === 'merci') {
     return motif === 'danger' ? <AideDanger /> : (
       <View style={{ gap: 16 }}>
-        <Info texte="Merci, la modération va regarder. Tu n'apparais nulle part dans ce signalement." />
+        <Info texte="Merci, c'est transmis. On vérifie chaque signalement, et ton nom n'y apparaît pas." />
         <Bouton titre="Fermer" variante="secondaire" onPress={onFini} />
       </View>
     );

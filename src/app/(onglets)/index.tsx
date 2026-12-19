@@ -6,13 +6,15 @@ import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
-import { LogoTemporaire } from '@/components/LogoTemporaire';
+import { Logo } from '@/components/Logo';
 import { Bouton, BoutonIcone, C, Ecran, Erreur, F, Monogramme, Section, Squelette, T, useOrdi, Vide, virgule } from '@/components/ui';
 import { aLaUne, topDuMois, type AvisALaUne, type AvisV3, type LigneTop } from '@/lib/api-faux';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
+
+const MOIS_COURANT = new Date().toLocaleDateString('fr-CA', { month: 'long' });
 
 // « À la une » arrive à plat ; la carte d'avis attend la forme d'un avis.
 const versAvis = (a: AvisALaUne): AvisV3 => ({
@@ -51,13 +53,13 @@ export default function Accueil() {
     <Ecran plein onRefresh={charger}>
       {!ordi && (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-          <LogoTemporaire />
+          <Logo taille={26} />
           <BoutonIcone nom="plus" label="Noter quelqu'un" onPress={() => noter()} fond />
         </View>
       )}
 
       <View style={{ gap: 10, paddingTop: ordi ? 0 : 12 }}>
-        <Text accessibilityRole="header" style={T.grand}>Renseigne-toi avant de rencontrer.</Text>
+        <Text accessibilityRole="header" style={T.grand}>Le bouche-à-oreille, signé.</Text>
         <Text style={[T.corps, { color: C.doux }]}>Des avis signés, écrits par des gens qui connaissent vraiment la personne.</Text>
       </View>
 
@@ -103,7 +105,7 @@ export default function Accueil() {
         <Pressable onPress={() => router.navigate('/top')} accessibilityRole="link"
           style={({ pressed }) => [{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 20, backgroundColor: C.carte }, pressed && { backgroundColor: C.haute }]}>
           <Icone nom="trophee" couleur={C.accent} />
-          <Text style={[T.doux, { flex: 1 }]}>Pas encore de top{ville ? ` à ${ville.nom}` : ''} ce mois-ci. Voir comment on y entre.</Text>
+          <Text style={[T.doux, { flex: 1 }]}>Le top de {MOIS_COURANT} se joue encore{ville ? ` à ${ville.nom}` : ''}. Voir comment y entrer.</Text>
           <Icone nom="chevron" taille={18} couleur={C.faible} />
         </Pressable>
       )}
@@ -120,9 +122,9 @@ export default function Accueil() {
 
       {!aSaFiche && (
         <View style={{ marginTop: 24, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
-          <Text accessibilityRole="header" style={T.section}>On parle peut-être de toi</Text>
+          <Text accessibilityRole="header" style={T.section}>On parle de toi sur Avisé ?</Text>
           <Text style={[T.doux, { color: C.texte }]}>
-            Récupère ta fiche pour répondre aux avis, choisir d'apparaître dans le top et partager ton lien « Note-moi ».
+            Récupère ta fiche pour voir chaque avis, y répondre et en contester un si besoin.
           </Text>
           <Bouton titre="Récupérer ma fiche" variante="secondaire" onPress={() => router.navigate('/chercher')} />
         </View>

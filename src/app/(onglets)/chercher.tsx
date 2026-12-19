@@ -72,12 +72,12 @@ export default function Chercher() {
 
       {resultats === null ? (
         cherche ? <Groupe>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</Groupe> : (
-          <Vide icone="chercher" titre="Renseigne-toi avant de rencontrer"
+          <Vide icone="chercher" titre="Cherche quelqu'un"
             texte="Cherche une personne par son nom ou son @Instagram. Tu peux aussi coller le lien de son profil." />
         )
       ) : resultats.length === 0 ? (
-        <Vide icone="plus" titre={`Personne n’a encore parlé de ${tape}`}
-          texte={connecte ? 'Tu connais cette personne ? Laisse le premier avis : sa fiche sera créée.' : 'Connecte-toi pour chercher parmi toutes les fiches, ou pour créer la sienne.'}
+        <Vide icone="plus" titre="Personne à ce nom pour l'instant"
+          texte={connecte ? "Vérifie l'orthographe, ou cherche son @Insta. Tu connais cette personne ? Laisse le premier avis." : 'Connecte-toi pour chercher parmi toutes les fiches, ou pour créer la sienne.'}
           action={connecte ? `Noter ${tape}` : 'Se connecter'} onAction={creer} />
       ) : (
         <>

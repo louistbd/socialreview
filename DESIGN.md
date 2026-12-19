@@ -19,6 +19,7 @@ des écrans pleins, une voix, et les conventions d'une appli de téléphone.
   Le reste est neutre. Sur un écran, un seul bouton ambre plein au maximum.
 - **Les étoiles sont la signature**, dessinées en vecteur : contour fin vide, ambre plein donné.
 - **Sombre uniquement** (`userInterfaceStyle: "dark"`).
+- **Le logo est la demi-étoile** du pôle Identité (`<Logo />`, guide `docs/design/identite-v3.md`), en haut de l'accueil à 26 px, sans texte « Avisé » à côté. La voix et les micro-copies suivent ce guide (« courriel », « Publier mon avis », « C'est en ligne »).
 - **Des initiales, pas de photos.** Chaque personne a un monogramme sur une teinte sourde tirée de son nom
   (`Monogramme`). Pas de photo de profil : on ne rend personne plus identifiable que nécessaire.
 
@@ -77,7 +78,7 @@ Tous les textes respectent WCAG 2.2 AA. Une information n'est jamais portée par
 
 | Écran | Fichier | L'essentiel |
 |---|---|---|
-| Accueil | `(onglets)/index.tsx` | Accroche « Renseigne-toi avant de rencontrer. », fausse barre de recherche, bouton ambre Noter, le n° 1 du mois de la ville, les avis à la une, l'invitation « On parle peut-être de toi ». |
+| Accueil | `(onglets)/index.tsx` | Accroche « Le bouche-à-oreille, signé. », fausse barre de recherche, bouton ambre Noter, le n° 1 du mois de la ville, les avis à la une, l'invitation « On parle peut-être de toi ». |
 | Top | `(onglets)/top.tsx` | Puce ville, compte à rebours jusqu'au palmarès du 1er. Le n° 1 en grande carte avec son meilleur avis, le podium 2-3, puis la liste. Jamais de classement des pires. |
 | Chercher | `(onglets)/chercher.tsx` | Un champ « Nom ou @ ». Sans compte, seulement les fiches récupérées. Pas de résultat : on propose de noter la personne. |
 | Moi | `(onglets)/moi.tsx` | Ma fiche, lien Note-moi, carte story, interrupteur « Apparaître dans le top », mes avis, comptes bloqués, réglages, déconnexion, suppression du compte. |
@@ -131,11 +132,9 @@ même mot revient après : « Publier » donne « Publié ».
 - `Barres.tsx` : barre d'onglets web, barre latérale ordinateur, `useOuvrirNoter`.
 - `AvisCard.tsx` : un avis en carte ou en ligne (`plat`), avec relation, qualités, réponse, Utile et menu « ··· ».
 - `Etoiles.tsx`, `Signaler.tsx` (motifs et numéros d'aide), `ChoixVille.tsx` (puce ville et feuille de recherche),
-  `Markdown.tsx`, `Icone.tsx`, `LogoTemporaire.tsx`.
+  `Markdown.tsx`, `Icone.tsx`, `Logo.tsx` (pôle Identité).
 
 ## En attente
 
-- **Logo** : `LogoTemporaire` (étoile ambre et « Avisé ») tient la place du logo du pôle Identité ; à remplacer par
-  `Logo.tsx` à la fusion.
 - **Carte story** : aujourd'hui, on fait une capture d'écran. Une vraie image demande `react-native-view-shot` et
   `expo-sharing`.

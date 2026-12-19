@@ -10,6 +10,8 @@ import { QUALITES, RELATIONS, topDuMois, type LigneTop } from '@/lib/api-faux';
 import { messageErreur } from '@/lib/erreurs';
 import { nomDe } from '@/lib/types';
 
+const MOIS_COURANT = new Date().toLocaleDateString('fr-CA', { month: 'long' });
+
 const maintenant = new Date();
 const MOIS = maintenant.toLocaleDateString('fr-CA', { month: 'long' });
 const prochain = new Date(maintenant.getFullYear(), maintenant.getMonth() + 1, 1);
@@ -52,7 +54,7 @@ export default function Top() {
           <Groupe>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</Groupe>
         </>
       ) : !premier ? (
-        <Vide icone="trophee" titre={`Pas encore de top${ville ? ` à ${ville.nom}` : ''} ce mois-ci`}
+        <Vide icone="trophee" titre={`Le top de ${MOIS_COURANT} se joue encore`}
           texte="Le top réunit les personnes qui ont récupéré leur fiche, accepté d'y apparaître et reçu au moins 5 avis de 5 personnes différentes dans le mois. Il n'y a pas de classement des pires."
           action="Noter quelqu'un que je connais" onAction={() => noter()} />
       ) : (

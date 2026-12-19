@@ -8,7 +8,7 @@ test('traduit les erreurs connues', () => {
 });
 
 test("traduit les erreurs d'inscription et de réseau", () => {
-  expect(messageErreur({ message: 'Email address "a@b.c" is invalid' })).toContain('E-mail');
+  expect(messageErreur({ message: 'Email address "a@b.c" is invalid' })).toContain('Courriel');
   expect(messageErreur({ message: 'Email address not authorized' })).toContain('confirmation');
   expect(messageErreur({ message: 'Error sending confirmation email' })).toContain('confirmation');
   expect(messageErreur({ message: 'Network request failed' })).toContain('connexion');
