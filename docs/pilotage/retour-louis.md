@@ -27,6 +27,35 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
+## v3 fusionnée dans `main` (2026-12-18, commit 68bcd79)
+
+**Ce qui est livré**
+- **Une vraie appli** :
+  - 4 onglets en bas (Accueil, Top, Chercher, Moi), le logo demi-étoile, une icône d'appli et un écran de démarrage ;
+  - « Noter » en 3 étapes courtes, des champs sans « ex. », le préfixe « @ » sans logo Instagram, Montréal par défaut ;
+  - des retours haptiques, des squelettes de chargement, des états vides qui invitent à agir, la carte story à partager.
+- **Les fonctions** :
+  - « Comment tu le connais ? », les qualités (positives seulement) et le délai de 24 h sur les avis à 2 ★ ou moins ;
+  - le bouton « Utile », « Contester » avec ses motifs, le top du mois avec son palmarès figé le 1er, l'histogramme des notes ;
+  - l'expulsion d'un compte (sans réinscription possible), une archive d'un an et un filtre contre les téléphones et adresses.
+- **Les textes** : charte, conditions d'utilisation, confidentialité, page publique « Supprimer ton compte », fiches des stores
+  (`docs/juridique/fiche-store.md`) et guide de modération (`docs/juridique/moderation.md`).
+- **Les contrôles** :
+  - 82 tests sur 82 passent, la relecture Qualité est faite et ses 6 points importants sont corrigés ;
+  - la base est à jour, toutes les migrations sont appliquées.
+
+**Pas encore vérifié**
+- Les écrans réservés à la personne qui possède une fiche (Contester, l'interrupteur du top) et l'écran admin
+  n'ont été testés que par le code. Le mode automatique m'a empêché de me connecter avec un compte de test.
+  **Ouvre l'écran Admin et ta fiche avec ton compte (5 minutes).**
+- Rien n'a encore été testé sur un vrai téléphone : seulement la version web, aux tailles d'un téléphone.
+  Pour l'essayer : `npx expo start`, puis Expo Go.
+- Le code n'est **pas encore envoyé sur GitHub** : `main` est en avance sur `origin/main`.
+
+**À trancher par toi**
+- L'identifiant de l'appli est `ca.avise.app`. On peut le changer jusqu'au premier envoi aux stores, après il est définitif.
+- Un compte expulsé peut encore supprimer son compte ou sa fiche (droit à l'effacement). La trace reste dans l'archive.
+
 ## v3 (2026-12-18) : où on en est
 
 Quatre pôles travaillent en parallèle d'après `docs/produit/v3-cahier-des-charges.md` et
