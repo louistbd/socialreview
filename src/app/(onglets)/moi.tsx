@@ -140,7 +140,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
             <Ligne titre="Lien « Note-moi »" detail="Partage-le pour recevoir des avis." gauche={<Icone nom="lien" couleur={C.accent} />} onPress={partagerLien} />
             <Ligne titre="Carte story" detail="Ta note en image, à partager en story." gauche={<Icone nom="partager" couleur={C.accent} />}
               onPress={() => router.push(`/story?fiche=${fiche.id}`)} />
-            <Ligne titre="Apparaître dans le top" detail="Ton nom, ta moyenne et ton meilleur avis seront visibles par tout le monde."
+            <Ligne titre="Apparaître dans le top" detail="Ton nom, ta ville, ta moyenne, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte."
               gauche={<Icone nom="trophee" couleur={C.accent} />}
               droite={<Switch value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
                 trackColor={{ true: C.accent, false: C.haute }} thumbColor={C.texte} {...({ activeThumbColor: C.texte } as object)} />} />
@@ -148,7 +148,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
           {questionTop && !dansLeTop && (
             <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
               <Text style={T.section}>Veux-tu apparaître dans le top du mois de ta ville ?</Text>
-              <Text style={[T.doux, { color: C.texte }]}>Ton nom, ta moyenne et ton meilleur avis seront visibles par tout le monde. Tu peux changer d'avis à tout moment.</Text>
+              <Text style={[T.doux, { color: C.texte }]}>Ton nom, ta ville, ta moyenne, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte. Tu peux changer d'avis à tout moment.</Text>
               <Bouton titre="Oui, m'y faire apparaître" onPress={() => { setQuestionTop(false); basculerTop(true); }} />
               <Bouton titre="Pas maintenant" variante="discret" onPress={() => {
                 setQuestionTop(false); if (fiche) AsyncStorage.setItem(`avise.question-top.${fiche.id}`, 'non');
@@ -216,7 +216,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         <Bouton titre="Annuler" variante="discret" onPress={() => setPanneau(null)} />
       </Feuille>
       <Feuille visible={panneau?.type === 'quitter'} onClose={() => setPanneau(null)} titre="Supprimer ton compte ?">
-        <Text style={T.corps}>Ton compte, tes avis et ta fiche seront supprimés pour de bon. On ne pourra pas les récupérer.</Text>
+        <Text style={T.corps}>Ton compte, tes avis et ta fiche seront supprimés pour de bon. Ta fiche ne pourra plus être recréée.</Text>
         <Bouton titre="Supprimer mon compte" variante="danger" onPress={supprimerCompte} />
         <Bouton titre="Annuler" variante="discret" onPress={() => setPanneau(null)} />
       </Feuille>

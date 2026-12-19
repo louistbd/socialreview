@@ -260,7 +260,7 @@ export default function Noter() {
 
       <View style={{ marginTop: 12 }}>
         <Champ label="Un mot" optionnel multiline max={1000} value={texte} onChangeText={setTexte}
-          aide="Raconte ce que tu as vécu. Les faits, pas les insultes, et rien de privé (adresse, santé, vie intime)." />
+          aide="Raconte ce que tu as vécu. Pas d'insulte, pas d'accusation de crime, rien de privé (adresse, santé, vie intime)." />
       </View>
 
       {note > 0 && relation && (

@@ -3,7 +3,8 @@ import { ReactNode, useCallback, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Etoiles } from '@/components/Etoiles';
 import { Action, Bouton, C, Carte, Ecran, Erreur, F, Feuille, Groupe, Section, SqueletteLigne, T, Vide } from '@/components/ui';
-import { archives, type Archive, MOTIFS_CONTESTATION, type MotifContestation } from '@/lib/api';
+import { archives, type Archive, type MotifContestation } from '@/lib/api';
+import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
 import { nomDe } from '@/lib/types';
@@ -21,6 +22,9 @@ type Claim = {
 };
 type Lien = { id: string; insta: string; fiche: { id: string; nom: string | null; insta: string | null } | null; par: { pseudo: string } | null };
 type Choix = { titre: string; question: string; faire: () => void; danger?: boolean };
+
+// Texte du pôle Juridique : `expulser` masque, il n'efface rien.
+const EXPULSER = "Tous ses avis seront masqués, il ne pourra plus rien publier, voter, signaler ni contester, et son courriel ne pourra plus servir à s'inscrire. Supprime ensuite les avis qui enfreignent la charte.";
 
 const MOTIF: Record<string, string> = {
   harcelement: 'Harcèlement', faux: 'Faux ou mensonger', mineur: 'Personne mineure',
@@ -82,15 +86,16 @@ export default function Admin() {
       {contestations.length === 0 ? <Rien /> : contestations.map((k) => (
         <Carte key={k.id} style={k.priorite === 2 && { borderWidth: 1, borderColor: C.erreur }}>
           <Text style={[T.label, k.priorite === 2 && { color: C.erreur }]}>
-            {k.motif_contestation ? MOTIFS_CONTESTATION[k.motif_contestation] : 'Contestation'}
+            {k.motif_contestation ? MOTIFS_CONTESTES[k.motif_contestation] : 'Contestation'}
           </Text>
           <Text style={T.mention}>{k.reporter?.pseudo ?? '?'} conteste un avis sur sa fiche</Text>
           {k.detail && <Text style={T.doux}>« {k.detail} »</Text>}
           {k.avis ? <AvisCite note={k.avis.note} texte={k.avis.texte} fiche={k.avis.fiche_id} /> : <Text style={T.mention}>Avis déjà supprimé.</Text>}
           <Boutons options={[
-            { titre: "Supprimer l'avis", danger: true, question: "L'avis sera supprimé définitivement.", faire: () => agir(rpc('traiter_signalement', { p_id: k.id, p_supprimer: true })) },
+            { titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.", faire: () => agir(rpc('traiter_signalement', { p_id: k.id, p_supprimer: true })) },
             { titre: "Garder l'avis", question: "L'avis reste en ligne et la contestation est close.", faire: () => agir(rpc('traiter_signalement', { p_id: k.id, p_supprimer: false })) },
           ]} onChoix={setChoix} />
+          {k.avis && <BoutonExpulser avis={k.avis} onChoix={setChoix} agir={() => agir(rpc('expulser', { p_user_id: k.avis!.author_id }))} />}
         </Carte>
       ))}
 
@@ -105,14 +110,10 @@ export default function Admin() {
           <Boutons options={[
             s.fiche
               ? { titre: 'Supprimer la fiche', danger: true, question: 'La fiche et tous ses avis seront supprimés, et son @Insta bloqué pour toujours.', faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: true })) }
-              : { titre: "Supprimer l'avis", danger: true, question: "L'avis sera supprimé définitivement.", faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: true })) },
+              : { titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.", faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: true })) },
             { titre: 'Rejeter', question: 'Le signalement sera rejeté et le contenu restera en ligne.', faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: false })) },
           ]} onChoix={setChoix} />
-          {s.avis && (
-            <Boutons options={[{ titre: `Expulser ${s.avis.auteur?.pseudo ?? "l'auteur"}`, danger: true,
-              question: "Il ne pourra plus noter, voter, signaler ni répondre, ses avis seront masqués, et son courriel ne pourra plus servir à s'inscrire.",
-              faire: () => agir(rpc('expulser', { p_user_id: s.avis!.author_id })) }]} onChoix={setChoix} />
-          )}
+          {s.avis && <BoutonExpulser avis={s.avis} onChoix={setChoix} agir={() => agir(rpc('expulser', { p_user_id: s.avis!.author_id }))} />}
         </Carte>
       ))}
 
@@ -193,6 +194,10 @@ function AvisCite({ note, texte, fiche, masque }: { note: number; texte: string 
       <Action titre="Voir la fiche" onPress={() => router.push(`/fiche/${fiche}`)} />
     </View>
   );
+}
+
+function BoutonExpulser({ avis, onChoix, agir }: { avis: { auteur: { pseudo: string } | null }; onChoix: (c: Choix) => void; agir: () => void }) {
+  return <Boutons options={[{ titre: `Expulser ${avis.auteur?.pseudo ?? "l'auteur"}`, danger: true, question: EXPULSER, faire: agir }]} onChoix={onChoix} />;
 }
 
 function Boutons({ options, onChoix }: { options: Choix[]; onChoix: (c: Choix) => void }) {

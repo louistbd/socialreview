@@ -114,11 +114,11 @@ export default function Accueil() {
       )}
 
       <Section titre="À la une" />
-      <Text style={[T.doux, { marginTop: -8 }]}>Les bons avis récents, sur des personnes qui ont récupéré leur fiche.</Text>
+      <Text style={[T.doux, { marginTop: -8 }]}>Les bons avis récents, sur des personnes qui ont choisi d'apparaître dans le top.</Text>
       {une === null ? (
         <View style={{ gap: 12, paddingVertical: 8 }}><Squelette h={14} l="60%" /><Squelette h={14} l="90%" /><Squelette h={14} l="75%" /></View>
       ) : une.length === 0 ? (
-        <Vide icone="utile" titre="Rien à la une pour l'instant" texte={`Dès qu'une personne${ville ? ` de ${ville.nom}` : ''} reçoit un avis de 4 étoiles ou plus, il apparaît ici.`} />
+        <Vide icone="utile" titre="Rien à la une pour l'instant" texte="Les bons avis des personnes qui ont rejoint le top apparaîtront ici." />
       ) : (
         <View>{une.map((a) => <AvisCard key={a.id} plat avis={versAvis(a)} fiche={{ id: a.fiche_id, nom: a.nom, insta: a.insta }} />)}</View>
       )}
@@ -127,7 +127,7 @@ export default function Accueil() {
         <View style={{ marginTop: 24, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
           <Text accessibilityRole="header" style={T.section}>On parle de toi sur Avisé ?</Text>
           <Text style={[T.doux, { color: C.texte }]}>
-            {uid ? 'Récupère ta fiche' : 'Crée un compte pour trouver ta fiche'} : tu verras chaque avis, tu pourras y répondre et en contester un si besoin.
+            {uid ? 'Récupère ta fiche' : 'Crée un compte pour trouver ta fiche'} : tu verras chaque avis, tu pourras y répondre, en contester un ou la faire retirer.
           </Text>
           {/* Sans compte, les fiches non récupérées sont invisibles : on passe d'abord par l'inscription. */}
           <Bouton titre={uid ? 'Récupérer ma fiche' : 'Créer mon compte'} variante="secondaire"

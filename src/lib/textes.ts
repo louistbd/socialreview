@@ -51,7 +51,8 @@ y répondre, le contester ou faire retirer sa fiche. Sois juste.
 
 - **Récupère-la** : tu pourras répondre à chaque avis, choisir d'apparaître ou non dans le top
   du mois, et partager ton lien « Note-moi ».
-- **Conteste un avis** que tu trouves faux ou injuste : la modération le vérifie en priorité.
+- **Conteste un avis** faux, insultant, qui révèle une info privée ou écrit par quelqu'un que tu ne
+  connais pas : la modération le vérifie en priorité.
 - **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou écris-nous à
   [À REMPLIR PAR LOUIS : e-mail de contact]. Une fiche retirée ne peut plus être recréée.
 
@@ -68,14 +69,16 @@ Ne l'écris pas dans un avis. Signale-le avec le motif **Danger** : seule la mod
 
 - Un avis signalé par 3 personnes est masqué en attendant la vérification.
 - Un contenu qui enfreint la charte est **supprimé**.
-- Selon la gravité, ton compte reçoit un **avertissement** ou est **expulsé** : il est supprimé et
-  tu ne peux plus revenir avec la même adresse e-mail.
+- Selon la gravité, ton compte reçoit un **avertissement** ou est **expulsé** : tes avis sont
+  masqués, tu ne peux plus rien publier, voter, signaler ni contester, et ton adresse e-mail ne
+  peut plus servir à t'inscrire.
 - Les menaces, les accusations de crime répétées, les infos privées publiées exprès et tout
   contenu sur un mineur entraînent l'**expulsion immédiate**, sans avertissement.
 - Si la loi nous y oblige, on transmet des informations à la police.
 
 Tu peux signaler n'importe quel avis ou fiche avec **⚑ Signaler**, et bloquer un auteur : tu ne
-verras plus ses avis, et il ne pourra plus noter ta fiche.`;
+verras plus ses avis, et il ne pourra plus noter ta fiche. Les avis qu'il a déjà publiés sur ta fiche
+restent visibles pour les autres : si l'un d'eux enfreint la charte, conteste-le.`;
 
 export const MENTIONS = `Dernière mise à jour : [À REMPLIR PAR LOUIS : date de publication].
 
@@ -109,8 +112,8 @@ tes renseignements personnels.
 | Tes réponses aux avis sur ta fiche | Ton droit de réponse | Comme les avis |
 | Les fiches que tu crées (nom, @Instagram, ville de la personne notée) | Le service lui-même | Voir section 4 |
 | Tes votes « Utile » | Faire remonter les avis utiles | Seul le nombre total est affiché |
-| Tes blocages | Masquer les avis d'un auteur et l'empêcher de noter ta fiche | Toi seul |
-| Tes signalements et contestations (motif, détail) | La modération | L'administration seulement |
+| Tes blocages | Masquer pour toi seul les avis d'un auteur, et l'empêcher de noter ta fiche | Toi seul |
+| Tes signalements et contestations (motif, détail) | La modération | L'administration seulement. La personne signalée ne sait pas qui l'a signalée. |
 | Ta demande de récupération de fiche (code, ton @Instagram) | Vérifier que la fiche est bien la tienne | Toi et l'administration |
 | Les liens que tu proposes entre un nom et un @Instagram | Vérification par l'administration | L'administration seulement |
 | Ton réglage « Apparaître dans le top » | Respecter ton choix | Toi |
@@ -147,6 +150,8 @@ Tu peux savoir qui a écrit un avis sur toi : chaque avis est signé du pseudo d
 | Pseudo de l'auteur d'un avis | Comme l'avis | Comme l'avis | Oui |
 | Ton e-mail, tes signalements, tes contestations, tes blocages, tes votes | Non | Non | Oui, sauf les votes un par un |
 
+- Si tu bloques un auteur, ses avis disparaissent **pour toi seulement** : les autres les voient
+  toujours.
 - Une fiche non récupérée n'apparaît dans **aucun fil, aucun classement, aucune page publique**. On ne la
   trouve qu'en la cherchant, connecté.
 - Le site web demande aux moteurs de recherche de **ne pas indexer** les fiches et les avis.
@@ -198,8 +203,9 @@ d'accès des autorités américaines.
 |---------------|-------|
 | Ton compte, tes avis, tes réponses, tes votes, tes blocages | Tant que ton compte existe. Effacés dès que tu le supprimes. |
 | Un avis que tu supprimes | Effacé tout de suite. |
-| Un avis ou une fiche retirés par la modération | Effacés tout de suite. [À REMPLIR PAR LOUIS : si la session Fonctions ajoute l'archive de modération, remplacer par : « Conservés 1 an, visibles de l'administration seulement, pour répondre à une éventuelle action en justice, puis effacés. »] |
-| Tes signalements et contestations | Jusqu'à leur traitement, puis [À REMPLIR PAR LOUIS : durée, 12 mois recommandés]. |
+| Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie, avec le signalement qui a mené au retrait, est gardée **1 an** dans une archive que seule l'administration peut lire, pour répondre à une éventuelle action en justice, puis effacée automatiquement. C'est vrai même si l'auteur supprime son compte entre-temps. |
+| Tes signalements et contestations | Effacés quand tu supprimes ton compte, ou quand le contenu signalé est retiré (sauf la copie archivée ci-dessus), et au plus tard **12 mois** après leur traitement. |
+| Un compte expulsé | Le compte reste, désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Son adresse e-mail est gardée sans limite de durée dans une liste qui empêche de se réinscrire, et nulle part ailleurs. |
 | Une fiche créée par un membre qui supprime son compte | Elle reste, sans les avis de ce membre. |
 | L'@Instagram d'une fiche retirée à la demande de la personne | Gardé sans limite de durée, seul, pour empêcher qu'on recrée la fiche. |
 | Copies de sauvegarde de l'hébergeur | [À REMPLIR PAR LOUIS : durée de rétention des sauvegardes de ton forfait Supabase]. |
@@ -234,10 +240,14 @@ retrait de la fiche, retrait d'un avis ou réponse à publier. On vérifie que l
 demander de pièce d'identité officielle, et on te répond dans les **7 jours**.
 Tu peux aussi signaler la fiche dans l'appli avec le motif « C'est moi et je veux la supprimer ».
 
-**Contester un avis** (fiche récupérée) : touche « Contester » sous l'avis et explique pourquoi. La
-modération le vérifie en priorité, en général sous 72 heures. L'avis reste visible pendant la
-vérification, sauf s'il contient une info privée, une menace ou une accusation de crime : il est alors
-masqué tout de suite après lecture.
+**Contester un avis** (fiche récupérée) : touche « Contester » sous l'avis, choisis le motif (c'est faux,
+je ne connais pas cette personne, info privée, insultant, autre) et explique si tu veux. La modération le
+vérifie en priorité, en général sous 72 heures ; une contestation pour info privée passe en tête de
+file. L'avis reste visible pendant la vérification, sauf s'il contient une info privée, une menace ou une
+accusation de crime : il est alors retiré dès que la modération le lit.
+
+**Bloquer un auteur** : ses avis disparaissent pour toi et il ne peut plus noter ta fiche, mais ses avis
+déjà publiés restent visibles pour les autres. Pour les faire retirer, conteste-les.
 
 ## 12. Sécurité et incidents
 
@@ -336,8 +346,9 @@ Avisé ne tolère **aucun contenu abusif** ni **aucun utilisateur abusif**. Sont
 Selon la gravité, et sans préavis quand c'est grave :
 1. le contenu est supprimé ;
 2. tu reçois un avertissement par e-mail ;
-3. ton compte est **expulsé** : il est supprimé avec tes avis, et tu ne peux plus en créer un avec la même
-   adresse e-mail.
+3. ton compte est **expulsé** : tes avis sont masqués, tu ne peux plus publier, voter, signaler, contester
+   ni répondre, et ton adresse e-mail ne peut plus servir à t'inscrire. Tu peux toujours supprimer ton
+   compte.
 
 Entraînent l'expulsion immédiate : une menace, la publication volontaire d'un renseignement privé, une
 accusation de crime répétée, tout contenu concernant un mineur, un faux compte, ou deux avertissements.

@@ -54,7 +54,7 @@ export function Signaler({ cible, onFini, motif: motifInitial }: {
   if (etat === 'merci') {
     return motif === 'danger' ? <AideDanger /> : (
       <View style={{ gap: 16 }}>
-        <Info texte="Merci, c'est transmis. On vérifie chaque signalement, et ton nom n'y apparaît pas." />
+        <Info texte="Merci, c'est transmis. On vérifie chaque signalement. La personne signalée ne saura pas que c'est toi." />
         <Bouton titre="Fermer" variante="secondaire" onPress={onFini} />
       </View>
     );

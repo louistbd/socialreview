@@ -6,6 +6,7 @@ import { useOuvrirNoter } from '@/components/Barres';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { Signaler } from '@/components/Signaler';
+import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import {
   Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
   T, Vide, virgule,
@@ -75,7 +76,7 @@ export default function FichePage() {
       <Ecran>
         <Stack.Screen options={{ title: '' }} />
         <Vide icone="bouclier" titre="Connecte-toi pour voir cette fiche"
-          texte="Une fiche que la personne n'a pas récupérée n'est visible qu'avec un compte. C'est ce qui évite que des gens deviennent un spectacle sans l'avoir choisi."
+          texte="La personne ne l'a pas récupérée : sa fiche n'est visible que des membres connectés."
           action="Se connecter" onAction={() => router.push('/connexion')} />
       </Ecran>
     );
@@ -93,7 +94,7 @@ export default function FichePage() {
     );
   }
   if (fiche === null) {
-    return <Ecran><Vide icone="alerte" titre="Fiche introuvable" texte="Elle n'existe pas ou a été supprimée par la personne concernée."
+    return <Ecran><Vide icone="alerte" titre="Fiche introuvable" texte="Elle n'existe pas ou a été retirée."
       action="Chercher quelqu'un" onAction={() => router.navigate('/chercher')} /></Ecran>;
   }
 
@@ -229,7 +230,7 @@ export default function FichePage() {
       <Feuille visible={panneau?.type === 'confiance'} onClose={fermer} titre="Comment ça marche">
         <Text style={T.corps}>Chaque avis est signé d'un pseudo et dit d'où il parle : coloc, collègue, ex…</Text>
         <Text style={T.corps}>Un avis à 2 étoiles ou moins attend 24 h avant d'être publié. Un avis d'un compte de moins de 7 jours porte la mention « Nouveau compte ».</Text>
-        <Text style={T.corps}>La personne peut récupérer sa fiche, répondre à chaque avis et en contester un. Tout le monde peut signaler : la modération relit selon la charte.</Text>
+        <Text style={T.corps}>La personne peut récupérer sa fiche, répondre à chaque avis, en contester un ou faire retirer sa fiche. Tout le monde peut signaler : la modération relit selon la charte.</Text>
         <Bouton titre="Lire la charte" variante="secondaire" onPress={() => { fermer(); router.push('/charte'); }} />
       </Feuille>
 
@@ -240,7 +241,8 @@ export default function FichePage() {
       <Feuille visible={panneau?.type === 'bloquer'} onClose={fermer} titre="Bloquer ce compte ?">
         {panneau?.type === 'bloquer' && (
           <>
-            <Text style={T.corps}>Tu ne verras plus les avis de {panneau.avis.auteur?.pseudo ?? 'ce compte'}, et il ne pourra plus noter ta fiche. Tu peux le débloquer depuis Moi.</Text>
+            <Text style={T.corps}>Tu ne verras plus les avis de {panneau.avis.auteur?.pseudo ?? 'ce compte'}, et ce compte ne pourra plus noter ta fiche. Tu peux le débloquer depuis Moi.
+              {proprietaire && ' Ses avis déjà publiés sur ta fiche restent visibles pour les autres. Pour en faire retirer un, conteste-le.'}</Text>
             <Bouton titre="Bloquer" variante="danger" onPress={() => bloquer(panneau.avis.author_id)} />
             <Bouton titre="Annuler" variante="discret" onPress={fermer} />
           </>
@@ -321,10 +323,10 @@ function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
   };
   return (
     <>
-      <Text style={T.doux}>La modération relit l'avis en priorité. Il reste visible pendant la vérification, puis il est gardé ou supprimé selon la charte.</Text>
+      <Text style={T.doux}>La modération relit l'avis en priorité. Il reste visible pendant la vérification, puis il est gardé ou supprimé selon la charte. S'il révèle une info privée, menace ou accuse d'un crime, il est retiré dès que la modération le lit.</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel="Motif" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {(Object.keys(MOTIFS_CONTESTATION) as MotifContestation[]).map((m) => (
-          <Puce key={m} titre={MOTIFS_CONTESTATION[m]} choisie={motif === m} onPress={() => setMotif(m)} seule />
+          <Puce key={m} titre={MOTIFS_CONTESTES[m]} choisie={motif === m} onPress={() => setMotif(m)} seule />
         ))}
       </View>
       {motif && (
