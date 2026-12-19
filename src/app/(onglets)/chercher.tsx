@@ -78,7 +78,7 @@ export default function Chercher() {
       ) : resultats.length === 0 ? (
         <Vide icone="plus" titre="Personne à ce nom pour l'instant"
           texte={connecte ? "Vérifie l'orthographe, ou cherche son @Insta. Tu connais cette personne ? Laisse le premier avis." : 'Connecte-toi pour chercher parmi toutes les fiches, ou pour créer la sienne.'}
-          action={connecte ? `Noter ${tape}` : 'Se connecter'} onAction={creer} />
+          action={connecte ? `Noter « ${tape} »` : 'Se connecter'} onAction={creer} />
       ) : (
         <>
           <Text style={T.mention}>{resultats.length} {resultats.length > 1 ? 'fiches' : 'fiche'}</Text>
@@ -93,10 +93,10 @@ export default function Chercher() {
                     <Text style={{ fontFamily: F.demi, fontSize: 16, color: C.texte }}>{virgule(Number(f.stats.moyenne))}</Text>
                     <Etoiles valeur={Number(f.stats.moyenne)} taille={11} />
                   </View>
-                ) : <Text style={T.mention}>{f.stats?.nb_total ? `${f.stats.nb_total} avis` : 'Nouveau'}</Text>} />
+                ) : <Text style={T.mention}>Nouveau</Text>} />
             ))}
           </Groupe>
-          {connecte && <Action titre={`Ce n'est personne de cette liste ? Noter ${tape}`} onPress={creer} />}
+          {connecte && <Action titre="Ce n'est personne de cette liste ? Créer sa fiche" onPress={creer} />}
         </>
       )}
     </Ecran>

@@ -148,7 +148,7 @@ export default function Noter() {
     } catch (e) { verrou.current = false; setEnvoi('non'); haptique.erreur(); return setErreur(messageErreur(e as Error)); }
     haptique.succes();
     setEnvoi('publie');
-    setTimeout(() => router.replace(`/fiche/${id}`), moins ? 0 : 650);
+    setTimeout(() => router.dismissTo(`/fiche/${id}`), moins ? 0 : 650);
   };
 
   const choisirNote = (n: number) => { haptique.choix(); setNote(n); };
@@ -239,7 +239,7 @@ export default function Noter() {
     nb_utiles: 0, mon_utile: false, compte_recent: false,
   };
   const contexte = (
-    <Bloc titre={`Comment tu connais ${prenom} ?`} texte="Ce sera écrit sur ton avis, pour que chacun sache d'où tu parles.">
+    <Bloc titre={`Comment tu connais ${prenom} ?`} texte="Ce sera écrit sur ton avis, pour qu'on sache d'où tu parles.">
       <View accessibilityRole="radiogroup" accessibilityLabel="Comment tu connais cette personne" style={s.puces}>
         {(Object.keys(RELATIONS) as Relation[]).map((r) => (
           <Puce key={r} titre={RELATIONS[r]} choisie={relation === r} seule onPress={() => { haptique.choix(); setRelation(r); setErreur(null); }} />

@@ -127,9 +127,11 @@ export default function Accueil() {
         <View style={{ marginTop: 24, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
           <Text accessibilityRole="header" style={T.section}>On parle de toi sur Avisé ?</Text>
           <Text style={[T.doux, { color: C.texte }]}>
-            Récupère ta fiche pour voir chaque avis, y répondre et en contester un si besoin.
+            {uid ? 'Récupère ta fiche' : 'Crée un compte pour trouver ta fiche'} : tu verras chaque avis, tu pourras y répondre et en contester un si besoin.
           </Text>
-          <Bouton titre="Récupérer ma fiche" variante="secondaire" onPress={() => router.navigate('/chercher')} />
+          {/* Sans compte, les fiches non récupérées sont invisibles : on passe d'abord par l'inscription. */}
+          <Bouton titre={uid ? 'Récupérer ma fiche' : 'Créer mon compte'} variante="secondaire"
+            onPress={() => (uid ? router.navigate('/chercher') : router.push('/connexion?mode=inscription'))} />
         </View>
       )}
 

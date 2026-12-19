@@ -58,7 +58,7 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={[T.label, { flexShrink: 1 }]} numberOfLines={1}>{avis.auteur?.pseudo ?? 'Compte supprimé'}</Text>
             {/* Pilotage : l'avis compte dans la moyenne, on signale juste un compte de moins de 7 jours. */}
-            {avis.compte_recent && <Text style={NOUVEAU}>Nouveau compte</Text>}
+            {avis.compte_recent && !mien && <Text style={NOUVEAU}>Nouveau compte</Text>}
           </View>
           <Text style={T.mention}>{meta}</Text>
         </View>

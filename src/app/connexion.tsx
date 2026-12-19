@@ -26,6 +26,7 @@ export default function Connexion() {
 
   const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const pseudoOk = /^[A-Za-z0-9_.]{3,20}$/.test(pseudo.trim());
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   const valider = async () => {
     setErreur(null); setInfo(null); setChargement(true);
@@ -40,7 +41,7 @@ export default function Connexion() {
   };
 
   const manque = inscription
-    ? [!email.trim() && 'ton courriel', mdp.length < 6 && 'un mot de passe de 6 caractères ou plus', !pseudoOk && 'un pseudo',
+    ? [!emailOk && 'un courriel valide', mdp.length < 6 && 'un mot de passe de 6 caractères ou plus', !pseudoOk && (pseudo ? 'un pseudo valide' : 'un pseudo'),
       !majeur && 'la confirmation de tes 18 ans', !charte && "l'accord avec la charte et les conditions"].filter(Boolean)
     : [!email.trim() && 'ton courriel', !mdp && 'ton mot de passe'].filter(Boolean);
 
@@ -53,8 +54,8 @@ export default function Connexion() {
         <View style={{ width: '100%', maxWidth: 440, gap: 20 }}>
           <View style={{ gap: 10, paddingTop: 8 }}>
             <View style={{ marginBottom: 14 }}><Logo taille={28} /></View>
-            <Text accessibilityRole="header" style={T.grand}>{inscription ? 'Crée ton compte' : 'Content de te revoir'}</Text>
-            <Text style={T.doux}>{inscription ? 'Ton pseudo signe tes avis. Ton courriel reste privé.' : 'Connecte-toi pour noter, voir toutes les fiches et gérer la tienne.'}</Text>
+            <Text accessibilityRole="header" style={T.grand}>{inscription ? 'Crée ton compte' : 'Connecte-toi'}</Text>
+            <Text style={T.doux}>{inscription ? 'Ton pseudo signe tes avis. Ton courriel reste privé.' : 'Pour noter, voir toutes les fiches et gérer la tienne. Pas encore de compte ? Crée-le en trente secondes.'}</Text>
           </View>
 
           <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.carte, borderRadius: 14, padding: 4 }}>
@@ -75,7 +76,8 @@ export default function Connexion() {
           {inscription && (
             <>
               <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" autoCorrect={false} maxLength={20}
-                valide={pseudoOk} aide="Visible sur tes avis. De 3 à 20 lettres, chiffres, points ou tirets bas." />
+                valide={pseudoOk} aide="Visible sur tes avis. De 3 à 20 lettres, chiffres, points ou tirets bas."
+                erreur={pseudo.length >= 3 && !pseudoOk ? 'Sans espace ni accent : lettres, chiffres, points ou tirets bas.' : null} />
               <View>
                 <Case coche={majeur} onChange={setMajeur} label="J'ai 18 ans ou plus" />
                 {/* Une seule case pour les deux textes ; la clé `charte: true` du contrat vaut pour les deux. */}

@@ -55,7 +55,7 @@ export default function Top() {
         </>
       ) : !premier ? (
         <Vide icone="trophee" titre={`Le top de ${MOIS_COURANT} se joue encore`}
-          texte="Le top réunit les personnes qui ont récupéré leur fiche, accepté d'y apparaître et reçu au moins 5 avis de 5 personnes différentes dans le mois. Il n'y a pas de classement des pires."
+          texte="Pour y entrer : récupère ta fiche, active « Apparaître dans le top » dans Moi, et reçois au moins 5 avis de 5 personnes différentes dans le mois. Il n'y a pas de classement des pires."
           action="Noter quelqu'un que je connais" onAction={() => noter()} />
       ) : (
         <>

@@ -174,10 +174,10 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
 
       <Section titre="Mes avis" action={avis && avis.length > 0 ? <Text style={T.mention}>{avis.length}</Text> : undefined} />
       {avis === null ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : avis.length === 0 ? (
-        <Vide icone="plus" titre="Tu n'as encore noté personne" texte="Pense à quelqu'un que tu connais bien : un coloc, un collègue, un ami. Ton avis aide les autres à bien choisir."
+        <Vide icone="plus" titre="Tu n'as encore noté personne" texte="Pense à quelqu'un que tu connais bien : coloc, collègue, ami·e. Ton avis aide les autres à bien choisir."
           action="Noter quelqu'un" onAction={() => noter()} />
       ) : avis.map((a) => (
-        <AvisCard key={a.id} avis={a} fiche={a.fiche} pied={
+        <AvisCard key={a.id} avis={a} fiche={a.fiche} moi={uid} pied={
           <View style={{ flexDirection: 'row', gap: 20, marginBottom: -8 }}>
             <Action titre="Modifier" onPress={() => noter(a.fiche_id)} />
             <Action titre="Supprimer" couleur={C.doux} onPress={() => setPanneau({ type: 'supprimerAvis', id: a.id })} />

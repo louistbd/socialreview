@@ -136,11 +136,7 @@ export default function FichePage() {
       </View>
 
       <View style={{ backgroundColor: C.carte, borderRadius: 20, padding: 20, gap: 14, alignItems: 'center' }}>
-        {stats && stats.moyenne === null && stats.nb_total > 0 ? (
-          <Text style={[T.doux, { textAlign: 'center' }]}>
-            {stats.nb_total} avis, pas encore de note.
-          </Text>
-        ) : stats && stats.moyenne !== null ? (
+        {stats && stats.nb > 0 ? (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, alignSelf: 'stretch', justifyContent: 'center' }}>
               <View style={{ alignItems: 'center', gap: 4 }}>
@@ -148,7 +144,7 @@ export default function FichePage() {
                   {virgule(Number(stats.moyenne))}
                 </Text>
                 <Etoiles valeur={Number(stats.moyenne)} taille={16} />
-                <Text style={T.mention}>{stats.nb} avis{stats.nb_total > stats.nb ? ` sur ${stats.nb_total}` : ''}</Text>
+                <Text style={T.mention}>{stats.nb} avis</Text>
               </View>
               {repartition.some((x) => x.nb > 0) && <Histogramme repartition={repartition} />}
             </View>

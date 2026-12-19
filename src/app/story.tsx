@@ -66,14 +66,13 @@ export default function Story() {
                 <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.1, lineHeight: largeur * 0.12, color: C.accent, letterSpacing: -0.5 }}>Note-moi.</Text>
               )}
               <Text style={{ fontFamily: F.moyen, fontSize: largeur * 0.05, color: C.texte }}>
-                {[noteLisible && `${stats.nb} avis`, qualites.length && qualites.map((q) => QUALITES[q].toLowerCase()).join(', ')].filter(Boolean).join(', ')}
+                {[noteLisible && `${stats.nb} avis`, ...qualites.map((q) => QUALITES[q].toLowerCase())].filter(Boolean).join(', ')
+                  .replace(/^./, (c) => c.toUpperCase())}
               </Text>
             </View>
           ) : <View style={{ gap: 12 }}><Squelette h={largeur * 0.1} l="70%" /><Squelette h={largeur * 0.3} l="50%" /></View>}
-          <View style={{ gap: 4 }}>
-            <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.05, color: C.texte }}>{fiche ? `Cherche ${fiche.insta ? `@${fiche.insta}` : nomDe(fiche)} sur Avisé` : "Note-moi sur Avisé"}</Text>
-            <Text style={{ fontFamily: F.normal, fontSize: largeur * 0.036, color: C.doux }} numberOfLines={1}>{lien.replace(/^https?:\/\//, '')}</Text>
-          </View>
+          {/* Le lien se colle en sticker dans la story : sur la capture, seul ce qu'on peut taper à la main. */}
+          <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.05, color: C.texte }}>{fiche ? `Cherche ${fiche.insta ? `@${fiche.insta}` : nomDe(fiche)} sur Avisé` : 'Note-moi sur Avisé'}</Text>
         </View>
       </View>
 
