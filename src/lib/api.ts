@@ -43,6 +43,7 @@ export const ERREURS_V3: Record<string, string> = {
   charte_requise: "Coche « J'ai lu et j'accepte la charte ».",
   expulse: 'Ton compte a été exclu par la modération.',
   email_banni: 'Cette adresse e-mail ne peut plus être utilisée sur Avisé.',
+  info_privee: 'Pas de numéro de téléphone ni d’adresse : retire-les de ton texte.',
 };
 export const MOTIFS_V3: [RegExp, string][] = [
   [/avis_qualites_check/i, 'Choisis au plus 3 qualités dans la liste.'],
@@ -144,10 +145,13 @@ export const figerPalmares = async (mois?: string): Promise<void> =>
 export const expulser = async (userId: string): Promise<void> =>
   ok(await supabase.rpc('expulser', { p_user_id: userId }));
 
+// L'expulsion reste après la suppression du compte : le pseudo est gardé dans la ligne.
 export type Expulse = { user_id: string; created_at: string; profil: { pseudo: string } | null };
-export const expulses = async (): Promise<Expulse[]> =>
-  ok(await supabase.from('expulsions').select('user_id, created_at, profil:profiles!expulsions_user_id_fkey(pseudo)')
-    .order('created_at', { ascending: false })) as unknown as Expulse[];
+export const expulses = async (): Promise<Expulse[]> => {
+  const rows = ok(await supabase.from('expulsions').select('user_id, created_at, pseudo')
+    .order('created_at', { ascending: false })) as { user_id: string; created_at: string; pseudo: string | null }[];
+  return rows.map((r) => ({ user_id: r.user_id, created_at: r.created_at, profil: r.pseudo ? { pseudo: r.pseudo } : null }));
+};
 
 // Retraits de la modération (avis avec sa réponse, ou fiche avec ses avis), effacés après 1 an.
 export type Archive = {

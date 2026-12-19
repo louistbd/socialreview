@@ -51,7 +51,10 @@ export async function cleanup() {
     const ids = created.join(',');
     await admin.from('fiches').delete().or(`created_by.in.(${ids}),owner_id.in.(${ids})`);
     await admin.from('archives').delete().in('retire_par', created);
+    await admin.from('expulsions').delete().in('user_id', created); // gardées après suppression du compte
   }
+  // Fiches sans créateur ni propriétaire (créées par la clé admin) : reconnues à leur @ de test.
+  await admin.from('fiches').delete().like('insta', PREFIXE.replace(/_/g, '\\_') + '%');
   await admin.from('emails_bannis').delete().in('email', emails);
   await admin.from('blocked_instas').delete().like('insta', PREFIXE.replace(/_/g, '\\_') + '%');
   for (const id of created) await admin.auth.admin.deleteUser(id);
