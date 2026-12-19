@@ -335,15 +335,19 @@ describe('modération (liste de publication, section B)', () => {
     expect((await ADM.from('reponses').select('texte').eq('avis_id', id)).data).toHaveLength(1);
   });
 
-  test('la propriétaire bloque : les anciens avis de la personne sur sa fiche sont masqués pour tous', async () => {
+  test('la propriétaire bloque : les avis de la personne sont cachés pour elle seule, les autres les voient', async () => {
     const fiche = await ficheA(O);
-    await noterV3(ADM, { p_fiche_id: fiche, p_note: 3 });
-    const { id } = await avisDe(fiche, ADM);
-    expect((await O.from('blocages').insert({ bloqueur_id: O.uid, bloque_id: ADM.uid })).error).toBeNull();
-    expect((await B.from('avis').select('id').eq('id', id)).data).toEqual([]);
-    expect((await avisDe(fiche, ADM)).masque).toBe(true);
-    await O.from('blocages').delete().eq('bloque_id', ADM.uid);
-    expect((await B.from('avis').select('id').eq('id', id)).data).toHaveLength(1);
+    await noterV3(B, { p_fiche_id: fiche, p_note: 3 });
+    const { id } = await avisDe(fiche, B);
+    expect((await O.from('blocages').insert({ bloqueur_id: O.uid, bloque_id: B.uid })).error).toBeNull();
+    expect((await O.from('avis').select('id').eq('id', id)).data).toEqual([]);
+    expect((await A.from('avis').select('id').eq('id', id)).data).toHaveLength(1);
+    expect((await anonClient().from('avis').select('id').eq('id', id)).data).toHaveLength(1);
+    expect((await avisDe(fiche, B)).masque).toBe(false);
+    // L'auteur bloqué ne peut plus rien écrire sur la fiche.
+    expect((await noterV3(B, { p_fiche_id: fiche, p_note: 1 })).error?.message).toBe('bloque');
+    await O.from('blocages').delete().eq('bloque_id', B.uid);
+    expect((await O.from('avis').select('id').eq('id', id)).data).toHaveLength(1);
   });
 
   test("retrait par la modération : copie dans l'archive, lisible par l'admin seulement", async () => {
