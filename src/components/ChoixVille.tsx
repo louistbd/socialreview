@@ -1,0 +1,94 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Linking, Pressable, Text } from 'react-native';
+import { Icone } from './Icone';
+import { supabase } from '@/lib/supabase';
+import type { Ville } from '@/lib/types';
+import { regionEtPays } from '@/lib/villes';
+import { C, Champ, Feuille, Groupe, Ligne, T } from './ui';
+
+// Recherche de ville dès 2 lettres (GeoNames, via la RPC chercher_villes).
+export function useVilles(texte: string, actif = true) {
+  const [villes, setVilles] = useState<Ville[] | null>(null);
+  const [etat, setEtat] = useState<'repos' | 'chargement' | 'erreur'>('repos');
+  useEffect(() => {
+    const t = texte.trim();
+    const court = !actif || t.length < 2;
+    let actuel = true;
+    const minuteur = setTimeout(async () => {
+      if (court) { setVilles(null); setEtat('repos'); return; }
+      setEtat('chargement');
+      const { data, error } = await supabase.rpc('chercher_villes', { p_texte: t });
+      if (!actuel) return;
+      setVilles(error ? null : (data as Ville[]) ?? []);
+      setEtat(error ? 'erreur' : 'repos');
+    }, court ? 0 : 250);
+    return () => { actuel = false; clearTimeout(minuteur); };
+  }, [texte, actif]);
+  return { villes, etat };
+}
+
+export function ChoixVille({ onChoix, label = 'Ville', aide }: { onChoix: (v: Ville) => void; label?: string; aide?: string }) {
+  const [texte, setTexte] = useState('');
+  const { villes, etat } = useVilles(texte);
+  return (
+    <>
+      <Champ label={label} icone="lieu" value={texte} onChangeText={setTexte} autoCorrect={false} autoComplete="off"
+        chargement={etat === 'chargement'} returnKeyType="search"
+        erreur={etat === 'erreur' ? 'La recherche de villes ne répond pas. Vérifie ta connexion et réessaie.' : null}
+        aide={aide ?? (texte.trim().length < 2 ? 'Tape au moins 2 lettres, puis choisis dans la liste.' : undefined)} />
+      {villes && (villes.length ? (
+        <Groupe>
+          {villes.map((v) => <Ligne key={v.id} titre={v.nom} detail={regionEtPays(v)} onPress={() => onChoix(v)} chevron={false} />)}
+          <Text style={[T.mention, { paddingHorizontal: 16, paddingVertical: 10 }]}>
+            Villes : <Text style={{ textDecorationLine: 'underline' }} accessibilityRole="link"
+              onPress={() => Linking.openURL('https://www.geonames.org')}>GeoNames</Text>, licence CC BY 4.0
+          </Text>
+        </Groupe>
+      ) : (
+        <Text style={T.doux}>Aucune ville ne correspond à « {texte.trim()} ». Vérifie l'orthographe ou essaie une ville proche.</Text>
+      ))}
+    </>
+  );
+}
+
+// La ville de l'accueil et du top : Montréal par défaut, puis la dernière choisie (relue à chaque retour sur l'écran).
+export type VilleCourte = { id: number; nom: string };
+const CLE_VILLE = 'avise.ville-accueil';
+let montreal: VilleCourte | null = null;
+export function useVilleAccueil() {
+  const [ville, setVille] = useState<VilleCourte | null | undefined>(undefined);
+  useFocusEffect(useCallback(() => {
+    (async () => {
+      const gardee = await AsyncStorage.getItem(CLE_VILLE).catch(() => null);
+      if (gardee) return setVille((v) => (v && JSON.stringify(v) === gardee ? v : JSON.parse(gardee)));
+      if (!montreal) {
+        const { data } = await supabase.rpc('chercher_villes', { p_texte: 'Montréal' });
+        const v = (data as VilleCourte[] | null)?.[0];
+        montreal = v ? { id: v.id, nom: v.nom } : null;
+      }
+      setVille((v) => (v === undefined ? montreal : v));
+    })();
+  }, []));
+  const choisir = (v: VilleCourte) => { setVille(v); AsyncStorage.setItem(CLE_VILLE, JSON.stringify(v)).catch(() => {}); };
+  return [ville, choisir] as const;
+}
+
+// La puce « Montréal ⌄ » : la toucher ouvre une feuille de recherche de ville.
+export function PuceVille({ ville, onChoix }: { ville: VilleCourte | null | undefined; onChoix: (v: VilleCourte) => void }) {
+  const [ouvert, setOuvert] = useState(false);
+  return (
+    <>
+      <Pressable onPress={() => setOuvert(true)} accessibilityRole="button" accessibilityLabel={`Ville : ${ville?.nom ?? 'partout'}. Changer de ville`}
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.carte, alignSelf: 'flex-start' }, pressed && { backgroundColor: C.haute }]}>
+        <Icone nom="lieu" taille={17} couleur={C.accent} />
+        <Text style={T.label}>{ville === undefined ? '…' : ville?.nom ?? 'Partout'}</Text>
+        <Icone nom="bas" taille={16} couleur={C.doux} />
+      </Pressable>
+      <Feuille visible={ouvert} onClose={() => setOuvert(false)} titre="Choisir une ville">
+        <ChoixVille onChoix={(v) => { onChoix({ id: v.id, nom: v.nom }); setOuvert(false); }} />
+      </Feuille>
+    </>
+  );
+}

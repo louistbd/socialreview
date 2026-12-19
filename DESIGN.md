@@ -1,108 +1,141 @@
-# Avisé — direction artistique
+# Avisé — direction artistique (v3)
 
-Décidée le 2026-12-17 avec la refonte de l'écran Noter (chantier 3). Elle remplace « Nuit blanche » du chantier 1 et
-s'applique à toute l'appli, puisque tous les écrans lisent les mêmes jetons (`src/components/ui.tsx`).
+Mise à jour le 2026-12-18 pour la v3 (pôle Interface). La direction « Ambre nocturne », décidée le 2026-12-17, est
+gardée. Ce qui change, c'est la forme : Avisé est maintenant une vraie appli mobile, avec des onglets, des titres
+larges, des feuilles qui montent du bas et un parcours Noter en trois étapes. Sources :
+`docs/produit/v3-cahier-des-charges.md` et l'étude des applis de référence `docs/produit/recherche-v3.md`, dont les
+arbitrages l'emportent sur le cahier. Captures : `docs/design/captures-v3/`.
 
 ## Le sujet
 
 On note une **expérience vécue avec une vraie personne**. Deux choses doivent se sentir en même temps : le geste de
 noter doit être un petit plaisir, et la page doit inspirer confiance, parce qu'on parle de quelqu'un d'identifiable.
+La critique de Louis sur la v2 (« la page web d'un mec qui l'a développée, vide, sans caractère ») fixe le cap :
+des écrans pleins, une voix, et les conventions d'une appli de téléphone.
 
-## Trois directions explorées
+## Ambre nocturne, en bref
 
-| Direction | Idée | Verdict |
+- **L'ambre veut dire « tu agis ».** Les étoiles que tu donnes, le bouton qui publie, la puce choisie, le champ actif.
+  Le reste est neutre. Sur un écran, un seul bouton ambre plein au maximum.
+- **Les étoiles sont la signature**, dessinées en vecteur : contour fin vide, ambre plein donné.
+- **Sombre uniquement** (`userInterfaceStyle: "dark"`).
+- **Le logo est la demi-étoile** du pôle Identité (`<Logo />`, guide `docs/design/identite-v3.md`), en haut de l'accueil à 26 px, sans texte « Avisé » à côté. La voix et les micro-copies suivent ce guide (« courriel », « Publier mon avis », « C'est en ligne »).
+- **Des initiales, pas de photos.** Chaque personne a un monogramme sur une teinte sourde tirée de son nom
+  (`Monogramme`). Pas de photo de profil : on ne rend personne plus identifiable que nécessaire.
+
+## Couleurs (`C` dans `src/components/ui.tsx`)
+
+| Jeton | Valeur | Usage |
 |---|---|---|
-| **Signal** : graphite froid, accent vert acide, police mono pour les chiffres | Précis, « tech » | Écartée. Le noir et un seul vert acide est le look par défaut des interfaces générées, et sa froideur va mal à une appli sur des gens. |
-| **Velours** : fond prune profond, accent abricot, titres en serif | Chaleureux, intime, façon appli de rencontre | Écartée. Elle fait penser au dating, et la serif sur fond sombre tire vers le luxe plutôt que vers la confiance. |
-| **Ambre nocturne** : anthracite profond, blanc cassé chaud, un seul accent ambre | La lumière d'une étoile dans la nuit | **Retenue.** |
+| `fond` | `#0E0E10` | Fond des écrans |
+| `barre` | `#141417` | Barre d'onglets, barre latérale, feuilles |
+| `carte` | `#1A1A1E` | Champs, groupes de lignes, cartes |
+| `haute` | `#24242A` | Surface pressée, barres vides de l'histogramme |
+| `bord` | `#2E2E34` | Filets (1 px) |
+| `texte` | `#F3F1EC` | Texte principal (17,1:1 sur fond) |
+| `doux` | `#A8A59E` | Texte secondaire (7,8:1) |
+| `faible` | `#8C8982` | Mentions (5,0:1 sur carte) |
+| `accent` | `#F5B53F` | Ton action (10,6:1 sur fond) |
+| `accentFond` | `#2A2213` | Fond des invitations et des avertissements doux |
+| `surAccent` | `#1B1405` | Texte sur l'ambre (10,1:1) |
+| `erreur` / `erreurFond` | `#FF7B6E` / `#2A1716` | Erreurs, actions destructrices, signalements graves |
+| `ok` | `#7FCF9C` | Validation, « Fiche récupérée » |
+| `voile` | `rgba(0,0,0,.6)` | Derrière une feuille ou la boîte Noter sur ordinateur |
 
-### Pourquoi Ambre nocturne
+Tous les textes respectent WCAG 2.2 AA. Une information n'est jamais portée par la couleur seule.
 
-- **L'accent a une fonction, pas un rôle décoratif.** L'ambre veut dire « ton jugement » : les étoiles que tu donnes,
-  le bouton qui publie, le champ où tu écris, la case que tu coches. Tout ce qui est ambre, c'est toi qui agis.
-  Le reste de l'interface est neutre.
-- **Les étoiles sont la signature.** Une étoile à cinq branches légèrement arrondie, dessinée en vecteur : contour
-  fin quand elle est vide, ambre plein quand elle est donnée. On la reconnaît sans voir le logo.
-- **Sombre uniquement.** L'identité est sombre : l'appli ne suit plus le mode clair du téléphone
-  (`userInterfaceStyle: "dark"`). Un seul thème bien fini vaut mieux que deux à moitié.
+## Typographie (`F` et `T`)
 
-## Couleurs (`C` dans `ui.tsx`)
+**Instrument Sans** seule, une police chargée par graisse (Android ne choisit pas la graisse d'une police chargée).
 
-React Native n'a pas de variables CSS : les jetons sémantiques sont les clés de l'objet `C`, utilisées par tous les écrans.
+| Rôle | Taille / interligne | Graisse |
+|---|---|---|
+| `T.grand` : titre large d'onglet, accroche de l'accueil | 34 / 40 | demi, −1 |
+| `T.titre` : titre d'étape, nom sur la fiche | 30 / 36 | demi, −0,8 |
+| `T.section` | 19 / 24 | demi |
+| `T.corps` | 16 / 22 | normal |
+| `T.doux` | 14 / 20 | normal |
+| `T.mention` | 13 / 18 | normal |
+| Note d'une fiche | 52 / 58 | demi, chiffres tabulaires |
 
-| Jeton | Valeur | Usage | Contraste |
-|---|---|---|---|
-| `fond` | `#0E0E10` | Fond des écrans | — |
-| `carte` | `#1A1A1E` | Champs, cartes, surfaces | — |
-| `haute` | `#24242A` | Surface pressée, ligne survolée | — |
-| `bord` | `#2E2E34` | Contours très discrets (1 px) | — |
-| `texte` | `#F3F1EC` | Texte principal (blanc adouci, chaud) | 17,1 sur fond |
-| `doux` | `#A8A59E` | Texte secondaire | 7,8 sur fond |
-| `faible` | `#8C8982` | Placeholders, mentions | 5,0 sur carte |
-| `accent` | `#F5B53F` | Étoiles données, bouton principal, focus, sélection | 10,6 sur fond |
-| `surAccent` | `#1B1405` | Texte sur l'ambre | 10,1 sur accent |
-| `etoileVide` | `#6F6C66` | Contour des étoiles vides | 3,7 sur fond (≥ 3 requis) |
-| `erreur` | `#FF7B6E` | Erreurs | 7,6 sur fond |
-| `ok` | `#7FCF9C` | Validation (toujours avec une icône et un texte) | 9,3 sur carte |
+## Navigation
 
-Tous les contrastes de texte respectent WCAG 2.2 AA (4,5:1). Une information n'est jamais portée par la couleur
-seule : une erreur a une icône et un texte, une case cochée a une coche.
+- **Quatre onglets en bas : Accueil, Top, Chercher, Moi.** Noter n'est pas un onglet (l'étude : un onglet « + »
+  pousse à noter n'importe qui). On note depuis le bouton ambre de l'accueil, le « + » de l’accueil et du Top, la fiche de la
+  personne ou la barre latérale sur ordinateur.
+- **iOS et Android : `NativeTabs`** (`expo-router/native-tabs`, `src/app/(onglets)/_layout.tsx`), donc la vraie barre
+  du système, avec SF Symbols et Material, et qui se replie au défilement sur iOS.
+- **Web : onglets JS** (`_layout.web.tsx`) avec notre barre `BarreOnglets`, parce que `NativeTabs` n'a pas de rendu
+  web soigné. À partir de 900 px, la barre du bas disparaît au profit de `BarreLaterale` (logo, onglets, bouton
+  « Noter quelqu'un »), et le contenu reste une colonne centrée de 600 px.
+- **Titres larges** dans chaque onglet (`Ecran plein titre=…`), comme les applis iOS.
+- **Noter, Connexion et Carte story s'ouvrent par le bas** (`presentation: 'modal'`, `slide_from_bottom`). Sur le web,
+  Noter est un `transparentModal` : sur ordinateur, c'est une boîte de 600 px au centre, sur un voile.
+- **Les menus et confirmations sont des feuilles** (`Feuille`) : elles montent du bas sur téléphone et se centrent
+  sur ordinateur.
 
-## Typographie (`F` et `T` dans `ui.tsx`)
+## Écrans
 
-**Instrument Sans**, gardée du chantier 1. Geist, Manrope et Plus Jakarta Sans ont été comparées : Geist est
-devenue la police de toutes les applis « façon Linear », Manrope et Plus Jakarta celles des modèles de sites. Instrument
-Sans est une grotesque un peu serrée, nette en petit et caractérielle en grand, et elle est déjà chargée.
+| Écran | Fichier | L'essentiel |
+|---|---|---|
+| Accueil | `(onglets)/index.tsx` | Accroche « Le bouche-à-oreille, signé. », fausse barre de recherche, bouton ambre Noter, le n° 1 du mois de la ville, les avis à la une, l'invitation « On parle peut-être de toi ». |
+| Top | `(onglets)/top.tsx` | Puce ville, compte à rebours jusqu'au palmarès du 1er. Le n° 1 en grande carte avec son meilleur avis, le podium 2-3, puis la liste. Jamais de classement des pires. |
+| Chercher | `(onglets)/chercher.tsx` | Un champ « Nom ou @ ». Sans compte, seulement les fiches récupérées. Pas de résultat : on propose de noter la personne. |
+| Moi | `(onglets)/moi.tsx` | Ma fiche, lien Note-moi, carte story, interrupteur « Apparaître dans le top » (coupé par défaut, une carte pose la question une fois), mes avis, comptes bloqués, réglages, déconnexion, suppression du compte. |
+| Fiche | `fiche/[id].tsx` | Monogramme, nom, badge « Fiche récupérée ». Note, histogramme des notes de ½ à 5 (façon Letterboxd), qualités les plus citées, badges du palmarès. Ligne de confiance discrète qui ouvre « Comment ça marche ». Avis en lignes denses séparées par des filets, triés par Utile ; un compte de moins de 7 jours porte la puce « Nouveau compte ». Les relations Date et Ex s'affichent « Relation perso ». Signaler et Bloquer sont dans des menus « ··· », jamais en bouton rouge. |
+| Noter | `noter.tsx` | Trois étapes (voir plus bas). |
+| Connexion | `connexion.tsx` | Contrôle segmenté Se connecter / Créer un compte. À l'inscription, deux cases obligatoires : 18 ans ou plus, et « J'ai lu et j'accepte la charte et les conditions d'utilisation ». |
+| Carte story | `story.tsx` | Une carte 9:16 à capturer et le bouton « Partager mon lien ». |
+| Modération | `admin.tsx` | Contestations en premier, puis signalements (danger en tête) avec « Expulser » l'auteur, liens proposés, récupérations. |
+| Charte, mentions, conditions | `charte.tsx`, `legal.tsx`, `conditions.tsx` | Les textes du pôle Juridique (`src/lib/textes.ts`), rendus par `Markdown`. Le courriel de contact est visible dans Moi. |
+| Supprimer ton compte | `supprimer-compte.tsx` | Page publique, sans compte (URL demandée par Google Play), liée depuis les mentions. |
 
-| Rôle | Taille / interligne | Graisse | Approche |
-|---|---|---|---|
-| Titre d'écran | 30 / 36 | demi (600) | −0,8 |
-| Titre de section | 19 / 24 | demi | −0,2 |
-| Texte courant, champs | 16 / 22 | normal (400) | 0 |
-| Labels | 15 / 20 | moyen (500) | 0 |
-| Secondaire | 14 / 20 | normal | 0 |
-| Mentions | 13 / 18 | normal | 0 |
-| Bouton | 17 / 22 | demi | −0,1 |
+**Règle de visibilité** : sans compte, une fiche non récupérée affiche « Connecte-toi pour voir cette fiche », et la
+recherche ne montre que les fiches récupérées.
 
-Peu de gras : le 700 n'est plus utilisé dans les nouveaux composants. La hiérarchie vient de la taille, de la
-couleur (`texte` / `doux` / `faible`) et de l'espace.
+## Noter en trois étapes
 
-## Espace et formes
+Une barre de progression en haut, le bouton toujours en bas de l'écran, au-dessus du clavier.
 
-- Grille de 4 px. Marges d'écran : 20 px jusqu'à 374 px de large, 24 px au-delà.
-- Entre deux sections : 40 px. Entre un titre de section et son contenu : 16 px. Entre deux champs : 20 px.
-- Rayons : 14 px pour les champs et le bouton, 999 px pour les petites pastilles. Pas de carte dans une carte.
-- Pas d'ombre. La profondeur vient des trois niveaux de surface (`fond` → `carte` → `haute`).
-- Zones tactiles : 44 × 44 px minimum. Hauteur des champs : 52 px. Bouton : 56 px.
+1. **Qui** : un seul champ « Nom ou @ ». On touche une fiche existante, ou « Créer la fiche de « x » ». La nouvelle
+   fiche demande le nom, l'Instagram (préfixe « @ », pas d'icône), la ville si on n'a pas d'@ (puce, Montréal par
+   défaut), et la case « Cette personne a 18 ans ou plus ». Une fiche « nom » sans @ peut recevoir un @ : c'est une
+   proposition que la modération valide. L'étape est sautée si on vient d'une fiche qui a déjà son @.
+2. **La note** : les étoiles au centre, demi-étoiles, et un libellé qui décrit l'expérience, jamais la personne.
+3. **Le contexte** : la relation (obligatoire), jusqu'à trois qualités, « Un mot » facultatif, puis l'aperçu exact
+   de l'avis, l'avertissement des 24 h si la note est de 2 ou moins, trois garanties et la charte.
 
-## Mouvement
+Aucun champ n'a de texte d'exemple : le v2 « ex. Camille Tremblay » est supprimé partout.
 
-- 150 à 220 ms, courbe de sortie. Le focus d'un champ change le contour en 150 ms.
-- Étoiles : petit rebond (ressort) sur l'étoile touchée, sans dépasser 1,18×.
-- Tout s'éteint si le téléphone demande de réduire les animations (`AccessibilityInfo.isReduceMotionEnabled`).
+## Ce qui fait une appli
 
-## Composants réutilisables (`src/components/`)
+- **Retours haptiques** (`src/lib/haptique.ts`, `expo-haptics`) : choix d'une étoile, d'une puce, Utile, publication
+  réussie ou en erreur. Rien sur le web.
+- **Squelettes** pendant les chargements (`Squelette`, `SqueletteLigne`), **tirer pour rafraîchir** sur les onglets et
+  la fiche (`Ecran onRefresh`), rechargement au retour sur un onglet.
+- **États vides qui invitent** (`Vide`) : chaque vide dit quoi faire et propose le bouton qui le fait.
+- **Transitions** : feuilles et modales qui montent, étapes de Noter qui glissent (220 ms). Tout s'éteint si le système
+  demande de réduire les animations (`useMoinsDeMouvement`, et `prefers-reduced-motion` sur le web).
+- **Zones sûres** sur tous les écrans, **cibles de 44 px** au minimum, focus visible au clavier sur le web
+  (`:focus-visible`).
 
-- `Champ` : label toujours visible au-dessus, mention « facultatif » discrète, icône ou préfixe, états focus,
-  valide, invalide, désactivé, chargement, texte d'aide et compteur.
-- `Case` : case à cocher personnalisée. Toute la ligne est cliquable, et elle reste une vraie case pour les lecteurs
-  d'écran.
-- `Bouton` : plein ambre, pressé, désactivé (gris, sans opacité trompeuse), en cours, réussi.
-- `Etoiles` : affichage (au dixième) et saisie (demi-étoiles, glisser le doigt, clavier, lecteur d'écran).
-- `Icone` : les quelques icônes vectorielles utiles (retour, Instagram, lieu, coche, alerte, bouclier). Une icône
-  n'apparaît que si elle aide à comprendre.
+## La voix
 
-## Écran Noter
+Tutoiement, phrases courtes, verbes simples. Le vide est une invitation, pas une excuse : « Personne n'a encore parlé
+de Charles Bruneau. Tu connais Charles ? ». Les erreurs disent quoi faire. Les boutons disent ce qui va se passer, et le
+même mot revient après : « Publier » donne « Publié ».
 
-Une seule page, en trois temps séparés par l'espace et la typographie (pas par des cartes) :
+## Composants (`src/components/`)
 
-1. **Qui** : nom, Instagram, ville, confirmation des 18 ans.
-2. **Ton expérience** : les étoiles, au centre, avec un libellé qui décrit l'expérience, jamais la personne.
-3. **Ton avis** : le commentaire, puis « Ce qui sera public » avec l'aperçu exact de l'avis, la charte, et le bouton.
+- `ui.tsx` : jetons ; `Ecran`, `Bouton` (plein, secondaire, discret, danger ; en cours, réussi), `BoutonIcone`, `Action`,
+  `Champ`, `Case`, `Puce`, `Etiquette`, `Monogramme`, `Groupe` et `Ligne` (listes groupées façon réglages iOS),
+  `Section`, `Squelette`, `Vide`, `Erreur`, `Info`, `Feuille`.
+- `Barres.tsx` : barre d'onglets web, barre latérale ordinateur, `useOuvrirNoter`.
+- `AvisCard.tsx` : un avis en carte ou en ligne (`plat`), avec relation, qualités, réponse, Utile et menu « ··· ».
+- `Etoiles.tsx`, `Signaler.tsx` (motifs et numéros d'aide), `ChoixVille.tsx` (puce ville et feuille de recherche),
+  `Markdown.tsx`, `Icone.tsx`, `Logo.tsx` (pôle Identité).
 
-On a écarté le parcours en deux étapes : il ajoute un écran et un bouton « Suivant » pour un formulaire qui tient en
-une page. Le bouton n'est pas collé en bas de l'écran : sur mobile, il cacherait le commentaire et le compteur quand
-le clavier est ouvert. À sa place, une ligne au-dessus du bouton dit ce qu'il reste à remplir.
+## En attente
 
-Sur ordinateur (900 px et plus), deux colonnes : le formulaire à gauche, l'aperçu et ce qui sera public à droite,
-qui reste visible pendant qu'on écrit.
+- **Carte story** : aujourd'hui, on fait une capture d'écran. Une vraie image demande `react-native-view-shot` et
+  `expo-sharing`.

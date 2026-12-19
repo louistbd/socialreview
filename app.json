@@ -7,9 +7,18 @@
     "icon": "./assets/images/icon.png",
     "scheme": "appliavis",
     "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "ca.avise.app",
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon-ios-dark.png",
+        "tinted": "./assets/images/icon-ios-tinted.png"
+      }
+    },
     "android": {
+      "package": "ca.avise.app",
       "adaptiveIcon": {
-        "backgroundColor": "#000000",
+        "backgroundColor": "#0E0E10",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -24,9 +33,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#000000",
+          "backgroundColor": "#0E0E10",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 96
+          "imageWidth": 120
         }
       ]
     ],

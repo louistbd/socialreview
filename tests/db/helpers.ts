@@ -20,21 +20,29 @@ export const insta = () => PREFIXE + uniq();
 
 export type TestUser = SupabaseClient & { uid: string };
 const created: string[] = [];
+const emails: string[] = [];
 
 // Tous les comptes et fiches de test commencent par « t_ » pour pouvoir les nettoyer.
-export async function makeUser(base: string): Promise<TestUser> {
+// Compte sans session : la connexion par mot de passe est limitée par Supabase Auth (par IP).
+export async function makeCompte(base: string) {
   const pseudo = `t_${base}_${uniq()}`;
   const email = `${pseudo}@example.com`;
   const password = `Pw-${uniq()}${uniq()}`;
   const { data, error } = await adminClient().auth.admin.createUser({
-    email, password, email_confirm: true, user_metadata: { pseudo, majeur: true },
+    email, password, email_confirm: true, user_metadata: { pseudo, majeur: true, charte: true },
   });
   if (error) throw error;
   created.push(data.user.id);
+  emails.push(email);
+  return { uid: data.user.id, email, password };
+}
+
+export async function makeUser(base: string): Promise<TestUser> {
+  const { uid, email, password } = await makeCompte(base);
   const c = anonClient();
   const r = await c.auth.signInWithPassword({ email, password });
   if (r.error) throw r.error;
-  return Object.assign(c, { uid: data.user.id });
+  return Object.assign(c, { uid });
 }
 
 export async function cleanup() {
@@ -42,7 +50,12 @@ export async function cleanup() {
   if (created.length) {
     const ids = created.join(',');
     await admin.from('fiches').delete().or(`created_by.in.(${ids}),owner_id.in.(${ids})`);
+    await admin.from('archives').delete().in('retire_par', created);
+    await admin.from('expulsions').delete().in('user_id', created); // gardées après suppression du compte
   }
+  // Fiches sans créateur ni propriétaire (créées par la clé admin) : reconnues à leur @ de test.
+  await admin.from('fiches').delete().like('insta', PREFIXE.replace(/_/g, '\\_') + '%');
+  await admin.from('emails_bannis').delete().in('email', emails);
   await admin.from('blocked_instas').delete().like('insta', PREFIXE.replace(/_/g, '\\_') + '%');
   for (const id of created) await admin.auth.admin.deleteUser(id);
 }

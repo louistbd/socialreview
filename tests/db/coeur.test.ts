@@ -49,7 +49,7 @@ describe('villes', () => {
   test('une nouvelle fiche a une ville, sans région', async () => {
     const { data: fiche, error } = await noter(A);
     expect(error).toBeNull();
-    const { data } = await anonClient().from('fiches').select('region, ville:villes(nom)').eq('id', fiche).single();
+    const { data } = await A.from('fiches').select('region, ville:villes(nom)').eq('id', fiche).single();
     expect(data).toEqual({ region: null, ville: { nom: 'Montréal' } });
     expect((await noter(A, { p_ville_id: null, p_insta: null })).error?.message).toMatch(/fiches_lieu_check/);
   });
@@ -64,7 +64,7 @@ describe('demi-étoiles', () => {
   test('la moyenne tient compte des demi-étoiles', async () => {
     const { data: fiche } = await noter(A, { p_note: 3.5 });
     await noter(B, { p_fiche_id: fiche, p_note: 4 });
-    const { data } = await anonClient().from('fiche_stats').select('moyenne, nb').eq('fiche_id', fiche).single();
+    const { data } = await A.from('fiche_stats').select('moyenne, nb').eq('fiche_id', fiche).single();
     expect(data).toEqual({ moyenne: 3.8, nb: 2 });
   });
 });
@@ -107,21 +107,21 @@ describe('signalements', () => {
     c.from('signalements').insert({ avis_id, motif, reporter_id: c.uid });
 
   test('masqué dès 3 signaleurs distincts, visible après rejet admin', async () => {
-    const { data: fiche } = await noter(A, { p_note: 1 });
+    const { data: fiche } = await noter(A, { p_note: 2.5 }); // au-dessus du délai de 24 h
     const avis = await avisDe(fiche);
     for (let i = 0; i < 3; i++) await signaler(B, avis); // un seul signaleur ne suffit pas
-    expect((await anonClient().from('avis').select('id').eq('id', avis)).data).toHaveLength(1);
+    expect((await B.from('avis').select('id').eq('id', avis)).data).toHaveLength(1);
 
     await signaler(C, avis);
     expect((await signaler(ADM, avis, 'danger')).error).toBeNull();
-    expect((await anonClient().from('avis').select('id').eq('id', avis)).data).toEqual([]);
-    expect((await anonClient().from('fiche_stats').select('nb').eq('fiche_id', fiche)).data).toEqual([]);
+    expect((await B.from('avis').select('id').eq('id', avis)).data).toEqual([]);
+    expect((await B.from('fiche_stats').select('nb').eq('fiche_id', fiche)).data).toEqual([]);
     expect((await A.from('avis').select('masque').eq('id', avis).single()).data).toEqual({ masque: true });
     expect((await ADM.from('avis').select('id').eq('id', avis)).data).toHaveLength(1);
 
     const { data: s } = await ADM.from('signalements').select('id').eq('avis_id', avis).limit(1).single();
     expect((await ADM.rpc('traiter_signalement', { p_id: s!.id, p_supprimer: false })).error).toBeNull();
-    expect((await anonClient().from('avis').select('id').eq('id', avis)).data).toHaveLength(1);
+    expect((await B.from('avis').select('id').eq('id', avis)).data).toHaveLength(1);
     const { data: restants } = await ADM.from('signalements').select('id').eq('avis_id', avis).eq('statut', 'en_attente');
     expect(restants).toEqual([]);
   });
@@ -157,7 +157,7 @@ test("inscription refusée sans la case « J'ai 18 ans ou plus »", async () => 
   for (const meta of [{}, { majeur: false }]) {
     const { data, error } = await adminClient().auth.admin.createUser({
       email: `t_${uniq()}@example.com`, password: `Pw-${uniq()}${uniq()}`,
-      email_confirm: true, user_metadata: { pseudo: `t_min_${uniq()}`, ...meta },
+      email_confirm: true, user_metadata: { pseudo: `t_min_${uniq()}`, charte: true, ...meta },
     });
     if (data.user) await adminClient().auth.admin.deleteUser(data.user.id);
     expect(error).not.toBeNull();
@@ -168,7 +168,7 @@ test('pseudo insultant refusé, même avec _ ou .', async () => {
   for (const pseudo of [`connard_${uniq()}`, `gros_connard_${uniq().slice(0, 3)}`, `t.salope.${uniq()}`]) {
     const { data, error } = await adminClient().auth.admin.createUser({
       email: `t_${uniq()}@example.com`, password: `Pw-${uniq()}${uniq()}`,
-      email_confirm: true, user_metadata: { pseudo, majeur: true },
+      email_confirm: true, user_metadata: { pseudo, majeur: true, charte: true },
     });
     if (data.user) await adminClient().auth.admin.deleteUser(data.user.id);
     expect(error).not.toBeNull();

@@ -11,18 +11,26 @@ const CONNUES: Record<string, string> = {
   bloque: 'Cette personne t’a bloqué : tu ne peux pas noter sa fiche.',
   insta_requis: 'Indique ton Instagram : tu y mettras le code pour prouver que c’est toi.',
   deja_relie: 'Cette fiche a déjà un Instagram.',
+  // v3 (codes donnés par le pôle Fonctions dans api.ts, ERREURS_V3)
+  relation_requise: 'Dis comment tu connais cette personne.',
+  auto_utile: 'Tu ne peux pas trouver ton propre avis utile.',
+  raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
+  charte_requise: "Coche « J'ai lu et j'accepte la charte et les conditions d'utilisation ».",
+  expulse: 'Ton compte a été exclu par la modération.',
+  info_privee: "Pas de numéro de téléphone ni d'adresse dans un avis : c'est pour protéger la personne.",
+  email_banni: 'Ce courriel ne peut plus servir à créer un compte sur Avisé.',
 };
 
 const MOTIFS: [RegExp, string][] = [
   [/Database error saving new user/i, 'Pseudo invalide, interdit ou déjà pris (3 à 20 caractères : lettres, chiffres, _ et .).'],
-  [/already registered/i, 'Un compte existe déjà avec cet e-mail.'],
-  [/Invalid login credentials/i, 'E-mail ou mot de passe incorrect.'],
-  [/Email not confirmed/i, "Confirme d'abord ton e-mail (regarde ta boîte mail)."],
+  [/already registered/i, 'Un compte existe déjà avec ce courriel.'],
+  [/Invalid login credentials/i, 'Courriel ou mot de passe incorrect.'],
+  [/Email not confirmed/i, "Confirme d'abord ton courriel (regarde ta boîte de réception)."],
   [/Password should be/i, 'Mot de passe trop court (6 caractères minimum).'],
   [/rate limit/i, 'Trop de tentatives, réessaie dans un moment.'],
-  [/Email address .* is invalid/i, 'E-mail invalide ou refusé. Utilise une vraie adresse.'],
-  [/not authorized|Error sending confirmation email/i, "L'e-mail de confirmation n'a pas pu être envoyé. Réessaie plus tard."],
-  [/Network request failed|Failed to fetch/i, 'Pas de connexion au serveur. Vérifie ton réseau.'],
+  [/Email address .* is invalid/i, 'Courriel invalide ou refusé. Utilise une vraie adresse.'],
+  [/not authorized|Error sending confirmation email/i, "Le courriel de confirmation n'a pas pu être envoyé. Réessaie plus tard."],
+  [/Network request failed|Failed to fetch/i, 'Impossible de joindre Avisé. Vérifie ta connexion, puis réessaie.'],
   [/fiches_insta_check/i, '@Insta invalide.'],
   [/fiches_nom_check/i, 'Le nom doit faire entre 1 et 60 caractères.'],
   [/fiches_adulte_check/i, 'Coche « Cette personne a 18 ans ou plus ».'],
@@ -31,6 +39,9 @@ const MOTIFS: [RegExp, string][] = [
   [/fiches_lieu_check/i, 'Choisis une ville dans la liste.'],
   [/avis_note_demi_check/i, 'La note va de 0,5 à 5 étoiles.'],
   [/blocages_pkey/i, 'Tu as déjà bloqué cette personne.'],
+  [/avis_qualites_check/i, 'Choisis au plus 3 qualités dans la liste.'],
+  [/avis_relation_check/i, 'Choisis comment tu connais cette personne dans la liste.'],
+  [/motif_contestation_check/i, 'Choisis un motif dans la liste.'],
 ];
 
 export function messageErreur(e: { message: string }): string {
