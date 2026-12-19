@@ -27,6 +27,30 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
+## v4 fusionnée dans `main` (2026-12-19) : on note un rôle, pas une personne
+
+**Ta décision** : la piste 3. On note quelqu'un comme coloc, proprio, vendeur·se, acheteur·se, prestataire ou
+coéquipier·ère, et plus jamais dans sa vie privée. Le détail est dans `docs/produit/v4-roles.md`.
+
+**Ce qui a changé**
+- **Noter** : on choisit d'abord « À quel titre ? », puis les qualités propres au rôle.
+- **Fiches** : une note par rôle, sans moyenne globale.
+- **Top** : un classement par rôle et par ville.
+- **Rédaction** : un avertissement s'affiche si l'avis parle d'un sujet interdit (physique, santé, religion, vie amoureuse).
+- **Limite** : 2 rôles au plus par auteur et par fiche.
+- **iOS** : un plan B est prêt. Le réglage `PLAN_B_IOS` limite l'appli iOS aux fiches récupérées ; il est désactivé pour l'instant.
+
+**Risque, d'après le pôle Juridique (`docs/juridique/risques-v4.md`)**
+- **Apple** : le risque de refus passe d'environ 80 % à environ 50 %. Précédent : Openigloo, une appli d'avis sur les proprios, est sur l'App Store.
+- **Loi 25 et Code civil** : le risque passe d'élevé à moyen.
+- **Ce qui bloque encore** : l'avocat, l'EFVP, l'accord avec Supabase et l'e-mail de contact.
+
+**Données** : à ta demande, tes 3 anciens avis sans rôle (romane ×2, Charles Bruneau) ont été supprimés. La base ne
+contient plus aucun avis. Les fiches « romane » et « Charles Bruneau » existent encore, sans avis.
+
+**Pas encore vérifié** : publier un avis depuis l'écran (le navigateur est connecté sur ton compte, donc personne
+ne l'a fait), la limite de 2 rôles à l'écran, et un vrai téléphone.
+
 ## v3 fusionnée dans `main` (2026-12-18, commit 68bcd79)
 
 **Ce qui est livré**
