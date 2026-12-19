@@ -1,6 +1,9 @@
-# Fiches App Store et Google Play (v3)
+# Fiches App Store et Google Play (v4)
 
-> Pôle Juridique, 2026-12-18. Les règles citées ont été lues le même jour sur les pages officielles :
+> Pôle Juridique, 2026-12-18, refait le 2026-12-19 pour la v4 : Avisé se présente comme une appli de
+> **réputation entre particuliers** (colocation, logement, ventes, services, équipes), où l'on note une
+> personne seulement dans un rôle (voir `docs/produit/v4-roles.md` et `risques-v4.md`).
+> Les règles citées ont été lues le même jour sur les pages officielles :
 > - Apple : App Review Guidelines (« Last Updated: October 16, 2026 ») ; « Age ratings values and
 >   definitions » ; « Set an app age rating » ; « App Privacy Details ».
 > - Google : « User Generated Content » (answer/9876937), « Inappropriate Content » (answer/9878810),
@@ -12,57 +15,73 @@
 > `package.json` (aucun SDK de publicité, de statistiques ni de rapports de plantage).
 > **À revoir si une session ajoute un SDK** (Sentry, analytics, notifications push, etc.).
 >
-> Les limites de longueur (nom et sous-titre Apple 30 caractères, mots-clés 100 ; titre Google 30,
-> description courte 80, longue 4 000) viennent de guides tiers, pas d'une page officielle : la console
-> affiche le compteur au moment de la saisie.
+> Les limites de longueur : le nom Apple de 30 caractères est dans la règle 2.3.7 (« App names must be
+> limited to 30 characters ») ; les autres (sous-titre Apple 30, mots-clés 100 ; titre Google 30,
+> description courte 80, longue 4 000) viennent de guides tiers : la console affiche le compteur au
+> moment de la saisie.
 
 ## 1. Textes communs
 
 **Nom** : Avisé
 (Si le nom est pris : « Avisé · avis signés ».)
 
-**Sous-titre Apple** (27 caractères) : Avis signés et modérés, 18+
+**Sous-titre Apple** (29 caractères) : Réputation entre particuliers
 
 **Description courte Google** (78 caractères) :
-Des avis signés sur les gens que tu connais. Modérés, réservés aux 18 ans et +
+Avant un bail, un achat ou un service : les avis de ceux qui l'ont croisé. 18+
 
-**Mots-clés Apple** (94 caractères, 98 octets : sous la limite de 100 même si chaque accent compte double) :
-avis,confiance,recommandation,réputation,coloc,collègue,entourage,qualités,top,montréal,québec
+**Mots-clés Apple** (93 caractères, 95 octets : sous la limite de 100 même si chaque accent compte double) :
+coloc,colocation,proprio,logement,bail,vente,achat,service,avis,réputation,confiance,montréal
+
+Pas de nom de marque (Marketplace, Kijiji, Airbnb) dans les mots-clés ni dans le sous-titre : la règle
+2.3.7 d'Apple interdit de remplir les métadonnées de « trademarked terms, popular app names », et un
+sous-titre ne doit pas « reference other apps » (vérifié le 2026-12-19). Pas de « locataire » non plus : on ne note pas les locataires, et le mot ferait
+croire le contraire à l'examinateur.
 
 **Description longue** (identique sur les deux stores) :
 
-> Avisé, c'est l'avis des gens qui connaissent vraiment quelqu'un.
+> Avant de signer un bail, d'acheter ou d'engager quelqu'un, vois ce qu'en disent ceux qui l'ont croisé.
 >
-> Un coloc fiable ? Une collègue de bon conseil ? Avant de faire confiance, regarde ce qu'en disent ceux
-> qui l'ont côtoyé. Et quand quelqu'un t'a marqué, en bien ou en mal, dis-le honnêtement.
+> Avisé, c'est la réputation entre particuliers. On n'y note pas une personne : on note comment elle
+> s'est comportée dans un rôle précis, comme on évalue un vendeur après une vente ou un hôte après un
+> séjour.
+>
+> SIX RÔLES, PAS UN DE PLUS
+> • Coloc : propre, paie à temps, communique bien ?
+> • Proprio : répond vite, répare vite, respecte le bail ? Noté par ses locataires.
+> • Vendeur·se et acheteur·se : l'objet était-il conforme, le paiement fait comme convenu ?
+> • Prestataire : déménageur, coiffeuse, tuteur, photographe à son compte… travail soigné, devis
+>   respecté ?
+> • Coéquipier·ère : a-t-il fait sa part du projet ?
+> Chaque rôle a sa propre note. Être une bonne coloc ne dit rien d'une vendeuse.
 >
 > DES AVIS QUI ENGAGENT
-> • Chaque avis est signé d'un pseudo et dit comment son auteur connaît la personne : coloc, collègue,
->   famille, voisin…
-> • Une note de 0,5 à 5 étoiles, jusqu'à 3 qualités à cocher, un mot si tu veux.
+> • Chaque avis est signé d'un pseudo et dit à quel titre son auteur a croisé la personne.
+> • Une note de 0,5 à 5 étoiles, jusqu'à 3 qualités propres au rôle, un mot si tu veux.
 > • Un avis à 2 étoiles ou moins attend 24 heures avant d'être publié : le temps de se relire.
 > • Le bouton « Utile » fait remonter les avis les plus éclairants.
+>
+> JAMAIS LA VIE PRIVÉE
+> • Un avis ne parle que du comportement dans le rôle. Physique, vie amoureuse, santé, religion,
+>   origines et famille sont interdits, même en bien.
+> • Pas de photos, pas d'adresses, pas d'accusations : la charte est claire et chaque membre l'accepte.
+> • Un filtre bloque les insultes, chaque avis et chaque fiche peuvent être signalés, et tu peux bloquer
+>   un auteur.
+> • Réservé aux 18 ans et plus. Aucune fiche sur une personne mineure.
 >
 > TA FICHE, TES RÈGLES
 > • Quelqu'un a créé ta fiche ? Récupère-la pour répondre à chaque avis, contester un avis injuste ou la
 >   supprimer.
-> • Partage ton lien « Note-moi » et ta carte en story.
-> • Apparais dans le top du mois de ta ville, seulement si tu l'as choisi.
->
-> UNE COMMUNAUTÉ MODÉRÉE
-> • Réservé aux 18 ans et plus. Aucune fiche sur une personne mineure.
-> • Pas de photos, pas d'adresses, pas d'accusations : la charte est claire et chaque membre l'accepte.
-> • Un filtre bloque les insultes, chaque avis et chaque fiche peuvent être signalés, et tu peux bloquer
->   un auteur.
-> • Les fiches des personnes qui ne les ont pas récupérées ne sont visibles que des membres connectés, et
+> • Partage ton lien « Note-moi » après une vente ou une colocation réussie.
+> • Apparais dans le top du mois de ta ville, dans ton rôle, seulement si tu l'as choisi.
+> • Les fiches que leur titulaire n'a pas récupérées ne sont visibles que des membres connectés, et
 >   n'apparaissent dans aucun classement.
 > • Aucune publicité, aucun pistage.
 >
-> Il n'y a pas de classement des pires. Avisé sert à mettre en avant les gens bien et à se renseigner avant
-> de faire confiance.
+> Il n'y a pas de classement des pires.
 
-**Texte promotionnel Apple** (facultatif) : Le top du mois de Montréal est en ligne. Récupère ta fiche
-pour y entrer.
+**Texte promotionnel Apple** (facultatif) : Les meilleurs colocs et prestataires de Montréal ce mois-ci.
+Récupère ta fiche pour y entrer.
 
 **Quoi de neuf** (première version) : Première version d'Avisé.
 
@@ -75,12 +94,14 @@ de `mentions-legales-v3.md`]
 
 | Store | Principale | Secondaire |
 |-------|------------|------------|
-| App Store | Réseaux sociaux | Style de vie |
-| Google Play | Social | (aucune) |
+| App Store | Style de vie | Réseaux sociaux |
+| Google Play | Style de vie | (aucune) |
 
-« Réseaux sociaux » décrit honnêtement une appli de contenus publiés par les membres. La classer en
-« Style de vie » pour échapper à l'attention serait contre-productif : la règle 1.2 s'applique de toute
-façon, et une catégorie trompeuse affaiblit la crédibilité de la soumission.
+En v3, on recommandait « Réseaux sociaux » en principal. En v4, l'usage principal est de se renseigner
+avant un bail, une vente ou un service : c'est la catégorie « Style de vie », celle d'Openigloo, l'appli
+d'avis sur les propriétaires de New York (vu sur sa fiche App Store le 2026-12-19). « Réseaux sociaux »
+reste en secondaire, parce que les contenus viennent des membres. La règle 1.2 s'applique de toute
+façon : la catégorie ne change rien aux exigences de modération.
 
 ## 3. Classification par âge
 
@@ -100,7 +121,7 @@ façon, et une catégorie trompeuse affaiblit la crédibilité de la soumission.
 | Mature Themes | Profanity or Crude Humor | **Infrequent** | Filtré, mais des membres écrivent librement. |
 | | Horror/Fear Themes | None | — |
 | | Alcohol, Tobacco, or Drug Use or References | None | — |
-| | Dating and Relationships | Non | L'appli ne met pas les gens en relation. (Voir `risques-v3.md`, point 7, sur les étiquettes « date » et « ex ».) |
+| | Dating and Relationships | Non | L'appli ne met pas les gens en relation, et la v4 n'a plus aucun rôle amoureux : la vie amoureuse est un sujet interdit. |
 | Medical or Wellness | Medical or Treatment Information | None | — |
 | | Health or Wellness Topics | None | — |
 | Sexuality or Nudity | Mature or Suggestive Themes | **Infrequent** | La définition inclut « real-world crimes, psychological trauma or abuse » : un avis peut l'évoquer malgré la charte. |
@@ -108,7 +129,7 @@ façon, et une catégorie trompeuse affaiblit la crédibilité de la soumission.
 | | Graphic Sexual Content and Nudity | None | — |
 | Violence | Toutes | None | — |
 | Chance-Based Activities | Gambling, Simulated Gambling, Loot Boxes | None | — |
-| | Contests | **Infrequent** | Le top du mois classe des personnes. |
+| | Contests | **Infrequent** | Le top du mois classe des personnes, par rôle et par ville, seulement celles qui l'ont accepté. |
 
 Note calculée attendue : **13+** (Social Media). Ensuite, dans « Age Categories and Override », choisir
 **Override to Higher Age Rating → 18+**. Apple l'impose : « If your app has a EULA with minimum age
@@ -191,9 +212,40 @@ photos, messages privés (il n'y en a pas), informations financières, santé, i
 
 ```
 WHAT AVISÉ IS
-Avisé lets adults (18+) leave signed reviews (0.5–5 stars, optional short text) about people they know
-personally: roommates, coworkers, classmates, neighbours. Every review shows the author's username and
-how they know the person ("Roommate · 3 days ago"). The app is in French and launches in Québec, Canada.
+Avisé is a peer-to-peer reputation app for adults (18+) in Québec, Canada (the app is in French).
+Before signing a lease, buying second-hand, hiring a self-employed provider or joining a project team,
+people want to know how the other party behaved with others in that same situation. Marketplaces and
+rental platforms already show such ratings for their own transactions; Avisé does it for transactions
+that happen between individuals off those platforms.
+
+A review is never about a person as a whole. It is always about ONE ROLE, chosen from a closed list:
+- Roommate (rated by someone who lived with them)
+- Landlord / property manager (rated by their tenant; tenants are never rated)
+- Seller and Buyer (in a private sale)
+- Self-employed provider (mover, hairdresser, tutor, photographer, repair person...)
+- Teammate (same project, study or sports team)
+Each role has its own rating and its own positive qualities; there is no overall score of a person.
+Every review shows the author's username and the role ("Roommate · 3 days ago").
+
+WHAT IS NEVER ALLOWED
+Private life is out of scope: there are no dating, ex-partner, friend, family, neighbour or coworker
+roles. Our community guidelines forbid any comment on a person's physical appearance, love or sex life,
+health, religion, origins or family, even positive ones. Such reviews are removed and the author can be
+expelled. Reviews written before this version that are not about one of these roles are hidden from
+everyone.
+
+WHY THIS IS LEGITIMATE (Guidelines 5.1.1 and 5.1.2)
+- Every review comes directly from a user, about a transaction or a shared housing or team experience
+  that the user personally took part in. Avisé does not import, scrape or compile data from any other
+  source or database.
+- The only information about a reviewed person is the name or Instagram handle and the city entered by
+  the reviewer, plus the reviews. No photo, address, phone number, birthdate or contact list is ever
+  collected or uploaded.
+- Profiles that the person has not claimed are visible only to signed-in members who search for them;
+  they never appear in any feed, ranking or public page, and are not indexed by search engines.
+- The reviewed person keeps control: they can claim their profile, reply to every review, contest a
+  review, opt in or out of the monthly top (off by default), or delete the profile permanently. People
+  without Instagram or without an account can ask for removal by e-mail.
 
 HOW WE PREVENT ABUSE (Guideline 1.2)
 - Terms of use and community guidelines must be accepted at sign-up (checkbox, enforced server-side),
@@ -213,14 +265,9 @@ HOW WE PREVENT ABUSE (Guideline 1.2)
   e-mail banned from signing up again).
 - Contact: [contact e-mail], shown in the app (Me → Legal) and on our support page.
 
-PEOPLE WHO ARE REVIEWED (Guideline 5.1)
-- No photos, addresses, phone numbers or birthdates are ever collected about reviewed people.
-- Profiles that the person has not claimed are visible only to signed-in members who search for them.
-  They never appear in any feed, ranking or public page, and are not indexed by search engines.
-- A person can claim their profile (verification code in their Instagram bio, checked by a moderator),
-  reply to every review, request a review check, opt in or out of the monthly top, or delete the profile
-  permanently. People without Instagram or without an account can ask for removal by e-mail.
-- The monthly top only lists people who claimed their profile and opted in. There is no "worst" ranking.
+MONTHLY TOP
+- One top per role and per city ("Best roommates · Montréal"). It only lists people who claimed their
+  profile and opted in. There is no "worst" ranking.
 - No ads, no analytics, no tracking.
 
 ACCOUNT DELETION
@@ -230,9 +277,17 @@ DEMO ACCOUNTS (all content on them is fictional)
 - Member: [demo e-mail] / [password]. Can search, review, report, block, mark reviews as useful.
 - Profile owner: [demo e-mail 2] / [password]. Owns the fictional profile "[name]"; can reply, contest
   a review, toggle the monthly top, share the "Note-moi" link, delete the profile.
-Suggested path: sign in as Member → Chercher → "[fictional name]" → Noter → leave a 2-star review (note
-the 24-hour notice) → open another review → Signaler.
+Suggested path: sign in as Member → Chercher → "[fictional name]" → Noter → "À quel titre ?" (pick a
+role, e.g. Coloc) → leave a 2-star review (note the 24-hour notice) → open another review → Signaler.
 ```
+
+Ce que ces notes évitent exprès :
+- **Ne pas écrire** que la personne notée a consenti : c'est faux, et l'examinateur le verrait. On
+  explique plutôt d'où vient l'information (l'expérience directe du membre), ce qu'on ne collecte pas, et
+  le contrôle laissé à la personne notée.
+- **Ne citer aucune autre appli** par son nom (Rate My Professors, Openigloo, Airbnb) : l'examinateur
+  juge Avisé, pas les autres, et une comparaison nommée invite la réponse « chaque appli est examinée
+  séparément ».
 
 À préparer avant la soumission (voir `liste-publication.md`) :
 - deux comptes de démo avec des **personnes fictives seulement** : les comptes `demo_alice` et

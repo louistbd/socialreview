@@ -13,6 +13,9 @@
 > Points à faire valider par l'avocat : la clause de responsabilité (art. 12), la modification des
 > conditions (art. 15) et le choix du tribunal (art. 16), qui peuvent être limités par la Loi sur la
 > protection du consommateur.
+>
+> v4 (2026-12-19) : on note une personne seulement dans un rôle (art. 4, 5 et 6). Le nom du fichier ne
+> change pas, car l'Interface régénère `textes.ts` à partir de lui.
 
 Dernière mise à jour : [À REMPLIR PAR LOUIS : date de publication].
 
@@ -41,8 +44,16 @@ Si tu n'es pas d'accord, ne crée pas de compte.
 ## 4. Ce qu'Avisé permet
 
 - Lire les fiches et les avis selon les règles de visibilité de la politique de confidentialité.
-- Créer une fiche sur une personne majeure que tu connais personnellement, et lui donner un avis signé
-  de ton pseudo.
+- Créer une fiche sur une personne majeure que tu as côtoyée personnellement dans l'un des **rôles**
+  suivants, et donner sur ce rôle un avis signé de ton pseudo :
+  - **coloc** : tu as vécu avec elle ;
+  - **proprio** : elle a été ton propriétaire ou ton gestionnaire, et toi son locataire ;
+  - **vendeur·se** ou **acheteur·se** : vous avez fait une vente entre particuliers ;
+  - **prestataire** : elle t'a rendu un service à son compte ;
+  - **coéquipier·ère** : vous étiez dans la même équipe de projet, d'études ou de sport.
+- Donner un seul avis par personne et par rôle. Chaque rôle a sa propre note.
+- Avisé ne sert pas à noter quelqu'un dans sa vie privée (relation amoureuse, amitié, famille,
+  voisinage), ni comme collègue de travail, ni comme locataire.
 - Récupérer ta propre fiche, répondre aux avis, contester un avis, apparaître ou non dans le top du mois,
   supprimer ta fiche.
 - Signaler un contenu, bloquer un auteur, supprimer ton compte.
@@ -50,8 +61,9 @@ Si tu n'es pas d'accord, ne crée pas de compte.
 ## 5. Ce que tu publies
 
 - Tu es **seul responsable** de tes avis, réponses, fiches, signalements et contestations.
-- Tu garantis que ce que tu écris est **ton expérience personnelle et sincère**, que tu connais
-  vraiment la personne et que tu as indiqué honnêtement comment.
+- Tu garantis que ce que tu écris est **ton expérience personnelle et sincère**, que tu as vraiment
+  côtoyé la personne dans le rôle que tu indiques, et que ton avis ne parle que de son comportement
+  dans ce rôle.
 - Tu ne publies rien qui enfreint la charte ni la loi : diffamation, atteinte à la vie privée,
   harcèlement, menaces, haine, contenu sur un mineur.
 - Tu nous permets d'afficher, de reproduire et de diffuser gratuitement tes contenus dans Avisé, sur
@@ -62,8 +74,11 @@ Si tu n'es pas d'accord, ne crée pas de compte.
 ## 6. Tolérance zéro pour les abus
 
 Avisé ne tolère **aucun contenu abusif** ni **aucun utilisateur abusif**. Sont notamment interdits :
+- tout propos qui sort du rôle choisi, et en particulier tout propos sur le **physique**, la **vie
+  amoureuse ou sexuelle**, la **santé**, la **religion**, les **origines** ou la **famille** d'une
+  personne, même en bien ;
 - les accusations de crime, les insultes, les moqueries, les propos haineux ou discriminatoires ;
-- les renseignements privés : adresse, téléphone, santé, vie sexuelle, finances, images ;
+- les renseignements privés : adresse, téléphone, finances, images ;
 - les menaces, l'incitation à la violence ou au harcèlement, y compris hors de l'appli ;
 - toute fiche ou tout avis concernant une personne de moins de 18 ans ;
 - les faux avis, les faux comptes, les notes truquées ou échangées ;

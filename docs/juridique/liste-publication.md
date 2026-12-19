@@ -1,6 +1,8 @@
-# Liste de contrôle avant publication (v3)
+# Liste de contrôle avant publication (v3, mise à jour v4)
 
-> Pôle Juridique et Modération, 2026-12-18. À cocher dans l'ordre. **[B]** = bloquant avant la
+> Pôle Juridique et Modération, 2026-12-18, mis à jour le 2026-12-19 pour la v4 (on note un rôle, pas
+> une personne) : partie B (points v4), C1, C6 (questions pour l'avocat), D et E. L'analyse complète du
+> risque v4 est dans `risques-v4.md`. À cocher dans l'ordre. **[B]** = bloquant avant la
 > publication concernée. Les règles citées ont été lues le 2026-12-18 sur les pages officielles (Apple
 > App Review Guidelines du 16 octobre 2026, aide de la Google Play Console, LégisQuébec à jour au
 > 15 octobre 2026).
@@ -62,8 +64,22 @@ Le détail et la justification de chaque point sont dans `risques-v3.md`.
 - [ ] **[B web]** `noindex` sur tout le site sauf l'accueil public. *(Interface)*
 - [ ] **[B Google]** Page web publique de suppression de compte (URL exigée dans le formulaire « Sécurité
       des données »). Peut être la page de confidentialité, section « Supprimer ton compte ». *(Interface)*
-- [ ] **[B iOS]** Afficher « Relation perso » au lieu de « Date » et « Ex » sur les avis publics.
-      *(Interface)*
+- [ ] ~~**[B iOS]** Afficher « Relation perso » au lieu de « Date » et « Ex »~~ : remplacé en v4 par les
+      points ci-dessous.
+- [ ] **[B tous, v4]** **Rôle obligatoire, appliqué par la base** : un avis sans rôle, ou avec un rôle
+      hors des 6 de la liste, est refusé ; un seul avis par auteur, par fiche et par rôle. *(Fonctions)*
+- [ ] **[B tous, v4]** **Avis sans rôle invisibles pour tous sauf l'admin, appliqué par la RLS**, pas
+      seulement par l'interface. *(Fonctions)*
+- [ ] **[B tous, v4]** **Plus aucune trace de la vie privée dans l'appli** : pas de libellé « date »,
+      « ex », « ami », « famille », « voisin », « collègue » à l'écran, dans les filtres ou dans les
+      qualités. *(Interface)*
+- [ ] **[B tous, v4]** Textes v4 (`charte-v3.md`, `conditions-utilisation.md`, `mentions-legales-v3.md`)
+      régénérés dans `textes.ts`. *(Interface)*
+- [ ] **[v4]** Ajouter au filtre des mots qui signalent un sujet interdit (physique, religion, santé,
+      vie sexuelle), en avertissement plutôt qu'en refus : la liste est dans `risques-v4.md`.
+      *(Fonctions)*
+- [ ] **[v4]** Libellé du motif de contestation `prive` : « Info privée ou hors du rôle ». Le code ne
+      change pas. *(Interface)*
 - [ ] Archive des avis et fiches retirés par la modération, gardés 1 an pour l'admin seulement
       (prescription d'un an pour l'atteinte à la réputation, C.c.Q. art. 2929). *(Fonctions)*
 - [ ] Liste fermée de motifs pour « Contester ». *(Fonctions + Interface)*
@@ -84,6 +100,8 @@ Dans cet ordre :
 1. - [ ] **[B tous]** **Décider du sort des 2 avis et 2 fiches de test sur de vraies personnes**
        (« romane » @rorogoat et « Charles Bruneau » @charles). Recommandation : tout supprimer avant
        d'ouvrir (voir `moderation.md`, section 7). Personne d'autre ne doit le faire à ta place.
+       En v4, ces deux avis n'ont pas de rôle : ils seront masqués pour tous sauf l'admin, mais ils
+       restent en base tant que tu ne les supprimes pas.
 2. - [ ] **[B tous]** **Créer l'e-mail de contact** (par exemple contact@ ton domaine), le relever chaque
        jour, et le donner au Pilotage pour l'intégrer.
 3. - [ ] **[B tous]** **Te désigner responsable de la protection des renseignements personnels** :
@@ -98,18 +116,36 @@ Dans cet ordre :
        des avis sur des personnes qui n'ont pas consenti, la finalité, les mesures (RLS, chiffrement, DPA),
        le régime américain. Un avocat ou un consultant en vie privée peut t'aider à la rédiger.
 6. - [ ] **[B tous]** **Consulter un avocat** (droit de la vie privée et de la diffamation au Québec)
-       avec ces questions précises :
-       - Avisé constitue-t-il un « dossier » sur des personnes au sens de l'art. 37 C.c.Q. (« intérêt
-         sérieux et légitime », pas de communication à des tiers sans consentement) ?
-       - Recueillir des renseignements sur une personne auprès des membres, sans son consentement,
-         respecte-t-il l'art. 6 de la Loi 25 (collecte auprès de tiers seulement si la loi l'autorise ou
-         dans les deux cas qu'il énumère) ? L'exception « matériel journalistique [...] à une fin
-         d'information légitime du public » (art. 1) peut-elle s'appliquer ?
-       - Le statut d'hébergeur de l'art. 22 de la Loi concernant le cadre juridique des technologies de
-         l'information protège-t-il Avisé, et quel délai d'action est « prompt » après un signalement ?
-       - Les clauses de responsabilité, de modification et de tribunal des conditions d'utilisation sont-
-         elles valides face à la Loi sur la protection du consommateur ?
-       - Que répondre à une demande de la police (identité d'un auteur) ?
+       avec ces questions précises (version v4, 2026-12-19 ; apporte `risques-v4.md`) :
+       1. **Dossier (C.c.Q. art. 37).** Une fiche limitée à six rôles (coloc, proprio, vendeur·se,
+          acheteur·se, prestataire, coéquipier·ère) repose-t-elle sur un « intérêt sérieux et
+          légitime » ? La réponse est-elle la même pour chaque rôle ? On pense que oui pour proprio,
+          prestataire, vendeur·se et acheteur·se (on s'engage avec la personne), et que c'est plus
+          fragile pour coloc et surtout coéquipier·ère.
+       2. **Collecte auprès de tiers (Loi 25, art. 6).** Sans consentement, la collecte auprès d'un tiers
+          exige un intérêt sérieux et légitime **et** l'une des deux conditions de l'article (dans
+          l'intérêt de la personne et impossible à recueillir auprès d'elle à temps, ou nécessaire à
+          l'exactitude). Un avis sur un rôle entre-t-il dans l'une d'elles ? Sinon, quelle base reste-t-il ?
+       3. **Exclusion de l'art. 1, 5e alinéa.** Les sections II et III de la loi (dont l'art. 6) ne
+          s'appliquent pas aux renseignements « qui concernent l'exercice par la personne concernée d'une
+          fonction au sein d'une entreprise ». Un propriétaire qui loue un ou deux logements de son
+          duplex exploite-t-il une « entreprise » au sens de l'art. 1525 C.c.Q. ? Et un gestionnaire
+          salarié, un travailleur autonome (rôle prestataire) ? Un vendeur qui vend souvent sur
+          Marketplace ?
+       4. **Rôle proprio.** Risques particuliers : diffamation par un locataire en conflit, avis écrit
+          pendant un dossier au Tribunal administratif du logement, avis sur un gestionnaire salarié
+          plutôt que sur le propriétaire. Faut-il permettre une fiche au nom d'une société de gestion ?
+          Faut-il interdire de mentionner un dossier en cours au Tribunal ?
+       5. **Exception journalistique (art. 1, 4e alinéa).** « Matériel journalistique [...] à une fin
+          d'information légitime du public » : peut-elle couvrir des avis de membres sur un rôle ?
+       6. **Avis écrits avant la v4 sans rôle.** Les garder masqués 90 jours, lisibles par l'admin
+          seulement, puis les effacer : est-ce conforme (Loi 25, art. 23 : destruction une fois la fin
+          accomplie) ?
+       7. **Hébergeur (LCCJTI, art. 22).** Le statut protège-t-il Avisé, et quel délai d'action est
+          « prompt » après un signalement ?
+       8. **Conditions d'utilisation.** Les clauses de responsabilité, de modification et de tribunal
+          sont-elles valides face à la Loi sur la protection du consommateur ?
+       9. **Police.** Que répondre à une demande d'identité d'un auteur ?
 7. - [ ] **[B tous]** **Remplir tous les [À REMPLIR PAR LOUIS : …]** de `mentions-legales-v3.md`,
        `conditions-utilisation.md` et `fiche-store.md`.
 8. - [ ] **[B tous]** **Réactiver la confirmation de l'e-mail** dans Supabase (section Authentication, réglages
@@ -135,7 +171,19 @@ Dans cet ordre :
 
 ## D. Risque de refus : analyse franche
 
-### Apple : risque élevé pour la version « sans accord »
+### En v4 (2026-12-19) : le résumé
+
+| | v3 (noter une personne) | v4 (noter un rôle) |
+|---|---|---|
+| Apple, version complète | refus plus de 80 % | refus **45 à 60 %** |
+| Apple, version « avec accord » | refus 25 à 40 % | refus **15 à 25 %** |
+| Google Play | moyen | **faible à moyen** |
+| Loi 25 et Code civil (web) | élevé | **moyen**, plus faible pour proprio et prestataire |
+
+Le détail, les sources et le raisonnement sont dans `risques-v4.md`. L'analyse v3 ci-dessous reste
+pour comparaison.
+
+### Apple : risque élevé pour la version « sans accord » (analyse v3)
 
 Trois règles visent directement le concept :
 
@@ -201,6 +249,17 @@ des contenus de ses membres **tant qu'il agit promptement** quand il apprend qu'
 la rapidité de la modération est la première protection juridique.
 
 ## E. Ordre de lancement recommandé
+
+### En v4
+
+1. **Web d'abord**, aux mêmes conditions que ci-dessous (A, B, C 1 à 11, avocat et EFVP compris).
+2. **Android ensuite**, version complète v4.
+3. **iOS : version complète v4 d'abord, « avec accord » prête en plan B.** La v4 rend la soumission
+   complète défendable. Il faut quand même garder dans le code un réglage qui limite l'appli iOS aux
+   fiches récupérées, pour resoumettre en quelques jours si Apple refuse au titre de la règle
+   5.1.1 (viii). Le raisonnement est dans `risques-v4.md`, section 4.
+
+### En v3 (pour mémoire)
 
 1. **Web d'abord, dès que A, B [B tous] [B web] et C 1 à 11 sont faits.** Lancement restreint : universités
    et amis majeurs, à Montréal. Cela donne 3 à 6 semaines d'historique de modération réel, ce que les
