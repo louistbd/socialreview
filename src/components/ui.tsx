@@ -230,17 +230,32 @@ export function Case({ coche, onChange, label, aide, children }: { coche: boolea
   );
 }
 
-// Puce à choisir (relation, qualités) : seule ou parmi plusieurs.
-export function Puce({ titre, choisie, onPress, seule }: { titre: string; choisie: boolean; onPress: () => void; seule?: boolean }) {
+// Puce à choisir (rôle, qualités, filtre) : seule ou parmi plusieurs. Avec `aide`, une carte de deux lignes.
+export function Puce({ titre, choisie, onPress, seule, aide, style, desactive }: {
+  titre: string; choisie: boolean; onPress: () => void; seule?: boolean; aide?: string; style?: StyleProp<ViewStyle>; desactive?: boolean;
+}) {
+  const couleur = choisie ? C.surAccent : C.texte;
   return (
-    <Pressable onPress={onPress} accessibilityRole={seule ? 'radio' : 'checkbox'}
-      accessibilityState={seule ? { selected: choisie } : { checked: choisie }} accessibilityLabel={titre}
+    <Pressable onPress={onPress} disabled={desactive} accessibilityRole={seule ? 'radio' : 'checkbox'}
+      accessibilityState={seule ? { selected: choisie, disabled: desactive } : { checked: choisie, disabled: desactive }} accessibilityLabel={aide ? `${titre}. ${aide}` : titre}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-        s.puce, choisie && s.puceChoisie, !choisie && (pressed || hovered) && { backgroundColor: C.haute },
-        pressed && { transform: [{ scale: 0.97 }] },
+        s.puce, aide && s.puceAide, choisie && s.puceChoisie, !choisie && (pressed || hovered) && { backgroundColor: C.haute },
+        pressed && { transform: [{ scale: 0.97 }] }, desactive && { opacity: 0.4 }, style,
       ]}>
-      {choisie && <Icone nom="coche" taille={16} couleur={C.surAccent} />}
-      <Text style={[T.label, { color: choisie ? C.surAccent : C.texte }]}>{titre}</Text>
+      {aide ? (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {choisie && <Icone nom="coche" taille={16} couleur={couleur} />}
+            <Text style={[T.label, { color: couleur, fontFamily: F.demi }]}>{titre}</Text>
+          </View>
+          <Text style={[T.mention, { color: choisie ? C.surAccent : C.doux }]}>{aide}</Text>
+        </>
+      ) : (
+        <>
+          {choisie && <Icone nom="coche" taille={16} couleur={couleur} />}
+          <Text style={[T.label, { color: couleur }]}>{titre}</Text>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -419,6 +434,7 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 999,
     backgroundColor: C.carte, borderWidth: 1, borderColor: C.bord,
   },
+  puceAide: { flexDirection: 'column', alignItems: 'flex-start', gap: 4, borderRadius: 16, paddingVertical: 12, minHeight: 72 },
   puceChoisie: { backgroundColor: C.accent, borderColor: C.accent },
   etiquette: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.haute },
   groupe: { backgroundColor: C.carte, borderRadius: 18, overflow: 'hidden' },

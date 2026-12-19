@@ -17,48 +17,96 @@
 // - Arbitrages juridiques : `date` et `ex` remplacés par `perso` ; fiches.dans_le_top vaut false par défaut,
 //   y compris à la récupération (la personne l'active avec reglerTop) ; expulser(userId) et expulses() (admin) ;
 //   un e-mail expulsé ne peut plus servir à s'inscrire ; archives() (admin) : retraits de la modération, gardés 1 an.
+//
+// v4 (docs/produit/v4-roles.md) : on note quelqu'un dans un rôle. Écarts au contrat v4 :
+// - Formes v3 gardées pour que l'interface actuelle compile : topDuMois(villeId?, mois?) (dépréciée, top des colocs),
+//   qualitesDe(ficheId) et repartitionDe(ficheId) sans rôle (tous les avis qui ont un rôle). Le rôle y est facultatif.
+// - Qualite et QUALITES couvrent les codes v3 et v4 (libellés pour l'affichage) ; pour choisir, QUALITES_PAR_ROLE.
+// - noterV3, RELATIONS et les messages de relation sont retirés (relecture v4) : on note avec noterV4.
+// - 2 rôles au plus par auteur et par fiche (erreur trop_de_roles) ; l'auteur lit et supprime ses anciens avis sans rôle.
+// - L'avis porte `role` dans SELECT_AVIS_V3 (pas de SELECT_AVIS_V4) ; LigneTop, MeilleurAvis, Badge, AvisALaUne aussi.
 import { supabase } from './supabase';
 import { SELECT_AVIS, type Avis } from './types';
 
+// Colonne héritée de la v3, à ne pas afficher : 'coloc', 'client' ou 'autre' pour un avis v4 ; les autres valeurs
+// ne restent que sur les anciens avis sans rôle.
 export type Relation = 'ami' | 'coloc' | 'collegue' | 'etudes' | 'perso' | 'famille' | 'voisin' | 'client' | 'autre';
-export const RELATIONS: Record<Relation, string> = {
-  ami: 'Ami·e', coloc: 'Coloc', collegue: 'Collègue', etudes: "Camarade d'études", perso: 'Relation perso',
-  famille: 'Famille', voisin: 'Voisin·e', client: 'Client·e / prestataire', autre: 'Autre',
+
+// v4 : les rôles et leurs qualités (mêmes codes que private.qualites_du_role en base).
+export type Role = 'coloc' | 'proprio' | 'vendeur' | 'acheteur' | 'prestataire' | 'equipe';
+export const ROLES: Record<Role, string> = {
+  coloc: 'Coloc', proprio: 'Proprio', vendeur: 'Vendeur·se', acheteur: 'Acheteur·se', prestataire: 'Prestataire',
+  equipe: 'Coéquipier·ère',
+};
+export const QUALITES_PAR_ROLE: Record<Role, Record<string, string>> = {
+  coloc: {
+    propre: 'Propre', paie_a_temps: 'Paie à temps', respecte_le_calme: 'Respecte le calme', partage_bien: 'Partage bien',
+    communique_bien: 'Communique bien', fiable: 'Fiable',
+  },
+  proprio: {
+    repond_vite: 'Répond vite', repare_vite: 'Répare vite', respecte_le_bail: 'Respecte le bail', honnete: 'Honnête',
+    respecte_l_intimite: "Respecte l'intimité", prix_juste: 'Prix juste',
+  },
+  vendeur: {
+    conforme_annonce: "Conforme à l'annonce", honnete_etat: "Honnête sur l'état", ponctuel: 'Ponctuel·le',
+    prix_respecte: 'Prix respecté', sympathique: 'Sympathique',
+  },
+  acheteur: { ponctuel: 'Ponctuel·le', paie_comme_convenu: 'Paie comme convenu', tient_parole: 'Tient parole', poli: 'Poli·e' },
+  prestataire: {
+    travail_soigne: 'Travail soigné', ponctuel: 'Ponctuel·le', respecte_le_devis: 'Respecte le devis',
+    bon_conseil: 'Bon conseil', communique_bien: 'Communique bien',
+  },
+  equipe: {
+    fait_sa_part: 'Fait sa part', fiable: 'Fiable', ponctuel: 'Ponctuel·le', bonnes_idees: 'Bonnes idées',
+    bonne_ambiance: 'Bonne ambiance',
+  },
 };
 
+// Codes v3 (anciens avis) et v4, avec leur libellé pour l'affichage.
 export type Qualite = 'drole' | 'fiable' | 'genereux' | 'ponctuel' | 'bon_conseil' | 'ecoute' | 'honnete'
-  | 'respectueux' | 'motivant' | 'creatif' | 'calme' | 'bon_vivant';
-export const QUALITES: Record<Qualite, string> = {
+  | 'respectueux' | 'motivant' | 'creatif' | 'calme' | 'bon_vivant'
+  | 'propre' | 'paie_a_temps' | 'respecte_le_calme' | 'partage_bien' | 'communique_bien' | 'repond_vite'
+  | 'repare_vite' | 'respecte_le_bail' | 'respecte_l_intimite' | 'prix_juste' | 'conforme_annonce' | 'honnete_etat'
+  | 'prix_respecte' | 'sympathique' | 'paie_comme_convenu' | 'tient_parole' | 'poli' | 'travail_soigne'
+  | 'respecte_le_devis' | 'fait_sa_part' | 'bonnes_idees' | 'bonne_ambiance';
+export const QUALITES = {
   drole: 'Drôle', fiable: 'Fiable', genereux: 'Généreux·se', ponctuel: 'Ponctuel·le', bon_conseil: 'De bon conseil',
   ecoute: "À l'écoute", honnete: 'Honnête', respectueux: 'Respectueux·se', motivant: 'Motivant·e',
   creatif: 'Créatif·ve', calme: 'Calme', bon_vivant: 'Bon vivant',
-};
+  ...Object.assign({}, ...Object.values(QUALITES_PAR_ROLE)),
+} as Record<Qualite, string>;
 export const MAX_QUALITES = 3;
 
 // Codes d'erreur v3, à ajouter à erreurs.ts (fichier de la session Interface).
 export const ERREURS_V3: Record<string, string> = {
-  relation_requise: 'Dis comment tu connais cette personne.',
   auto_utile: 'Tu ne peux pas trouver ton propre avis utile.',
   raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
   charte_requise: "Coche « J'ai lu et j'accepte la charte ».",
   expulse: 'Ton compte a été exclu par la modération.',
   email_banni: 'Cette adresse e-mail ne peut plus être utilisée sur Avisé.',
   info_privee: 'Pas de numéro de téléphone ni d’adresse : retire-les de ton texte.',
+  role_requis: 'Dis à quel titre tu as croisé cette personne.',
+  role_invalide: 'Choisis un titre dans la liste.',
+  qualite_hors_role: 'Choisis des qualités qui vont avec ce titre.',
+  trop_de_roles: 'Tu as déjà noté cette personne dans 2 rôles : modifie plutôt un de tes avis.',
 };
 export const MOTIFS_V3: [RegExp, string][] = [
   [/avis_qualites_check/i, 'Choisis au plus 3 qualités dans la liste.'],
-  [/avis_relation_check/i, 'Choisis comment tu connais cette personne dans la liste.'],
   [/motif_contestation_check/i, 'Choisis un motif dans la liste.'],
+  [/avis_role_check/i, 'Choisis un titre dans la liste.'],
 ];
 
 // Un avis lu avec SELECT_AVIS_V3. Un avis à 2 ★ ou moins n'est visible des autres qu'à partir de
 // visible_le (created_at + 24 h) ; son auteur le voit et peut le modifier avant.
 // compte_recent : l'auteur a un compte de moins de 7 jours (« Nouveau compte ») ; l'avis ne compte pas pour le top.
+// role : toujours lu par SELECT_AVIS_V3 ; null pour les anciens avis sans rôle, que seuls l'admin et leur auteur
+// lisent (l'auteur peut le supprimer). Facultatif dans le
+// type pour que les avis construits à la main par l'interface v3 compilent encore.
 export type AvisV3 = Avis & {
-  relation: Relation; qualites: Qualite[]; visible_le: string; nb_utiles: number; mon_utile: boolean;
+  role?: Role | null; relation: Relation; qualites: Qualite[]; visible_le: string; nb_utiles: number; mon_utile: boolean;
   compte_recent: boolean;
 };
-export const SELECT_AVIS_V3 = `${SELECT_AVIS}, relation, qualites, visible_le, nb_utiles, mon_utile, compte_recent`;
+export const SELECT_AVIS_V3 = `${SELECT_AVIS}, role, relation, qualites, visible_le, nb_utiles, mon_utile, compte_recent`;
 // Lu dans la vue fiche_stats : tous les avis visibles (nb = nb_total).
 export type StatsV3 = { fiche_id: string; moyenne: number; nb: number; nb_total: number };
 export const enAttente = (a: Pick<AvisV3, 'visible_le'>) => new Date(a.visible_le).getTime() > Date.now();
@@ -68,13 +116,14 @@ const ok = <T>({ data, error }: { data: T; error: unknown }): T => {
   return data;
 };
 
-export type NoterV3 = {
+export type NoterV4 = {
   ficheId: string | null; nom: string | null; insta: string | null; villeId: number | null; adulte: boolean;
-  note: number; texte: string | null; relation: Relation; qualites: Qualite[];
+  note: number; texte: string | null; role: Role; qualites: string[];
 };
-export const noterV3 = async (a: NoterV3): Promise<string> => ok(await supabase.rpc('noter_v3', {
+// Un avis par auteur, par fiche et par rôle : renoter dans le même rôle modifie l'avis.
+export const noterV4 = async (a: NoterV4): Promise<string> => ok(await supabase.rpc('noter_v4', {
   p_fiche_id: a.ficheId, p_nom: a.nom, p_insta: a.insta, p_ville_id: a.villeId, p_adulte: a.adulte,
-  p_note: a.note, p_texte: a.texte, p_relation: a.relation, p_qualites: a.qualites,
+  p_note: a.note, p_texte: a.texte, p_role: a.role, p_qualites: a.qualites,
 }));
 
 export const utile = async (avisId: string, oui: boolean): Promise<void> =>
@@ -90,42 +139,56 @@ export const contester = async (avisId: string, motif: MotifContestation, raison
   ok(await supabase.rpc('contester', { p_avis_id: avisId, p_motif: motif, p_raison: raison ?? null }));
 
 export type MeilleurAvis = {
-  id: string; note: number; texte: string; relation: Relation; pseudo: string; created_at: string;
+  id: string; note: number; texte: string; role: Role; relation: Relation; pseudo: string; created_at: string;
 };
 export type LigneTop = {
-  rang: number; fiche_id: string; nom: string | null; insta: string | null; ville: string | null;
+  rang: number; fiche_id: string; nom: string | null; insta: string | null; ville: string | null; role: Role;
   moyenne: number; nb: number; score: number; qualites: Qualite[]; meilleur_avis: MeilleurAvis | null;
 };
 const jourDuMois = (mois?: string) => (mois ? `${mois.slice(0, 7)}-01` : undefined);
 
-export const topDuMois = async (villeId?: number, mois?: string): Promise<LigneTop[]> =>
-  ok(await supabase.rpc('top_du_mois', { p_ville_id: villeId ?? null, p_mois: jourDuMois(mois) ?? null }));
+// Top du mois d'un rôle. Sans ville : top monde ; une ville n'a de top qu'à partir de 3 fiches éligibles.
+export function topDuMois(role: Role, villeId?: number, mois?: string): Promise<LigneTop[]>;
+/** @deprecated Forme v3 : renvoie le top des colocs. Passe le rôle en premier. */
+export function topDuMois(villeId?: number, mois?: string): Promise<LigneTop[]>;
+export async function topDuMois(a?: Role | number, b?: number | string, c?: string): Promise<LigneTop[]> {
+  const [role, villeId, mois] = typeof a === 'string'
+    ? [a, b as number | undefined, c]
+    : ['coloc', a, b as string | undefined];
+  return ok(await supabase.rpc('top_du_mois', { p_role: role, p_ville_id: villeId ?? null, p_mois: jourDuMois(mois) ?? null }));
+}
 
 // Le top est désactivé par défaut : la personne l'active elle-même (Loi 25, art. 9.1).
 export const reglerTop = async (ficheId: string, oui: boolean): Promise<void> =>
   ok(await supabase.rpc('regler_top', { p_fiche_id: ficheId, p_oui: oui }));
 
-export type Badge = { mois: string; ville: string | null; rang: number };
+// role : null pour un palmarès figé avant la v4.
+export type Badge = { mois: string; ville: string | null; role: Role | null; rang: number };
 export const palmaresDe = async (ficheId: string): Promise<Badge[]> => {
-  const rows = ok(await supabase.from('palmares').select('mois, rang, ville:villes(nom)')
+  const rows = ok(await supabase.from('palmares').select('mois, rang, role, ville:villes(nom)')
     .eq('fiche_id', ficheId).order('mois', { ascending: false })) as unknown as
-    { mois: string; rang: number; ville: { nom: string } | null }[];
-  return rows.map((r) => ({ mois: r.mois, ville: r.ville?.nom ?? null, rang: r.rang }));
+    { mois: string; rang: number; role: Role | null; ville: { nom: string } | null }[];
+  return rows.map((r) => ({ mois: r.mois, ville: r.ville?.nom ?? null, role: r.role, rang: r.rang }));
 };
 
 export type AvisALaUne = {
-  id: string; note: number; texte: string; relation: Relation; qualites: Qualite[]; created_at: string;
+  id: string; note: number; texte: string; role: Role; relation: Relation; qualites: Qualite[]; created_at: string;
   pseudo: string; fiche_id: string; nom: string | null; insta: string | null; ville: string | null;
 };
 export const aLaUne = async (villeId?: number): Promise<AvisALaUne[]> =>
   ok(await supabase.rpc('a_la_une', { p_ville_id: villeId ?? null }));
 
-export const qualitesDe = async (ficheId: string): Promise<{ qualite: Qualite; nb: number }[]> =>
-  ok(await supabase.rpc('qualites_de', { p_fiche_id: ficheId }));
+// Note de la fiche rôle par rôle, les rôles les plus notés d'abord.
+export const statsParRole = async (ficheId: string): Promise<{ role: Role; moyenne: number; nb: number }[]> =>
+  ok(await supabase.rpc('stats_par_role', { p_fiche_id: ficheId }));
 
-// Les 10 demi-étoiles (0,5 à 5) avec leur nombre d'avis visibles, 0 compris : pour l'histogramme.
-export const repartitionDe = async (ficheId: string): Promise<{ note: number; nb: number }[]> =>
-  ok(await supabase.rpc('repartition_de', { p_fiche_id: ficheId }));
+// Qualités les plus citées dans un rôle (sans rôle : dans tous les rôles).
+export const qualitesDe = async (ficheId: string, role?: Role): Promise<{ qualite: Qualite; nb: number }[]> =>
+  ok(await supabase.rpc('qualites_de', { p_fiche_id: ficheId, p_role: role ?? null }));
+
+// Les 10 demi-étoiles (0,5 à 5) avec leur nombre d'avis visibles dans un rôle, 0 compris : pour l'histogramme.
+export const repartitionDe = async (ficheId: string, role?: Role): Promise<{ note: number; nb: number }[]> =>
+  ok(await supabase.rpc('repartition_de', { p_fiche_id: ficheId, p_role: role ?? null }));
 
 // Admin ------------------------------------------------------------------------------------------
 export type ASurveiller = {

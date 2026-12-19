@@ -1,12 +1,13 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
-import { BoutonIcone, C, Ecran, Erreur, F, Groupe, Monogramme, Squelette, SqueletteLigne, T, Vide, virgule } from '@/components/ui';
-import { QUALITES, RELATIONS, topDuMois, type LigneTop } from '@/lib/api';
+import { BoutonIcone, C, Ecran, Erreur, F, Groupe, Monogramme, Puce, Squelette, SqueletteLigne, T, Vide, virgule } from '@/components/ui';
+import { QUALITES, ROLES, topDuMois, type LigneTop } from '@/lib/api';
+import { estRole, ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { nomDe } from '@/lib/types';
 
@@ -21,14 +22,19 @@ const qualitesDe = (l: LigneTop, n = 3) => l.qualites.slice(0, n).map((q) => QUA
 
 export default function Top() {
   const noter = useOuvrirNoter();
+  // Le rôle est dans l'adresse (/top?role=vendeur) : l'accueil y mène directement.
+  const params = useLocalSearchParams<{ role?: string }>();
+  const role = estRole(params.role) ? params.role : 'coloc';
   const [ville, choisirVille] = useVilleAccueil();
+  // Venu de l'accueil avec un rôle du bout de la liste : la puce choisie doit être visible.
+  const puces = useRef<ScrollViewInstance>(null);
   const [top, setTop] = useState<LigneTop[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
   const charger = useCallback(async () => {
     if (ville === undefined) return;
-    try { setTop(await topDuMois(ville?.id)); setErreur(null); } catch (e) { setTop([]); setErreur(messageErreur(e as Error)); }
-  }, [ville]);
+    try { setTop(await topDuMois(role, ville?.id)); setErreur(null); } catch (e) { setTop([]); setErreur(messageErreur(e as Error)); }
+  }, [ville, role]);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
   const [premier, deux, trois, ...reste] = top ?? [];
@@ -38,13 +44,22 @@ export default function Top() {
       droite={<BoutonIcone nom="plus" label="Noter quelqu'un" onPress={() => noter()} fond />}
       sousTitre={
         <View style={{ gap: 12, marginTop: 4 }}>
+          <ScrollView ref={puces} horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="Rôle du top"
+            style={{ marginHorizontal: -4, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 4 }}>
+            {ORDRE_ROLES.map((r) => (
+              <View key={r} onLayout={(e) => { if (r === role) puces.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false }); }}>
+                <Puce titre={ROLES[r]} seule choisie={r === role} onPress={() => { if (r !== role) { setTop(null); router.setParams({ role: r }); } }} />
+              </View>
+            ))}
+          </ScrollView>
           <PuceVille ville={ville} onChoix={(v) => { setTop(null); choisirVille(v); }} />
           <Text style={T.doux}>
-            Les personnes les mieux notées en {MOIS}. Palmarès figé le {PROCHAIN}, dans {JOURS} {JOURS > 1 ? 'jours' : 'jour'}.
+            Les mieux noté·es dans ce rôle en {MOIS}. Palmarès figé le {PROCHAIN}, dans {JOURS} {JOURS > 1 ? 'jours' : 'jour'}.
           </Text>
         </View>
       }>
       <Erreur texte={erreur} />
+      <Text accessibilityRole="header" style={T.section}>Top {PLURIEL_ROLE[role]} · {ville?.nom ?? 'Monde'}</Text>
 
       {top === null ? (
         <>
@@ -54,9 +69,9 @@ export default function Top() {
           <Groupe>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</Groupe>
         </>
       ) : !premier ? (
-        <Vide icone="trophee" titre={`Le top de ${MOIS_COURANT} se joue encore`}
-          texte="Pour y entrer : récupère ta fiche, active « Apparaître dans le top » dans Moi, et reçois au moins 5 avis de 5 personnes différentes dans le mois. Il n'y a pas de classement des pires."
-          action="Noter quelqu'un que je connais" onAction={() => noter()} />
+        <Vide icone="trophee" titre={`Le top des ${PLURIEL_ROLE[role]} de ${MOIS_COURANT} se joue encore`}
+          texte={`Pour y entrer : récupère ta fiche, active « Apparaître dans le top » dans Moi, et reçois au moins 5 avis comme ${ROLES[role].toLowerCase()}, de 5 personnes différentes, dans le mois. Il n'y a pas de classement des pires.`}
+          action="Noter quelqu'un" onAction={() => noter()} />
       ) : (
         <>
           <Premier l={premier} />
@@ -108,7 +123,7 @@ function Premier({ l }: { l: LigneTop }) {
       {l.meilleur_avis?.texte && (
         <View style={{ borderLeftWidth: 2, borderLeftColor: C.accent, paddingLeft: 12, gap: 4 }}>
           <Text style={T.corps} numberOfLines={3}>« {l.meilleur_avis.texte} »</Text>
-          <Text style={T.mention}>{l.meilleur_avis.pseudo}, {RELATIONS[l.meilleur_avis.relation].toLowerCase()}</Text>
+          <Text style={T.mention}>{l.meilleur_avis.pseudo}, {ROLES[l.meilleur_avis.role].toLowerCase()}</Text>
         </View>
       )}
     </Pressable>

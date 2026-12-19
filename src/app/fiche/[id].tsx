@@ -1,6 +1,6 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { Etoiles } from '@/components/Etoiles';
@@ -13,8 +13,10 @@ import {
   Puce,
 } from '@/components/ui';
 import {
-  contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, SELECT_AVIS_V3, type AvisV3, type Badge, type Qualite, type StatsV3,
+  contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, ROLES, SELECT_AVIS_V3, statsParRole,
+  type AvisV3, type Badge, type Qualite, type Role,
 } from '@/lib/api';
+import { PLURIEL_ROLE, type StatRole } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
 import { lienNoteMoi, partager } from '@/lib/lien';
@@ -22,6 +24,7 @@ import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { lieu } from '@/lib/villes';
+import { recupereesSeulement } from '@/lib/reglages';
 import { CONTACT } from '@/lib/textes';
 
 type Panneau =
@@ -37,7 +40,9 @@ export default function FichePage() {
   const { session, loading } = useSession();
   const noter = useOuvrirNoter();
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
-  const [stats, setStats] = useState<StatsV3 | null>(null);
+  // v4 : une note par rôle, jamais de moyenne globale (une note de coloc ne dit rien d'une vendeuse).
+  const [stats, setStats] = useState<StatRole[]>([]);
+  const [filtre, setFiltre] = useState<Role | null>(null);
   const [repartition, setRepartition] = useState<{ note: number; nb: number }[]>([]);
   const [avis, setAvis] = useState<AvisV3[]>([]);
   const [qualites, setQualites] = useState<{ qualite: Qualite; nb: number }[]>([]);
@@ -48,30 +53,43 @@ export default function FichePage() {
   const uid = session?.user.id ?? null;
 
   const charger = useCallback(async () => {
-    const [f, s, a, q, b, r] = await Promise.all([
+    const [f, s, a, b] = await Promise.all([
       supabase.from('fiches').select('id, nom, insta, region, owner_id, ville:villes(id, nom, region, pays)').eq('id', id).maybeSingle(),
-      supabase.from('fiche_stats').select('*').eq('fiche_id', id).maybeSingle(),
+      statsParRole(id).catch(() => []),
       supabase.from('avis').select(`${SELECT_AVIS_V3}, reponse:reponses(texte)`).eq('fiche_id', id).order('created_at', { ascending: false }),
-      qualitesDe(id).catch(() => []), palmaresDe(id).catch(() => []), repartitionDe(id).catch(() => []),
+      palmaresDe(id).catch(() => []),
     ]);
     // Erreur réseau : on ne dit pas « n'existe pas » (un id invalide, lui, renvoie 22P02 = fiche introuvable).
     setErreur(f.error && f.error.code !== '22P02' ? messageErreur(f.error) : null);
     setFiche(f.error && f.error.code !== '22P02' ? undefined : (f.data as unknown as Fiche | null));
-    setStats(s.data as StatsV3 | null);
-    setRepartition(r.map((x) => ({ note: Number(x.note), nb: x.nb })));
+    setStats(s);
     // « Utile » fait remonter les meilleurs avis. Les avis à 2 ★ ou moins restent cachés 24 h, sauf pour leur auteur.
     const tous = ((a.data ?? []) as unknown as AvisV3[])
-      .filter((x) => x.author_id === uid || new Date(x.visible_le) <= new Date())
+      // Un avis sans rôle n'est lu que par l'admin : pas sur la fiche (il reste à l'écran Admin).
+      .filter((x) => x.role && (x.author_id === uid || new Date(x.visible_le) <= new Date()))
       .sort((x, y) => y.nb_utiles - x.nb_utiles || y.created_at.localeCompare(x.created_at));
     setAvis(tous);
-    setQualites(q.slice(0, 3));
     setBadges(b);
   }, [id, uid]);
 
   useFocusEffect(useCallback(() => { if (!loading) charger(); }, [charger, loading]));
 
+  // Le rôle affiché : celui choisi, sinon le seul qui a des avis. Ses qualités et son histogramme suivent.
+  const roleVu = filtre ?? (stats.length === 1 ? stats[0].role : null);
+  useEffect(() => {
+    if (!roleVu) return;
+    let perime = false;
+    Promise.all([qualitesDe(id, roleVu).catch(() => []), repartitionDe(id, roleVu).catch(() => [])]).then(([q, r]) => {
+      if (perime) return;
+      setQualites(q.slice(0, 3));
+      setRepartition(r.map((x) => ({ note: Number(x.note), nb: x.nb })));
+    });
+    return () => { perime = true; };
+  }, [id, roleVu, stats]);
+
   // Règle de visibilité : sans compte, seulement les fiches récupérées.
-  if (!loading && !session && (fiche === null || (fiche && !fiche.owner_id))) {
+  // Plan B iOS : les fiches non récupérées sont cachées à tous, comme sans compte.
+  if (!loading && (!session || recupereesSeulement) && (fiche === null || (fiche && !fiche.owner_id))) {
     return (
       <Ecran>
         <Stack.Screen options={{ title: '' }} />
@@ -101,7 +119,11 @@ export default function FichePage() {
   const proprietaire = !!uid && uid === fiche.owner_id;
   const nom = nomDe(fiche);
   const prenom = fiche.nom ? fiche.nom.split(' ')[0] : nom;
-  const monAvis = avis.find((a) => a.author_id === uid);
+  const avisVus = roleVu ? avis.filter((a) => a.role === roleVu) : avis;
+  const statVue = stats.find((x) => x.role === roleVu);
+  const comme = roleVu ? ROLES[roleVu].toLowerCase() : null;
+  const monAvis = roleVu ? avis.find((a) => a.author_id === uid && a.role === roleVu) : undefined;
+  const badgesVus = roleVu ? badges.filter((b) => b.role === roleVu) : badges;
   const sousTitre = [fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ');
   const fermer = () => setPanneau(null);
 
@@ -136,31 +158,58 @@ export default function FichePage() {
         )}
       </View>
 
+      {stats.length >= 2 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="Voir les avis d'un rôle"
+          style={{ marginHorizontal: -4, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 4 }}>
+          <Puce titre="Tous les rôles" seule choisie={!filtre} onPress={() => setFiltre(null)} />
+          {stats.map((x) => <Puce key={x.role} titre={ROLES[x.role]} seule choisie={filtre === x.role} onPress={() => setFiltre(x.role)} />)}
+        </ScrollView>
+      )}
+
       <View style={{ backgroundColor: C.carte, borderRadius: 20, padding: 20, gap: 14, alignItems: 'center' }}>
-        {stats && stats.nb > 0 ? (
+        {stats.length === 0 ? (
+          <Text style={[T.doux, { textAlign: 'center' }]}>
+            Personne n'a encore donné d'avis sur {nom}. Tu as eu affaire à {prenom} comme coloc, proprio, vendeur·se ou prestataire ?
+          </Text>
+        ) : !statVue ? (
+          // Plusieurs rôles : une ligne par rôle, à toucher pour le détail.
+          <View style={{ alignSelf: 'stretch' }}>
+            {stats.map((x, i) => (
+              <Pressable key={x.role} onPress={() => setFiltre(x.role)} accessibilityRole="button"
+                accessibilityLabel={`${ROLES[x.role]} : ${virgule(x.moyenne)} sur 5, ${x.nb} avis. Voir le détail`}
+                style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingVertical: 8 },
+                  i > 0 && { borderTopWidth: 1, borderTopColor: C.bord }, pressed && { opacity: 0.7 }]}>
+                <Text style={[T.label, { fontFamily: F.demi, flex: 1 }]}>{ROLES[x.role]}</Text>
+                <Text style={[T.label, { fontFamily: F.demi, fontVariant: ['tabular-nums'] }]}>{virgule(x.moyenne)}</Text>
+                <Etoiles valeur={x.moyenne} taille={13} />
+                <Text style={[T.mention, { minWidth: 48, textAlign: 'right' }]}>{x.nb} avis</Text>
+                <Icone nom="chevron" taille={16} couleur={C.faible} />
+              </Pressable>
+            ))}
+          </View>
+        ) : (
           <>
+            <Text style={[T.label, { color: C.accent }]}>Comme {comme}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, alignSelf: 'stretch', justifyContent: 'center' }}>
               <View style={{ alignItems: 'center', gap: 4 }}>
                 <Text style={{ fontFamily: F.demi, fontSize: 52, lineHeight: 58, letterSpacing: -2, color: C.texte, fontVariant: ['tabular-nums'] }}>
-                  {virgule(Number(stats.moyenne))}
+                  {virgule(statVue.moyenne)}
                 </Text>
-                <Etoiles valeur={Number(stats.moyenne)} taille={16} />
-                <Text style={T.mention}>{stats.nb} avis</Text>
+                <Etoiles valeur={statVue.moyenne} taille={16} />
+                <Text style={T.mention}>{statVue.nb} avis</Text>
               </View>
               {repartition.some((x) => x.nb > 0) && <Histogramme repartition={repartition} />}
             </View>
+            {qualites.length > 0 && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }} accessibilityLabel={`Qualités les plus citées : ${qualites.map((q) => QUALITES[q.qualite]).join(', ')}`}>
+                {qualites.map((q) => <Etiquette key={q.qualite}>{QUALITES[q.qualite]} {q.nb}</Etiquette>)}
+              </View>
+            )}
           </>
-        ) : (
-          <Text style={[T.doux, { textAlign: 'center' }]}>Personne n'a encore parlé de {nom}. Tu connais {prenom} ?</Text>
         )}
-        {qualites.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }} accessibilityLabel={`Qualités les plus citées : ${qualites.map((q) => QUALITES[q.qualite]).join(', ')}`}>
-            {qualites.map((q) => <Etiquette key={q.qualite}>{QUALITES[q.qualite]} {q.nb}</Etiquette>)}
-          </View>
-        )}
-        {badges.length > 0 && (
+        {badgesVus.length > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-            {badges.map((b) => <Etiquette key={`${b.mois}${b.ville}`} icone="trophee">{rang(b.rang)} {b.ville ? `à ${b.ville}` : 'dans le monde'}, {MOIS(b.mois)}</Etiquette>)}
+            {badgesVus.map((b) => <Etiquette key={`${b.mois}${b.ville}${b.role}`} icone="trophee">{rang(b.rang)}{b.role ? ` des ${PLURIEL_ROLE[b.role]}` : ''} {b.ville ? `à ${b.ville}` : 'dans le monde'}, {MOIS(b.mois)}</Etiquette>)}
           </View>
         )}
       </View>
@@ -178,7 +227,8 @@ export default function FichePage() {
       {proprietaire ? (
         <Bouton titre="Partager ma fiche" icone="partager" variante="secondaire" onPress={() => router.navigate('/moi')} />
       ) : (
-        <Bouton titre={monAvis ? 'Modifier mon avis' : `Noter ${prenom}`} onPress={() => noter(fiche.id)} />
+        <Bouton titre={monAvis ? `Modifier mon avis de ${comme}` : comme ? `Noter ${prenom} comme ${comme}` : `Noter ${prenom}`}
+          onPress={() => noter(fiche.id, roleVu ?? undefined)} />
       )}
 
       {!fiche.owner_id && (
@@ -188,10 +238,10 @@ export default function FichePage() {
         </Groupe>
       )}
 
-      {avis.length > 0 && (
+      {avisVus.length > 0 && (
         <View>
-          <Text accessibilityRole="header" style={[T.section, { marginTop: 16, marginBottom: 4 }]}>Avis</Text>
-          {avis.map((a) => (
+          <Text accessibilityRole="header" style={[T.section, { marginTop: 16, marginBottom: 4 }]}>{comme ? `Avis comme ${comme}` : 'Avis'}</Text>
+          {avisVus.map((a) => (
             <AvisCard key={a.id} plat avis={a} moi={uid} onOptions={session ? () => setPanneau({ type: 'options', avis: a }) : undefined} />
           ))}
         </View>
@@ -209,7 +259,7 @@ export default function FichePage() {
           <Groupe>
             {proprietaire && <Ligne titre={panneau.avis.reponse ? 'Modifier ma réponse' : 'Répondre'} gauche={<Icone nom="repondre" />} onPress={() => setPanneau({ type: 'repondre', avis: panneau.avis })} />}
             {proprietaire && <Ligne titre="Contester cet avis" detail="Demander une vérification à la modération." gauche={<Icone nom="balance" />} onPress={() => setPanneau({ type: 'contester', avis: panneau.avis })} />}
-            {panneau.avis.author_id === uid && <Ligne titre="Modifier mon avis" gauche={<Icone nom="repondre" />} onPress={() => { fermer(); noter(fiche.id); }} />}
+            {panneau.avis.author_id === uid && <Ligne titre="Modifier mon avis" gauche={<Icone nom="repondre" />} onPress={() => { fermer(); noter(fiche.id, panneau.avis.role ?? undefined); }} />}
             {panneau.avis.author_id !== uid && <Ligne titre="Signaler" gauche={<Icone nom="drapeau" />} onPress={() => setPanneau({ type: 'signaler', cible: { avis_id: panneau.avis.id } })} />}
             {panneau.avis.author_id !== uid && <Ligne titre={`Bloquer ${panneau.avis.auteur?.pseudo ?? 'ce compte'}`} gauche={<Icone nom="bloquer" />} onPress={() => setPanneau({ type: 'bloquer', avis: panneau.avis })} />}
           </Groupe>
@@ -228,7 +278,8 @@ export default function FichePage() {
       </Feuille>
 
       <Feuille visible={panneau?.type === 'confiance'} onClose={fermer} titre="Comment ça marche">
-        <Text style={T.corps}>Chaque avis est signé d'un pseudo et dit d'où il parle : coloc, collègue, voisin·e…</Text>
+        <Text style={T.corps}>Sur Avisé, on note quelqu'un dans un rôle : coloc, proprio, vendeur·se, acheteur·se, prestataire ou coéquipier·ère. Chaque rôle a sa propre note.</Text>
+        <Text style={T.corps}>Chaque avis est signé d'un pseudo et ne parle que du comportement dans ce rôle, jamais de la vie privée.</Text>
         <Text style={T.corps}>Un avis à 2 étoiles ou moins attend 24 h avant d'être publié. Un avis d'un compte de moins de 7 jours porte la mention « Nouveau compte ».</Text>
         <Text style={T.corps}>La personne peut récupérer sa fiche, répondre à chaque avis, en contester un ou faire retirer sa fiche. Tout le monde peut signaler : la modération relit selon la charte.</Text>
         <Bouton titre="Lire la charte" variante="secondaire" onPress={() => { fermer(); router.push('/charte'); }} />
@@ -331,7 +382,7 @@ function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
       </View>
       {motif && (
         <Champ label="Précise" optionnel={motif !== 'autre'} value={raison} onChangeText={setRaison} max={500} multiline
-          aide={motif === 'prive' ? "Dis quelle info est privée. L'avis passe en tête de la file." : 'Ce qui aidera la modération à trancher.'} />
+          aide={motif === 'prive' ? "Dis quelle info est privée ou hors du rôle. L'avis passe en tête de la file." : 'Ce qui aidera la modération à trancher.'} />
       )}
       <Erreur texte={erreur} />
       <Bouton titre="Envoyer la demande" onPress={envoyer} chargement={envoi}

@@ -18,10 +18,10 @@ const ONGLETS: Onglet[] = [
 // Noter ouvre la feuille ; sans compte, on passe d'abord par la connexion.
 export function useOuvrirNoter() {
   const { session } = useSession();
-  return (fiche?: string) => {
+  return (fiche?: string, role?: string) => {
     haptique.leger();
     if (!session) return router.push('/connexion');
-    router.push(fiche ? `/noter?fiche=${fiche}` : '/noter');
+    router.push(fiche ? `/noter?fiche=${fiche}${role ? `&role=${role}` : ''}` : '/noter');
   };
 }
 

@@ -7,7 +7,7 @@ import { archives, type Archive, type MotifContestation } from '@/lib/api';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
-import { nomDe } from '@/lib/types';
+import { nomDe, SELECT_AVIS, type Avis } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
 type Signalement = {
@@ -40,11 +40,14 @@ export default function Admin() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [archive, setArchive] = useState<Archive[] | null>(null);
   const [archiveOuverte, setArchiveOuverte] = useState(false);
+  // Avis d'avant la v4 sans rôle : lus par leur auteur et l'admin, gardés en attendant une décision de Louis.
+  const [sansRole, setSansRole] = useState<(Avis & { relation: string })[]>([]);
+  const [sansRoleOuvert, setSansRoleOuvert] = useState(false);
   const admin = !!profil?.is_admin;
 
   const charger = useCallback(async () => {
     if (!admin) return;
-    const [s, c, l] = await Promise.all([
+    const [s, c, l, v] = await Promise.all([
       supabase.from('signalements')
           .select('id, motif, detail, conteste, priorite, motif_contestation, fiche:fiches(id, nom, insta), avis:avis(texte, note, fiche_id, masque, author_id, auteur:profiles!avis_author_id_fkey(pseudo)), reporter:profiles(pseudo)')
         .eq('statut', 'en_attente').order('priorite', { ascending: false }).order('created_at'),
@@ -52,12 +55,14 @@ export default function Admin() {
         .eq('statut', 'en_attente').order('created_at'),
       supabase.from('liens').select('id, insta, fiche:fiches(id, nom, insta), par:profiles(pseudo)')
         .eq('statut', 'en_attente').order('created_at'),
+      supabase.from('avis').select(`${SELECT_AVIS}, relation`).is('role', null).order('created_at', { ascending: false }),
     ]);
-    const e = s.error ?? c.error ?? l.error;
+    const e = s.error ?? c.error ?? l.error ?? v.error;
     setErreur(e ? messageErreur(e) : null);
     // Triés par la base : priorite 2 (info privée, danger), 1 (contestation), 0 (signalement).
     setTous((s.data as unknown as Signalement[]) ?? []);
     setClaims((c.data as unknown as Claim[]) ?? []);
+    setSansRole((v.data as unknown as (Avis & { relation: string })[]) ?? []);
     setLiens((l.data as unknown as Lien[]) ?? []);
   }, [admin]);
 
@@ -167,6 +172,28 @@ export default function Admin() {
             </View>
           ))}
         </Groupe>
+      ))}
+
+      {/* Seulement s'il en reste : sinon, rien. */}
+      {sansRole.length > 0 && (
+        <>
+          <Section titre={`Anciens avis sans rôle (${sansRole.length})`} action={
+            <Action titre={sansRoleOuvert ? 'Replier' : 'Afficher'} onPress={() => setSansRoleOuvert(!sansRoleOuvert)} />} />
+          <Text style={[T.mention, { marginTop: -8 }]}>Écrits avant la v4 sur une relation qui n'est pas un rôle. Visibles par leur auteur et la modération seulement, en attendant une décision.</Text>
+        </>
+      )}
+      {sansRoleOuvert && sansRole.map((a) => (
+          <Carte key={a.id}>
+            <Text style={T.label}>{a.auteur?.pseudo ?? 'Compte supprimé'}, relation « {a.relation} », le {new Date(a.created_at).toLocaleDateString('fr-CA')}</Text>
+            <AvisCite note={a.note} texte={a.texte} fiche={a.fiche_id} masque={a.masque} />
+            <Boutons onChoix={setChoix} options={[{
+              titre: "Supprimer l'avis", danger: true, question: "L'avis sera effacé pour de bon, sans copie dans l'archive.",
+              faire: () => agir(async () => {
+                const r = await supabase.from('avis').delete().eq('id', a.id).select('id');
+                return { error: r.error ?? (r.data?.length ? null : { message: "L'avis n'a pas pu être supprimé." }) };
+              }),
+            }]} />
+          </Carte>
       ))}
 
       {/* Toute action admin est définitive : on la confirme (Alert ne marche pas sur le web). */}

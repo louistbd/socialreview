@@ -1,16 +1,13 @@
 import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { RELATIONS, utile, type AvisV3, QUALITES } from '@/lib/api';
+import { QUALITES, ROLES, utile, type AvisV3 } from '@/lib/api';
 import { haptique } from '@/lib/haptique';
 import { ilYa } from '@/lib/recherche';
 import { nomDe, type Fiche } from '@/lib/types';
 import { Etoiles } from './Etoiles';
 import { Icone } from './Icone';
 import { BoutonIcone, C, Carte, F, Monogramme, T } from './ui';
-
-// Juridique (risques-v3 n° 7) : « Date » et « Ex » révèlent la vie amoureuse de la personne notée.
-// On les garde en base, mais l'avis public affiche « Relation perso ».
 
 // « Publié demain à 14 h » : le délai de 24 h des avis à 2 ★ ou moins.
 export function quandPublie(visibleLe: string, maintenant = new Date()) {
@@ -30,7 +27,7 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
   const [vote, setVote] = useState({ oui: avis.mon_utile, nb: avis.nb_utiles });
   const enAttente = new Date(avis.visible_le) > new Date();
   const mien = !!moi && moi === avis.author_id;
-  const meta = [RELATIONS[avis.relation], apercu ? "à l'instant" : ilYa(avis.created_at)].filter(Boolean).join(' · ');
+  const meta = [avis.role && ROLES[avis.role], apercu ? "à l'instant" : ilYa(avis.created_at)].filter(Boolean).join(' · ');
 
   const voter = async () => {
     const oui = !vote.oui;

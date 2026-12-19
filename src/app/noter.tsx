@@ -7,13 +7,16 @@ import { PuceVille, useVilleAccueil, type VilleCourte } from '@/components/Choix
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import {
-  Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Groupe, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T,
+  Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Groupe, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T, Vide,
   useMarge, useMoinsDeMouvement, useOrdi, virgule,
 } from '@/components/ui';
-import { MAX_QUALITES, noterV3, QUALITES, RELATIONS, type AvisV3, type Qualite, type Relation } from '@/lib/api';
+import { MAX_QUALITES, noterV4, QUALITES, ROLES, SELECT_AVIS_V3, type AvisV3, type Qualite, type Role } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
+import { recupereesSeulement } from '@/lib/reglages';
+import { sujetInterdit } from '@/lib/sujets';
+import { AIDE_ROLE, estRole, MAX_ROLES, ORDRE_ROLES, qualitesDuRole } from '@/lib/roles';
 import { escapeLike } from '@/lib/recherche';
 import { supabase } from '@/lib/supabase';
 import { type Fiche, nomDe, SELECT_FICHE } from '@/lib/types';
@@ -28,7 +31,7 @@ const natif = Platform.OS !== 'web';
 const resembleInsta = (t: string) => t.startsWith('@') || t.includes('instagram.com') || (/^[A-Za-z0-9._]+$/.test(t) && /[._0-9]/.test(t));
 
 export default function Noter() {
-  const params = useLocalSearchParams<{ fiche?: string; nom?: string; insta?: string }>();
+  const params = useLocalSearchParams<{ fiche?: string; nom?: string; insta?: string; role?: string }>();
   const { session, profil, loading } = useSession();
   const { top, bottom } = useSafeAreaInsets();
   const marge = useMarge();
@@ -41,7 +44,8 @@ export default function Noter() {
   const [recherche, setRecherche] = useState(params.insta ? `@${params.insta}` : params.nom ?? '');
   const [resultats, setResultats] = useState<Fiche[] | null>(null);
   const [fiche, setFiche] = useState<Fiche | null>(null);
-  const [nouvelle, setNouvelle] = useState(!!(params.nom || params.insta));
+  // Plan B iOS : pas de nouvelle fiche, même par un lien /noter?nom=… (elle ne serait pas récupérée).
+  const [nouvelle, setNouvelle] = useState(!recupereesSeulement && !!(params.nom || params.insta));
   const [nom, setNom] = useState(params.nom ?? '');
   const [insta, setInsta] = useState(params.insta ?? '');
   const [villeChoisie, setVille] = useState<VilleCourte | null>(null);
@@ -49,10 +53,13 @@ export default function Noter() {
   const [adulte, setAdulte] = useState(false);
   // Note et contexte
   const [note, setNote] = useState(0);
-  const [relation, setRelation] = useState<Relation | null>(null);
+  const [role, setRole] = useState<Role | null>(estRole(params.role) ? params.role : null);
   const [qualites, setQualites] = useState<Qualite[]>([]);
   const [texte, setTexte] = useState('');
-  const [dejaNote, setDejaNote] = useState(false);
+  // Un avis par rôle : mes avis déjà publiés sur cette fiche, rangés par rôle.
+  const [mesAvis, setMesAvis] = useState<Partial<Record<Role, AvisV3>>>({});
+  // Le rôle dont l'avis a été chargé dans le formulaire : sa note et son texte ne passent pas à un autre rôle.
+  const [chargeDe, setChargeDe] = useState<Role | null>(null);
   const [i, setI] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState<'non' | 'en_cours' | 'publie'>('non');
@@ -69,16 +76,17 @@ export default function Noter() {
       .then(({ data }) => setFiche(data as unknown as Fiche | null));
   }, [params.fiche, session]);
 
-  // Fiche choisie : on reprend mon avis s'il y en a un, pour ne pas l'écraser sans le voir.
+  // Fiche choisie : mes avis sur elle, par rôle. Venu avec un rôle déjà noté, on reprend cet avis pour ne pas l'écraser sans le voir.
   useEffect(() => {
     if (!fiche || !uid) return;
-    supabase.from('avis').select('note, texte, relation, qualites').eq('fiche_id', fiche.id).eq('author_id', uid).maybeSingle().then(({ data }) => {
-      setDejaNote(!!data);
-      if (!data) return;
-      const a = data as Pick<AvisV3, 'note' | 'texte' | 'relation' | 'qualites'>;
-      setNote(a.note); setTexte(a.texte ?? ''); setRelation(a.relation); setQualites(a.qualites ?? []);
+    supabase.from('avis').select(SELECT_AVIS_V3).eq('fiche_id', fiche.id).eq('author_id', uid).then(({ data }) => {
+      const parRole: Partial<Record<Role, AvisV3>> = {};
+      for (const a of (data ?? []) as unknown as AvisV3[]) if (a.role) parRole[a.role] = a;
+      setMesAvis(parRole);
+      const m = estRole(params.role) ? parRole[params.role] : undefined;
+      if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); setChargeDe(m.role ?? null); }
     });
-  }, [fiche, uid]);
+  }, [fiche, uid, params.role]);
 
   // Une seule recherche « Nom ou @ » : on touche une fiche existante, sinon on crée la fiche.
   useEffect(() => {
@@ -89,7 +97,7 @@ export default function Noter() {
     let perime = false;
     const minuteur = setTimeout(async () => {
       if (texteNom.length < 3) return setResultats(null);
-      const q = () => supabase.from('fiches').select(SELECT_FICHE).limit(6);
+      const q = () => { const r = supabase.from('fiches').select(SELECT_FICHE).limit(6); return recupereesSeulement ? r.not('owner_id', 'is', null) : r; };
       const motif = `%${escapeLike(i ?? texteNom)}%`;
       const [parNom, parInsta] = await Promise.all([q().ilike('nom', motif), q().ilike('insta', motif)]);
       if (perime) return;
@@ -109,7 +117,12 @@ export default function Noter() {
   const etapes: Etape[] = [...(params.fiche && fiche?.insta ? [] : ['qui' as const]), 'note', 'contexte'];
   const etape = etapes[Math.min(i, etapes.length - 1)];
   const quiPret = !instaInvalide && (!!fiche || (nouvelle && (!!nom.trim() || !!instaNorm) && (!villeRequise || !!ville) && adulte));
-  const pret: Record<Etape, boolean> = { qui: quiPret, note: note > 0, contexte: !!relation };
+  const pret: Record<Etape, boolean> = { qui: quiPret, note: note > 0, contexte: !!role };
+  const dejaRoles = ORDRE_ROLES.filter((r) => mesAvis[r]);
+  // 2 rôles au plus par auteur et par fiche (la base refuse le 3e : trop_de_roles).
+  const bloque = (r: Role) => dejaRoles.length >= MAX_ROLES && !mesAvis[r];
+  const dejaNote = !!role && !!mesAvis[role];
+  const listeRoles = dejaRoles.map((r) => ROLES[r].toLowerCase()).join(', ');
 
   const aller = (n: number) => {
     setErreur(null);
@@ -130,20 +143,20 @@ export default function Noter() {
     haptique.choix(); setNouvelle(true);
   };
   const changerDePersonne = () => {
-    setFiche(null); setNouvelle(false); setDejaNote(false); setInsta(params.insta ?? '');
-    if (dejaNote) { setNote(0); setTexte(''); setRelation(null); setQualites([]); }
+    setFiche(null); setNouvelle(false); setMesAvis({}); setInsta(params.insta ?? '');
+    if (dejaRoles.length) { setNote(0); setTexte(''); setQualites([]); }
   };
 
   const publier = async () => {
     if (verrou.current) return;
-    if (!relation) return setErreur('Dis comment tu connais cette personne.');
+    if (!role) return setErreur('Dis à quel titre tu as eu affaire à cette personne.');
     verrou.current = true;
     setErreur(null); setEnvoi('en_cours');
     let id: string;
     try {
-      id = await noterV3({
+      id = await noterV4({
         ficheId: fiche?.id ?? null, nom: fiche ? null : nom.trim() || null, insta: instaNorm,
-        villeId: villeRequise ? ville?.id ?? null : null, adulte, note, texte: texte.trim() || null, relation, qualites,
+        villeId: villeRequise ? ville?.id ?? null : null, adulte, note, texte: texte.trim() || null, role, qualites,
       });
     } catch (e) { verrou.current = false; setEnvoi('non'); haptique.erreur(); return setErreur(messageErreur(e as Error)); }
     haptique.succes();
@@ -152,6 +165,16 @@ export default function Noter() {
   };
 
   const choisirNote = (n: number) => { haptique.choix(); setNote(n); };
+  // Un rôle déjà noté : on charge son avis (note, texte, qualités). Un nouveau rôle, après l'avis d'un autre rôle :
+  // on repart de zéro et on revient à la note, pour ne pas écraser un avis avec le contenu d'un autre.
+  const choisirRole = (r: Role) => {
+    if (bloque(r)) return;
+    haptique.choix(); setErreur(null); setRole(r);
+    const m = mesAvis[r];
+    if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); setChargeDe(r); }
+    else if (chargeDe) { setNote(0); setTexte(''); setQualites([]); setChargeDe(null); aller(etapes.indexOf('note')); }
+    else setQualites((l) => l.filter((q) => qualitesDuRole(r).includes(q)));
+  };
   const basculerQualite = (q: Qualite) => {
     if (!qualites.includes(q) && qualites.length >= MAX_QUALITES) {
       haptique.erreur(); return setErreur('Trois qualités au maximum : enlève-en une pour en choisir une autre.');
@@ -160,13 +183,23 @@ export default function Noter() {
     setQualites((l) => (l.includes(q) ? l.filter((x) => x !== q) : [...l, q]));
   };
 
+  if (recupereesSeulement && fiche && !fiche.owner_id) {
+    return (
+      <Boite ordi={ordi}>
+        <View style={{ flex: 1, padding: 24, paddingTop: top + 24, justifyContent: 'center' }}>
+          <Vide icone="bouclier" titre="Fiche pas encore récupérée" texte="Ici, on ne note que les personnes qui ont récupéré leur fiche."
+            action="Fermer" onAction={fermer} />
+        </View>
+      </Boite>
+    );
+  }
   if (loading || (params.fiche && !fiche)) {
     return <Boite ordi={ordi}><View style={{ padding: 24, paddingTop: top + 80, gap: 16 }}><Squelette h={32} l="70%" /><Squelette h={56} rond={14} /></View></Boite>;
   }
 
   // ——— 1. Qui ———
   const qui = fiche ? (
-    <Bloc titre={dejaNote ? 'Tu as déjà noté cette personne' : 'Tu notes'} texte={dejaNote ? 'Tu vas modifier ton avis.' : undefined}>
+    <Bloc titre="Tu notes" texte={dejaRoles.length ? `Tu as déjà un avis comme ${listeRoles}. Le même rôle le modifie, un autre rôle en crée un nouveau.` : undefined}>
       <Groupe>
         <Ligne titre={nomDe(fiche)} gauche={<Monogramme nom={nomDe(fiche)} />} chevron={false}
           detail={[fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ') || undefined}
@@ -194,7 +227,7 @@ export default function Noter() {
       {!params.nom && !params.insta && <Action titre="Revenir à la recherche" onPress={changerDePersonne} />}
     </Bloc>
   ) : (
-    <Bloc titre="Qui veux-tu noter ?" texte="Une personne que tu connais vraiment, de 18 ans ou plus.">
+    <Bloc titre="Qui veux-tu noter ?" texte="Un coloc, ton proprio, quelqu'un à qui tu as acheté, vendu ou payé un service. 18 ans ou plus.">
       <Champ label="Nom ou @" value={recherche} onChangeText={setRecherche} autoCapitalize="none" autoCorrect={false}
         spellCheck={false} autoComplete="off" grand autoFocus={!natif} returnKeyType="search" />
       {resultats === null ? (
@@ -206,8 +239,8 @@ export default function Noter() {
               detail={[f.nom && f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ') || undefined}
               onPress={() => choisirFiche(f)} />
           ))}
-          <Ligne titre={`Créer la fiche de « ${recherche.trim()} »`} detail={resultats.length ? 'Ce n’est personne de cette liste.' : 'Personne ne porte ce nom ici pour l’instant.'}
-            gauche={<View style={s.plus}><Icone nom="plus" taille={20} couleur={C.accent} /></View>} onPress={creer} />
+          {!recupereesSeulement && <Ligne titre={`Créer la fiche de « ${recherche.trim()} »`} detail={resultats.length ? 'Ce n’est personne de cette liste.' : 'Personne ne porte ce nom ici pour l’instant.'}
+            gauche={<View style={s.plus}><Icone nom="plus" taille={20} couleur={C.accent} /></View>} onPress={creer} />}
         </Groupe>
       )}
     </Bloc>
@@ -215,7 +248,7 @@ export default function Noter() {
 
   // ——— 2. La note ———
   const laNote = (
-    <Bloc titre={`Comment ça s'est passé avec ${prenom} ?`} texte={dejaNote ? `Tu as déjà noté ${prenom} : tu modifies ton avis.` : undefined} centre>
+    <Bloc titre={`Comment ça s'est passé avec ${prenom} ?`} texte={dejaNote && role ? `Tu modifies ton avis sur ${prenom} comme ${ROLES[role].toLowerCase()}.` : undefined} centre>
       <View style={{ alignItems: 'center', gap: 20, paddingVertical: 24 }}>
         <Etoiles valeur={note} onChange={choisirNote} taille={etroit ? 42 : 48} demi />
         <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 4, minHeight: 72 }}>
@@ -232,38 +265,53 @@ export default function Noter() {
     </Bloc>
   );
 
-  // ——— 3. Le contexte : relation, qualités, un mot, l'aperçu ———
+  // ——— 3. À quel titre : le rôle, ses qualités, un mot, l'aperçu ———
   const apercu: AvisV3 = {
     id: 'apercu', note, texte: texte.trim() || null, created_at: new Date().toISOString(), visible_le: new Date().toISOString(),
-    author_id: uid ?? '', fiche_id: '', masque: false, auteur: { pseudo: profil?.pseudo ?? 'toi' }, relation: relation ?? 'autre', qualites,
+    author_id: uid ?? '', fiche_id: '', masque: false, auteur: { pseudo: profil?.pseudo ?? 'toi' }, role: role ?? 'coloc', relation: 'autre', qualites, // affiché seulement avec un rôle
     nb_utiles: 0, mon_utile: false, compte_recent: false,
   };
+  const leRole = role ? ROLES[role].toLowerCase() : null;
   const contexte = (
-    <Bloc titre={`Comment tu connais ${prenom} ?`} texte="Ce sera écrit sur ton avis, pour qu'on sache d'où tu parles.">
-      <View accessibilityRole="radiogroup" accessibilityLabel="Comment tu connais cette personne" style={s.puces}>
-        {(Object.keys(RELATIONS) as Relation[]).map((r) => (
-          <Puce key={r} titre={RELATIONS[r]} choisie={relation === r} seule onPress={() => { haptique.choix(); setRelation(r); setErreur(null); }} />
+    <Bloc titre="À quel titre ?" texte={`Tu notes ${prenom} dans un seul rôle. Il sera écrit sur ton avis.`}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="À quel titre tu notes cette personne" style={s.puces}>
+        {ORDRE_ROLES.map((r) => (
+          <Puce key={r} titre={ROLES[r]} aide={AIDE_ROLE[r]} choisie={role === r} seule onPress={() => choisirRole(r)} desactive={bloque(r)}
+            style={{ width: etroit ? '100%' : '47.5%', flexGrow: 1 }} />
         ))}
       </View>
 
-      <View style={{ gap: 12, marginTop: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text accessibilityRole="header" style={T.section}>Ses qualités</Text>
-          <Text style={T.mention} accessibilityLiveRegion="polite">{qualites.length} sur {MAX_QUALITES}, facultatif</Text>
+      {role && (
+        <View style={{ gap: 12, marginTop: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+            <Text accessibilityRole="header" style={[T.section, { flexShrink: 1 }]}>Ses qualités de {leRole}</Text>
+            <Text style={T.mention} accessibilityLiveRegion="polite">{qualites.length} sur {MAX_QUALITES}, facultatif</Text>
+          </View>
+          <View style={s.puces}>
+            {qualitesDuRole(role).map((q) => (
+              <Puce key={q} titre={QUALITES[q]} choisie={qualites.includes(q)} onPress={() => basculerQualite(q)} />
+            ))}
+          </View>
         </View>
-        <View style={s.puces}>
-          {(Object.keys(QUALITES) as Qualite[]).map((q) => (
-            <Puce key={q} titre={QUALITES[q]} choisie={qualites.includes(q)} onPress={() => basculerQualite(q)} />
-          ))}
-        </View>
-      </View>
+      )}
 
-      <View style={{ marginTop: 12 }}>
+      {dejaRoles.length >= MAX_ROLES && (
+        <Text style={T.mention}>Tu as déjà noté cette personne dans {MAX_ROLES} rôles : tu peux modifier ces avis, pas en ajouter un autre.</Text>
+      )}
+
+      <View style={{ marginTop: 12, gap: 10 }}>
         <Champ label="Un mot" optionnel multiline max={1000} value={texte} onChangeText={setTexte}
-          aide="Raconte ce que tu as vécu. Pas d'insulte, pas d'accusation de crime, rien de privé (adresse, santé, vie intime)." />
+          aide={`Parle seulement de son comportement ${leRole ? `comme ${leRole}` : 'comme coloc, vendeur·se ou prestataire'}. Jamais de son physique, de sa vie amoureuse, de sa santé, de sa religion, de ses origines ni de sa famille.`} />
+        {/* Un avertissement, jamais un refus : la modération tranche (Juridique, risques-v4 n° 8). */}
+        {sujetInterdit(texte) && (
+          <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.accentFond }}>
+            <Icone nom="alerte" taille={18} couleur={C.accent} />
+            <Text style={[T.doux, { color: C.texte, flex: 1 }]}>Ton avis semble parler d'un sujet interdit : il doit parler seulement du rôle.</Text>
+          </View>
+        )}
       </View>
 
-      {note > 0 && relation && (
+      {note > 0 && role && (
         <View style={{ gap: 12, marginTop: 12 }}>
           <Text accessibilityRole="header" style={T.section}>Aperçu</Text>
           <AvisCard apercu avis={apercu} fiche={fiche ? { id: fiche.id, nom: fiche.nom, insta: fiche.insta } : { id: '', nom: nom.trim() || null, insta: instaNorm }} />
@@ -320,7 +368,7 @@ export default function Noter() {
             <View style={{ width: '100%', maxWidth: 520, gap: 10 }}>
               <Erreur texte={erreur} />
               {dernier ? (
-                <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier mon avis'} onPress={publier} desactive={!relation}
+                <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier mon avis'} onPress={publier} desactive={!role}
                   chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (dejaNote ? 'Mis à jour' : "C'est en ligne") : undefined} />
               ) : (
                 <Bouton titre="Continuer" onPress={() => aller(i + 1)} desactive={!pret[etape]} />

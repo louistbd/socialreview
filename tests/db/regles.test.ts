@@ -3,18 +3,22 @@ import { adminClient, anonClient, cleanup, insta, makeUser, TestUser, uniq } fro
 
 jest.setTimeout(60000);
 let A: TestUser, B: TestUser, ADM: TestUser;
+let montreal: number;
 
 beforeAll(async () => {
   [A, B, ADM] = await Promise.all([makeUser('a'), makeUser('b'), makeUser('adm')]);
   const { error } = await adminClient().from('profiles').update({ is_admin: true }).eq('id', ADM.uid);
   if (error) throw error;
+  const { data } = await anonClient().rpc('chercher_villes', { p_texte: 'montreal' });
+  montreal = data?.[0]?.id;
 });
 afterAll(cleanup);
 
 const noter = (c: TestUser, args: Record<string, unknown> = {}) =>
-  c.rpc('noter', {
-    p_fiche_id: null, p_nom: 't_Tom', p_insta: null, p_region: 'Bretagne',
-    p_adulte: true, p_note: 5, p_texte: 'top', ...args,
+  // v4 : on note dans un rôle ; l'ancienne RPC noter refuse tout (role_requis).
+  c.rpc('noter_v4', {
+    p_fiche_id: null, p_nom: 't_Tom', p_insta: null, p_ville_id: montreal,
+    p_adulte: true, p_note: 5, p_texte: 'top', p_role: 'coloc', p_qualites: [], ...args,
   });
 
 test('lecture possible sans compte', async () => {

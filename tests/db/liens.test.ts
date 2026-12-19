@@ -16,9 +16,10 @@ beforeAll(async () => {
 afterAll(cleanup);
 
 const noter = (c: TestUser, args: Record<string, unknown> = {}) =>
-  c.rpc('noter', {
+  // v4 : on note dans un rôle ; l'ancienne RPC noter refuse tout (role_requis).
+  c.rpc('noter_v4', {
     p_fiche_id: null, p_nom: 't_Lien', p_insta: null, p_ville_id: montreal,
-    p_adulte: true, p_note: 4, p_texte: null, ...args,
+    p_adulte: true, p_note: 4, p_texte: null, p_role: 'coloc', p_qualites: [], ...args,
   });
 const fiche = async (id: string) =>
   (await adminClient().from('fiches').select('nom, insta, owner_id').eq('id', id).maybeSingle()).data;
