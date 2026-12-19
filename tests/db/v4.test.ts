@@ -52,6 +52,15 @@ describe('rôles et qualités', () => {
     expect((await avisDe(fiche, A)).map((a) => [a.role, a.note])).toEqual([['coloc', 5], ['vendeur', 3]]);
   });
 
+  test('2 rôles au plus par auteur et par fiche ; ses 2 avis restent modifiables', async () => {
+    const { data: fiche } = await noterV4(B, { p_note: 4 });
+    expect((await noterV4(B, { p_fiche_id: fiche, p_role: 'vendeur', p_note: 3 })).error).toBeNull();
+    expect((await noterV4(B, { p_fiche_id: fiche, p_role: 'proprio', p_note: 1 })).error?.message).toBe('trop_de_roles');
+    expect((await noterV4(B, { p_fiche_id: fiche, p_note: 2 })).error).toBeNull();
+    expect((await noterV4(B, { p_fiche_id: fiche, p_role: 'vendeur', p_note: 5 })).error).toBeNull();
+    expect((await avisDe(fiche, B)).map((a) => [a.role, a.note])).toEqual([['coloc', 2], ['vendeur', 5]]);
+  });
+
   test('noter_v3 : « client » devient le rôle prestataire', async () => {
     const { data: fiche, error } = await A.rpc('noter_v3', {
       p_fiche_id: null, p_nom: 't_V4', p_insta: insta(), p_ville_id: montreal, p_adulte: true,
@@ -63,19 +72,22 @@ describe('rôles et qualités', () => {
 });
 
 describe('avis sans rôle (anciennes relations de la vie privée)', () => {
-  test("invisibles pour tous, même pour leur auteur, sauf pour l'admin ; hors des statistiques", async () => {
+  test("invisibles pour tous sauf leur auteur (Loi 25 : consulter, supprimer) et l'admin ; hors des statistiques", async () => {
     const fiche = await fichePrise(B);
     const { data: a, error } = await admin.from('avis')
       .insert({ fiche_id: fiche, author_id: A.uid, note: 5, texte: 't_sans_role', relation: 'ami' }).select('id, role').single();
     expect(error).toBeNull();
     expect(a!.role).toBeNull();
 
-    for (const c of [A, B, anonClient()]) expect((await c.from('avis').select('id').eq('id', a!.id)).data).toEqual([]);
-    expect((await ADM.from('avis').select('id').eq('id', a!.id)).data).toHaveLength(1);
+    for (const c of [B, anonClient()]) expect((await c.from('avis').select('id').eq('id', a!.id)).data).toEqual([]);
+    for (const c of [A, ADM]) expect((await c.from('avis').select('id').eq('id', a!.id)).data).toHaveLength(1);
     expect((await ADM.rpc('stats_par_role', { p_fiche_id: fiche })).data).toEqual([]);
     expect((await ADM.from('fiche_stats').select('nb').eq('fiche_id', fiche)).data).toEqual([]);
     const une = (await ADM.rpc('a_la_une', { p_ville_id: montreal })).data as { texte: string }[];
     expect(une.map((r) => r.texte)).not.toContain('t_sans_role');
+
+    expect((await A.from('avis').delete().eq('id', a!.id).select('id')).data).toHaveLength(1);
+    expect((await admin.from('avis').select('id').eq('id', a!.id)).data).toEqual([]);
   });
 });
 
