@@ -27,7 +27,7 @@ const moisCourant = () => {
 const noterV3 = (c: TestUser, args: Record<string, unknown> = {}) =>
   c.rpc('noter_v3', {
     p_fiche_id: null, p_nom: 't_V3', p_insta: insta(), p_ville_id: montreal,
-    p_adulte: true, p_note: 4, p_texte: null, p_relation: 'ami', p_qualites: [], ...args,
+    p_adulte: true, p_note: 4, p_texte: null, p_relation: 'coloc', p_qualites: [], ...args,
   });
 const avisDe = async (fiche: string, auteur: TestUser) =>
   (await admin.from('avis').select('*').eq('fiche_id', fiche).eq('author_id', auteur.uid).single()).data!;
@@ -41,39 +41,40 @@ async function ficheA(owner: TestUser | null, ville = montreal) {
 }
 
 describe('comment tu le connais ? et qualités', () => {
-  test('noter_v3 enregistre relation et qualités, sans doublon', async () => {
-    const { data: fiche, error } = await noterV3(A, { p_relation: 'coloc', p_qualites: ['drole', 'fiable', 'drole'] });
+  test('noter_v3 enregistre relation, rôle et qualités, sans doublon', async () => {
+    const { data: fiche, error } = await noterV3(A, { p_relation: 'coloc', p_qualites: ['propre', 'fiable', 'propre'] });
     expect(error).toBeNull();
-    expect(await avisDe(fiche, A)).toMatchObject({ relation: 'coloc', qualites: ['drole', 'fiable'] });
+    expect(await avisDe(fiche, A)).toMatchObject({ relation: 'coloc', role: 'coloc', qualites: ['fiable', 'propre'] });
   });
 
   test('relation obligatoire et dans la liste', async () => {
     expect((await noterV3(A, { p_relation: null })).error?.message).toBe('relation_requise');
-    expect((await noterV3(A, { p_relation: 'amant' })).error?.message).toMatch(/avis_relation_check/);
+    // v4 : seules les relations qui sont des rôles (coloc, client) passent encore par noter_v3.
+    expect((await noterV3(A, { p_relation: 'amant' })).error?.message).toBe('relation_hors_role');
     // « date » et « ex » sont devenus « perso » (vie amoureuse : renseignement sensible).
-    for (const r of ['date', 'ex']) expect((await noterV3(A, { p_relation: r })).error?.message).toMatch(/avis_relation_check/);
+    for (const r of ['date', 'ex', 'ami', 'perso']) expect((await noterV3(A, { p_relation: r })).error?.message).toBe('relation_hors_role');
   });
 
   test('4 qualités ou une qualité inventée : refusé', async () => {
-    expect((await noterV3(A, { p_qualites: ['drole', 'fiable', 'calme', 'honnete'] })).error?.message).toMatch(/avis_qualites_check/);
-    expect((await noterV3(A, { p_qualites: ['menteur'] })).error?.message).toMatch(/avis_qualites_check/);
+    expect((await noterV3(A, { p_qualites: ['propre', 'fiable', 'partage_bien', 'communique_bien'] })).error?.message)
+      .toMatch(/avis_qualites_check/);
+    expect((await noterV3(A, { p_qualites: ['menteur'] })).error?.message).toBe('qualite_hors_role');
   });
 
-  test("l'ancienne RPC noter marche encore : relation « autre »", async () => {
-    const { data: fiche, error } = await A.rpc('noter', {
+  test("l'ancienne RPC noter refuse : un avis doit avoir un rôle (v4)", async () => {
+    const { error } = await A.rpc('noter', {
       p_fiche_id: null, p_nom: 't_Old', p_insta: insta(), p_ville_id: montreal, p_adulte: true, p_note: 4, p_texte: null,
     });
-    expect(error).toBeNull();
-    expect(await avisDe(fiche, A)).toMatchObject({ relation: 'autre', qualites: [] });
+    expect(error?.message).toBe('role_requis');
   });
 
   test('qualites_de : les plus citées en premier', async () => {
     const fiche = await ficheA(O);
-    await noterV3(A, { p_fiche_id: fiche, p_qualites: ['drole', 'calme'] });
-    await noterV3(B, { p_fiche_id: fiche, p_qualites: ['drole'] });
+    await noterV3(A, { p_fiche_id: fiche, p_qualites: ['propre', 'fiable'] });
+    await noterV3(B, { p_fiche_id: fiche, p_qualites: ['propre'] });
     const { data, error } = await A.rpc('qualites_de', { p_fiche_id: fiche });
     expect(error).toBeNull();
-    expect(data).toEqual([{ qualite: 'drole', nb: 2 }, { qualite: 'calme', nb: 1 }]);
+    expect(data).toEqual([{ qualite: 'propre', nb: 2 }, { qualite: 'fiable', nb: 1 }]);
   });
 });
 
@@ -208,7 +209,7 @@ describe('à la une', () => {
     expect(fiches).toContain(prise);
     expect(fiches).not.toContain(libre);
     expect(fiches).not.toContain(coupee);
-    expect((data as { fiche_id: string; pseudo: string }[]).find((r) => r.fiche_id === prise)).toMatchObject({ pseudo: expect.stringMatching(/^t_vb_/), relation: 'ami' });
+    expect((data as { fiche_id: string; pseudo: string }[]).find((r) => r.fiche_id === prise)).toMatchObject({ pseudo: expect.stringMatching(/^t_vb_/), relation: 'coloc', role: 'coloc' });
   });
 
   test("regler_top : seulement la propriétaire", async () => {
@@ -223,8 +224,8 @@ describe('comptes récents (moins de 7 jours)', () => {
     const [vieux, recent] = await Promise.all([makeCompte('cv'), makeCompte('cr')]);
     await admin.from('profiles').update({ created_at: new Date(Date.now() - 8 * 86400e3).toISOString() }).eq('id', vieux.uid);
     const { error } = await admin.from('avis').insert([
-      { fiche_id: fiche, author_id: vieux.uid, note: 4.5 },
-      { fiche_id: fiche, author_id: recent.uid, note: 2.5 },
+      { fiche_id: fiche, author_id: vieux.uid, note: 4.5, role: 'coloc' },
+      { fiche_id: fiche, author_id: recent.uid, note: 2.5, role: 'coloc' },
     ]);
     expect(error).toBeNull();
 
@@ -286,8 +287,9 @@ describe('expulser', () => {
     expect((await B.from('expulsions').select('user_id')).data ?? []).toEqual([]);
 
     expect((await noterV3(E)).error?.message).toBe('expulse');
-    expect((await E.rpc('noter', {
+    expect((await E.rpc('noter_v4', {
       p_fiche_id: chezO, p_nom: null, p_insta: null, p_ville_id: montreal, p_adulte: true, p_note: 5, p_texte: null,
+      p_role: 'vendeur', p_qualites: [],
     })).error?.message).toBe('expulse');
     expect((await E.rpc('utile', { p_avis_id: avisB, p_oui: true })).error?.message).toBe('expulse');
     expect((await E.rpc('contester', { p_avis_id: avisB, p_raison: 'x' })).error?.message).toBe('expulse');
@@ -489,12 +491,12 @@ describe('top du mois', () => {
     };
     const noteTous = async (fiche_id: string, auteurs: string[], note: number, extra: Record<string, unknown> = {}) => {
       const { error } = await admin.from('avis')
-        .insert(auteurs.map((author_id) => ({ fiche_id, author_id, note, relation: 'ami', ...extra })));
+        .insert(auteurs.map((author_id) => ({ fiche_id, author_id, note, relation: 'coloc', role: 'coloc', ...extra })));
       if (error) throw error;
     };
     const [u1, u2, u3, u4, u5, u6] = U;
     f.top1 = await fiche(OWN[0]);
-    await noteTous(f.top1, [u1, u2, u3, u4], 5, { qualites: ['drole', 'fiable'] });
+    await noteTous(f.top1, [u1, u2, u3, u4], 5, { qualites: ['propre', 'fiable'] });
     await noteTous(f.top1, [u5], 5, { texte: 't_super', qualites: ['fiable'] });
     f.top3 = await fiche(OWN[1]);
     await noteTous(f.top3, [u1, u2, u3, u4, u5, u6], 4);
@@ -520,10 +522,18 @@ describe('top du mois', () => {
     // Un « Utile » désigne le meilleur avis de top1.
     const { data: best } = await admin.from('avis').select('id').eq('fiche_id', f.top1).eq('author_id', u5).single();
     await admin.from('utiles').insert({ avis_id: best!.id, user_id: u1 });
+
+    // v4 : une fiche notée seulement comme vendeuse, par 5 autres comptes vieillis.
+    const V = (await Promise.all([1, 2, 3, 4, 5].map((i) => makeCompte(`tv${i}`)))).map((c) => c.uid);
+    await admin.from('profiles').update({ created_at: vieux }).in('id', V);
+    f.vendeur = await fiche(OWN[0]);
+    const { error: ev } = await admin.from('avis').insert(V.map((author_id) =>
+      ({ fiche_id: f.vendeur, author_id, note: 5, role: 'vendeur', qualites: ['conforme_annonce'] })));
+    if (ev) throw ev;
   });
 
   const top = async (p: Record<string, unknown> = { p_ville_id: ville }) => {
-    const { data, error } = await anonClient().rpc('top_du_mois', p);
+    const { data, error } = await anonClient().rpc('top_du_mois', { p_role: 'coloc', ...p });
     if (error) throw error;
     return data as Ligne[];
   };
@@ -531,7 +541,7 @@ describe('top du mois', () => {
   test('ordre des scores pondérés ; exclusions : non récupérée, < 5 avis, réciproques, compte neuf, masqué, interrupteur coupé', async () => {
     const t = await top();
     expect(t.map((l) => l.fiche_id)).toEqual([f.top1, f.top2, f.top3]);
-    expect(t[0]).toMatchObject({ rang: 1, nb: 5, moyenne: 5, score: 4.25, qualites: ['fiable', 'drole'] });
+    expect(t[0]).toMatchObject({ rang: 1, nb: 5, moyenne: 5, score: 4.25, qualites: ['fiable', 'propre'] });
     expect(t[0].meilleur_avis).toMatchObject({ texte: 't_super', pseudo: expect.stringMatching(/^t_tu5_/) });
     expect(t[1]).toMatchObject({ rang: 2, score: 4 });
     expect(t[2]).toMatchObject({ rang: 3, nb: 6, score: 3.77 });
@@ -540,6 +550,14 @@ describe('top du mois', () => {
   test('top monde : contient la ville, sans les fiches exclues', async () => {
     const ids = (await top({})).map((l) => l.fiche_id);
     for (const x of [f.libre, f.quatre, f.reciproque, f.neuf, f.masque, f.coupee]) expect(ids).not.toContain(x);
+  });
+
+  test('par rôle : une fiche notée comme vendeuse n’entre que dans le top des vendeurs', async () => {
+    expect((await top({})).map((l) => l.fiche_id)).not.toContain(f.vendeur);
+    const monde = await top({ p_role: 'vendeur' });
+    expect(monde.find((l) => l.fiche_id === f.vendeur)).toMatchObject({ role: 'vendeur', nb: 5, qualites: ['conforme_annonce'] });
+    expect(await top({ p_role: 'vendeur', p_ville_id: ville })).toEqual([]); // 1 fiche éligible : pas de top de ville
+    expect((await anonClient().rpc('top_du_mois', { p_role: null })).error?.message).toBe('role_requis');
   });
 
   test('un mois sans avis est vide', async () => {
@@ -570,8 +588,10 @@ describe('top du mois', () => {
     expect((await ADM.rpc('figer_palmares', { p_mois: moisCourant() })).error).toBeNull();
     expect((await ADM.rpc('figer_palmares', { p_mois: moisCourant() })).error).toBeNull(); // rejouable
 
-    const { data } = await anonClient().from('palmares').select('mois, rang, ville_id').eq('fiche_id', f.top1);
-    expect(data).toEqual(expect.arrayContaining([{ mois: moisCourant(), rang: 1, ville_id: ville }]));
+    const { data } = await anonClient().from('palmares').select('mois, rang, ville_id, role').eq('fiche_id', f.top1);
+    expect(data).toEqual(expect.arrayContaining([{ mois: moisCourant(), rang: 1, ville_id: ville, role: 'coloc' }]));
+    const { data: v } = await anonClient().from('palmares').select('ville_id, role').eq('fiche_id', f.vendeur);
+    expect(v).toEqual(expect.arrayContaining([{ ville_id: null, role: 'vendeur' }]));
     await admin.from('fiches').update({ dans_le_top: false }).eq('id', f.top1);
     expect((await anonClient().from('palmares').select('rang').eq('fiche_id', f.top1)).data).toEqual([]);
     await admin.from('fiches').update({ dans_le_top: true }).eq('id', f.top1);
