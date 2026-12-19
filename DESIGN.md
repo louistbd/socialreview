@@ -60,7 +60,7 @@ Tous les textes respectent WCAG 2.2 AA. Une information n'est jamais portée par
 ## Navigation
 
 - **Quatre onglets en bas : Accueil, Top, Chercher, Moi.** Noter n'est pas un onglet (l'étude : un onglet « + »
-  pousse à noter n'importe qui). On note depuis le bouton ambre de l'accueil, le « + » du Top, la fiche de la
+  pousse à noter n'importe qui). On note depuis le bouton ambre de l'accueil, le « + » de l’accueil et du Top, la fiche de la
   personne ou la barre latérale sur ordinateur.
 - **iOS et Android : `NativeTabs`** (`expo-router/native-tabs`, `src/app/(onglets)/_layout.tsx`), donc la vraie barre
   du système, avec SF Symbols et Material, et qui se replie au défilement sur iOS.

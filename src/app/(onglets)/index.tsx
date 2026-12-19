@@ -7,7 +7,7 @@ import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { LogoTemporaire } from '@/components/LogoTemporaire';
-import { Bouton, C, Ecran, Erreur, F, Monogramme, Section, Squelette, T, useOrdi, Vide, virgule } from '@/components/ui';
+import { Bouton, BoutonIcone, C, Ecran, Erreur, F, Monogramme, Section, Squelette, T, useOrdi, Vide, virgule } from '@/components/ui';
 import { aLaUne, topDuMois, type AvisALaUne, type AvisV3, type LigneTop } from '@/lib/api-faux';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
@@ -52,6 +52,7 @@ export default function Accueil() {
       {!ordi && (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
           <LogoTemporaire />
+          <BoutonIcone nom="plus" label="Noter quelqu'un" onPress={() => noter()} fond />
         </View>
       )}
 
