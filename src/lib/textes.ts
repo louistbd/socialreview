@@ -3,8 +3,8 @@
 export const CONTACT = '[À REMPLIR PAR LOUIS : e-mail de contact]';
 export const CHARTE = `## L'esprit d'Avisé
 
-Avisé, c'est l'avis des gens qui connaissent vraiment quelqu'un : un coloc, une collègue, un ex,
-un voisin. Tu signes chaque avis avec ton pseudo. Écris seulement ce que tu dirais en face, devant
+Avisé, c'est l'avis des gens qui connaissent vraiment quelqu'un : un coloc, une collègue, un
+voisin. Tu signes chaque avis avec ton pseudo. Écris seulement ce que tu dirais en face, devant
 témoin.
 
 La personne dont tu parles n'a peut-être pas choisi d'être ici. Elle peut lire ce que tu écris,
@@ -41,7 +41,7 @@ y répondre, le contester ou faire retirer sa fiche. Sois juste.
 - **« Comment tu le connais ? »** est obligatoire et s'affiche sur ton avis. Choisis la vraie
   réponse.
 - **Un avis à 2 ★ ou moins attend 24 h** avant d'être visible par les autres. Pendant ce temps,
-  toi seul le vois et tu peux encore le modifier ou le supprimer. Prends ce temps pour te relire.
+  toi seul et la modération le voyez, et tu peux encore le modifier ou le supprimer. Prends ce temps pour te relire.
 - **« Utile »** : tu peux marquer un avis des autres comme utile, une fois. Personne ne voit qui
   a voté.
 - **Le top du mois** ne montre que des personnes qui ont récupéré leur fiche et accepté d'y
@@ -54,7 +54,7 @@ y répondre, le contester ou faire retirer sa fiche. Sois juste.
 - **Conteste un avis** faux, insultant, qui révèle une info privée ou écrit par quelqu'un que tu ne
   connais pas : la modération le vérifie en priorité.
 - **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou écris-nous à
-  [À REMPLIR PAR LOUIS : e-mail de contact]. Une fiche retirée ne peut plus être recréée.
+  [À REMPLIR PAR LOUIS : e-mail de contact]. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 ## Un vrai danger ?
 
@@ -232,7 +232,7 @@ en précisant ta demande. On peut te demander de prouver ton identité. On te r�
 1. Ouvre ta fiche et touche « C'est toi ? Récupère ta fiche ».
 2. Mets le code reçu dans ta bio Instagram. L'administration vérifie et te donne la fiche.
 3. Ensuite, tu peux répondre aux avis, **contester** un avis, choisir d'apparaître ou non dans le top, ou
-   **supprimer ta fiche** : elle et tous ses avis sont effacés et elle ne pourra plus être recréée.
+   **supprimer ta fiche** : elle et tous ses avis sont effacés. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 **Tu n'as pas d'Instagram, ou tu ne veux pas créer de compte ?**
 Écris à **[À REMPLIR PAR LOUIS : e-mail de contact]** avec le lien ou le nom de la fiche et ta demande :
@@ -361,7 +361,7 @@ Une personne peut avoir une fiche sans l'avoir demandé. Elle peut :
 - la **récupérer**, répondre aux avis et **contester** un avis ;
 - choisir d'apparaître ou non dans le **top du mois** (désactivé par défaut) ;
 - la **faire retirer**, elle-même une fois récupérée, ou en écrivant à [À REMPLIR PAR LOUIS : e-mail de
-  contact]. Une fiche retirée ne peut plus être recréée.
+  contact]. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 Les démarches sont décrites dans la politique de confidentialité, section 11.
 

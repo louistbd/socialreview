@@ -228,7 +228,7 @@ export default function FichePage() {
       </Feuille>
 
       <Feuille visible={panneau?.type === 'confiance'} onClose={fermer} titre="Comment ça marche">
-        <Text style={T.corps}>Chaque avis est signé d'un pseudo et dit d'où il parle : coloc, collègue, ex…</Text>
+        <Text style={T.corps}>Chaque avis est signé d'un pseudo et dit d'où il parle : coloc, collègue, voisin·e…</Text>
         <Text style={T.corps}>Un avis à 2 étoiles ou moins attend 24 h avant d'être publié. Un avis d'un compte de moins de 7 jours porte la mention « Nouveau compte ».</Text>
         <Text style={T.corps}>La personne peut récupérer sa fiche, répondre à chaque avis, en contester un ou faire retirer sa fiche. Tout le monde peut signaler : la modération relit selon la charte.</Text>
         <Bouton titre="Lire la charte" variante="secondaire" onPress={() => { fermer(); router.push('/charte'); }} />
@@ -264,7 +264,7 @@ export default function FichePage() {
       </Feuille>
 
       <Feuille visible={panneau?.type === 'supprimer'} onClose={fermer} titre="Supprimer ta fiche ?">
-        <Text style={T.corps}>Ta fiche et tous ses avis seront supprimés, et elle ne pourra plus être recréée. C'est définitif.</Text>
+        <Text style={T.corps}>Ta fiche et tous ses avis seront supprimés. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @. C'est définitif.</Text>
         <Bouton titre="Supprimer ma fiche" variante="danger" onPress={supprimerFiche} />
         <Bouton titre="Annuler" variante="discret" onPress={fermer} />
       </Feuille>

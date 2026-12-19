@@ -100,7 +100,7 @@ Une personne peut avoir une fiche sans l'avoir demandé. Elle peut :
 - la **récupérer**, répondre aux avis et **contester** un avis ;
 - choisir d'apparaître ou non dans le **top du mois** (désactivé par défaut) ;
 - la **faire retirer**, elle-même une fois récupérée, ou en écrivant à [À REMPLIR PAR LOUIS : e-mail de
-  contact]. Une fiche retirée ne peut plus être recréée.
+  contact]. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 Les démarches sont décrites dans la politique de confidentialité, section 11.
 

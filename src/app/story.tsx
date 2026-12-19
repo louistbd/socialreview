@@ -4,7 +4,8 @@ import { Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Etoiles } from '@/components/Etoiles';
 import { Logo } from '@/components/Logo';
-import { Bouton, BoutonIcone, C, F, Info, Squelette, T, virgule } from '@/components/ui';
+import { Bouton, BoutonIcone, C, Erreur, F, Info, Squelette, T, virgule } from '@/components/ui';
+import { messageErreur } from '@/lib/erreurs';
 import { QUALITES, qualitesDe, type Qualite } from '@/lib/api';
 import { lienNoteMoi, partager } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
@@ -22,6 +23,7 @@ export default function Story() {
   const noteLisible = stats?.moyenne != null && stats.nb >= 3;
   const [qualites, setQualites] = useState<Qualite[]>([]);
   const [info, setInfo] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -29,6 +31,9 @@ export default function Story() {
       supabase.from('fiche_stats').select('*').eq('fiche_id', id).maybeSingle(),
       qualitesDe(id).catch(() => []),
     ]).then(([f, s, q]) => {
+      const e = f.error ?? s.error;
+      if (e) setErreur(messageErreur(e));
+      else if (!f.data) setErreur('Cette fiche est introuvable.');
       setFiche(f.data as unknown as Fiche | null);
       setStats(s.data as Stats | null);
       setQualites(q.slice(0, 3).map((x) => x.qualite));
@@ -37,7 +42,7 @@ export default function Story() {
 
   const lien = lienNoteMoi(id);
   const largeur = Math.min(width - 48, (height - top - bottom - 220) * 9 / 16, 380);
-  const fermer = () => (router.canGoBack() ? router.back() : router.replace('/moi'));
+  const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
     <View style={{ flex: 1, backgroundColor: C.fond, paddingTop: top + 8, paddingBottom: bottom + 16, alignItems: 'center' }}>
@@ -77,6 +82,7 @@ export default function Story() {
       </View>
 
       <View style={{ width: '100%', maxWidth: 420, paddingHorizontal: 24, gap: 10 }}>
+        <Erreur texte={erreur} />
         <Info texte={info} />
         <Text style={[T.mention, { textAlign: 'center' }]}>Fais une capture d'écran de la carte, publie-la en story et ajoute ton lien.</Text>
         <Bouton titre="Partager mon lien" icone="partager" onPress={async () => {

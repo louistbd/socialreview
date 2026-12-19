@@ -37,6 +37,10 @@ function Indexation() {
   return null;
 }
 
+// Un lien ouvert directement (/fiche/…, carte story, « Note-moi ») garde l'Accueil sous lui :
+// la flèche de retour y mène, au lieu de laisser l'écran sans retour ni onglets.
+export const unstable_settings = { anchor: '(onglets)' };
+
 export default function Layout() {
   const [pret, erreur] = useFonts(POLICES);
   const ordi = useOrdi();

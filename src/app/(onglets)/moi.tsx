@@ -75,13 +75,16 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       supabase.from('claims').select('id, code, statut, fiche:fiches(id, nom, insta)').eq('user_id', uid).order('created_at', { ascending: false }),
       supabase.from('blocages').select('bloque_id, bloque:profiles!blocages_bloque_id_fkey(pseudo)'),
     ]);
+    const e = a.error ?? f.error ?? c.error ?? b.error;
+    if (e) setErreur(messageErreur(e));
     setAvis((a.data ?? []) as unknown as AvisAvecFiche[]);
     const maFiche = f.data as MaFiche | null;
     setFiche(maFiche);
     setDansLeTop(maFiche?.dans_le_top ?? false);
     if (maFiche && !maFiche.dans_le_top) setQuestionTop(!(await AsyncStorage.getItem(`avise.question-top.${maFiche.id}`)));
     if (maFiche) {
-      const { data } = await supabase.from('fiche_stats').select('*').eq('fiche_id', maFiche.id).maybeSingle();
+      const { data, error } = await supabase.from('fiche_stats').select('*').eq('fiche_id', maFiche.id).maybeSingle();
+      if (error) setErreur(messageErreur(error));
       setStats(data as Stats | null);
     }
     setClaims((c.data as unknown as Claim[]) ?? []);
@@ -110,7 +113,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     const { error } = await supabase.from('blocages').delete().eq('bloque_id', id);
     if (error) setErreur(messageErreur(error)); else charger();
   };
-  const deconnexion = async () => { await supabase.auth.signOut(); router.replace('/'); };
+  const deconnexion = async () => { await supabase.auth.signOut({ scope: 'local' }); router.replace('/'); };
   const supprimerCompte = async () => {
     const { error } = await supabase.rpc('supprimer_mon_compte');
     if (error) { setPanneau(null); return setErreur(messageErreur(error)); }
@@ -216,7 +219,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         <Bouton titre="Annuler" variante="discret" onPress={() => setPanneau(null)} />
       </Feuille>
       <Feuille visible={panneau?.type === 'quitter'} onClose={() => setPanneau(null)} titre="Supprimer ton compte ?">
-        <Text style={T.corps}>Ton compte, tes avis et ta fiche seront supprimés pour de bon. Ta fiche ne pourra plus être recréée.</Text>
+        <Text style={T.corps}>Ton compte, tes avis et ta fiche seront supprimés pour de bon. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.</Text>
         <Bouton titre="Supprimer mon compte" variante="danger" onPress={supprimerCompte} />
         <Bouton titre="Annuler" variante="discret" onPress={() => setPanneau(null)} />
       </Feuille>

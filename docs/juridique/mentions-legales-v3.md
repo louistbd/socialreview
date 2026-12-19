@@ -166,7 +166,7 @@ en précisant ta demande. On peut te demander de prouver ton identité. On te r�
 1. Ouvre ta fiche et touche « C'est toi ? Récupère ta fiche ».
 2. Mets le code reçu dans ta bio Instagram. L'administration vérifie et te donne la fiche.
 3. Ensuite, tu peux répondre aux avis, **contester** un avis, choisir d'apparaître ou non dans le top, ou
-   **supprimer ta fiche** : elle et tous ses avis sont effacés et elle ne pourra plus être recréée.
+   **supprimer ta fiche** : elle et tous ses avis sont effacés. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 **Tu n'as pas d'Instagram, ou tu ne veux pas créer de compte ?**
 Écris à **[À REMPLIR PAR LOUIS : e-mail de contact]** avec le lien ou le nom de la fiche et ta demande :

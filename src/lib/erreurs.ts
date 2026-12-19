@@ -17,6 +17,7 @@ const CONNUES: Record<string, string> = {
   raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
   charte_requise: "Coche « J'ai lu et j'accepte la charte et les conditions d'utilisation ».",
   expulse: 'Ton compte a été exclu par la modération.',
+  info_privee: "Pas de numéro de téléphone ni d'adresse dans un avis : c'est pour protéger la personne.",
   email_banni: 'Ce courriel ne peut plus servir à créer un compte sur Avisé.',
 };
 

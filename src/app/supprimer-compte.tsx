@@ -9,7 +9,7 @@ const TEXTE = `Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Supprim
 Ce qui est effacé tout de suite :
 - ton compte, ton pseudo et ton adresse courriel ;
 - tes avis, tes réponses, tes votes « Utile », tes blocages, tes signalements et tes contestations ;
-- ta fiche, si tu l'avais récupérée : elle et ses avis sont effacés, et elle ne pourra plus être recréée.
+- ta fiche, si tu l'avais récupérée : elle et ses avis sont effacés. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 Ce qui reste :
 - une fiche que tu as créée sur quelqu'un d'autre reste, sans tes avis ;

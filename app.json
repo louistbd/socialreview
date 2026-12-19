@@ -8,6 +8,7 @@
     "scheme": "appliavis",
     "userInterfaceStyle": "dark",
     "ios": {
+      "bundleIdentifier": "ca.avise.app",
       "icon": {
         "light": "./assets/images/icon.png",
         "dark": "./assets/images/icon-ios-dark.png",
@@ -15,6 +16,7 @@
       }
     },
     "android": {
+      "package": "ca.avise.app",
       "adaptiveIcon": {
         "backgroundColor": "#0E0E10",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
