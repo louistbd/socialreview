@@ -24,6 +24,7 @@ import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { lieu } from '@/lib/villes';
+import { recupereesSeulement } from '@/lib/reglages';
 import { CONTACT } from '@/lib/textes';
 
 type Panneau =
@@ -64,7 +65,8 @@ export default function FichePage() {
     setStats(s);
     // « Utile » fait remonter les meilleurs avis. Les avis à 2 ★ ou moins restent cachés 24 h, sauf pour leur auteur.
     const tous = ((a.data ?? []) as unknown as AvisV3[])
-      .filter((x) => x.author_id === uid || new Date(x.visible_le) <= new Date())
+      // Un avis sans rôle n'est lu que par l'admin : pas sur la fiche (il reste à l'écran Admin).
+      .filter((x) => x.role && (x.author_id === uid || new Date(x.visible_le) <= new Date()))
       .sort((x, y) => y.nb_utiles - x.nb_utiles || y.created_at.localeCompare(x.created_at));
     setAvis(tous);
     setBadges(b);
@@ -86,7 +88,8 @@ export default function FichePage() {
   }, [id, roleVu, stats]);
 
   // Règle de visibilité : sans compte, seulement les fiches récupérées.
-  if (!loading && !session && (fiche === null || (fiche && !fiche.owner_id))) {
+  // Plan B iOS : les fiches non récupérées sont cachées à tous, comme sans compte.
+  if (!loading && (!session || recupereesSeulement) && (fiche === null || (fiche && !fiche.owner_id))) {
     return (
       <Ecran>
         <Stack.Screen options={{ title: '' }} />
@@ -379,7 +382,7 @@ function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
       </View>
       {motif && (
         <Champ label="Précise" optionnel={motif !== 'autre'} value={raison} onChangeText={setRaison} max={500} multiline
-          aide={motif === 'prive' ? "Dis quelle info est privée. L'avis passe en tête de la file." : 'Ce qui aidera la modération à trancher.'} />
+          aide={motif === 'prive' ? "Dis quelle info est privée ou hors du rôle. L'avis passe en tête de la file." : 'Ce qui aidera la modération à trancher.'} />
       )}
       <Erreur texte={erreur} />
       <Bouton titre="Envoyer la demande" onPress={envoyer} chargement={envoi}

@@ -77,8 +77,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     ]);
     const e = a.error ?? f.error ?? c.error ?? b.error;
     if (e) setErreur(messageErreur(e));
-    // La base ne rend plus les avis sans rôle (anciennes relations hors rôle), même à leur auteur.
-    setAvis((a.data ?? []) as unknown as AvisAvecFiche[]);
+    // Un avis sans rôle (ancienne relation hors rôle) n'est lu que par l'admin : on ne le montre qu'à l'écran Admin.
+    setAvis(((a.data ?? []) as unknown as AvisAvecFiche[]).filter((x) => x.role));
     const maFiche = f.data as MaFiche | null;
     setFiche(maFiche);
     setDansLeTop(maFiche?.dans_le_top ?? false);

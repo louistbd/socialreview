@@ -15,6 +15,8 @@ const CONNUES: Record<string, string> = {
   relation_requise: 'Dis à quel titre tu as eu affaire à cette personne.',
   role_requis: 'Dis à quel titre tu as eu affaire à cette personne.',
   qualite_hors_role: 'Choisis des qualités qui vont avec ce rôle.',
+  role_invalide: 'Choisis un rôle dans la liste.',
+  relation_hors_role: 'On ne note plus la vie privée : choisis coloc, proprio, vente, service ou équipe.',
   auto_utile: 'Tu ne peux pas trouver ton propre avis utile.',
   raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
   charte_requise: "Coche « J'ai lu et j'accepte la charte et les conditions d'utilisation ».",

@@ -14,6 +14,7 @@ import { MAX_QUALITES, noterV4, QUALITES, ROLES, SELECT_AVIS_V3, type AvisV3, ty
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
+import { recupereesSeulement } from '@/lib/reglages';
 import { AIDE_ROLE, estRole, ORDRE_ROLES, qualitesDuRole } from '@/lib/roles';
 import { escapeLike } from '@/lib/recherche';
 import { supabase } from '@/lib/supabase';
@@ -92,7 +93,7 @@ export default function Noter() {
     let perime = false;
     const minuteur = setTimeout(async () => {
       if (texteNom.length < 3) return setResultats(null);
-      const q = () => supabase.from('fiches').select(SELECT_FICHE).limit(6);
+      const q = () => { const r = supabase.from('fiches').select(SELECT_FICHE).limit(6); return recupereesSeulement ? r.not('owner_id', 'is', null) : r; };
       const motif = `%${escapeLike(i ?? texteNom)}%`;
       const [parNom, parInsta] = await Promise.all([q().ilike('nom', motif), q().ilike('insta', motif)]);
       if (perime) return;
@@ -219,8 +220,8 @@ export default function Noter() {
               detail={[f.nom && f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ') || undefined}
               onPress={() => choisirFiche(f)} />
           ))}
-          <Ligne titre={`Créer la fiche de « ${recherche.trim()} »`} detail={resultats.length ? 'Ce n’est personne de cette liste.' : 'Personne ne porte ce nom ici pour l’instant.'}
-            gauche={<View style={s.plus}><Icone nom="plus" taille={20} couleur={C.accent} /></View>} onPress={creer} />
+          {!recupereesSeulement && <Ligne titre={`Créer la fiche de « ${recherche.trim()} »`} detail={resultats.length ? 'Ce n’est personne de cette liste.' : 'Personne ne porte ce nom ici pour l’instant.'}
+            gauche={<View style={s.plus}><Icone nom="plus" taille={20} couleur={C.accent} /></View>} onPress={creer} />}
         </Groupe>
       )}
     </Bloc>

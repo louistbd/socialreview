@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Etoiles } from '@/components/Etoiles';
-import { Action, C, Champ, Ecran, Erreur, F, Groupe, Ligne, Monogramme, SqueletteLigne, T, Vide, virgule } from '@/components/ui';
+import { Action, Champ, Ecran, Erreur, Groupe, Ligne, Monogramme, SqueletteLigne, T, Vide } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
 import { escapeLike } from '@/lib/recherche';
 import { supabase } from '@/lib/supabase';
 import { nomDe, SELECT_FICHE, type Fiche, type Stats } from '@/lib/types';
+import { recupereesSeulement } from '@/lib/reglages';
 import { useSession } from '@/lib/useSession';
 import { lieu } from '@/lib/villes';
 
@@ -33,11 +33,12 @@ export default function Chercher() {
       // Règle de visibilité : sans compte, seulement les fiches récupérées.
       const base = () => {
         const r = supabase.from('fiches').select(SELECT_FICHE).limit(20);
-        return connecte ? r : r.not('owner_id', 'is', null);
+        return connecte && !recupereesSeulement ? r : r.not('owner_id', 'is', null);
       };
       const [parNom, parInsta] = await Promise.all([base().ilike('nom', motif), base().ilike('insta', motif)]);
       const fiches = [...(parNom.data ?? []), ...(parInsta.data ?? [])]
         .filter((f, i, tous) => tous.findIndex((g) => g.id === f.id) === i).slice(0, 20) as unknown as Fiche[];
+      // v4 : pas de moyenne globale (une note de coloc ne dit rien d'une vendeuse) ; ici, seulement le nombre d'avis.
       const { data: stats } = await supabase.from('fiche_stats').select('*').in('fiche_id', fiches.map((f) => f.id));
       // Une réponse lente ne doit pas remplacer celle d'une recherche plus récente.
       if (perime) return;
@@ -78,25 +79,20 @@ export default function Chercher() {
       ) : resultats.length === 0 ? (
         <Vide icone="plus" titre="Personne à ce nom pour l'instant"
           texte={connecte ? "Vérifie l'orthographe, ou cherche son @Insta. Tu as eu affaire à elle comme coloc, proprio, vendeur·se ou prestataire ? Laisse le premier avis." : 'Connecte-toi pour chercher parmi toutes les fiches, ou pour créer la sienne.'}
-          action={connecte ? `Noter « ${tape} »` : 'Se connecter'} onAction={creer} />
+          action={recupereesSeulement ? undefined : connecte ? `Noter « ${tape} »` : 'Se connecter'} onAction={creer} />
       ) : (
         <>
           <Text style={T.mention}>{resultats.length} {resultats.length > 1 ? 'fiches' : 'fiche'}</Text>
           <Groupe>
             {resultats.map((f) => (
               <Ligne key={f.id} titre={nomDe(f)} onPress={() => router.push(`/fiche/${f.id}`)}
-                label={`${nomDe(f)}${f.stats?.moyenne != null ? `, ${virgule(Number(f.stats.moyenne))} sur 5, ${f.stats.nb} avis` : ', pas encore de note'}`}
+                label={`${nomDe(f)}, ${f.stats?.nb ? `${f.stats.nb} avis` : 'pas encore d’avis'}`}
                 gauche={<Monogramme nom={nomDe(f)} />}
                 detail={[f.nom && f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ') || undefined}
-                droite={f.stats?.moyenne != null ? (
-                  <View style={{ alignItems: 'flex-end', gap: 3 }}>
-                    <Text style={{ fontFamily: F.demi, fontSize: 16, color: C.texte }}>{virgule(Number(f.stats.moyenne))}</Text>
-                    <Etoiles valeur={Number(f.stats.moyenne)} taille={11} />
-                  </View>
-                ) : <Text style={T.mention}>Nouveau</Text>} />
+                droite={<Text style={T.mention}>{f.stats?.nb ? `${f.stats.nb} avis` : 'Nouveau'}</Text>} />
             ))}
           </Groupe>
-          {connecte && <Action titre="Ce n'est personne de cette liste ? Créer sa fiche" onPress={creer} />}
+          {connecte && !recupereesSeulement && <Action titre="Ce n'est personne de cette liste ? Créer sa fiche" onPress={creer} />}
         </>
       )}
     </Ecran>

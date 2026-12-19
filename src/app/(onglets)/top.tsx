@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
@@ -26,6 +26,8 @@ export default function Top() {
   const params = useLocalSearchParams<{ role?: string }>();
   const role = estRole(params.role) ? params.role : 'coloc';
   const [ville, choisirVille] = useVilleAccueil();
+  // Venu de l'accueil avec un rôle du bout de la liste : la puce choisie doit être visible.
+  const puces = useRef<ScrollViewInstance>(null);
   const [top, setTop] = useState<LigneTop[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -42,10 +44,12 @@ export default function Top() {
       droite={<BoutonIcone nom="plus" label="Noter quelqu'un" onPress={() => noter()} fond />}
       sousTitre={
         <View style={{ gap: 12, marginTop: 4 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="Rôle du top"
+          <ScrollView ref={puces} horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="Rôle du top"
             style={{ marginHorizontal: -4, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 4 }}>
             {ORDRE_ROLES.map((r) => (
-              <Puce key={r} titre={ROLES[r]} seule choisie={r === role} onPress={() => { if (r !== role) { setTop(null); router.setParams({ role: r }); } }} />
+              <View key={r} onLayout={(e) => { if (r === role) puces.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false }); }}>
+                <Puce titre={ROLES[r]} seule choisie={r === role} onPress={() => { if (r !== role) { setTop(null); router.setParams({ role: r }); } }} />
+              </View>
             ))}
           </ScrollView>
           <PuceVille ville={ville} onChoix={(v) => { setTop(null); choisirVille(v); }} />

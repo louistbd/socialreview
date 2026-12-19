@@ -1,10 +1,10 @@
 import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { C, F, T } from './ui';
-import { blocsMarkdown } from '@/lib/markdown';
+import { blocsMarkdown, itemsListe } from '@/lib/markdown';
 
 // Le peu de Markdown des textes juridiques : titres ##/###, paragraphes, listes, **gras**, tableaux.
-// ponytail: pas de liens ni d'imbrication ; passer à une bibliothèque si les textes en ont besoin.
+// ponytail: pas de liens, un seul niveau de sous-liste ; passer à une bibliothèque si les textes en ont besoin.
 const gras = (s: string): ReactNode[] =>
   s.split(/(\*\*[^*]+\*\*)/).map((p, i) => (p.startsWith('**') ? <Text key={i} style={{ fontFamily: F.demi }}>{p.slice(2, -2)}</Text> : p));
 
@@ -17,13 +17,13 @@ export function Markdown({ texte }: { texte: string }) {
         if (b.startsWith('## ')) return <Text key={i} accessibilityRole="header" style={[T.section, { marginTop: 20 }]}>{b.slice(3)}</Text>;
         if (b.startsWith('|')) return <Tableau key={i} lignes={b.split('\n')} />;
         if (/^(- |\d+\. )/.test(b)) {
-          const items = b.split(/\n(?=- |\d+\. )/).map((l) => l.replace(/^(- |\d+\. )/, '').replace(/\n\s*/g, ' '));
           return (
             <View key={i} style={{ gap: 8 }}>
-              {items.map((it, k) => (
-                <View key={k} style={{ flexDirection: 'row', gap: 12 }}>
-                  <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: C.accent, marginTop: 9 }} />
-                  <Text style={[T.corps, { flex: 1 }]}>{gras(it)}</Text>
+              {itemsListe(b).map((it, k) => (
+                <View key={k} style={{ flexDirection: 'row', gap: 12, marginLeft: it.niveau * 17 }}>
+                  <View style={[{ width: 5, height: 5, borderRadius: 3, backgroundColor: C.accent, marginTop: 9 },
+                    it.niveau > 0 && { backgroundColor: 'transparent', borderWidth: 1, borderColor: C.accent }]} />
+                  <Text style={[T.corps, { flex: 1 }]}>{gras(it.texte)}</Text>
                 </View>
               ))}
             </View>

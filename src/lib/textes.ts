@@ -3,58 +3,86 @@
 export const CONTACT = '[À REMPLIR PAR LOUIS : e-mail de contact]';
 export const CHARTE = `## L'esprit d'Avisé
 
-Avisé, c'est l'avis des gens qui connaissent vraiment quelqu'un : un coloc, une collègue, un
-voisin. Tu signes chaque avis avec ton pseudo. Écris seulement ce que tu dirais en face, devant
-témoin.
+Avant de signer un bail, d'acheter ou d'engager quelqu'un, vois ce qu'en disent ceux qui l'ont
+croisé. Sur Avisé, on ne note pas une personne : on note **comment elle s'est comportée dans un
+rôle précis**, comme coloc, proprio, vendeur·se, acheteur·se, prestataire ou coéquipier·ère.
+
+Tu signes chaque avis avec ton pseudo. Écris seulement ce que tu dirais en face, devant témoin.
 
 La personne dont tu parles n'a peut-être pas choisi d'être ici. Elle peut lire ce que tu écris,
 y répondre, le contester ou faire retirer sa fiche. Sois juste.
 
 ## Ce qui est permis
 
-- Raconter **ton expérience à toi** avec la personne, en bien comme en mal.
-- Donner une note de 0,5 à 5 ★ et dire honnêtement comment tu la connais.
-- Cocher jusqu'à 3 qualités qui lui vont vraiment.
-- Critiquer un comportement : « Toujours en retard aux répètes », « M'a laissé le loyer à payer
-  deux mois ».
+- Raconter **ton expérience à toi** avec la personne, **dans le rôle choisi**, en bien comme en
+  mal.
+- Choisir le rôle (**« À quel titre ? »**) dans lequel tu l'as vraiment côtoyée :
+  - **Coloc** : tu as vécu avec elle ;
+  - **Proprio** : tu as été son locataire, et elle était ton propriétaire ou ton gestionnaire ;
+  - **Vendeur·se** : tu lui as acheté quelque chose, entre particuliers ;
+  - **Acheteur·se** : tu lui as vendu quelque chose, entre particuliers ;
+  - **Prestataire** : elle a travaillé pour toi à son compte (déménagement, coiffure, cours,
+    réparation…) ;
+  - **Coéquipier·ère** : vous étiez dans la même équipe de projet, d'études ou de sport.
+- Donner une note de 0,5 à 5 ★ pour ce rôle, et cocher jusqu'à 3 qualités de ce rôle qui lui vont
+  vraiment.
+- Critiquer un comportement dans le rôle : « M'a laissé le loyer à payer deux mois », « Le vélo
+  n'était pas dans l'état annoncé », « N'a jamais fait sa partie du projet ».
+- Écrire un avis par rôle : si tu as été son coloc et que tu lui as aussi acheté un vélo, tu peux
+  écrire deux avis, un pour chaque rôle.
 - Modifier ou supprimer ton avis quand tu veux, depuis **Moi**.
 
 ## Ce qui est interdit
 
+- **Sortir du rôle.** Un avis parle seulement de ce que la personne a fait comme coloc, proprio,
+  vendeur·se, acheteur·se, prestataire ou coéquipier·ère. Jamais de sa vie privée.
+- **Ces sujets, toujours interdits, même en bien** :
+  - son **physique** ;
+  - sa **vie amoureuse ou sexuelle** ;
+  - sa **santé**, physique ou mentale ;
+  - sa **religion** ;
+  - ses **origines** ;
+  - sa **famille**.
 - **Accuser quelqu'un d'un crime** (vol, agression, violence…). Si c'est grave, c'est à la police
   de s'en occuper, pas à un avis. Utilise le signalement **Danger** (voir plus bas).
-- **Les insultes, les moqueries et la haine**, y compris sur l'origine, la religion, le genre,
-  l'orientation sexuelle, le handicap, le physique.
-- **Les infos privées** : adresse, téléphone, lieu de travail précis, santé, vie sexuelle,
-  argent, situation familiale, photos ou captures d'écran de conversations.
+- **Les insultes, les moqueries et la haine**, y compris sur le genre, l'orientation sexuelle ou
+  le handicap.
+- **Les infos privées** : adresse, téléphone, lieu de travail précis, argent, photos ou captures
+  d'écran de conversations.
 - **Parler de quelqu'un qui a moins de 18 ans**, ou créer sa fiche.
 - **Les menaces**, même pour rire.
-- **Mentir** : sur les faits, sur la façon dont tu connais la personne, ou en notant quelqu'un que
-  tu n'as jamais côtoyé.
+- **Mentir** : sur les faits, sur le rôle, ou en notant quelqu'un que tu n'as jamais côtoyé dans
+  ce rôle.
 - **Truquer les notes** : faux comptes, notes échangées entre amis, campagnes pour faire monter ou
   couler quelqu'un.
-- **Parler d'autres personnes** dans un avis (« elle sort avec Untel »).
+- **Parler d'autres personnes** dans un avis.
 - Te noter toi-même ou noter ta propre fiche.
 
 ## Comment ça marche
 
-- **« Comment tu le connais ? »** est obligatoire et s'affiche sur ton avis. Choisis la vraie
-  réponse.
+- **« À quel titre ? »** est obligatoire et s'affiche sur ton avis. Choisis le vrai rôle.
+- **Chaque rôle a sa propre note.** Une fiche affiche une note par rôle, par exemple « Coloc
+  4,6 ★ · 5 avis ». Il n'y a pas de note globale : être une bonne coloc ne dit rien d'une
+  vendeuse.
 - **Un avis à 2 ★ ou moins attend 24 h** avant d'être visible par les autres. Pendant ce temps,
-  toi seul et la modération le voyez, et tu peux encore le modifier ou le supprimer. Prends ce temps pour te relire.
+  toi seul et la modération le voyez, et tu peux encore le modifier ou le supprimer. Prends ce
+  temps pour te relire.
 - **« Utile »** : tu peux marquer un avis des autres comme utile, une fois. Personne ne voit qui
   a voté.
-- **Le top du mois** ne montre que des personnes qui ont récupéré leur fiche et accepté d'y
-  apparaître. Il n'y a pas de classement des pires.
+- **Le top du mois** se fait par rôle et par ville, par exemple « Meilleurs colocs · Montréal ».
+  Il ne montre que des personnes qui ont récupéré leur fiche et accepté d'y apparaître. Il n'y a
+  pas de classement des pires.
 
 ## Si une fiche parle de toi
 
 - **Récupère-la** : tu pourras répondre à chaque avis, choisir d'apparaître ou non dans le top
   du mois, et partager ton lien « Note-moi ».
 - **Conteste un avis** faux, insultant, qui révèle une info privée ou écrit par quelqu'un que tu ne
-  connais pas : la modération le vérifie en priorité.
+  connais pas : la modération le vérifie en priorité. Un avis qui sort du rôle se conteste avec le
+  motif « info privée ».
 - **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou écris-nous à
-  [À REMPLIR PAR LOUIS : e-mail de contact]. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
+  [À REMPLIR PAR LOUIS : e-mail de contact]. Une fiche retirée avec son @Instagram ne peut plus
+  être recréée avec ce @.
 
 ## Un vrai danger ?
 
@@ -68,7 +96,8 @@ Ne l'écris pas dans un avis. Signale-le avec le motif **Danger** : seule la mod
 ## Si la règle n'est pas respectée
 
 - Un avis signalé par 3 personnes est masqué en attendant la vérification.
-- Un contenu qui enfreint la charte est **supprimé**.
+- Un contenu qui enfreint la charte est **supprimé**. C'est le cas d'un avis qui sort du rôle ou
+  qui parle d'un sujet interdit.
 - Selon la gravité, ton compte reçoit un **avertissement** ou est **expulsé** : tes avis sont
   masqués, tu ne peux plus rien publier, voter, signaler ni contester, et ton adresse e-mail ne
   peut plus servir à t'inscrire.
@@ -84,7 +113,9 @@ export const MENTIONS = `Dernière mise à jour : [À REMPLIR PAR LOUIS : date d
 
 ## En bref
 
-- Avisé publie des avis signés d'un pseudo sur de vraies personnes, de 18 ans et plus.
+- Avisé publie des avis signés d'un pseudo sur la façon dont de vraies personnes, de 18 ans et plus,
+  se sont comportées **dans un rôle** : coloc, proprio, vendeur·se, acheteur·se, prestataire ou
+  coéquipier·ère. Jamais sur leur vie privée.
 - Une fiche peut exister **sans que la personne concernée l'ait demandé**. Elle peut la récupérer,
   y répondre, contester un avis ou la faire retirer.
 - On ne vend rien, on ne fait pas de publicité, on n'utilise aucun outil de suivi ni de statistiques.
@@ -108,7 +139,7 @@ tes renseignements personnels.
 | Mot de passe (stocké chiffré, jamais lisible) | Te connecter | Personne |
 | Pseudo | Signer tes avis | Tout le monde |
 | Ta déclaration « J'ai 18 ans ou plus » et ton accord à la charte et aux conditions | Respecter l'âge minimum et les règles | L'administration |
-| Tes avis : note, texte, « comment tu le connais », qualités cochées, dates | Le service lui-même | Voir section 4 |
+| Tes avis : rôle (« à quel titre »), note, texte, qualités cochées, dates | Le service lui-même | Voir section 4 |
 | Tes réponses aux avis sur ta fiche | Ton droit de réponse | Comme les avis |
 | Les fiches que tu crées (nom, @Instagram, ville de la personne notée) | Le service lui-même | Voir section 4 |
 | Tes votes « Utile » | Faire remonter les avis utiles | Seul le nombre total est affiché |
@@ -127,11 +158,24 @@ profilage.
 ## 3. Ce qu'on recueille sur une personne notée
 
 Une fiche porte un **nom**, un **@Instagram**, ou les deux, et une **ville**. S'y ajoutent les avis
-des autres membres : note, texte, façon dont l'auteur connaît la personne, qualités cochées.
+des autres membres. Chaque avis porte sur **un seul rôle** : coloc, proprio (propriétaire ou
+gestionnaire, noté par son locataire), vendeur·se ou acheteur·se dans une vente entre particuliers,
+prestataire travaillant à son compte, ou coéquipier·ère. Il contient ce rôle, une note, un texte et des
+qualités propres à ce rôle. La fiche affiche une note par rôle, sans note globale.
+
+**Pourquoi.** Avant de signer un bail, de conclure une vente, d'engager quelqu'un ou de choisir un
+coéquipier, on a intérêt à savoir comment la personne s'est comportée avec d'autres **dans ce même
+rôle**. C'est la seule raison d'être d'une fiche. Avisé ne sert pas à noter la vie privée de quelqu'un :
+relation amoureuse, amitié, famille, voisinage, ni le travail d'un collègue, ni un locataire.
 
 - Ces renseignements sont fournis par les membres, pas par la personne elle-même.
-- Une fiche ne contient **jamais** d'adresse, de téléphone, de photo, de date de naissance, ni
-  d'information sur la santé ou la vie sexuelle. La charte les interdit et la modération les retire.
+- Un avis ne parle **que du comportement dans le rôle**. Il ne parle jamais du physique, de la vie
+  amoureuse ou sexuelle, de la santé, de la religion, des origines ni de la famille de la personne.
+  La charte l'interdit, et la modération retire tout avis qui le fait.
+- Une fiche ne contient **jamais** d'adresse, de téléphone, de photo ni de date de naissance.
+- Les avis écrits avant le [À REMPLIR PAR LOUIS : date de mise en ligne de la v4] qui ne portent sur
+  aucun de ces rôles ne sont plus affichés à personne. Seule l'administration peut les lire, jusqu'à leur
+  effacement (voir section 9).
 - On ne crée pas de fiche sur une personne de moins de 18 ans. Celui qui crée une fiche confirme
   que la personne est majeure.
 - Un lien entre un nom et un @Instagram n'est fait qu'après vérification par l'administration.
@@ -164,14 +208,17 @@ Tu peux savoir qui a écrit un avis sur toi : chaque avis est signé du pseudo d
   figurer. Le réglage est **désactivé par défaut** : on te pose la question quand tu récupères ta fiche.
 - Tu peux le désactiver à tout moment : ta fiche sort du top en cours et tes badges des mois passés ne
   sont plus affichés.
-- Le top affiche ton nom ou ton @Instagram, ta ville, ta moyenne du mois, tes qualités les plus citées et
-  ton meilleur avis du mois avec le pseudo de son auteur.
+- Le top se fait **par rôle et par ville** (par exemple « Meilleurs colocs · Montréal »). Il affiche ton
+  nom ou ton @Instagram, ta ville, le rôle, ta moyenne du mois dans ce rôle, tes qualités les plus citées
+  dans ce rôle et ton meilleur avis du mois dans ce rôle, avec le pseudo de son auteur.
 - Le palmarès de chaque mois est conservé pour afficher les badges. Il est supprimé avec ta fiche.
 
 ## 6. Pourquoi on utilise ces renseignements
 
 Seulement pour :
-1. faire fonctionner Avisé : afficher les fiches, les avis, les réponses, le top du mois ;
+1. faire fonctionner Avisé : aider chacun à savoir, avant un bail, une vente, un service ou un projet
+   d'équipe, comment une personne s'est comportée dans ce rôle ; afficher pour cela les fiches, les avis,
+   les réponses et le top du mois ;
 2. modérer : appliquer la charte, traiter les signalements et les contestations, prévenir la fraude
    (faux comptes, notes truquées) ;
 3. respecter la loi et répondre aux autorités quand la loi l'exige.
@@ -206,6 +253,7 @@ d'accès des autorités américaines.
 | Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie, avec le signalement qui a mené au retrait, est gardée **1 an** dans une archive que seule l'administration peut lire, pour répondre à une éventuelle action en justice, puis effacée automatiquement. C'est vrai même si l'auteur supprime son compte entre-temps. |
 | Tes signalements et contestations | Effacés quand tu supprimes ton compte, ou quand le contenu signalé est retiré (sauf la copie archivée ci-dessus), et au plus tard **12 mois** après leur traitement. |
 | Un compte expulsé | Le compte reste, désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Son adresse e-mail est gardée sans limite de durée dans une liste qui empêche de se réinscrire, et nulle part ailleurs. |
+| Un avis écrit avant la v4 qui ne porte sur aucun rôle | Masqué pour tous dès la mise en ligne de la v4, lisible par l'administration seulement, puis effacé au plus tard le [À REMPLIR PAR LOUIS : date, 90 jours après la mise en ligne recommandés]. Son auteur peut le supprimer avant. |
 | Une fiche créée par un membre qui supprime son compte | Elle reste, sans les avis de ce membre. |
 | L'@Instagram d'une fiche retirée à la demande de la personne | Gardé sans limite de durée, seul, pour empêcher qu'on recrée la fiche. |
 | Copies de sauvegarde de l'hébergeur | [À REMPLIR PAR LOUIS : durée de rétention des sauvegardes de ton forfait Supabase]. |
@@ -241,7 +289,8 @@ demander de pièce d'identité officielle, et on te répond dans les **7 jours**
 Tu peux aussi signaler la fiche dans l'appli avec le motif « C'est moi et je veux la supprimer ».
 
 **Contester un avis** (fiche récupérée) : touche « Contester » sous l'avis, choisis le motif (c'est faux,
-je ne connais pas cette personne, info privée, insultant, autre) et explique si tu veux. La modération le
+je ne connais pas cette personne, info privée, insultant, autre ; un avis qui sort du rôle se conteste
+avec « info privée ») et explique si tu veux. La modération le
 vérifie en priorité, en général sous 72 heures ; une contestation pour info privée passe en tête de
 file. L'avis reste visible pendant la vérification, sauf s'il contient une info privée, une menace ou une
 accusation de crime : il est alors retiré dès que la modération le lit.
@@ -302,8 +351,16 @@ Si tu n'es pas d'accord, ne crée pas de compte.
 ## 4. Ce qu'Avisé permet
 
 - Lire les fiches et les avis selon les règles de visibilité de la politique de confidentialité.
-- Créer une fiche sur une personne majeure que tu connais personnellement, et lui donner un avis signé
-  de ton pseudo.
+- Créer une fiche sur une personne majeure que tu as côtoyée personnellement dans l'un des **rôles**
+  suivants, et donner sur ce rôle un avis signé de ton pseudo :
+  - **coloc** : tu as vécu avec elle ;
+  - **proprio** : elle a été ton propriétaire ou ton gestionnaire, et toi son locataire ;
+  - **vendeur·se** ou **acheteur·se** : vous avez fait une vente entre particuliers ;
+  - **prestataire** : elle t'a rendu un service à son compte ;
+  - **coéquipier·ère** : vous étiez dans la même équipe de projet, d'études ou de sport.
+- Donner un seul avis par personne et par rôle. Chaque rôle a sa propre note.
+- Avisé ne sert pas à noter quelqu'un dans sa vie privée (relation amoureuse, amitié, famille,
+  voisinage), ni comme collègue de travail, ni comme locataire.
 - Récupérer ta propre fiche, répondre aux avis, contester un avis, apparaître ou non dans le top du mois,
   supprimer ta fiche.
 - Signaler un contenu, bloquer un auteur, supprimer ton compte.
@@ -311,8 +368,9 @@ Si tu n'es pas d'accord, ne crée pas de compte.
 ## 5. Ce que tu publies
 
 - Tu es **seul responsable** de tes avis, réponses, fiches, signalements et contestations.
-- Tu garantis que ce que tu écris est **ton expérience personnelle et sincère**, que tu connais
-  vraiment la personne et que tu as indiqué honnêtement comment.
+- Tu garantis que ce que tu écris est **ton expérience personnelle et sincère**, que tu as vraiment
+  côtoyé la personne dans le rôle que tu indiques, et que ton avis ne parle que de son comportement
+  dans ce rôle.
 - Tu ne publies rien qui enfreint la charte ni la loi : diffamation, atteinte à la vie privée,
   harcèlement, menaces, haine, contenu sur un mineur.
 - Tu nous permets d'afficher, de reproduire et de diffuser gratuitement tes contenus dans Avisé, sur
@@ -323,8 +381,11 @@ Si tu n'es pas d'accord, ne crée pas de compte.
 ## 6. Tolérance zéro pour les abus
 
 Avisé ne tolère **aucun contenu abusif** ni **aucun utilisateur abusif**. Sont notamment interdits :
+- tout propos qui sort du rôle choisi, et en particulier tout propos sur le **physique**, la **vie
+  amoureuse ou sexuelle**, la **santé**, la **religion**, les **origines** ou la **famille** d'une
+  personne, même en bien ;
 - les accusations de crime, les insultes, les moqueries, les propos haineux ou discriminatoires ;
-- les renseignements privés : adresse, téléphone, santé, vie sexuelle, finances, images ;
+- les renseignements privés : adresse, téléphone, finances, images ;
 - les menaces, l'incitation à la violence ou au harcèlement, y compris hors de l'appli ;
 - toute fiche ou tout avis concernant une personne de moins de 18 ans ;
 - les faux avis, les faux comptes, les notes truquées ou échangées ;
