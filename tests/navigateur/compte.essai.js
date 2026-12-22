@@ -53,6 +53,15 @@ essai('créer un compte quand le courriel doit être confirmé', { confirmerCour
   await voir(page, 'Compte créé. Ouvre le lien reçu par courriel, puis connecte-toi.');
 });
 
+essai('confirmer son courriel : on se connecte, puis on reprend la note', {}, async (page) => {
+  await page.goto('/connexion?mode=connexion&suite=%2Fnoter%3Ffiche%3Df1#access_token=e30.e30.x&refresh_token=r&type=signup');
+  await voir(page, 'Courriel confirmé. Connecte-toi pour continuer.');
+  await page.waitForURL((u) => !u.href.includes('access_token'));
+  await seConnecter(page, 'demo@example.com', 'motdepasse');
+  await allerA(page, /^\/noter\?fiche=f1/);
+  await voir(page, 'À quel titre ?');
+});
+
 essai('se connecter, rester connecté après un rechargement, se déconnecter', {}, async (page) => {
   await page.goto('/connexion');
   await seConnecter(page, 'demo@example.com', 'mauvais-mdp');
@@ -94,6 +103,8 @@ essai('mot de passe oublié : du lien reçu au nouveau mot de passe', {}, async 
 
   await page.goto(page.base.courriels[0].lien);
   await voir(page, 'Choisis un nouveau mot de passe');
+  // Les jetons du lien ne restent ni dans l'adresse ni dans l'historique.
+  await page.waitForURL((u) => !u.href.includes('access_token'));
   await champ(page, 'Nouveau mot de passe').fill('motdepasse');
   await bouton(page, 'Enregistrer').click();
   await voir(page, "C'est déjà ton mot de passe actuel. Choisis-en un autre.");
