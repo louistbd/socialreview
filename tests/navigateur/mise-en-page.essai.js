@@ -1,6 +1,6 @@
 // À 320, 390 et 1280 px : chaque écran a son contenu, rien ne déborde, aucune erreur dans la console.
 const { describe } = require('node:test');
-const { assert, preparer, bouton, champ, voir, donnerNote } = require('./outils');
+const { assert, preparer, bouton, champ, voir, suivant, donnerNote } = require('./outils');
 const { essai } = preparer();
 
 // Les éléments visibles qui sortent de l'écran, ou dont le texte sort du bouton.
@@ -53,13 +53,16 @@ const juger = (page, t) => {
 
 // Chaque écran et un texte qui prouve qu'il s'est vraiment affiché.
 const PUBLICS = [
-  ['/', /bouche|Noter quelqu/], ['/top', /Palmarès figé le/], ['/chercher', "Cherche quelqu'un"], ['/moi', 'Créer un compte'],
-  ['/fiche/f1', 'Avis modérés, droit de réponse'], ['/fiche/f2', 'Connecte-toi pour voir cette fiche'], ['/connexion', 'Connecte-toi'],
+  ['/', /lis les avis avant de dire oui/], ['/top', /Ce qu'on dit de/], ['/chercher', "Trois façons de trouver quelqu'un"], ['/moi', 'Créer un compte'],
+  ['/fiche/f1', 'Avis modérés, droit de réponse'], ['/fiche/f2', 'Connecte-toi pour voir cette fiche'], ['/connexion', 'Connecte-toi'], ['/noter', 'Connecte-toi pour noter'],
+  ['/noter?fiche=f1', 'Tu as eu affaire à Camille Exemple ?'],
+];
+const TEXTES = [
   ['/connexion?mode=inscription', 'Crée ton compte'], ['/nouveau-mot-de-passe', 'Ce lien ne marche plus'], ['/charte', /respect|charte/i],
-  ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite :'],
+  ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite'],
 ];
 const CONNECTE = [
-  ['/', 'À la une'], ['/top', 'Noa Inventé'], ['/top?role=equipe', /Pour y entrer/], ['/chercher', "Cherche quelqu'un"], ['/moi', 'Mes avis'],
+  ['/', 'Avis récents'], ['/top', 'Noa Inventé'], ['/top?role=equipe', 'Les trois places sont à prendre'], ['/chercher', "Trois façons de trouver quelqu'un"], ['/moi', 'Mes avis'],
   ['/fiche/f1', 'Tous les rôles'], ['/fiche/f1?publie=oui', 'Merci, ton avis est publié'], ['/fiche/f2', 'Fiche créée par un membre'],
   ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations'], ['/noter', 'Qui veux-tu noter ?'],
 ];
@@ -71,7 +74,7 @@ const allonger = ({ tables: t }) => {
   t.villes.forEach((v) => { v.nom = 'Sainte-Marguerite-du-Lac-Masson'; });
 };
 
-for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency: 3 }, () => {
+for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency: 4 }, () => {
   const visiter = async (page, ecrans, t) => {
     for (const [adresse, texte] of ecrans) {
       await page.goto(adresse);
@@ -81,11 +84,12 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
     juger(page, t);
   };
   essai(`${largeur} px : sans compte`, { largeur }, (page, _, t) => visiter(page, PUBLICS, t));
-  essai(`${largeur} px : sans compte, base vide`, { largeur, vide: true }, (page, _, t) => visiter(page, [['/', /Note ton proprio/], ['/top', /Pour y entrer/], ['/fiche/f1', /Personne n'a encore donné d'avis/]], t));
+  essai(`${largeur} px : sans compte, inscription et textes`, { largeur }, (page, _, t) => visiter(page, TEXTES, t));
+  essai(`${largeur} px : sans compte, base vide`, { largeur, vide: true }, (page, _, t) => visiter(page, [['/', 'Tu as eu affaire à qui ?'], ['/top', 'Les trois places sont à prendre'], ['/fiche/f1', /Personne n'a encore donné d'avis/]], t));
   essai(`${largeur} px : avec un compte`, { largeur, connecte: true }, (page, _, t) => visiter(page, CONNECTE, t));
   essai(`${largeur} px : avec les textes les plus longs`, { largeur, connecte: true }, async (page, _, t) => {
     allonger(page.base);
-    await visiter(page, [['/', 'À la une'], ['/top', /Palmarès figé/], ['/moi', 'Mes avis'], ['/fiche/f1', 'Tous les rôles'], ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations']], t);
+    await visiter(page, [['/', 'Avis récents'], ['/top', /Ce qu'on dit de/], ['/moi', 'Mes avis'], ['/fiche/f1', 'Tous les rôles'], ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations']], t);
   });
   essai(`${largeur} px : les étapes de Noter et les feuilles`, { largeur, connecte: true }, async (page, _, t) => {
     await page.goto('/noter');
@@ -95,13 +99,13 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
     await bouton(page, /Créer la fiche/).click();
     await regarder(page, 'nouvelle fiche');
     await page.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
-    await bouton(page, 'Continuer').click();
+    await suivant(page);
     await voir(page, 'À quel titre ?');
     await regarder(page, 'rôle');
     await page.getByRole('radio', { name: /^Proprio\./ }).click();
     await donnerNote(page, 1.5);
     await regarder(page, 'note');
-    await bouton(page, 'Continuer').click();
+    await suivant(page);
     await voir(page, 'Aperçu');
     await regarder(page, 'aperçu');
     await page.goto('/fiche/f2');

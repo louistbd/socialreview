@@ -6,7 +6,8 @@
 // `npm run verifier` fait tout : types, lint, tests, export et parcours (tests/navigateur).
 //
 // Dans un script :
-//   const { servir, ouvrir, journal } = require('./fausse-base');
+//   const { servir, lancerNavigateur, ouvrir, journal } = require('./fausse-base');
+//   const navigateur = await lancerNavigateur();             // ne sort jamais de l'ordinateur
 //   const serveur = await servir(8099);                      // sert dist/
 //   const page = await ouvrir(navigateur, { connecte: true }); // une page, avec sa propre base
 //   await page.goto('http://localhost:8099/fiche/f1');       // fiches d'exemple : f1 à f6 (f3 est à la personne connectée)
@@ -45,6 +46,9 @@ const servir = (port = 8099) => new Promise((resolve, reject) => {
 
 // Une erreur qui vient de l'appli ou d'une migration manquante, pas un refus normal (mauvais mot de passe, 2 rôles…).
 const anormale = (r) => r.status >= 300 && /^(PGRST(?!116)|42703$|FAUSSE_BASE$)/.test(r.corps?.error_code ?? r.corps?.code ?? '');
+
+// Un navigateur qui ne connaît que localhost : même une requête partie pendant la fermeture d'une page ne sort pas.
+const lancerNavigateur = () => require('playwright').chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'] });
 
 // Une page au format téléphone, dans un contexte neuf.
 // - connecte : true (alex_demo, admin, propriétaire de f3) ou l'id d'un autre compte ('a1' : marie_test, 'x' : propriétaire de f1…)
@@ -103,14 +107,13 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
   return page;
 }
 
-module.exports = { servir, ouvrir, journal };
+module.exports = { servir, lancerNavigateur, ouvrir, journal };
 
 const ECRANS = ['/', '/top', '/chercher', '/moi', '/fiche/f1', '/noter', '/connexion', '/admin', '/charte'];
 
 async function principal() {
-  const { chromium } = require('playwright');
   const serveur = await servir();
-  const navigateur = await chromium.launch();
+  const navigateur = await lancerNavigateur();
   for (const [nom, options] of [['sans compte, base vide', { vide: true }], ['connecté', { connecte: true }]]) {
     const page = await ouvrir(navigateur, options);
     for (const ecran of ECRANS) {

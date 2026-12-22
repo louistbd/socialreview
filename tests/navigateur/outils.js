@@ -2,8 +2,7 @@
 /* eslint-env node */
 const assert = require('node:assert/strict');
 const { test, before, after } = require('node:test');
-const { chromium } = require('playwright');
-const { servir, ouvrir } = require('../../scripts/fausse-base');
+const { servir, lancerNavigateur, ouvrir } = require('../../scripts/fausse-base');
 
 // Prépare le site et le navigateur d'un fichier, et renvoie `essai(nom, options, parcours)`.
 // À la fin de chaque parcours, la page ne doit avoir laissé aucune erreur.
@@ -12,7 +11,7 @@ function preparer() {
   before(async () => {
     serveur = await servir(0);
     adresse = `http://localhost:${serveur.address().port}`;
-    navigateur = await chromium.launch();
+    navigateur = await lancerNavigateur();
   });
   after(async () => { await navigateur?.close(); serveur?.close(); });
 
@@ -50,6 +49,12 @@ const nePasVoir = async (page, texte) => {
 const chemin = (page) => { const u = new URL(page.url()); return u.pathname + u.search; };
 const allerA = (page, attendu) => page.waitForURL((u) => (attendu instanceof RegExp ? attendu.test(u.pathname + u.search) : u.pathname === attendu));
 
+// Dans Noter, « Continuer » et « Publier » ignorent exprès une touche moins de 500 ms après un changement d'étape.
+const suivant = async (page, nom = 'Continuer') => {
+  await page.waitForTimeout(600);
+  await bouton(page, nom).click();
+};
+
 // Donne une note au clavier : 5 ★, puis une demi-étoile de moins à chaque flèche.
 async function donnerNote(page, note) {
   const etoiles = page.getByRole('slider', { name: 'Ta note' });
@@ -57,4 +62,4 @@ async function donnerNote(page, note) {
   for (let n = 5; n > note; n -= 0.5) await etoiles.press('ArrowLeft');
 }
 
-module.exports = { assert, preparer, bouton, champ, voir, nePasVoir, chemin, allerA, donnerNote };
+module.exports = { assert, preparer, bouton, champ, voir, nePasVoir, chemin, allerA, suivant, donnerNote };
