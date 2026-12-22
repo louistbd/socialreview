@@ -49,7 +49,11 @@ export async function cleanup() {
   const admin = adminClient();
   if (created.length) {
     const ids = created.join(',');
+    // Depuis la v5, fiches.created_by est toujours vide : les fiches créées se retrouvent par leurs avis.
+    const { data: notees } = await admin.from('avis').select('fiche_id, fiche:fiches!inner(nom)')
+      .in('author_id', created).like('fiche.nom', 't\\_%');
     await admin.from('fiches').delete().or(`created_by.in.(${ids}),owner_id.in.(${ids})`);
+    if (notees?.length) await admin.from('fiches').delete().in('id', notees.map((a) => a.fiche_id));
     await admin.from('archives').delete().in('retire_par', created);
     await admin.from('expulsions').delete().in('user_id', created); // gardées après suppression du compte
   }
