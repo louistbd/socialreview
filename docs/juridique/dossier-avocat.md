@@ -69,8 +69,8 @@ Si le temps manque, repars au moins avec ces réponses.
    vérifier) ? Le texte de la politique, section 6, suffit-il ?
 9. Peut-on garder sans limite le courriel et le pseudo d'un compte expulsé, et le @ d'une fiche retirée ?
 10. Un signalement « Danger » non traité garde une copie de l'avis, même si l'auteur supprime son avis ou son compte. Est-ce
-    compatible avec ses droits (Loi 25, art. 23 et 28), et pendant combien de temps ? Nous proposons 90 jours après le
-    traitement.
+    compatible avec ses droits (Loi 25, art. 23 et 28), et pendant combien de temps ? Nous avons choisi : copie
+    effacée 90 jours après le traitement, et tout signalement jamais traité effacé 12 mois après son envoi.
 11. L'EFVP en brouillon est-elle suffisante, surtout pour l'hébergement aux États-Unis ?
 
 **Réputation et responsabilité**

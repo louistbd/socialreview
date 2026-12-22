@@ -14,7 +14,8 @@
 > - la durée des demandes de récupération et des liens proposés ;
 > - le préavis par courriel, car l'appli n'a pas d'écran d'annonce ;
 > - la copie de l'avis gardée avec un signalement, et le « Danger » qui survit à l'avis (migration
->   `20261222111000_v5_file_moderation.sql`, pas encore appliquée le 2026-12-22) ;
+>   `20261222111000_v5_file_moderation.sql`), et ses durées (migration `20261222112000_v5_durees.sql`) : aucune des deux
+>   n'est appliquée le 2026-12-22 ;
 > - le passage sur les avis d'avant la v4 est retiré : `docs/pilotage/retour-louis.md` dit qu'ils ont tous
 >   été supprimés, et la base n'accepte plus d'avis sans rôle.
 >
@@ -157,8 +158,9 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 | Ton compte, tes avis, tes réponses, tes votes, tes blocages | Tant que ton compte existe. Effacés dès que tu le supprimes. |
 | Un avis que tu modifies ou supprimes | L'ancien texte est effacé tout de suite, sauf s'il avait été signalé (lignes suivantes). |
 | Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie, avec le signalement en cause, est gardée **1 an** dans une archive que seule l'administration peut lire, au cas où il y aurait une action en justice, puis effacée automatiquement. C'est vrai même si l'auteur supprime son compte entre-temps. |
-| Tes signalements et contestations, avec la copie de l'avis visé | Au plus tard **12 mois** après leur traitement. Effacés plus tôt si tu supprimes ton compte, ou si l'avis ou la fiche disparaît, sauf la copie archivée ci-dessus et le cas « Danger » ci-dessous. |
-| Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si l'auteur supprime cet avis ou son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Il est effacé au plus tard 12 mois après son traitement, ou plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
+| Tes signalements et contestations | Au plus tard **12 mois** après leur traitement, ou 12 mois après leur envoi s'ils n'ont jamais été traités. Effacés plus tôt si tu supprimes ton compte, ou si l'avis ou la fiche disparaît, sauf la copie archivée ci-dessus et le cas « Danger » ci-dessous. |
+| La copie de l'avis visé par un signalement | Effacée **90 jours** après le traitement du signalement, ou avec lui s'il disparaît avant. |
+| Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si l'auteur supprime cet avis ou son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Si l'auteur supprime son compte, son identifiant est retiré de la copie. Les durées des deux lignes précédentes s'appliquent, et tout est effacé plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
 | Le nombre de tes actions récentes | Environ 2 jours. |
 | Tes demandes de récupération et les liens que tu proposes | Tant que ton compte et la fiche existent. |
 | Un compte expulsé | Désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Une copie de ses avis est gardée **1 an** dans l'archive. Son courriel et son pseudo sont gardés sans limite de durée, même après la suppression du compte, pour empêcher une réinscription et garder la trace de l'expulsion. |

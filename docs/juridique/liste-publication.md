@@ -107,10 +107,10 @@ Les migrations sont dans `supabase/migrations/`, les écrans dans `src/app/`.
 | # | Point | Qui | Bloquant ? |
 |---|-------|-----|------------|
 | B1 | Mettre le vrai courriel de contact et les autres crochets : modifier les sources, puis lancer `generer-textes.mjs` | Juridique, dès que Louis les donne | **[B tous]** |
-| B2 | Appliquer `20261222111000_v5_file_moderation.sql` : la politique de confidentialité la décrit déjà. Les autres sont notées comme appliquées par le Pilotage, à vérifier avant d'ouvrir. | Louis, avec le Pilotage | **[B tous]** |
+| B2 | Appliquer `20261222111000_v5_file_moderation.sql`, puis `20261222112000_v5_durees.sql` : la politique de confidentialité les décrit déjà. Les autres sont notées comme appliquées par le Pilotage, à vérifier avant d'ouvrir. | Louis, avec le Pilotage | **[B tous]** |
 | B3 | Essayer sur un vrai téléphone : noter, contester, signaler, supprimer son compte, file admin | Louis | **[B tous]** |
-| B8 | Fixer une durée maximale aux signalements non traités, et raccourcir la garde de la copie d'un avis signalé (`efvp-brouillon.md`, risque 12) | Sécurité | **[B tous]** pour la durée maximale |
-| B9 | Afficher la copie de l'avis signalé dans l'écran Modération, et ne plus y proposer « Supprimer la fiche » en premier pour un « Danger » dont l'avis a disparu | Pilotage | **[B tous]** |
+| B8 | Vérifier que `20261222112000_v5_durees.sql` fait ce que disent les textes : copie effacée après 90 jours, signalement jamais traité effacé après 12 mois, identifiant de l'auteur retiré avec son compte (`efvp-brouillon.md`, risque 12) | Juridique | **[B tous]** |
+| B9 | Afficher la copie de l'avis signalé dans l'écran Modération, et ne plus y proposer « Supprimer la fiche » en premier pour un « Danger » dont l'avis a disparu | Fonctions | **[B tous]** |
 | B4 | Garder la version et la date des conditions acceptées. Aujourd'hui, on garde seulement « charte : oui ». | Fonctions, Sécurité | Non, utile en cas de litige |
 | B5 | Publier la réponse d'une personne sans compte. Aujourd'hui, à la main dans Supabase (`moderation.md`, 4.3). | Fonctions | Non |
 | B6 | Refuser une fiche avec un seul prénom et sans @ (risque d'erreur de personne) | Fonctions | Non |
