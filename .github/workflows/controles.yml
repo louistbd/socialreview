@@ -110,3 +110,30 @@ jobs:
       - name: Les mêmes parcours avec un vrai PostgreSQL et toutes les migrations
         if: ${{ !cancelled() && matrix.navigateur == 'chromium' }}
         run: bash tests/navigateur/vraie-base.sh
+
+  # TEMPORAIRE : trouver un échec intermittent.
+  boucle:
+    name: Boucle ${{ matrix.navigateur }} ${{ matrix.n }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [webkit, firefox]
+        n: [1, 2, 3]
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_SUPABASE_URL: https://exemple.supabase.co
+      EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_test
+      NAVIGATEUR: ${{ matrix.navigateur }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo export -p web
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps ${{ matrix.navigateur }}
+      - run: for i in 1 2 3 4 5 6 7; do echo "PASSAGE $i"; node scripts/parcours-fonctions.js | grep -v '^ok' || true; done
