@@ -1,5 +1,8 @@
 # Défauts trouvés (Qualité, 2026-12-22)
 
+Revérifiés un par un après l'assemblage de Sécurité, Juridique, Design et Fonctions. Corrigés : 3, 7, 12. Encore là : tous les autres.
+Essayés dans le navigateur, sauf 7 et 9, relus dans le code.
+
 Trouvés sur la fausse base. Pas corrigés ici : la colonne « Pôle » dit chez qui. Pour reproduire : `npm run verifier` une fois, puis
 un script avec `ouvrir(b, { connecte: true })` (voir `scripts/fausse-base.js`), ou l'appli lancée normalement pour les n° 1 et 4 à 6.
 
@@ -18,10 +21,6 @@ et la proposer.
 
 ## Moyens
 
-**3. Un lien direct vers une note perd sa destination sans compte.** Pôle Fonctions (`noter.tsx`).
-Sans compte, ouvrir `/noter?fiche=f1&role=coloc` : on arrive à la connexion, puis à l'accueil. Le bouton « Noter » d'une
-fiche, lui, passe bien `suite`. Piste : faire pareil dans la redirection.
-
 **4. Un pseudo long pousse sa pastille hors de l'écran dans Moi, à 390 px.** Pôle Design (`Ecran` dans `ui.tsx`).
 Pseudo `marie_tremblay_2004` (19 caractères, 20 permis). Avec 20 lettres larges, le pseudo lui-même est coupé.
 
@@ -30,9 +29,6 @@ Pseudo `marie_tremblay_2004` (19 caractères, 20 permis). Avec 20 lettres larges
 
 **6. Sur une fiche à plusieurs rôles, « 1 avis » sort de la carte et la flèche disparaît à 320 px.** Pôle Fonctions (`fiche/[id].tsx`).
 `/fiche/f1` à 320 px, ligne « Vendeur(se) ».
-
-**7. Après un avis à 2 étoiles ou moins, le bouton dit « C'est en ligne ».** Pôle Fonctions (`noter.tsx`).
-C'est faux pendant 24 h ; l'écran suivant dit bien « Ton avis est enregistré ».
 
 **8. Le texte de consentement au top est coupé (« … ») dans Moi, à 320 et 390 px.** Pôles Design et Juridique (`Ligne` limite le détail à 2 lignes).
 On ne lit pas « visibles par tout le monde, même sans compte » à côté de l'interrupteur. La carte d'en dessous le dit en entier, mais elle
@@ -43,13 +39,10 @@ Exporter sans `EXPO_PUBLIC_SUPABASE_URL` : page noire, « supabaseUrl is require
 
 ## Légers
 
-**10. Un compte exclu qui se réinscrit lit « Pseudo invalide ou déjà pris ».** Pôle Fonctions (`erreurs.ts`).
+**10. Un compte exclu qui se réinscrit lit « Pseudo invalide, interdit ou déjà pris ».** Pôle Fonctions (`erreurs.ts`).
 Supabase ne transmet pas la raison du refus. Piste : un message plus large, « Ce compte n'a pas pu être créé ».
 
 **11. Le message « Merci, ton avis est publié » revient à chaque rechargement**, car `?publie=` reste dans l'adresse. Pôle Fonctions.
-
-**12. La page est déclarée en anglais** (`<html lang="en">`) : un lecteur d'écran lit le français avec une voix anglaise et le navigateur peut
-proposer de traduire. Un `public/index.html` avec `lang="fr-CA"` suffit (essayé en local).
 
 **13. Un admin qui bloque quelqu'un lit « Tu ne verras plus ses avis », mais il les voit encore** (l'admin voit tout). Pôle Fonctions.
 
@@ -57,4 +50,6 @@ proposer de traduire. Un `public/index.html` avec `lang="fr-CA"` suffit (essayé
 
 À 320, 390 et 1280 px : aucune page vide avec un `.env` rempli, aucune erreur dans la console, aucun autre débordement sur les écrans, les
 étapes de Noter et les feuilles Signaler et Récupérer. Le format 1280 px n'a aucun défaut.
+`/noter` sans compte : plus de page vide, l'invitation s'affiche en même temps que les autres écrans (téléphone simulé 4 fois plus lent :
+1,5 s, contre 1,3 s pour `/charte`). Contraste : tous les textes dépassent 4,5 dans les deux modes.
 Pas essayé : iOS et Android natifs, un vrai téléphone, Safari et Firefox.
