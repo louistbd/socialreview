@@ -11,6 +11,7 @@ import {
 } from '@/components/ui';
 import { reglerTop, ROLES, SELECT_AVIS_V3, statsParRole, type AvisV3 } from '@/lib/api';
 import type { StatRole } from '@/lib/roles';
+import { garderBrouillon } from '@/lib/brouillon';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
@@ -146,9 +147,10 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     const { error } = await supabase.from('blocages').delete().eq('bloque_id', id);
     if (error) setErreur(messageErreur(error)); else charger();
   };
-  const deconnexion = async () => { await supabase.auth.signOut({ scope: 'local' }); router.replace('/'); };
+  const deconnexion = async () => { garderBrouillon(null); await supabase.auth.signOut({ scope: 'local' }); router.replace('/'); };
   const supprimerCompte = async () => {
     if (!await action.lancer(() => sansErreur(supabase.rpc('supprimer_mon_compte')))) return;
+    garderBrouillon(null);
     await supabase.auth.signOut({ scope: 'local' });
     router.replace('/');
   };

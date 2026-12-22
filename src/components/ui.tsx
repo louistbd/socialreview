@@ -283,7 +283,7 @@ export function Monogramme({ nom, taille = 44 }: { nom: string; taille?: number 
   const propre = nom.replace(/^@/, '');
   let h = 0;
   for (const c of propre) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const lettres = propre.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((m) => m[0]?.toUpperCase()).join('') || '?';
+  const lettres = propre.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((m) => [...m][0].toUpperCase()).join('') || '?';
   return (
     <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden
       style={{ width: taille, height: taille, borderRadius: taille / 2, backgroundColor: TEINTES[h % TEINTES.length], alignItems: 'center', justifyContent: 'center' }}>

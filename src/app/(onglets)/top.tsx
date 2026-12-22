@@ -12,12 +12,13 @@ import { messageErreur } from '@/lib/erreurs';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
-const maintenant = new Date();
-const MOIS = maintenant.toLocaleDateString('fr-CA', { month: 'long' });
-const JOURS = Math.ceil((new Date(maintenant.getFullYear(), maintenant.getMonth() + 1, 1).getTime() - maintenant.getTime()) / 86400000);
 const qualitesDe = (l: LigneTop, n = 3) => l.qualites.slice(0, n).map((q) => QUALITES[q].toLowerCase()).join(', ');
 
 export default function Top() {
+  const maintenant = new Date();
+  const MOIS = maintenant.toLocaleDateString('fr-CA', { month: 'long' });
+  // Aujourd'hui compris. En jours de calendrier : le jour du changement d'heure n'a pas 24 h.
+  const JOURS = new Date(maintenant.getFullYear(), maintenant.getMonth() + 1, 0).getDate() - maintenant.getDate() + 1;
   const noter = useOuvrirNoter();
   const { session } = useSession();
   const marge = useMarge();

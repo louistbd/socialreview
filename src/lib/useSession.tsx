@@ -28,8 +28,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (id !== uid) { uid = id; profilLu = false; setEtat({ session, profil: null, loading: true }); }
       // setTimeout : ne pas appeler Supabase directement dans onAuthStateChange (risque de blocage).
       setTimeout(async () => {
-        const { data } = await supabase.from('profiles').select('id, pseudo, is_admin').eq('id', session.user.id).maybeSingle();
+        const { data, error } = await supabase.from('profiles').select('id, pseudo, is_admin').eq('id', session.user.id).maybeSingle();
         if (uid !== id) return; // déconnectée ou changée de compte entre-temps
+        // Le compte a été supprimé sur un autre appareil : sa session vit encore un peu, mais plus rien ne marcherait.
+        if (!data && !error) return void supabase.auth.signOut({ scope: 'local' });
         profilLu = !!data;
         setEtat({ session, profil: data, loading: false });
       }, 0);
