@@ -18,7 +18,7 @@
 | 8 | En récupérant sa fiche, on accepte qu'elle soit lue **sans compte**. La politique le dit, l'écran non. | Loi 25, art. 9.1 et 14 | À coder : Fonctions |
 | 9 | À l'inscription, le lien vers la politique existe, mais rien ne dit l'essentiel : à quoi servent les données, où elles sont, comment les retirer | Loi 25, art. 8 et 17 | À coder : Fonctions |
 | 10 | « Supprimés pour de bon » à la suppression du compte, sans dire ce qui reste | Loi 25, art. 8 et 23 | À coder : Fonctions, un lien vers « Supprimer ton compte » |
-| 11 | Une réponse retirée par l'admin n'est pas archivée. La politique ne promet rien de tel, mais il ne reste aucune preuve en cas de litige. | C.c.Q., art. 2929 | Signalé à Sécurité, pas bloquant |
+| 11 | Une réponse retirée par l'admin n'était pas archivée : aucune preuve en cas de litige | C.c.Q., art. 2929 | Corrigé par `20261223120000_v6_reponses.sql` (**pas encore appliquée**), et dit dans la politique |
 
 **Phrases à mettre dans l'appli :**
 - **Récupérer sa fiche (8)** : « En récupérant ta fiche, tu acceptes que tout le monde puisse la lire avec ses avis, même
