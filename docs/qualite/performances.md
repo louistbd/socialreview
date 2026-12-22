@@ -1,0 +1,29 @@
+# Taille et temps d'ouverture du web (2026-12-22)
+
+Mesuré sur l'export (`expo export -p web`), compressé en gzip, avec un navigateur au format téléphone ralenti (processeur ÷ 4) et une 4G lente
+(1,6 Mb/s, 150 ms). Médiane de 3 essais, en local : c'est une comparaison, pas le temps exact de Vercel.
+
+| Accueil | 1re visite | Retour |
+|---|---|---|
+| Aujourd'hui | 4,3 s | 1,2 s |
+| Fichiers gardés en cache pour de bon | pareil | **0,7 s** |
+| Sans attendre les polices, et sans la graisse 700 | **3,5 s** | 1,0 s |
+
+Sur une connexion rapide, l'accueil s'affiche en 0,5 s. La première visite télécharge environ 590 Ko :
+- 430 Ko de code commun (1,6 Mo une fois ouvert), surtout expo-router (449 Ko), react-native-web (276 Ko), react-dom (203 Ko) et Supabase
+  (environ 230 Ko) ; le code d'Avisé pèse peu ;
+- 145 Ko de polices, 4 graisses d'environ 36 Ko.
+
+## Gains simples, dans l'ordre
+
+1. **Ne plus attendre les polices sur le web** (Design, `src/app/_layout.tsx`) : `if (!pret && !erreur && Platform.OS !== 'web') return null;`.
+   Gain mesuré avec le point 2 : 0,8 s. Contrepartie : le texte change de police une fois, à la première visite.
+2. **Retirer la graisse 700** (Design, `ui.tsx`) : `F.gras` ne sert nulle part. 36 Ko de moins.
+3. **Garder les fichiers en cache** (Pilotage, `vercel.json`) : leur nom change à chaque version, donc sans risque. Gain mesuré : 0,5 s par retour,
+   en supposant que Vercel revérifie chaque fichier aujourd'hui (son réglage habituel, à confirmer sur le site en ligne). À ajouter dans `headers` :
+
+   ```json
+   { "source": "/(_expo/static|assets)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+   ```
+
+Pas conseillé maintenant : remplacer la bibliothèque Supabase ou expo-router. Le gain serait réel, mais le travail et le risque aussi.
