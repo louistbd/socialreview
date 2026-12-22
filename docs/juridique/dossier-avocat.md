@@ -71,23 +71,26 @@ Si le temps manque, repars au moins avec ces réponses.
 10. Un signalement « Danger » non traité garde une copie de l'avis, même si l'auteur supprime son avis ou son compte. Est-ce
     compatible avec ses droits (Loi 25, art. 23 et 28), et pendant combien de temps ? Nous avons choisi : copie
     effacée 90 jours après le traitement, et tout signalement jamais traité effacé 12 mois après son envoi.
-11. L'EFVP en brouillon est-elle suffisante, surtout pour l'hébergement aux États-Unis ?
+11. Après un retrait, une archive garde 1 an l'identifiant interne de l'auteur et celui des personnes qui ont signalé, même
+    si elles ont supprimé leur compte. Le but est une éventuelle action en justice. Est-ce justifié pour l'auteur ? Pour la
+    personne qui a signalé ? Pour l'auteur d'un avis correct, quand toute la fiche est retirée ?
+12. L'EFVP en brouillon est-elle suffisante, surtout pour l'hébergement aux États-Unis ?
 
 **Réputation et responsabilité**
 
-12. Avisé est-il protégé comme hébergeur (Loi concernant le cadre juridique des technologies de l'information, art. 22),
+13. Avisé est-il protégé comme hébergeur (Loi concernant le cadre juridique des technologies de l'information, art. 22),
     alors qu'il calcule des notes et un top du mois ? Quel délai de réaction est assez « prompt » ?
-13. Rôle proprio : que faire d'un avis écrit pendant un dossier au Tribunal administratif du logement ? Faut-il permettre
+14. Rôle proprio : que faire d'un avis écrit pendant un dossier au Tribunal administratif du logement ? Faut-il permettre
     une fiche au nom d'une société de gestion ?
-14. Que répondre à la police, ou à une personne qui demande l'identité d'un auteur ?
-15. Que faire le jour où arrive une mise en demeure ?
+15. Que répondre à la police, ou à une personne qui demande l'identité d'un auteur ?
+16. Que faire le jour où arrive une mise en demeure ?
 
 **Conditions et structure**
 
-16. Les clauses sur la responsabilité, les modifications et le tribunal (conditions, art. 12, 15 et 16) sont-elles valables
+17. Les clauses sur la responsabilité, les modifications et le tribunal (conditions, art. 12, 15 et 16) sont-elles valables
     face à la Loi sur la protection du consommateur ?
-17. Vaut-il mieux publier en ton nom ou créer une société ? Faut-il une assurance ?
-18. Quelle adresse postale publier : la tienne, une case postale, celle d'une société ?
+18. Vaut-il mieux publier en ton nom ou créer une société ? Faut-il une assurance ?
+19. Quelle adresse postale publier : la tienne, une case postale, celle d'une société ?
 
 ## À apporter
 

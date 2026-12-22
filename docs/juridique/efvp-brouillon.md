@@ -139,7 +139,8 @@ Gravité et probabilité vont de 1 (faible) à 3 (élevée). Ce sont **nos propo
 | 10 | Trois personnes s'entendent pour masquer un avis honnête | 2 | 2 | La modération relit et rétablit | Relire vite ; art. 12.1 à vérifier avec l'avocat | [À REMPLIR] |
 | 11 | Données gardées sans fin : courriel et pseudo d'un compte expulsé, @ d'une fiche retirée | 2 | 2 | Accès réservé à l'administration, dit dans la politique | Demander à l'avocat si « sans limite » est acceptable | [À REMPLIR] |
 | 12 | Le texte d'un auteur qui a supprimé son avis ou son compte reste dans un signalement « Danger » | 2 | 2 | Seulement si le « Danger » n'est pas encore traité ; lisible par l'administration seule ; dit dans la politique | Appliquer les durées décidées (`20261222112000_v5_durees.sql`, voir plus bas) | [À REMPLIR] |
-| 13 | Une demande par courriel reste sans réponse | 3 | 2 | Délais écrits : 7 jours pour un retrait, 30 jours pour un accès | Créer la boîte, la lire chaque jour, prévoir un remplaçant | [À REMPLIR] |
+| 13 | L'archive garde 1 an l'identifiant des auteurs et des personnes qui ont signalé, même après la suppression de leur compte | 2 | 1 | Administration seulement ; effacement automatique ; dit dans la politique et sur « Supprimer ton compte » | Retirer l'identifiant de la personne qui a signalé quand elle supprime son compte (voir plus bas) | [À REMPLIR] |
+| 14 | Une demande par courriel reste sans réponse | 3 | 2 | Délais écrits : 7 jours pour un retrait, 30 jours pour un accès | Créer la boîte, la lire chaque jour, prévoir un remplaçant | [À REMPLIR] |
 
 ### Le risque 12 en détail : effacement ou sécurité ?
 
@@ -158,14 +159,28 @@ Gravité et probabilité vont de 1 (faible) à 3 (élevée). Ce sont **nos propo
 - **Risque qui reste** : un « Danger » oublié serait effacé sans avoir été lu. Le guide de modération demande de le
   traiter en 24 h ; une alerte à l'administration avant l'effacement serait une protection de plus.
 
+### Le risque 13 en détail : les identifiants dans l'archive
+
+**Choix du Pilotage, 2026-12-22** : les garder 1 an, pour une éventuelle action en justice. **Notre avis : défendable**, à
+faire confirmer par l'avocat.
+- **Pour** : la durée correspond au délai d'un an pour agir en diffamation (C.c.Q. art. 2929, à vérifier). L'accès est
+  réservé à l'administration, l'effacement est automatique et la personne est prévenue.
+- **Contre, pour l'auteur** : une fois le compte supprimé, l'identifiant ne mène plus à un courriel. Il sert surtout à
+  relier plusieurs avis d'un même auteur. Son utilité en justice est donc réelle, mais limitée.
+- **Contre, pour la personne qui a signalé** : c'est le point le plus faible. Le motif et le détail du signalement
+  suffisent en général à expliquer un retrait, et cette personne a souvent besoin de protection.
+- **Aussi visés** : les auteurs d'avis corrects, quand toute la fiche est retirée.
+- **Recommandé, pas bloquant** : retirer de l'archive l'identifiant de la personne qui a signalé quand elle supprime son
+  compte.
+
 ## 8. Conservation et destruction
 
 | Renseignement | Durée | Automatique ? |
 |---------------|-------|:-------------:|
 | Compte et avis | Jusqu'à la suppression du compte | Oui, à la demande |
-| Retraits de la modération, avis d'un compte expulsé | 1 an | Oui, chaque jour |
+| Retraits de la modération et avis d'un compte expulsé, avec les identifiants des auteurs et des personnes qui ont signalé | 1 an, même si leur compte est supprimé | Oui, chaque jour |
 | Signalements traités | 12 mois après le traitement | Oui, chaque jour |
-| Copie de l'avis signalé | 90 jours après le traitement | Oui, dès que `20261222112000_v5_durees.sql` est appliquée |
+| Copie de l'avis signalé | 90 jours après le traitement (1 an dans l'archive si l'avis est retiré) | Oui, dès que `20261222112000_v5_durees.sql` est appliquée |
 | Signalements jamais traités, « Danger » compris | 12 mois après l'envoi | Oui, dès que `20261222112000_v5_durees.sql` est appliquée |
 | Nombre d'actions récentes | Environ 2 jours | Oui, chaque jour |
 | Demandes de récupération et liens proposés | Tant que le compte et la fiche existent | Avec eux |

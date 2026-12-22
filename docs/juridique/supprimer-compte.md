@@ -19,8 +19,10 @@ Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Supprimer mon compte**
 
 - les fiches que tu as créées sur d'autres personnes, sans tes avis ;
 - l'@Instagram de ta fiche retirée, seul, pour empêcher qu'on la recrée ;
-- si la modération avait retiré un de tes avis, une copie pendant 1 an, dans une archive que seule
-  l'administration peut lire ;
+- si la modération avait retiré un de tes avis, ou une fiche où tu avais écrit, une copie de ton avis
+  pendant 1 an, **avec l'identifiant de ton compte** ;
+- si tu avais signalé un contenu que la modération a retiré, une copie de ton signalement pendant 1 an,
+  **avec l'identifiant de ton compte** ;
 - si un de tes avis avait été signalé pour un **danger** et que la modération ne l'a pas encore traité, ce
   signalement et une copie de l'avis, sans ton identifiant. La copie est effacée 90 jours après le traitement, le
   signalement après 12 mois. S'il n'est jamais traité, tout est effacé 12 mois après son envoi. Seule
@@ -29,6 +31,10 @@ Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Supprimer mon compte**
   limite de durée, pour empêcher une réinscription et garder la trace de l'expulsion ;
 - les copies de sauvegarde de notre hébergeur, pendant un temps limité (voir la politique de
   confidentialité, section 9).
+
+Les copies de 1 an sont dans une archive que seule l'administration peut lire, au cas où il y aurait une action en
+justice. L'identifiant est un code interne : une fois ton compte supprimé, il ne mène plus à ton pseudo ni à ton
+courriel dans l'appli, sauf à ton pseudo si ton compte avait été expulsé.
 
 ## Tu n'as plus accès à l'appli ?
 
