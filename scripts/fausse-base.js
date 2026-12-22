@@ -63,7 +63,8 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
     ? { viewport: { width: largeur, height: largeur < 375 ? 568 : 844 } }
     : { viewport: { width: largeur, height: 800 }, isMobile: false, hasTouch: false, userAgent: undefined, deviceScaleFactor: 1 });
   const c = await navigateur.newContext({ ...telephone, locale: 'fr-CA', timezoneId: 'America/Montreal', ...taille, ...contexte });
-  const b = base ?? creerBase({ vide, rpc, confirmerCourriel });
+  // AVISE_PG : un vrai PostgreSQL local répond à la place (tests/navigateur/vraie-base.sh).
+  const b = base ?? (process.env.AVISE_PG ? require('./vraie-base').creerVraieBase({ vide, confirmerCourriel }) : creerBase({ vide, rpc, confirmerCourriel }));
   const aMoi = []; // les erreurs de cette page seulement
   const noter = (ligne) => { journal.push(ligne); aMoi.push(ligne); };
 
@@ -94,6 +95,8 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
       body: r.corps === undefined ? '' : JSON.stringify(r.corps),
     });
   });
+
+  if (!base && b.fermer) c.on('close', () => b.fermer());
 
   const page = await c.newPage();
   page.base = b;

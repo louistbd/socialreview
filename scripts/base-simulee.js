@@ -810,4 +810,4 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   return { repondre, session, appels, courriels, RPC, get tables() { return t; } };
 }
 
-module.exports = { creerBase, UID, MOT_DE_PASSE, COLONNES, QUALITES_DU_ROLE };
+module.exports = { creerBase, donnees, decouper, UID, MOT_DE_PASSE, COLONNES, QUALITES_DU_ROLE };

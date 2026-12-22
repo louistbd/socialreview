@@ -70,7 +70,7 @@ const CONNECTE = [
 ];
 // Les textes les plus longs que la base accepte.
 const allonger = ({ tables: t }) => {
-  t.fiches.forEach((f) => { if (f.nom) f.nom = 'Maximilienne-Alexandrine de la Rochefoucauld-Montmorency Test'; if (f.insta) f.insta = `${f.id}.maximilienne_alexandrine.x`; });
+  t.fiches.forEach((f) => { if (f.nom) f.nom = 'Maximilienne-Alexandrine de la Rochefoucauld-Montmorency Tes'; if (f.insta) f.insta = `${f.id}.maximilienne_alexandrine.x`; });
   t.profiles.forEach((p, i) => { p.pseudo = `UN_PSEUDO_TRES_LON_${String.fromCharCode(65 + i)}`; });
   t.avis.forEach((a) => { if (a.texte) a.texte = `Extraordinairement${'long'.repeat(30)} ${a.texte}`; });
   t.villes.forEach((v) => { v.nom = 'Sainte-Marguerite-du-Lac-Masson'; });

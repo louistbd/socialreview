@@ -73,3 +73,6 @@ jobs:
       - name: Parcours Fonctions
         if: ${{ !cancelled() }}
         run: node scripts/parcours-fonctions.js
+      - name: Les mêmes parcours avec un vrai PostgreSQL et toutes les migrations
+        if: ${{ !cancelled() }}
+        run: bash tests/navigateur/vraie-base.sh
