@@ -138,16 +138,17 @@ export default function Connexion() {
           {manque.length > 0 && !chargement && (commence || essaye) && (
             <Text accessibilityLiveRegion="polite" style={[T.mention, { textAlign: 'center' }]}>Il manque {manque.join(', ')}.</Text>
           )}
+          {/* Loi 25 : l'essentiel se lit avant de donner ses informations, donc au-dessus du bouton (texte du pôle Juridique). */}
+          {inscription && (
+            <View>
+              <Text style={T.mention}>Tes données servent à faire marcher Avisé et à le modérer. Elles sont hébergées aux États-Unis. Tu peux les consulter, les corriger ou supprimer ton compte.</Text>
+              <Lien titre="Lire la politique de confidentialité" vers="/legal" />
+            </View>
+          )}
           {/* Formulaire vide : le bouton reste vif, et y toucher dit ce qu'il faut remplir. */}
           <Bouton titre={inscription ? 'Créer mon compte' : 'Se connecter'} onPress={valider} chargement={chargement}
             titreChargement={inscription ? 'Création…' : 'Connexion…'} desactive={manque.length > 0 && commence} />
-          {inscription ? (
-            // Loi 25 : l'essentiel se lit ici, au moment où on donne ses informations (texte du pôle Juridique).
-            <View style={{ alignItems: 'center' }}>
-              <Text style={[T.mention, { textAlign: 'center' }]}>Tes données servent à faire marcher Avisé et à le modérer. Elles sont hébergées aux États-Unis. Tu peux les consulter, les corriger ou supprimer ton compte.</Text>
-              <Lien titre="Lire la politique de confidentialité" vers="/legal" />
-            </View>
-          ) : (
+          {!inscription && (
             <View style={{ alignItems: 'center' }}>
               <Lien titre="Une fiche parle de toi ? Demande son retrait" vers="/retrait" />
               <Lien titre="Confidentialité et mentions légales" vers="/legal" />
