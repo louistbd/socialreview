@@ -113,6 +113,8 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
   page.on('console', (m) => {
     // Le navigateur signale chaque refus de la base (400, 422…) : `anormale` trie déjà ceux qui comptent.
     if (m.type() !== 'error' || (m.location().url ?? '').startsWith(SUPABASE)) return;
+    // Firefox appelle ainsi une demande coupée exprès par un essai (réseau en panne), sans dire d'où elle vient.
+    if (MOTEUR === 'firefox' && /^\[JavaScript Error: "Cross-Origin Request Blocked/.test(m.text()) && m.text().includes(SUPABASE)) return;
     noter(`console ${page.url()} ${m.text().slice(0, 200)}`);
   });
   return page;
