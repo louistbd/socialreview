@@ -25,7 +25,7 @@ import { lieu } from '@/lib/villes';
 
 // Le libellé décrit l'expérience vécue, jamais la valeur de la personne.
 const LIBELLES = ['Très mauvaise expérience', 'Mauvaise expérience', 'Expérience mitigée', 'Bonne expérience', 'Excellente expérience'];
-type Etape = 'qui' | 'note' | 'contexte';
+type Etape = 'qui' | 'role' | 'note' | 'mot';
 const natif = Platform.OS !== 'web';
 // « @x », un lien de profil, ou un mot sans espace avec . _ ou chiffre : c'est un Instagram.
 const resembleInsta = (t: string) => t.startsWith('@') || t.includes('instagram.com') || (/^[A-Za-z0-9._]+$/.test(t) && /[._0-9]/.test(t));
@@ -59,6 +59,7 @@ export default function Noter() {
   // Un avis par rôle : mes avis déjà publiés sur cette fiche, rangés par rôle.
   const [mesAvis, setMesAvis] = useState<Partial<Record<Role, AvisV3>>>({});
   // Le rôle dont l'avis a été chargé dans le formulaire : sa note et son texte ne passent pas à un autre rôle.
+  const [chargesDe, setChargesDe] = useState<string | null>(null);
   const [chargeDe, setChargeDe] = useState<Role | null>(null);
   const [i, setI] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -83,6 +84,7 @@ export default function Noter() {
       const parRole: Partial<Record<Role, AvisV3>> = {};
       for (const a of (data ?? []) as unknown as AvisV3[]) if (a.role) parRole[a.role] = a;
       setMesAvis(parRole);
+      setChargesDe(fiche.id);
       const m = estRole(params.role) ? parRole[params.role] : undefined;
       if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); setChargeDe(m.role ?? null); }
     });
@@ -113,14 +115,21 @@ export default function Noter() {
   const prenom = fiche?.nom?.split(' ')[0] ?? (fiche ? nomAffiche : nom.trim().split(' ')[0] || nomAffiche);
   const villeRequise = !fiche && !instaNorm;
 
-  // Venue d'une fiche qui a déjà son @ : on saute « Qui ».
-  const etapes: Etape[] = [...(params.fiche && fiche?.insta ? [] : ['qui' as const]), 'note', 'contexte'];
-  const etape = etapes[Math.min(i, etapes.length - 1)];
-  const quiPret = !instaInvalide && (!!fiche || (nouvelle && (!!nom.trim() || !!instaNorm) && (!villeRequise || !!ville) && adulte));
-  const pret: Record<Etape, boolean> = { qui: quiPret, note: note > 0, contexte: !!role };
   const dejaRoles = ORDRE_ROLES.filter((r) => mesAvis[r]);
   // 2 rôles au plus par auteur et par fiche (la base refuse le 3e : trop_de_roles).
   const bloque = (r: Role) => dejaRoles.length >= MAX_ROLES && !mesAvis[r];
+  // Mes avis sur cette fiche sont lus : avant, choisir un rôle pourrait écraser un avis sans le montrer.
+  const charges = !fiche || chargesDe === fiche.id;
+
+  // Venue d'une fiche qui a déjà son @ : on saute « Qui ». Venu avec un rôle (« Note ton proprio ») : on saute le rôle,
+  // sauf si la limite de 2 rôles l'interdit.
+  const roleImpose = estRole(params.role) && !bloque(params.role);
+  const etapes: Etape[] = [...(params.fiche && fiche?.insta ? [] : ['qui' as const]), ...(roleImpose ? [] : ['role' as const]), 'note', 'mot'];
+  const etape = etapes[Math.min(i, etapes.length - 1)];
+
+  const quiPret = !instaInvalide && (!!fiche || (nouvelle && (!!nom.trim() || !!instaNorm) && (!villeRequise || !!ville) && adulte));
+  const rolePret = !!role && charges && !bloque(role);
+  const pret: Record<Etape, boolean> = { qui: quiPret, role: rolePret, note: note > 0 && rolePret, mot: rolePret };
   const dejaNote = !!role && !!mesAvis[role];
   const listeRoles = dejaRoles.map((r) => ROLES[r].toLowerCase()).join(', ');
 
@@ -144,6 +153,7 @@ export default function Noter() {
   };
   const changerDePersonne = () => {
     setFiche(null); setNouvelle(false); setMesAvis({}); setInsta(params.insta ?? '');
+    setChargesDe(null); setChargeDe(null); setRole(estRole(params.role) ? params.role : null);
     if (dejaRoles.length) { setNote(0); setTexte(''); setQualites([]); }
   };
 
@@ -161,19 +171,20 @@ export default function Noter() {
     } catch (e) { verrou.current = false; setEnvoi('non'); haptique.erreur(); return setErreur(messageErreur(e as Error)); }
     haptique.succes();
     setEnvoi('publie');
-    setTimeout(() => router.dismissTo(`/fiche/${id}`), moins ? 0 : 650);
+    setTimeout(() => router.dismissTo(`/fiche/${id}?publie=${note <= 2 ? 'attente' : 'oui'}`), moins ? 0 : 650);
   };
 
   const choisirNote = (n: number) => { haptique.choix(); setNote(n); };
   // Un rôle déjà noté : on charge son avis (note, texte, qualités). Un nouveau rôle, après l'avis d'un autre rôle :
-  // on repart de zéro et on revient à la note, pour ne pas écraser un avis avec le contenu d'un autre.
+  // on repart de zéro, pour ne pas écraser un avis avec le contenu d'un autre.
   const choisirRole = (r: Role) => {
-    if (bloque(r)) return;
+    if (!charges || bloque(r)) return;
     haptique.choix(); setErreur(null); setRole(r);
     const m = mesAvis[r];
     if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); setChargeDe(r); }
-    else if (chargeDe) { setNote(0); setTexte(''); setQualites([]); setChargeDe(null); aller(etapes.indexOf('note')); }
+    else if (chargeDe) { setNote(0); setTexte(''); setQualites([]); setChargeDe(null); }
     else setQualites((l) => l.filter((q) => qualitesDuRole(r).includes(q)));
+    aller(i + 1);
   };
   const basculerQualite = (q: Qualite) => {
     if (!qualites.includes(q) && qualites.length >= MAX_QUALITES) {
@@ -246,9 +257,9 @@ export default function Noter() {
     </Bloc>
   );
 
-  // ——— 2. La note ———
+  // ——— 3. La note ———
   const laNote = (
-    <Bloc titre={`Comment ça s'est passé avec ${prenom} ?`} texte={dejaNote && role ? `Tu modifies ton avis sur ${prenom} comme ${ROLES[role].toLowerCase()}.` : undefined} centre>
+    <Bloc titre={role ? `Comment était ${prenom} comme ${ROLES[role].toLowerCase()} ?` : `Comment ça s'est passé avec ${prenom} ?`} texte={dejaNote && role ? `Tu modifies ton avis sur ${prenom} comme ${ROLES[role].toLowerCase()}.` : undefined} centre>
       <View style={{ alignItems: 'center', gap: 20, paddingVertical: 24 }}>
         <Etoiles valeur={note} onChange={choisirNote} taille={etroit ? 42 : 48} demi />
         <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 4, minHeight: 72 }}>
@@ -265,22 +276,32 @@ export default function Noter() {
     </Bloc>
   );
 
-  // ——— 3. À quel titre : le rôle, ses qualités, un mot, l'aperçu ———
+  // L'aperçu exact de l'avis, montré à la dernière étape.
   const apercu: AvisV3 = {
     id: 'apercu', note, texte: texte.trim() || null, created_at: new Date().toISOString(), visible_le: new Date().toISOString(),
     author_id: uid ?? '', fiche_id: '', masque: false, auteur: { pseudo: profil?.pseudo ?? 'toi' }, role: role ?? 'coloc', relation: 'autre', qualites, // affiché seulement avec un rôle
     nb_utiles: 0, mon_utile: false, compte_recent: false,
   };
+  // ——— 2. À quel titre ———
   const leRole = role ? ROLES[role].toLowerCase() : null;
-  const contexte = (
+  const leTitre = (
     <Bloc titre="À quel titre ?" texte={`Tu notes ${prenom} dans un seul rôle. Il sera écrit sur ton avis.`}>
       <View accessibilityRole="radiogroup" accessibilityLabel="À quel titre tu notes cette personne" style={s.puces}>
         {ORDRE_ROLES.map((r) => (
-          <Puce key={r} titre={ROLES[r]} aide={AIDE_ROLE[r]} choisie={role === r} seule onPress={() => choisirRole(r)} desactive={bloque(r)}
+          <Puce key={r} titre={ROLES[r]} aide={AIDE_ROLE[r]} choisie={role === r} seule onPress={() => choisirRole(r)} desactive={!charges || bloque(r)}
             style={{ width: etroit ? '100%' : '47.5%', flexGrow: 1 }} />
         ))}
       </View>
 
+      {dejaRoles.length >= MAX_ROLES && (
+        <Text style={T.mention}>Tu as déjà noté cette personne dans {MAX_ROLES} rôles : tu peux modifier ces avis, pas en ajouter un autre.</Text>
+      )}
+    </Bloc>
+  );
+
+  // ——— 4. Les qualités, un mot, l'aperçu ———
+  const leMot = (
+    <Bloc titre="Raconte en deux mots" texte="Tout est facultatif ici : tu peux publier tout de suite.">
       {role && (
         <View style={{ gap: 12, marginTop: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
@@ -295,13 +316,9 @@ export default function Noter() {
         </View>
       )}
 
-      {dejaRoles.length >= MAX_ROLES && (
-        <Text style={T.mention}>Tu as déjà noté cette personne dans {MAX_ROLES} rôles : tu peux modifier ces avis, pas en ajouter un autre.</Text>
-      )}
-
       <View style={{ marginTop: 12, gap: 10 }}>
         <Champ label="Un mot" optionnel multiline max={1000} value={texte} onChangeText={setTexte}
-          aide={`Parle seulement de son comportement ${leRole ? `comme ${leRole}` : 'comme coloc, vendeur·se ou prestataire'}. Jamais de son physique, de sa vie amoureuse, de sa santé, de sa religion, de ses origines ni de sa famille.`} />
+          aide={`Parle seulement de son comportement ${leRole ? `comme ${leRole}` : 'comme coloc, vendeur(se) ou prestataire'}. Jamais de son physique, de sa vie amoureuse, de sa santé, de sa religion, de ses origines ni de sa famille.`} />
         {/* Un avertissement, jamais un refus : la modération tranche (Juridique, risques-v4 n° 8). */}
         {sujetInterdit(texte) && (
           <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.accentFond }}>
@@ -335,8 +352,8 @@ export default function Noter() {
     </Bloc>
   );
 
-  const contenu: Record<Etape, ReactNode> = { qui, note: laNote, contexte };
-  const dernier = etape === 'contexte';
+  const contenu: Record<Etape, ReactNode> = { qui, role: leTitre, note: laNote, mot: leMot };
+  const dernier = etape === 'mot';
   const progres = (i + 1) / etapes.length;
   const quiSansBouton = etape === 'qui' && !fiche && !nouvelle; // on choisit dans la liste
 
@@ -368,7 +385,7 @@ export default function Noter() {
             <View style={{ width: '100%', maxWidth: 520, gap: 10 }}>
               <Erreur texte={erreur} />
               {dernier ? (
-                <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier mon avis'} onPress={publier} desactive={!role}
+                <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier mon avis'} onPress={publier} desactive={!pret.mot || !note}
                   chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (dejaNote ? 'Mis à jour' : "C'est en ligne") : undefined} />
               ) : (
                 <Bouton titre="Continuer" onPress={() => aller(i + 1)} desactive={!pret[etape]} />

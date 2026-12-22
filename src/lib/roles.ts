@@ -9,7 +9,7 @@ export const ORDRE_ROLES: Role[] = ['coloc', 'proprio', 'vendeur', 'acheteur', '
 // La ligne d'aide sous chaque puce de « À quel titre ? ».
 export const AIDE_ROLE: Record<Role, string> = {
   coloc: 'Tu as vécu avec cette personne',
-  proprio: 'Tu lui as loué un logement',
+  proprio: 'Tu as été locataire chez cette personne',
   vendeur: 'Tu lui as acheté quelque chose',
   acheteur: 'Tu lui as vendu quelque chose',
   prestataire: 'Tu as payé ses services (déménagement, cours…)',
@@ -18,8 +18,8 @@ export const AIDE_ROLE: Record<Role, string> = {
 
 // « Top colocs · Montréal » : un pluriel épicène, sans adjectif à accorder.
 export const PLURIEL_ROLE: Record<Role, string> = {
-  coloc: 'colocs', proprio: 'proprios', vendeur: 'vendeur·ses', acheteur: 'acheteur·ses',
-  prestataire: 'prestataires', equipe: 'coéquipier·ères',
+  coloc: 'colocs', proprio: 'proprios', vendeur: 'vendeurs et vendeuses', acheteur: 'acheteurs et acheteuses',
+  prestataire: 'prestataires', equipe: 'coéquipiers et coéquipières',
 };
 export const estRole = (r: unknown): r is Role => typeof r === 'string' && (ORDRE_ROLES as string[]).includes(r);
 export type StatRole = Awaited<ReturnType<typeof statsParRole>>[number];

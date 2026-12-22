@@ -35,8 +35,8 @@ export type Relation = 'ami' | 'coloc' | 'collegue' | 'etudes' | 'perso' | 'fami
 // v4 : les rôles et leurs qualités (mêmes codes que private.qualites_du_role en base).
 export type Role = 'coloc' | 'proprio' | 'vendeur' | 'acheteur' | 'prestataire' | 'equipe';
 export const ROLES: Record<Role, string> = {
-  coloc: 'Coloc', proprio: 'Proprio', vendeur: 'Vendeur·se', acheteur: 'Acheteur·se', prestataire: 'Prestataire',
-  equipe: 'Coéquipier·ère',
+  coloc: 'Coloc', proprio: 'Proprio', vendeur: 'Vendeur(se)', acheteur: 'Acheteur(se)', prestataire: 'Prestataire',
+  equipe: 'Coéquipier(ère)',
 };
 export const QUALITES_PAR_ROLE: Record<Role, Record<string, string>> = {
   coloc: {
@@ -48,16 +48,16 @@ export const QUALITES_PAR_ROLE: Record<Role, Record<string, string>> = {
     respecte_l_intimite: "Respecte l'intimité", prix_juste: 'Prix juste',
   },
   vendeur: {
-    conforme_annonce: "Conforme à l'annonce", honnete_etat: "Honnête sur l'état", ponctuel: 'Ponctuel·le',
+    conforme_annonce: "Conforme à l'annonce", honnete_etat: "Honnête sur l'état", ponctuel: 'Ponctuel(le)',
     prix_respecte: 'Prix respecté', sympathique: 'Sympathique',
   },
-  acheteur: { ponctuel: 'Ponctuel·le', paie_comme_convenu: 'Paie comme convenu', tient_parole: 'Tient parole', poli: 'Poli·e' },
+  acheteur: { ponctuel: 'Ponctuel(le)', paie_comme_convenu: 'Paie comme convenu', tient_parole: 'Tient parole', poli: 'Poli(e)' },
   prestataire: {
-    travail_soigne: 'Travail soigné', ponctuel: 'Ponctuel·le', respecte_le_devis: 'Respecte le devis',
+    travail_soigne: 'Travail soigné', ponctuel: 'Ponctuel(le)', respecte_le_devis: 'Respecte le devis',
     bon_conseil: 'Bon conseil', communique_bien: 'Communique bien',
   },
   equipe: {
-    fait_sa_part: 'Fait sa part', fiable: 'Fiable', ponctuel: 'Ponctuel·le', bonnes_idees: 'Bonnes idées',
+    fait_sa_part: 'Fait sa part', fiable: 'Fiable', ponctuel: 'Ponctuel(le)', bonnes_idees: 'Bonnes idées',
     bonne_ambiance: 'Bonne ambiance',
   },
 };
@@ -70,9 +70,9 @@ export type Qualite = 'drole' | 'fiable' | 'genereux' | 'ponctuel' | 'bon_consei
   | 'prix_respecte' | 'sympathique' | 'paie_comme_convenu' | 'tient_parole' | 'poli' | 'travail_soigne'
   | 'respecte_le_devis' | 'fait_sa_part' | 'bonnes_idees' | 'bonne_ambiance';
 export const QUALITES = {
-  drole: 'Drôle', fiable: 'Fiable', genereux: 'Généreux·se', ponctuel: 'Ponctuel·le', bon_conseil: 'De bon conseil',
-  ecoute: "À l'écoute", honnete: 'Honnête', respectueux: 'Respectueux·se', motivant: 'Motivant·e',
-  creatif: 'Créatif·ve', calme: 'Calme', bon_vivant: 'Bon vivant',
+  drole: 'Drôle', fiable: 'Fiable', genereux: 'Généreux(se)', ponctuel: 'Ponctuel(le)', bon_conseil: 'De bon conseil',
+  ecoute: "À l'écoute", honnete: 'Honnête', respectueux: 'Respectueux(se)', motivant: 'Motivant(e)',
+  creatif: 'Créatif(ve)', calme: 'Calme', bon_vivant: 'Bon vivant',
   ...Object.assign({}, ...Object.values(QUALITES_PAR_ROLE)),
 } as Record<Qualite, string>;
 export const MAX_QUALITES = 3;

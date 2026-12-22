@@ -7,7 +7,7 @@ import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { Logo } from '@/components/Logo';
-import { Bouton, BoutonIcone, C, Ecran, Erreur, F, Monogramme, Section, Squelette, T, useMarge, useOrdi, Vide, virgule } from '@/components/ui';
+import { Bouton, BoutonIcone, C, Ecran, Erreur, F, Groupe, Ligne, Monogramme, Section, Squelette, T, useMarge, useOrdi, Vide, virgule } from '@/components/ui';
 import { aLaUne, topDuMois, type AvisALaUne, type AvisV3, type LigneTop, type Role } from '@/lib/api';
 import { ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
@@ -17,6 +17,12 @@ import { useSession } from '@/lib/useSession';
 import { CONTACT } from '@/lib/textes';
 
 const MOIS_COURANT = new Date().toLocaleDateString('fr-CA', { month: 'long' });
+
+const DEPARTS: { role: Role; titre: string; detail: string }[] = [
+  { role: 'proprio', titre: 'Note ton proprio', detail: 'Répond-il vite ? Répare-t-il ce qui casse ?' },
+  { role: 'coloc', titre: 'Note un coloc', detail: 'Le ménage, le calme, le loyer payé à temps.' },
+  { role: 'vendeur', titre: 'Note un vendeur', detail: 'Marketplace, Kijiji : était-ce conforme ?' },
+];
 
 // « À la une » arrive à plat ; la carte d'avis attend la forme d'un avis.
 const versAvis = (a: AvisALaUne): AvisV3 => ({
@@ -56,6 +62,9 @@ export default function Accueil() {
   }, [ville, uid]);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
+  // Rien à montrer dans cette ville : trois départs concrets plutôt que des cadres vides. La ville se change dans Top.
+  const desert = !!premiers && !!une && !une.length && premiers.every((p) => !p.l);
+
   return (
     <Ecran plein onRefresh={charger}>
       {!ordi && (
@@ -83,6 +92,16 @@ export default function Accueil() {
 
       <Erreur texte={erreur} />
 
+      {desert ? (
+        <>
+          <Section titre="Par qui commencer ?" />
+          <Groupe>
+            {DEPARTS.map((d) => (
+              <Ligne key={d.role} titre={d.titre} detail={d.detail} gauche={<Icone nom="plus" couleur={C.accent} />} onPress={() => noter(undefined, d.role)} />
+            ))}
+          </Groupe>
+        </>
+      ) : (<>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24 }}>
         <Text accessibilityRole="header" style={T.section}>Ce mois-ci</Text>
         <PuceVille ville={ville} onChoix={(v) => { setPremiers(null); setUne(null); choisirVille(v); }} />
@@ -108,6 +127,7 @@ export default function Accueil() {
       ) : (
         <View>{une.map((a) => <AvisCard key={a.id} plat avis={versAvis(a)} fiche={{ id: a.fiche_id, nom: a.nom, insta: a.insta }} />)}</View>
       )}
+      </>)}
 
       {!aSaFiche && (
         <View style={{ marginTop: 24, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>

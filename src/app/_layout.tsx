@@ -58,6 +58,7 @@ export default function Layout() {
       {/* Noter : une feuille qui monte du bas, avec ses propres en-tête et barre de progression. */}
       <Stack.Screen name="noter" options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'modal', animation: 'slide_from_bottom', headerShown: false, title: 'Noter' }} />
       <Stack.Screen name="connexion" options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false, title: 'Connexion' }} />
+      <Stack.Screen name="nouveau-mot-de-passe" options={{ title: 'Mot de passe' }} />
       <Stack.Screen name="story" options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false, title: 'Carte story' }} />
       <Stack.Screen name="admin" options={{ title: 'Modération' }} />
       <Stack.Screen name="legal" options={{ title: 'Mentions légales' }} />

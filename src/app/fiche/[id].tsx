@@ -19,7 +19,7 @@ import {
 import { PLURIEL_ROLE, type StatRole } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
-import { lienNoteMoi, partager } from '@/lib/lien';
+import { lienNoteMoi, lienSite, partager } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
@@ -36,7 +36,7 @@ const MOIS = (m: string) => new Date(`${m.slice(0, 7)}-15`).toLocaleDateString('
 const rang = (n: number) => (n === 1 ? '1re place' : `${n}e place`);
 
 export default function FichePage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, publie } = useLocalSearchParams<{ id: string; publie?: string }>();
   const { session, loading } = useSession();
   const noter = useOuvrirNoter();
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
@@ -126,6 +126,12 @@ export default function FichePage() {
   const badgesVus = roleVu ? badges.filter((b) => b.role === roleVu) : badges;
   const sousTitre = [fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ');
   const fermer = () => setPanneau(null);
+  const finPublie = () => router.setParams({ publie: undefined });
+  // L'invitation ne nomme jamais la personne qui vient d'être notée.
+  const inviter = async () => {
+    const r = await partager('Sur Avisé, on note ses colocs, son proprio et les gens avec qui on achète ou vend.', lienSite()!).catch(() => 'annule' as const);
+    if (r === 'copie') setInfo('Lien copié.');
+  };
 
   const supprimerFiche = async () => {
     const { error } = await supabase.rpc('supprimer_ma_fiche', { p_fiche_id: fiche.id });
@@ -169,7 +175,7 @@ export default function FichePage() {
       <View style={{ backgroundColor: C.carte, borderRadius: 20, padding: 20, gap: 14, alignItems: 'center' }}>
         {stats.length === 0 ? (
           <Text style={[T.doux, { textAlign: 'center' }]}>
-            Personne n'a encore donné d'avis sur {nom}. Tu as eu affaire à {prenom} comme coloc, proprio, vendeur·se ou prestataire ?
+            Personne n'a encore donné d'avis sur {nom}. Tu as eu affaire à {prenom} comme coloc, proprio, vendeur(se) ou prestataire ?
           </Text>
         ) : !statVue ? (
           // Plusieurs rôles : une ligne par rôle, à toucher pour le détail.
@@ -223,6 +229,18 @@ export default function FichePage() {
 
       <Info texte={info} />
       <Erreur texte={erreur} />
+
+      {!!publie && !!uid && (
+        <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
+          <Text accessibilityRole="header" style={T.section}>{publie === 'attente' ? 'Ton avis est enregistré' : 'Merci, ton avis est publié'}</Text>
+          <Text style={[T.doux, { color: C.texte }]}>
+            {publie === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier." : 'Il aidera la prochaine personne. Tu as croisé quelqu\'un d\'autre ?'}
+          </Text>
+          <Bouton titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
+          {lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
+          <Bouton titre="Fermer" variante="discret" onPress={finPublie} />
+        </View>
+      )}
 
       {proprietaire ? (
         <Bouton titre="Partager ma fiche" icone="partager" variante="secondaire" onPress={() => router.navigate('/moi')} />
@@ -278,7 +296,7 @@ export default function FichePage() {
       </Feuille>
 
       <Feuille visible={panneau?.type === 'confiance'} onClose={fermer} titre="Comment ça marche">
-        <Text style={T.corps}>Sur Avisé, on note quelqu'un dans un rôle : coloc, proprio, vendeur·se, acheteur·se, prestataire ou coéquipier·ère. Chaque rôle a sa propre note.</Text>
+        <Text style={T.corps}>Sur Avisé, on note quelqu'un dans un rôle : coloc, proprio, vendeur(se), acheteur(se), prestataire ou coéquipier(ère). Chaque rôle a sa propre note.</Text>
         <Text style={T.corps}>Chaque avis est signé d'un pseudo et ne parle que du comportement dans ce rôle, jamais de la vie privée.</Text>
         <Text style={T.corps}>Un avis à 2 étoiles ou moins attend 24 h avant d'être publié. Un avis d'un compte de moins de 7 jours porte la mention « Nouveau compte ».</Text>
         <Text style={T.corps}>La personne peut récupérer sa fiche, répondre à chaque avis, en contester un ou faire retirer sa fiche. Tout le monde peut signaler : la modération relit selon la charte.</Text>

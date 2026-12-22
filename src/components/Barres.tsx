@@ -20,8 +20,9 @@ export function useOuvrirNoter() {
   const { session } = useSession();
   return (fiche?: string, role?: string) => {
     haptique.leger();
-    if (!session) return router.push('/connexion');
-    router.push(fiche ? `/noter?fiche=${fiche}${role ? `&role=${role}` : ''}` : '/noter');
+    const q = [fiche && `fiche=${fiche}`, role && `role=${role}`].filter(Boolean).join('&');
+    const chemin = `/noter${q ? `?${q}` : ''}` as const;
+    router.push(session ? chemin : `/connexion?suite=${encodeURIComponent(chemin)}`);
   };
 }
 

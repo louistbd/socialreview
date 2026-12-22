@@ -78,7 +78,7 @@ export default function Chercher() {
         )
       ) : resultats.length === 0 ? (
         <Vide icone="plus" titre="Personne à ce nom pour l'instant"
-          texte={connecte ? "Vérifie l'orthographe, ou cherche son @Insta. Tu as eu affaire à elle comme coloc, proprio, vendeur·se ou prestataire ? Laisse le premier avis." : 'Connecte-toi pour chercher parmi toutes les fiches, ou pour créer la sienne.'}
+          texte={connecte ? "Vérifie l'orthographe, ou cherche son @Insta. Tu as eu affaire à elle comme coloc, proprio, vendeur(se) ou prestataire ? Laisse le premier avis." : 'Connecte-toi pour chercher parmi toutes les fiches, ou pour créer la sienne.'}
           action={recupereesSeulement ? undefined : connecte ? `Noter « ${tape} »` : 'Se connecter'} onAction={creer} />
       ) : (
         <>

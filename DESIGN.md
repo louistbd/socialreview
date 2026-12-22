@@ -2,7 +2,7 @@
 
 Mise à jour le 2026-12-18 pour la v3 (pôle Interface). La direction « Ambre nocturne », décidée le 2026-12-17, est
 gardée. Ce qui change, c'est la forme : Avisé est maintenant une vraie appli mobile, avec des onglets, des titres
-larges, des feuilles qui montent du bas et un parcours Noter en trois étapes. Sources :
+larges, des feuilles qui montent du bas et un parcours Noter en quatre étapes. Sources :
 `docs/produit/v3-cahier-des-charges.md` et l'étude des applis de référence `docs/produit/recherche-v3.md`, dont les
 arbitrages l'emportent sur le cahier. Captures : `docs/design/captures-v3/`.
 
@@ -83,8 +83,9 @@ Tous les textes respectent WCAG 2.2 AA. Une information n'est jamais portée par
 | Chercher | `(onglets)/chercher.tsx` | Un champ « Nom ou @ ». Sans compte, seulement les fiches récupérées. Pas de résultat : on propose de noter la personne. |
 | Moi | `(onglets)/moi.tsx` | Ma fiche, lien Note-moi, carte story, interrupteur « Apparaître dans le top » (coupé par défaut, une carte pose la question une fois), mes avis, comptes bloqués, réglages, déconnexion, suppression du compte. |
 | Fiche | `fiche/[id].tsx` | Monogramme, nom, badge « Fiche récupérée ». Note, histogramme des notes de ½ à 5 (façon Letterboxd), qualités les plus citées, badges du palmarès. Ligne de confiance discrète qui ouvre « Comment ça marche ». Avis en lignes denses séparées par des filets, triés par Utile ; un compte de moins de 7 jours porte la puce « Nouveau compte ». Les relations Date et Ex s'affichent « Relation perso ». Signaler et Bloquer sont dans des menus « ··· », jamais en bouton rouge. |
-| Noter | `noter.tsx` | Trois étapes (voir plus bas). |
+| Noter | `noter.tsx` | Quatre étapes (voir plus bas). |
 | Connexion | `connexion.tsx` | Contrôle segmenté Se connecter / Créer un compte. À l'inscription, deux cases obligatoires : 18 ans ou plus, et « J'ai lu et j'accepte la charte et les conditions d'utilisation ». |
+| Mot de passe | `nouveau-mot-de-passe.tsx` | Ouvert par le lien « Mot de passe oublié ? » reçu par courriel. |
 | Carte story | `story.tsx` | Une carte 9:16 à capturer et le bouton « Partager mon lien ». |
 | Modération | `admin.tsx` | Contestations en premier, puis signalements (danger en tête) avec « Expulser » l'auteur, liens proposés, récupérations. |
 | Charte, mentions, conditions | `charte.tsx`, `legal.tsx`, `conditions.tsx` | Les textes du pôle Juridique (`src/lib/textes.ts`), rendus par `Markdown`. Le courriel de contact est visible dans Moi. |
@@ -93,7 +94,7 @@ Tous les textes respectent WCAG 2.2 AA. Une information n'est jamais portée par
 **Règle de visibilité** : sans compte, une fiche non récupérée affiche « Connecte-toi pour voir cette fiche », et la
 recherche ne montre que les fiches récupérées.
 
-## Noter en trois étapes
+## Noter en quatre étapes
 
 Une barre de progression en haut, le bouton toujours en bas de l'écran, au-dessus du clavier.
 
@@ -101,9 +102,13 @@ Une barre de progression en haut, le bouton toujours en bas de l'écran, au-dess
    fiche demande le nom, l'Instagram (préfixe « @ », pas d'icône), la ville si on n'a pas d'@ (puce, Montréal par
    défaut), et la case « Cette personne a 18 ans ou plus ». Une fiche « nom » sans @ peut recevoir un @ : c'est une
    proposition que la modération valide. L'étape est sautée si on vient d'une fiche qui a déjà son @.
-2. **La note** : les étoiles au centre, demi-étoiles, et un libellé qui décrit l'expérience, jamais la personne.
-3. **Le contexte** : la relation (obligatoire), jusqu'à trois qualités, « Un mot » facultatif, puis l'aperçu exact
+2. **À quel titre** : un des 6 rôles, obligatoire ; toucher un rôle passe à la suite. L'étape est sautée si on vient avec un
+   rôle (« Note ton proprio », ou le rôle affiché sur une fiche).
+3. **La note** : « Comment était Sacha comme coloc ? », les étoiles au centre, demi-étoiles, et un libellé qui décrit l'expérience, jamais la personne.
+4. **Un mot** : jusqu'à trois qualités, « Un mot » facultatif, puis l'aperçu exact
    de l'avis, l'avertissement des 24 h si la note est de 2 ou moins, trois garanties et la charte.
+
+Après la publication, la fiche propose de noter quelqu'un d'autre ou d'inviter un ami.
 
 Aucun champ n'a de texte d'exemple : le v2 « ex. Camille Tremblay » est supprimé partout.
 

@@ -54,7 +54,7 @@ export default function Top() {
           </ScrollView>
           <PuceVille ville={ville} onChoix={(v) => { setTop(null); choisirVille(v); }} />
           <Text style={T.doux}>
-            Les mieux noté·es dans ce rôle en {MOIS}. Palmarès figé le {PROCHAIN}, dans {JOURS} {JOURS > 1 ? 'jours' : 'jour'}.
+            Les personnes les mieux notées dans ce rôle en {MOIS}. Palmarès figé le {PROCHAIN}, dans {JOURS} {JOURS > 1 ? 'jours' : 'jour'}.
           </Text>
         </View>
       }>

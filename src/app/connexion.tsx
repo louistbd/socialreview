@@ -1,17 +1,19 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import * as Linking from 'expo-linking';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
-import { Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, T, useMarge } from '@/components/ui';
+import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, T, useMarge } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
+import { suiteSure } from '@/lib/recuperation';
 import { supabase } from '@/lib/supabase';
 
 const lienStyle = { color: C.accent, textDecorationLine: 'underline' as const };
 
 export default function Connexion() {
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; suite?: string }>();
   const { top, bottom } = useSafeAreaInsets();
   const marge = useMarge();
   const [inscription, setInscription] = useState(params.mode === 'inscription');
@@ -37,7 +39,21 @@ export default function Connexion() {
     if (error) { haptique.erreur(); return setErreur(messageErreur(error)); }
     haptique.succes();
     if (!data.session) return setInfo('Compte créé. Ouvre le lien reçu par courriel, puis connecte-toi.');
-    fermer();
+    // Venu de « Noter » sans compte : on reprend là où la personne voulait aller.
+    const suite = suiteSure(params.suite);
+    if (suite) router.replace(suite as Href); else fermer();
+  };
+
+  const oublie = async () => {
+    setErreur(null); setInfo(null);
+    if (!emailOk) return setErreur('Écris ton courriel au-dessus, puis touche « Mot de passe oublié ».');
+    if (chargement) return;
+    setChargement(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: Linking.createURL('/nouveau-mot-de-passe') });
+    setChargement(false);
+    if (error) { haptique.erreur(); return setErreur(messageErreur(error)); }
+    // On ne dit pas si le compte existe.
+    setInfo('Si un compte existe avec ce courriel, tu vas recevoir un lien pour changer ton mot de passe. Regarde aussi tes indésirables.');
   };
 
   const manque = inscription
@@ -73,6 +89,7 @@ export default function Connexion() {
           <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
           <Champ label="Mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete={inscription ? 'new-password' : 'current-password'}
             aide={inscription ? '6 caractères au minimum.' : undefined} />
+          {!inscription && <Action titre="Mot de passe oublié ?" onPress={oublie} />}
           {inscription && (
             <>
               <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" autoCorrect={false} maxLength={20}
