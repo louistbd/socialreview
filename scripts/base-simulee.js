@@ -362,7 +362,11 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     retirer('utiles', (x) => x.user_id !== uid);
     const signales = t.signalements.filter((x) => x.reporter_id === uid).map((x) => x.avis_id);
     retirer('signalements', (x) => x.reporter_id !== uid);
-    signales.forEach((id) => majMasque(id));
+    // Recalculé seulement si, avec celui-ci, 3 signalements en attente masquaient l'avis (private.maj_masque_retrait).
+    signales.filter((id) => new Set(t.signalements.filter((s) => s.avis_id === id && s.statut === 'en_attente' && !s.conteste).map((s) => s.reporter_id)).size >= 2)
+      .forEach((id) => majMasque(id));
+    // La copie de ses avis ne porte plus son identifiant (private.copie_sans_auteur).
+    t.signalements.forEach((s) => { if (!s.avis_id && s.avis_signale?.author_id === uid) { const { author_id, ...reste } = s.avis_signale; s.avis_signale = reste; } });
     retirer('claims', (x) => x.user_id !== uid);
     retirer('liens', (x) => x.propose_par !== uid);
     retirer('blocages', (x) => x.bloqueur_id !== uid && x.bloque_id !== uid);
@@ -370,13 +374,14 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     retirer('comptes', (x) => x.id !== uid);
   };
   // Masqué par 3 personnes, sans compter celles dont l'admin a déjà rejeté le signalement pour cette version de l'avis.
-  const majMasque = (avisId) => {
+  // Un nouveau signalement peut masquer, jamais démasquer.
+  const majMasque = (avisId, nouveau = false) => {
     const a = trouver('avis', avisId);
     if (!a) return;
     const ici = t.signalements.filter((s) => s.avis_id === avisId && !s.conteste);
     const rejete = (uid) => ici.some((s) => s.reporter_id === uid && s.statut === 'rejete' && (s.traite_le ?? s.created_at) >= a.updated_at);
     const signaleurs = new Set(ici.filter((s) => s.statut === 'en_attente' && !rejete(s.reporter_id)).map((s) => s.reporter_id));
-    a.masque = signaleurs.size >= 3 || expulse(a.author_id);
+    a.masque = signaleurs.size >= 3 || expulse(a.author_id) || (nouveau && a.masque);
   };
 
   // Les limites par compte et par 24 h (private.limiter). Ce qui est supprimé ensuite compte quand même.
@@ -672,7 +677,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
         limiter(uid, x.motif === 'danger' ? 'danger' : 'signalement', 20);
       } else throw new ErreurBase(uid ? 403 : 401, '42501', `permission denied for table ${table}`);
       t[table].push(x);
-      if (table === 'signalements') majMasque(x.avis_id);
+      if (table === 'signalements') majMasque(x.avis_id, true);
     }
     return l.filter((x) => !ignores.has(x));
   }

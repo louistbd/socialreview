@@ -347,6 +347,29 @@ const PARCOURS = {
     verifier('danger classé : la fiche est toujours là', t.fiches.some((x) => x.id === vise.fiche_id), '');
     verifier('modération : aucune erreur', !p.journal.length, p.journal.join(' | '));
   },
+  async 'modération : avis masqués sans signalement'(b) {
+    const p = await ouvrir(b, { connecte: true }), t = p.base.tables;
+    t.liens.length = 0; t.claims.length = 0; t.signalements.length = 0;
+    const [un, deux, trois] = ['1', '2', '3'].map((id) => t.avis.find((a) => a.id === id));
+    un.masque = deux.masque = trois.masque = true;
+    t.expulsions.push({ user_id: trois.author_id, par: MOI, created_at: jour(1), pseudo: 'x' });
+    // Le 2e est encore signalé : il est déjà dans la file, pas dans cette section.
+    t.signalements.push({ id: 's1', fiche_id: null, avis_id: '2', motif: 'faux', detail: null, reporter_id: 'a2', statut: 'en_attente', created_at: jour(1), conteste: false, motif_contestation: null, traite_le: null, avis_signale: null });
+    await p.goto(`${U}/admin`);
+    await voir(p, 'avis masqués : la section', 'Avis masqués sans signalement');
+    let ecran = await texte(p);
+    verifier('avis masqués : ni celui déjà dans la file, ni de remise en ligne pour un compte expulsé', ecran.split(deux.texte).length === 2 && ecran.split('Démasquer').length === 2 && ecran.includes('compte expulsé'), ecran.slice(0, 900));
+    if (captures) { await p.setViewportSize({ width: 390, height: 2000 }); await photo(p, 'moderation-masques'); await p.setViewportSize({ width: 390, height: 664 }); }
+    await bouton(p, 'Démasquer').click(); await p.waitForTimeout(400); await bouton(p, 'Démasquer').dblclick();
+    await p.getByText(un.texte).waitFor({ state: 'hidden' });
+    verifier('avis masqué : remis en ligne', un.masque === false, '');
+    await bouton(p, "Supprimer l'avis").click(); await p.waitForTimeout(400);
+    await bouton(p, "Supprimer l'avis").click();
+    await p.getByText('Avis masqués sans signalement').waitFor({ state: 'hidden' });
+    verifier('avis masqué : retiré, avec une copie', !t.avis.some((a) => a.id === '3') && t.archives.some((a) => a.objet_id === '3'), '');
+    ecran = await texte(p);
+    verifier('avis masqués : la file garde l\'autre', ecran.includes('1 demande à traiter') && !p.journal.length, p.journal.join(' | '));
+  },
   async 'modération : cas limites, sans la migration'(b) {
     const p = await ouvrir(b, { connecte: true });
     const ilYA = (mois, jours = 0) => { const d = new Date(); d.setMonth(d.getMonth() - mois); d.setDate(d.getDate() - jours); return d.toISOString(); };
@@ -375,7 +398,7 @@ const PARCOURS = {
       if (fois === '1er') await bouton(p, 'Afficher').click(); // le dernier « Afficher » : les avis sans rôle
       await bouton(p, "Supprimer l'avis").click(); await p.waitForTimeout(400);
       await bouton(p, "Supprimer l'avis").click();
-      await voir(p, `avis sans rôle, ${fois} échec : dit où le finir`, /il t'attend dans « Signalements »/);
+      await voir(p, `avis sans rôle, ${fois} échec : dit où le finir`, /l'avis t'attend dans « Signalements »/);
       await bouton(p, 'Annuler').click(); await p.waitForTimeout(400); etape2 = false;
     }
     verifier('avis sans rôle : la file est relue après l\'échec', lectures >= 6, `${lectures} lectures`);
