@@ -72,6 +72,9 @@ Cette limite protège les données de l'auteur ; ce n'est pas un délai pour toi
 masqué par 3 signalements oubliés reste masqué quand ils s'effacent, et il n'est plus dans la file. Tu le retrouves
 dans la liste des avis masqués sans signalement, plus bas dans l'écran Modération.
 
+**Comptes récents.** Le signalement d'un compte de moins de 3 jours arrive dans la file, mais il ne compte pas pour le
+masquage automatique. Lis-le comme les autres.
+
 (Ces règles viennent des migrations `20261222111000_v5_file_moderation.sql` et `20261222112000_v5_durees.sql`,
 appliquées le 2026-12-22 selon Louis, non contrôlé.)
 
@@ -137,6 +140,17 @@ qui rend défendable un outil sans accord préalable (Loi 25, art. 28.1 ; C.c.Q.
 - Vise 7 jours. On a promis **30 jours au plus**, et par écrit. Si la fiche met quelqu'un en danger ou accuse d'un
   crime, retire-la tout de suite : la loi demande d'agir promptement (`audit-loi.md`).
 
+**Les demandes du formulaire `/retrait`** arrivent dans Modération. Pour chacune :
+1. si elle parle d'un danger ou d'une info privée, lis la fiche tout de suite ;
+2. vérifie que la demande est plausible, comme ci-dessus ;
+3. retire la fiche ou l'avis si la demande est fondée ;
+4. **réponds par courriel, dans les 30 jours**, avec ta décision et ta raison. L'appli n'envoie rien à ta place. Un refus
+   doit rappeler que la personne peut se plaindre à la Commission d'accès à l'information ;
+5. marque la demande « traitée » ou « refusée ».
+
+Le formulaire ne dit jamais si une fiche existe. Fais pareil : ne le confirme pas à quelqu'un que la fiche ne
+concerne pas.
+
 ### 4.3 Droit de réponse d'une personne sans fiche récupérée
 
 Une personne qui ne peut pas récupérer sa fiche peut envoyer une réponse par courriel : la politique de
@@ -147,7 +161,9 @@ retrait de la fiche, ou de l'avis s'il enfreint la charte.
 ### 4.4 Demandes d'accès, de rectification, de copie
 
 Réponds par écrit **dans les 30 jours** (Loi 25, art. 32 : sans réponse dans ce délai, la demande est
-réputée refusée). Une copie de ses données = export de ses lignes `profiles`, `avis`, `reponses`,
+réputée refusée). Avec un compte, la personne peut toucher « Télécharger mes données » dans Moi.
+Le fichier ne contient pas les signalements reçus ni les demandes de retrait : si elle les demande, ne donne jamais
+l'identité de la personne qui a signalé, et parles-en à l'avocat. Sinon, une copie à la main = export de ses lignes `profiles`, `avis`, `reponses`,
 `signalements`, `claims`, `blocages` depuis le tableau de bord Supabase, en CSV.
 
 ## 5. Quand prévenir la police ou les services d'aide

@@ -15,6 +15,7 @@ Un accès, une utilisation ou une communication d'un renseignement personnel que
 Chez Avisé, par exemple :
 - quelqu'un lit des fiches non récupérées sans compte, ou des signalements (ils contiennent une copie de l'avis,
   parfois d'une personne qui a supprimé son compte) ;
+- quelqu'un lit les demandes de retrait (courriel et message d'une personne qui n'a parfois même pas de compte) ;
 - un compte admin ou Supabase est utilisé par quelqu'un d'autre ;
 - une clé secrète est publiée dans le dépôt ;
 - une fiche est donnée à la mauvaise personne ;

@@ -65,8 +65,8 @@ contester ou faire retirer sa fiche. Sois juste.
   ou non dans le top.
 - **Conteste un avis** faux, insultant, qui sort du rôle, qui révèle une info privée ou qui vient de
   quelqu'un que tu ne connais pas. La modération le vérifie en priorité.
-- **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou écris à
-  [À REMPLIR PAR LOUIS : courriel de contact]. Une fiche retirée avec son @Instagram ne peut plus être
+- **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou remplis le formulaire
+  **Demander un retrait**, sans compte. Une fiche retirée avec son @Instagram ne peut plus être
   recréée avec ce @.
 
 ## Un vrai danger ?
@@ -80,7 +80,8 @@ Ne l'écris pas dans un avis. Signale-le avec le motif **Danger** : seule la mod
 
 ## Si la règle n'est pas respectée
 
-- Tu peux signaler tout avis ou toute fiche avec **⚑ Signaler**. Un avis signalé par 3 personnes est masqué
+- Tu peux signaler tout avis ou toute fiche avec **⚑ Signaler**. Un avis signalé par 3 personnes, dont le compte
+  avait alors au moins 3 jours, est masqué
   automatiquement, puis la modération le relit et décide.
 - Un contenu qui enfreint la charte est **supprimé**.
 - Selon la gravité, son auteur reçoit un **avertissement** ou est **expulsé** : ses avis sont masqués, il

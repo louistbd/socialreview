@@ -82,7 +82,8 @@ Avisé ne tolère **aucun contenu abusif** ni **aucun utilisateur abusif**. Sont
 
 - Un filtre refuse certains mots, les numéros de téléphone et les adresses avant la publication. Il ne voit
   pas tout.
-- Tout membre peut signaler un contenu avec **⚑ Signaler**. Un avis signalé par trois personnes est masqué
+- Tout membre peut signaler un contenu avec **⚑ Signaler**. Un avis signalé par trois personnes, dont le compte
+  avait alors au moins 3 jours, est masqué
   automatiquement jusqu'à ce que la modération le relise et décide.
 - La modération examine les signalements et les contestations, en priorité ceux qui touchent à la sécurité
   de quelqu'un, et supprime ce qui enfreint ces conditions ou la charte.
@@ -108,8 +109,8 @@ personne réexamine la décision.
 Une personne peut avoir une fiche sans l'avoir demandé. Elle peut :
 - la **récupérer**, répondre aux avis et en **contester** un ;
 - choisir d'apparaître ou non dans le **top du mois** (désactivé par défaut) ;
-- la **faire retirer**, elle-même une fois récupérée, ou en écrivant à [À REMPLIR PAR LOUIS : courriel de
-  contact]. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
+- la **faire retirer**, elle-même une fois récupérée, ou sans compte avec le formulaire **Demander un
+  retrait**. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 Les démarches sont dans la politique de confidentialité, section 11.
 

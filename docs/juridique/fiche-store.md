@@ -164,9 +164,9 @@ publicitaires.
 
 | Type de donnée (Apple) | Ce que c'est chez Avisé | Lié à l'identité | Suivi | Finalité |
 |------------------------|-------------------------|:----------------:|:-----:|----------|
-| Contact Info → Email Address | E-mail du compte | Oui | Non | App Functionality |
+| Contact Info → Email Address | E-mail du compte, et courriel donné dans une demande de retrait | Oui | Non | App Functionality |
 | Contact Info → Other User Contact Info | L'@Instagram du membre, donné pour récupérer sa fiche | Oui | Non | App Functionality |
-| User Content → Other User Content | Avis, réponses, fiches créées, signalements, contestations | Oui | Non | App Functionality |
+| User Content → Other User Content | Avis, réponses, fiches créées, signalements, contestations, demandes de retrait | Oui | Non | App Functionality |
 | Identifiers → User ID | Identifiant du compte et pseudo | Oui | Non | App Functionality |
 | Usage Data → Product Interaction | Votes « Utile », blocages, réglage du top | Oui | Non | App Functionality |
 
@@ -177,6 +177,9 @@ publicitaires.
 - Diagnostics, Purchases, Contacts, Photos, Health, Financial Info : rien de tout ça.
 - Name : on ne demande pas le vrai nom du membre. Les noms des personnes notées sont du contenu publié
   par les membres, déjà déclaré dans « Other User Content ».
+- L'empreinte calculée à partir de l'adresse IP pour une demande de retrait sans compte (v6), effacée en 2 jours au
+  plus, sert seulement à empêcher l'abus. **À trancher au moment de remplir le formulaire** : par prudence, déclare-la
+  sous « Other Data Types », non liée à l'identité, App Functionality.
 - Les journaux techniques de Supabase (adresse IP) servent seulement à faire fonctionner et sécuriser
   le service et ne sont pas exploités par Avisé. Si on se met à les exploiter (par exemple pour repérer
   des faux comptes par adresse IP), il faudra les déclarer, sous « Other Data Types » faute de catégorie
@@ -248,7 +251,7 @@ WHY THIS IS LEGITIMATE (Guidelines 5.1.1 and 5.1.2)
   they never appear in any feed, ranking or public page, and are not indexed by search engines.
 - The reviewed person keeps control: they can claim their profile, reply to every review, contest a
   review, opt in or out of the monthly top (off by default), or delete the profile permanently. People
-  without Instagram or without an account can ask for removal by e-mail.
+  without Instagram or without an account can ask for removal with a public web form (/retrait) or by e-mail.
 
 HOW WE PREVENT ABUSE (Guideline 1.2)
 - Terms of use and community guidelines must be accepted at sign-up (checkbox, enforced server-side),
@@ -259,7 +262,7 @@ HOW WE PREVENT ABUSE (Guideline 1.2)
   edit or delete them.
 - Reporting: every review and every profile has a "Signaler" (Report) button with reasons: harassment,
   false, minor, "this is me", danger, other. A review reported by 3 different users is hidden
-  automatically until a moderator decides. "Danger" reports are private and show emergency numbers.
+  automatically until a moderator decides (accounts must be at least 3 days old to count). "Danger" reports are private and show emergency numbers.
 - Blocking: any user can block a review author; the author's reviews disappear for them and the author
   can no longer review their profile. A profile owner can also contest any review on their profile
   (reasons: false, I don't know this person, private information, insulting, other).

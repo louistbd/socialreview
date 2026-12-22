@@ -1,6 +1,7 @@
 // Recopie les textes juridiques de ce dossier dans src/lib/textes.ts (seul changement : des espaces insécables).
 //   node docs/juridique/generer-textes.mjs            écrit le fichier
 //   node docs/juridique/generer-textes.mjs --verifier échoue si textes.ts n'est pas à jour
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const CONTACT = '[À REMPLIR PAR LOUIS : courriel de contact]';
@@ -20,10 +21,15 @@ const corps = (fichier) => {
 const insecables = (s) => s.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 const litteral = (s) => `\`${s.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')}\``;
 
+// Gardée avec l'accord donné à l'inscription : elle change dès qu'un des deux textes acceptés change.
+const version = createHash('sha256').update(corps(SOURCES.CHARTE) + corps(SOURCES.CONDITIONS)).digest('hex').slice(0, 12);
+
 const sortie = [
   `// Fichier généré par docs/juridique/generer-textes.mjs : modifie les sources dans docs/juridique, pas ce fichier.
 // Les [À REMPLIR PAR LOUIS] restent visibles tant qu'ils ne sont pas remplis.
-export const CONTACT = '${CONTACT}';`,
+export const CONTACT = '${CONTACT}';
+// Version de la charte et des conditions, à envoyer à l'inscription (version_textes).
+export const VERSION_TEXTES = '${version}';`,
   ...Object.entries(SOURCES).map(([nom, f]) => `export const ${nom} = ${litteral(insecables(corps(f)))};`),
 ].join('\n\n') + '\n';
 

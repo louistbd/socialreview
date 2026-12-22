@@ -1,6 +1,8 @@
 // Fichier généré par docs/juridique/generer-textes.mjs : modifie les sources dans docs/juridique, pas ce fichier.
 // Les [À REMPLIR PAR LOUIS] restent visibles tant qu'ils ne sont pas remplis.
 export const CONTACT = '[À REMPLIR PAR LOUIS : courriel de contact]';
+// Version de la charte et des conditions, à envoyer à l'inscription (version_textes).
+export const VERSION_TEXTES = '31befbe5dc5f';
 
 export const CHARTE = `## L'esprit d'Avisé
 
@@ -62,8 +64,8 @@ contester ou faire retirer sa fiche. Sois juste.
   ou non dans le top.
 - **Conteste un avis** faux, insultant, qui sort du rôle, qui révèle une info privée ou qui vient de
   quelqu'un que tu ne connais pas. La modération le vérifie en priorité.
-- **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou écris à
-  [À REMPLIR PAR LOUIS : courriel de contact]. Une fiche retirée avec son @Instagram ne peut plus être
+- **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou remplis le formulaire
+  **Demander un retrait**, sans compte. Une fiche retirée avec son @Instagram ne peut plus être
   recréée avec ce @.
 
 ## Un vrai danger ?
@@ -77,7 +79,8 @@ Ne l'écris pas dans un avis. Signale-le avec le motif **Danger** : seule la mo
 
 ## Si la règle n'est pas respectée
 
-- Tu peux signaler tout avis ou toute fiche avec **⚑ Signaler**. Un avis signalé par 3 personnes est masqué
+- Tu peux signaler tout avis ou toute fiche avec **⚑ Signaler**. Un avis signalé par 3 personnes, dont le compte
+  avait alors au moins 3 jours, est masqué
   automatiquement, puis la modération le relit et décide.
 - Un contenu qui enfreint la charte est **supprimé**.
 - Selon la gravité, son auteur reçoit un **avertissement** ou est **expulsé** : ses avis sont masqués, il
@@ -118,7 +121,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Courriel | Te connecter, confirmer ton compte, te joindre au sujet de la modération ou de ces textes | Toi et l'administration |
 | Mot de passe (stocké chiffré, jamais lisible) | Te connecter | Personne |
 | Pseudo | Signer tes avis | Tout le monde |
-| Ta déclaration « J'ai 18 ans ou plus » et ton accord à la charte et aux conditions | Respecter l'âge minimum et les règles | L'administration |
+| Ta déclaration « J'ai 18 ans ou plus » et ton accord à la charte et aux conditions, avec la version des textes et la date | Respecter l'âge minimum et les règles | Toi, dans la copie de tes données, et l'administration |
 | La date de création de ton compte | Repérer les comptes récents | Pendant 7 jours, tes avis portent la mention « Nouveau compte » |
 | Tes avis : rôle, note, texte, qualités, dates | Le service lui-même | Voir section 4 |
 | Tes réponses aux avis sur ta fiche | Ton droit de réponse | Comme les avis |
@@ -138,6 +141,11 @@ si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit 
 **Sur ton appareil seulement**, l'appli garde ta connexion, la ville choisie pour l'accueil, ta dernière visite sur ta
 fiche et ton « Pas maintenant » au sujet du top. Rien de cela ne sert à la publicité. Te déconnecter efface la
 connexion ; désinstaller l'appli ou effacer les données du site efface tout.
+
+**Si tu demandes le retrait d'une fiche**, avec ou sans compte, on garde ce que tu écris dans le formulaire : ton
+courriel, le nom, le @Instagram ou le lien de la fiche, le motif et ton message. Seule l'administration le lit, pour
+traiter ta demande et te répondre. Sans compte, une empreinte calculée à partir de ton adresse IP sert à limiter les
+envois répétés. L'adresse elle-même n'est pas gardée avec ta demande.
 
 ## 3. Ce qu'on recueille sur une personne notée
 
@@ -204,7 +212,7 @@ demander ton accord.
 
 **Ce qui est automatique.**
 - Un filtre refuse certains mots, les numéros de téléphone et les adresses.
-- Un avis signalé par 3 personnes est masqué, puis une personne de la modération le relit et décide.
+- Un avis signalé par 3 personnes, dont le compte avait alors au moins 3 jours, est masqué, puis une personne de la modération le relit et décide.
 - Chaque compte a un nombre maximum d'actions par 24 heures.
 - L'appli calcule la moyenne de chaque rôle et le classement du top à partir des avis des membres.
 
@@ -235,11 +243,13 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 | Ton compte, tes avis, tes réponses, tes votes, tes blocages | Tant que ton compte existe. Effacés dès que tu le supprimes. |
 | Un avis que tu modifies ou supprimes | L'ancien texte est effacé tout de suite, sauf s'il avait été signalé (lignes suivantes). |
 | Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie est gardée **1 an** dans une archive que seule l'administration peut lire, au cas où il y aurait une action en justice, puis effacée automatiquement. Elle contient l'avis, ou la fiche avec tous ses avis, et leurs signalements. |
-| Les identifiants de compte dans cette archive | **1 an**, comme l'archive : celui de l'auteur de chaque avis et celui de chaque personne qui a signalé. **Ils restent même si ces personnes suppriment leur compte.** Un identifiant est un code interne. Une fois le compte supprimé, il ne mène plus à un pseudo ni à un courriel dans l'appli, sauf au pseudo d'un compte expulsé. |
+| Les identifiants de compte dans cette archive | Celui de l'auteur de chaque avis : **1 an**, comme l'archive, **même s'il supprime son compte**. Celui d'une personne qui a signalé : retiré dès qu'elle supprime son compte ; ce qu'elle a écrit reste. Un identifiant est un code interne. Une fois le compte supprimé, il ne mène plus à un pseudo ni à un courriel dans l'appli, sauf au pseudo d'un compte expulsé. |
 | Tes signalements et contestations | Au plus tard **12 mois** après leur traitement, ou 12 mois après leur envoi s'ils n'ont jamais été traités. Effacés plus tôt si tu supprimes ton compte, ou si l'avis ou la fiche disparaît, sauf la copie archivée ci-dessus et le cas « Danger » ci-dessous. |
 | La copie de l'avis visé par un signalement | Effacée **90 jours** après le traitement du signalement, ou avec lui s'il disparaît avant. Si l'avis est retiré par la modération, elle reste dans l'archive ci-dessus. |
 | Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si cet avis est supprimé ou si son auteur supprime son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Si l'auteur supprime son compte, son identifiant est retiré de la copie. Les durées des deux lignes précédentes s'appliquent, et tout est effacé plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
 | Le nombre de tes actions récentes | Environ 2 jours. |
+| Une demande de retrait | **12 mois** après son traitement, ou **24 mois** après son envoi si elle n'a jamais été traitée. Elle n'est pas liée à ton compte : elle reste si tu le supprimes. |
+| L'empreinte technique d'une demande sans compte | 2 jours au plus. |
 | Tes demandes de récupération et les liens que tu proposes | Tant que ton compte et la fiche existent. |
 | Un compte expulsé | Désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Une copie de ses avis est gardée **1 an** dans l'archive. Son courriel et son pseudo sont gardés sans limite de durée, même après la suppression du compte, pour empêcher une réinscription et garder la trace de l'expulsion. |
 | Une fiche créée par un membre qui supprime son compte | Elle reste, sans les avis de ce membre. |
@@ -257,6 +267,10 @@ Que tu aies un compte ou qu'une fiche parle de toi, tu peux :
 - demander qu'on **cesse de diffuser** un renseignement sur toi ;
 - savoir **d'où vient** un renseignement sur toi.
 
+**Avec un compte**, touche « Télécharger mes données » dans Moi : tu reçois un fichier avec ce qu'on garde sur toi. Il
+ne contient pas les signalements reçus, une exclusion du top, les demandes de retrait ni les journaux de connexion :
+demande-les-nous, on te dira ce qu'on peut te donner sans nuire à quelqu'un d'autre.
+
 Beaucoup se fait directement dans l'appli. Pour le reste, écris à **[À REMPLIR PAR LOUIS : courriel de
 contact]** en précisant ta demande. On peut te demander de prouver ton identité. On te répond **par écrit
 dans les 30 jours**.
@@ -270,8 +284,8 @@ dans les 30 jours**.
    effacés. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 **Tu n'as pas d'Instagram, ou tu ne veux pas créer de compte ?**
-Écris à **[À REMPLIR PAR LOUIS : courriel de contact]** avec le nom ou le lien de la fiche et ta demande :
-retrait de la fiche, retrait d'un avis ou réponse à publier. On vérifie que la fiche te concerne, sans te
+Remplis le formulaire **Demander un retrait** (\`/retrait\` sur le site), sans compte. Tu peux aussi écrire à
+**[À REMPLIR PAR LOUIS : courriel de contact]**, surtout pour faire publier une réponse à un avis. On vérifie que la fiche te concerne, sans te
 demander de pièce d'identité officielle, et on te répond **par écrit dans les 30 jours**.
 Avec un compte, tu peux aussi signaler la fiche avec le motif « C'est moi, je veux la supprimer ».
 
@@ -379,7 +393,8 @@ Avisé ne tolère **aucun contenu abusif** ni **aucun utilisateur abusif**. Sont
 
 - Un filtre refuse certains mots, les numéros de téléphone et les adresses avant la publication. Il ne voit
   pas tout.
-- Tout membre peut signaler un contenu avec **⚑ Signaler**. Un avis signalé par trois personnes est masqué
+- Tout membre peut signaler un contenu avec **⚑ Signaler**. Un avis signalé par trois personnes, dont le compte
+  avait alors au moins 3 jours, est masqué
   automatiquement jusqu'à ce que la modération le relise et décide.
 - La modération examine les signalements et les contestations, en priorité ceux qui touchent à la sécurité
   de quelqu'un, et supprime ce qui enfreint ces conditions ou la charte.
@@ -405,8 +420,8 @@ personne réexamine la décision.
 Une personne peut avoir une fiche sans l'avoir demandé. Elle peut :
 - la **récupérer**, répondre aux avis et en **contester** un ;
 - choisir d'apparaître ou non dans le **top du mois** (désactivé par défaut) ;
-- la **faire retirer**, elle-même une fois récupérée, ou en écrivant à [À REMPLIR PAR LOUIS : courriel de
-  contact]. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
+- la **faire retirer**, elle-même une fois récupérée, ou sans compte avec le formulaire **Demander un
+  retrait**. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 Les démarches sont dans la politique de confidentialité, section 11.
 
@@ -451,6 +466,8 @@ après avis de l'avocat : tribunal compétent.]`;
 
 export const SUPPRIMER_COMPTE = `Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Supprimer mon compte**, et confirme.
 
+Tu veux garder une copie ? Touche d'abord **Télécharger mes données**, dans **Moi**.
+
 ## Ce qui est effacé tout de suite
 
 - ton compte, ton pseudo et ton courriel ;
@@ -465,8 +482,10 @@ export const SUPPRIMER_COMPTE = `Dans l'appli Avisé ou sur le site, ouvre **Moi
 - l'@Instagram de ta fiche retirée, seul, pour empêcher qu'on la recrée ;
 - si la modération avait retiré un de tes avis, ou une fiche où tu avais écrit, une copie de ton avis
   pendant 1 an, **avec l'identifiant de ton compte** ;
-- si tu avais signalé un contenu que la modération a retiré, une copie de ton signalement pendant 1 an,
-  **avec l'identifiant de ton compte** ;
+- si tu avais signalé un contenu que la modération a retiré, une copie de ce que tu as écrit pendant 1 an,
+  **sans** l'identifiant de ton compte ;
+- si tu avais demandé le retrait d'une fiche, cette demande avec le courriel que tu y as mis, 12 mois après son
+  traitement, ou 24 mois après son envoi si elle n'a jamais été traitée ;
 - si un de tes avis avait été signalé pour un **danger** et que la modération ne l'a pas encore traité, ce
   signalement et une copie de l'avis, sans ton identifiant. La copie est effacée 90 jours après le traitement, le
   signalement après 12 mois. S'il n'est jamais traité, tout est effacé 12 mois après son envoi. Seule
