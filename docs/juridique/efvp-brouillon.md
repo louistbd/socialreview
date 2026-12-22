@@ -60,7 +60,7 @@ personnels (Loi 25, art. 3.3), et ces renseignements sont hébergés hors du Qu�
 | Demande de récupération (code, @Instagram) | Membre | Moyenne : relie un compte à une identité | table `claims` |
 | Lien proposé entre un nom et un @Instagram | Un tiers | Moyenne | table `liens` |
 | Blocages, votes « Utile » | Membre | Moyenne : révèle des relations | tables `blocages`, `utiles` |
-| Archive des retraits, comptes expulsés, courriels bannis | Administration | **Élevée** | tables `archives`, `expulsions`, `emails_bannis` |
+| Archive des retraits (avis, réponses, fiches), comptes expulsés, courriels bannis | Administration | **Élevée** | tables `archives`, `expulsions`, `emails_bannis` |
 | Qui a créé une fiche ; nombre d'actions récentes | Automatique | Moyenne | `20261222100000_v5_droits.sql`, `20261222100002_v5_limites.sql` |
 | Demande de retrait : courriel, nom ou @ ou lien, motif, message | Toute personne, sans compte | **Élevée** : le message peut décrire un danger ou une info privée | table `demandes_retrait`, `20261223100000_v6_droits_personnes.sql` |
 | Empreinte de l'adresse IP d'une demande sans compte (sel changé chaque jour) | Automatique | Faible à moyenne | `private.retraits_envois`, même migration |
