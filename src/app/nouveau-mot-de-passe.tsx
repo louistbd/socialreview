@@ -2,7 +2,7 @@ import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Text } from 'react-native';
-import { Bouton, Champ, Ecran, Erreur, T, Vide } from '@/components/ui';
+import { Bouton, Champ, Ecran, Erreur, MAX_TITRE, T, Vide } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { lireLien } from '@/lib/recuperation';
@@ -38,7 +38,7 @@ export default function NouveauMotDePasse() {
 
   return (
     <Ecran>
-      <Text accessibilityRole="header" style={T.grand}>Choisis un nouveau mot de passe</Text>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>Choisis un nouveau mot de passe</Text>
       <Champ label="Nouveau mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete="new-password"
         textContentType="newPassword" aide="6 caractères au minimum." />
       <Erreur texte={erreur} />
