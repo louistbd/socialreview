@@ -17,7 +17,7 @@ type Signalement = {
   avis: { texte: string | null; note: number; fiche_id: string; masque: boolean; author_id: string; auteur: { pseudo: string } | null } | null;
   reporter: { pseudo: string } | null; created_at: string;
   // Copie de l'avis au moment du signalement (migration v5_file_moderation) ; absente avant elle, null pour une fiche.
-  avis_signale?: { note: number; texte: string | null; author_id: string } | null;
+  avis_signale?: { note: number; texte: string | null; author_id?: string } | null;
   // Ajoutés à la lecture : bientôt effacé sans avoir été traité ; l'auteur d'un avis disparu, null si son compte l'est aussi.
   vieux: boolean; auteurDisparu: { id: string; pseudo: string } | null;
 };
@@ -77,7 +77,7 @@ export default function Admin() {
     if (e) return; // ne jamais afficher « Tout est traité » quand la base n'a pas répondu
     // Triés par la base : priorite 2 (info privée, danger), 1 (contestation), 0 (signalement).
     const file = (s.data as unknown as Signalement[]) ?? [];
-    const partis = file.filter(avisDisparu).map((x) => x.avis_signale!.author_id);
+    const partis = file.filter(avisDisparu).flatMap((x) => x.avis_signale!.author_id ?? []); // retiré quand le compte est supprimé
     const auteurs = partis.length ? await supabase.from('profiles').select('id, pseudo').in('id', partis) : { data: [], error: null };
     if (auteurs.error) return setErreur(messageErreur(auteurs.error));
     const limite = ilYA11Mois();
