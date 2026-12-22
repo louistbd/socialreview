@@ -1,8 +1,9 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { adminMoi } from './identite';
 import { supabase } from './supabase';
 
-export type Profil = { id: string; pseudo: string; is_admin: boolean };
+export type Profil = { id: string; pseudo: string; admin: boolean };
 type Etat = { session: Session | null; profil: Profil | null; loading: boolean };
 
 const Ctx = createContext<Etat>({ session: null, profil: null, loading: true });
@@ -28,12 +29,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (id !== uid) { uid = id; profilLu = false; setEtat({ session, profil: null, loading: true }); }
       // setTimeout : ne pas appeler Supabase directement dans onAuthStateChange (risque de blocage).
       setTimeout(async () => {
-        const { data, error } = await supabase.from('profiles').select('id, pseudo, is_admin').eq('id', session.user.id).maybeSingle();
+        const [{ data, error }, moi] = await Promise.all([
+          supabase.from('profiles').select('id, pseudo').eq('id', session.user.id).maybeSingle(), adminMoi(session.user.id),
+        ]);
         if (uid !== id) return; // déconnectée ou changée de compte entre-temps
         // Le compte a été supprimé sur un autre appareil : sa session vit encore un peu, mais plus rien ne marcherait.
         if (!data && !error) return void supabase.auth.signOut({ scope: 'local' });
-        profilLu = !!data;
-        setEtat({ session, profil: data, loading: false });
+        profilLu = !!data && !moi.error;
+        setEtat({ session, profil: data && { ...data, admin: !!moi.data }, loading: false });
       }, 0);
     };
     supabase.auth.getSession().then(({ data }) => recevoir(data.session), () => recevoir(null));

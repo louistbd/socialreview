@@ -25,9 +25,11 @@ test('chaque table et chaque fonction utilisées par l’appli existent dans la 
 // Écrit par Sécurité dans 20261223100000_v6_droits_personnes.sql, d'après un contrat commun. Sans effet dès que ce fichier est là.
 const V6 = /create table public\.demandes_retrait/.test(sql) ? [] : ['demandes_retrait', 'mes_donnees', 'demander_retrait', 'traiter_demande_retrait'];
 
+if (!/function public\.mes_fiches/.test(sql)) V6.push('mes_fiches', 'admin_moi', 'fiches.recuperee');
+
 test('chaque colonne et chaque fonction de la fausse base existent dans les migrations', () => {
   const absentes = Object.entries(COLONNES as Record<string, string[]>)
-    .filter(([table]) => !V6.includes(table)).flatMap(([table, colonnes]) => colonnes.filter((c) => !new RegExp(`\\b${c}\\b`).test(sql)).map((c) => `${table}.${c}`));
+    .filter(([table]) => !V6.includes(table)).flatMap(([table, colonnes]) => colonnes.filter((c) => !new RegExp(`\\b${c}\\b`).test(sql)).map((c) => `${table}.${c}`)).filter((c) => !V6.includes(c));
   expect(absentes).toEqual([]);
   expect(Object.keys(creerBase().RPC).filter((f) => !V6.includes(f) && !sql.includes(`function public.${f}(`))).toEqual([]);
 });

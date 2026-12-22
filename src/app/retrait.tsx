@@ -56,12 +56,12 @@ export default function Retrait() {
 
   if (envoye) {
     return (
-      <Ecran key="fini" titre="Ta demande est enregistrée">
+      <Ecran key="fini" titre="Demande envoyée">
         <Text accessibilityLiveRegion="polite" style={T.corps}>
-          On la lit, puis on te répond par courriel dans les 30 jours, à {courriel.trim()}. On te posera peut-être une question pour vérifier que la fiche te concerne, sans jamais demander de pièce d'identité officielle.
+          Une personne lit chaque demande. On te répond par écrit, au courriel que tu as donné, au plus tard dans les 30 jours. On te demandera peut-être de montrer que la fiche te concerne, jamais une pièce d'identité officielle.
         </Text>
-        <Text style={T.doux}>Rien n'est retiré automatiquement : une personne lit chaque demande. Regarde aussi tes courriels indésirables.</Text>
-        {motif === 'danger' && <NumerosAide />}
+        <Text style={T.doux}>Ton courriel : {courriel.trim()}. Regarde aussi tes indésirables.</Text>
+        {motif === 'danger' ? <NumerosAide /> : <Text style={T.corps}>Quelqu'un est en danger maintenant ? Appelle le 911.</Text>}
         <Bouton titre="Retour à l'accueil" variante="secondaire" onPress={() => router.replace('/')} />
       </Ecran>
     );
@@ -69,7 +69,8 @@ export default function Retrait() {
 
   return (
     <Ecran key="saisie" titre="Une fiche parle de moi">
-      <Text style={T.corps}>Demande son retrait ou une correction. Pas besoin de compte.</Text>
+      <Text style={T.corps}>Une fiche parle de toi ? Demande son retrait ou une correction. Pas besoin de compte.</Text>
+      {!CONTACT.startsWith('[') && <Text style={T.doux} selectable>Tu peux aussi écrire à {CONTACT}.</Text>}
 
       <Section titre="Pourquoi ?" />
       <View accessibilityRole="radiogroup" accessibilityLabel="Pourquoi ?" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -86,20 +87,24 @@ export default function Retrait() {
 
       <Section titre="Quelle fiche ?" />
       {!avecLien && <Text style={[T.doux, { marginTop: -8 }]}>Le nom ou le @ : un seul suffit.</Text>}
-      {avecLien && <Champ label="Lien de la fiche" value={lien} onChangeText={setLien} autoCapitalize="none" autoCorrect={false} inputMode="url" maxLength={300} />}
+      {avecLien && <Champ label="Lien de la fiche" value={lien} onChangeText={setLien} autoCapitalize="none" autoCorrect={false} inputMode="url" maxLength={500} />}
       {/* Venu d'une fiche : son lien suffit déjà. */}
-      {!fiche && <Champ label="Nom sur la fiche" value={nom} onChangeText={setNom} maxLength={60} autoCapitalize="words" autoCorrect={false} />}
+      {!fiche && <Champ label="Nom sur la fiche" value={nom} onChangeText={setNom} maxLength={100} autoCapitalize="words" autoCorrect={false} />}
       <Champ label="@Instagram" optionnel={!!fiche} value={insta} onChangeText={setInsta} autoCapitalize="none" autoCorrect={false} maxLength={200}
         erreur={instaInvalide ? 'Lettres, chiffres, points ou tirets bas.' : null} />
       {!avecLien && <Action titre="J'ai le lien de la fiche" icone="lien" onPress={() => setAvecLien(true)} />}
 
       <Section titre="Où te répondre ?" />
       <Champ label="Ton courriel" value={courriel} onChangeText={setCourriel} autoCapitalize="none" keyboardType="email-address" autoComplete="email"
-        textContentType="emailAddress" maxLength={254} aide="Seule la modération le voit."
+        textContentType="emailAddress" maxLength={254} aide="Pour te répondre."
         erreur={saisi && saisi.length > 5 && !courrielOk ? 'Courriel incomplet.' : null} />
-      <Champ label="Ce qu'on doit savoir" optionnel={motif !== 'autre'} multiline max={1000} value={message} onChangeText={setMessage}
+      <Champ label="Ce qu'on doit savoir" optionnel={motif !== 'autre'} multiline max={2000} value={message} onChangeText={setMessage}
         aide="Ta ville, l'avis en cause, ce qui est faux : ça nous aide à trouver la bonne fiche." />
 
+      <View>
+        <Text style={T.mention}>Ta demande sert seulement à te répondre. Seule l'administration la lit. Elle est effacée 12 mois après son traitement, ou après 24 mois si elle n'a pas été traitée.</Text>
+        <Action titre="Lire la politique de confidentialité" onPress={() => router.push('/legal')} />
+      </View>
       <Erreur texte={refus} />
       {manque.length > 0 && !envoi.enCours && !!(motif || saisi) && (
         <Text style={[T.mention, { textAlign: 'center' }]}>Il manque {manque.join(', ')}.</Text>

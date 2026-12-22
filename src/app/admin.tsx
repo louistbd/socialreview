@@ -9,8 +9,9 @@ import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import { messageErreur } from '@/lib/erreurs';
 import { escapeLike } from '@/lib/recherche';
 import { lieu } from '@/lib/villes';
+import { lireFiches } from '@/lib/identite';
 import { supabase } from '@/lib/supabase';
-import { nomDe, SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche } from '@/lib/types';
+import { nomDe, SELECT_AVIS, type Avis, type Fiche } from '@/lib/types';
 import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 
@@ -66,7 +67,7 @@ export default function Admin() {
   // Masqués et sans demande en attente : la base les garde masqués jusqu'à une décision (migration v5_durees).
   const [masques, setMasques] = useState<(Avis & { expulse: boolean })[]>([]);
   const [sansRoleOuvert, setSansRoleOuvert] = useState(false);
-  const admin = !!profil?.is_admin;
+  const admin = !!profil?.admin;
 
   const charger = useCallback(async () => {
     if (!admin) return;
@@ -340,10 +341,10 @@ function Retrait({ d, onChoix, traiter, supprimer }: {
   const danger = d.motif === 'danger';
   const chercher = () => recherche.lancer(async () => {
     const id = d.lien?.match(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i)?.[0];
-    const q = () => supabase.from('fiches').select(SELECT_FICHE).limit(10);
+    const q = (colonne: string, motif: string) => lireFiches((select) => supabase.from('fiches').select(select).ilike(colonne, motif).limit(10));
     const r = await Promise.all([
-      ...(id ? [q().eq('id', id)] : []), ...(d.insta ? [q().ilike('insta', escapeLike(d.insta.replace(/^@/, '')))] : []),
-      ...(d.nom ? [q().ilike('nom', `%${escapeLike(d.nom)}%`)] : []),
+      ...(id ? [lireFiches((select) => supabase.from('fiches').select(select).eq('id', id).limit(1))] : []),
+      ...(d.insta ? [q('insta', escapeLike(d.insta.replace(/^@/, '')))] : []), ...(d.nom ? [q('nom', `%${escapeLike(d.nom)}%`)] : []),
     ]);
     const e = r.find((x) => x.error)?.error;
     if (e) throw e;
@@ -365,9 +366,9 @@ function Retrait({ d, onChoix, traiter, supprimer }: {
         : fiches.map((f) => (
           <View key={f.id} style={{ borderLeftWidth: 2, borderLeftColor: C.bord, paddingLeft: 12, gap: 6 }}>
             <Action titre={`Voir la fiche de ${nomDe(f)}`} onPress={() => router.push(`/fiche/${f.id}`)} />
-            <Text style={T.mention}>{[f.nom && f.insta && `@${f.insta}`, lieu(f), f.owner_id && 'déjà récupérée'].filter(Boolean).join(', ')}</Text>
+            <Text style={T.mention}>{[f.nom && f.insta && `@${f.insta}`, lieu(f), f.recuperee && 'déjà récupérée'].filter(Boolean).join(', ')}</Text>
             <Boutons onChoix={onChoix} options={[{ titre: 'Supprimer cette fiche', danger: true, faire: () => supprimer(f),
-              question: `La fiche de ${nomDe(f)} et tous ses avis seront supprimés${f.insta ? `, et @${f.insta} bloqué pour toujours` : ''}. Vérifie d'abord que la demande vient bien de cette personne.${f.owner_id ? ' Attention : quelqu\'un a déjà prouvé que cette fiche est la sienne.' : ''} La demande restera ici jusqu'à ce que tu la marques traitée.` }]} />
+              question: `La fiche de ${nomDe(f)} et tous ses avis seront supprimés${f.insta ? `, et @${f.insta} bloqué pour toujours` : ''}. Vérifie d'abord que la demande vient bien de cette personne.${f.recuperee ? ' Attention : quelqu\'un a déjà prouvé que cette fiche est la sienne.' : ''} La demande restera ici jusqu'à ce que tu la marques traitée.` }]} />
           </View>
         ))}
       <Erreur texte={recherche.erreur} />

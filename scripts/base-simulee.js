@@ -30,8 +30,9 @@ const COLONNES = {
   demandes_retrait: ['id', 'nom', 'insta', 'lien', 'courriel', 'motif', 'message', 'statut', 'created_at', 'traite_le'],
   fiche_stats: ['fiche_id', 'moyenne', 'nb', 'nb_total'],
 };
-// Lisibles par personne une fois 20261223110000_v6_identites.sql appliquée : creerBase({ identitesFermees: true }).
-const FERMEES = { fiches: ['owner_id', 'created_by'], profiles: ['is_admin', 'created_at'] };
+// v6_identites : ces colonnes ne sont plus lisibles par personne. creerBase({ avant: true }) rejoue la base d'avant.
+const FERMEES = { profiles: ['is_admin', 'created_at'], fiches: ['owner_id', 'created_by'] };
+const V6_IDENTITES = ['mes_fiches', 'admin_moi'];
 // Calculées par une fonction : lues seulement si on les demande, jamais avec « * ».
 const CALCULEES = { avis: ['nb_utiles', 'mon_utile', 'compte_recent'] };
 // Clés étrangères : table → [colonne, table visée].
@@ -225,7 +226,7 @@ const ID = /^([a-z]?\d{1,2}|f\d-[a-z]+-\d|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{
 // `rpc` ajoute ou remplace des fonctions : pour essayer un écran avant que sa migration soit appliquée.
 // Ex. creerBase({ rpc: { ma_fonction: ({ p_x }, { uid, t }) => t.avis.length } })
 // `confirmerCourriel` : l'inscription attend le lien reçu par courriel (« Confirm email » dans Supabase).
-function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, identitesFermees = false } = {}) {
+function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, avant = !!process.env.AVISE_AVANT } = {}) {
   let t = { ...donnees(vide), accords: [] };
   let suivant = 100;
   const nouvelId = () => `00000000-0000-4000-8000-${String(++suivant).padStart(12, '0')}`;
@@ -284,13 +285,13 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, identite
         compte_recent: Date.now() - new Date(trouver('profiles', x.author_id)?.created_at) < 7 * JOUR };
     }
     if (table === 'signalements') return { ...x, priorite: x.motif_contestation === 'prive' || x.motif === 'danger' ? 2 : x.conteste ? 1 : 0 };
-    if (table === 'fiches') return { ...x, recuperee: x.owner_id !== null };
+    if (table === 'fiches') return { ...x, recuperee: !!x.owner_id };
     return x;
   }
 
   const colonne = (table, c, uid) => {
-    if (!COLONNES[table].includes(c)) throw new ErreurBase(400, '42703', `column ${table}.${c} does not exist`);
-    if ((identitesFermees && FERMEES[table]?.includes(c)) || (!uid && table === 'profiles' && !['id', 'pseudo'].includes(c))) {
+    if (!COLONNES[table].includes(c) || (avant && c === 'recuperee')) throw new ErreurBase(400, '42703', `column ${table}.${c} does not exist`);
+    if ((!avant && FERMEES[table]?.includes(c)) || (!uid && table === 'profiles' && !['id', 'pseudo'].includes(c))) {
       throw new ErreurBase(uid ? 403 : 401, '42501', `permission denied for table ${table}`);
     }
     return c;
@@ -299,7 +300,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, identite
     const resultat = {};
     for (const morceau of decouper(select)) {
       if (morceau === '*') {
-        for (const c of COLONNES[table]) if (!CALCULEES[table]?.includes(c)) resultat[colonne(table, c, uid)] = ligne[c];
+        for (const c of COLONNES[table]) if (!CALCULEES[table]?.includes(c) && !(avant && c === 'recuperee')) resultat[colonne(table, c, uid)] = ligne[c];
         continue;
       }
       const lie = morceau.match(/^(?:(\w+):)?(\w+)(?:!(\w+))?\((.*)\)$/);
@@ -726,11 +727,11 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, identite
   // Tout ou rien, comme une transaction : une erreur annule ce qui a été écrit.
   function appeler(nom, args, uid) {
     appels.push({ nom, args });
-    const f = rpc[nom] ?? (Object.hasOwn(RPC, nom) ? RPC[nom] : null);
+    const f = rpc[nom] ?? (Object.hasOwn(RPC, nom) && !(avant && V6_IDENTITES.includes(nom)) ? RPC[nom] : null);
     if (!f) throw new ErreurBase(404, 'PGRST202', `Could not find the function public.${nom}(${Object.keys(args).join(', ')}) in the schema cache`);
     if (!uid && !rpc[nom] && !RPC_SANS_COMPTE.includes(nom)) throw new ErreurBase(401, '42501', `permission denied for function ${nom}`);
-    const avant = structuredClone(t);
-    try { return f(args, { uid, t }) ?? null; } catch (e) { t = avant; throw e; }
+    const copie_ = structuredClone(t);
+    try { return f(args, { uid, t }) ?? null; } catch (e) { t = copie_; throw e; }
   }
 
   // ——— Lire et écrire dans une table ———

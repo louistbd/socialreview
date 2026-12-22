@@ -22,8 +22,9 @@ import { sujetInterdit } from '@/lib/sujets';
 import { AIDE_ROLE, estRole, MAX_ROLES, ORDRE_ROLES, qualitesDuRole } from '@/lib/roles';
 import { escapeLike } from '@/lib/recherche';
 import { AVIS_STOCKAGE } from '@/lib/stockage';
+import { lireFiches, mesFiches } from '@/lib/identite';
 import { supabase } from '@/lib/supabase';
-import { type Fiche, nomDe, SELECT_FICHE } from '@/lib/types';
+import { type Fiche, nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { lieu } from '@/lib/villes';
 
@@ -90,6 +91,8 @@ function Formulaire({ chemin }: { chemin: string }) {
   const [i, setI] = useState(b?.i ?? 0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState<'non' | 'en_cours' | 'publie'>('non');
+  const [retenu, setRetenu] = useState(false); // masqué dès l'envoi : la modération le relit
+  const [miennes, setMiennes] = useState<string[]>([]); // mes fiches : on ne se note pas soi-même
   const verrou = useRef(false);
   const coupure = useRef(false); // un envoi est resté sans réponse
   const arrivee = useRef(0);
@@ -103,7 +106,7 @@ function Formulaire({ chemin }: { chemin: string }) {
   useEffect(() => {
     if (!ficheLien || loading) return;
     let perime = false;
-    supabase.from('fiches').select(SELECT_FICHE).eq('id', ficheLien).maybeSingle().then(({ data, error }) => {
+    lireFiches((select) => supabase.from('fiches').select(select).eq('id', ficheLien).maybeSingle()).then(({ data, error }) => {
       if (perime) return;
       // 22P02 : l'identifiant du lien est abîmé, la fiche n'existe donc pas.
       if (error && error.code !== '22P02') return setKo({ reseau: messageErreur(error) });
@@ -118,15 +121,19 @@ function Formulaire({ chemin }: { chemin: string }) {
   useEffect(() => {
     if (!ficheId || !uid) return;
     let perime = false;
-    supabase.from('avis').select(SELECT_AVIS_V3).eq('fiche_id', ficheId).eq('author_id', uid).then(({ data, error }) => {
+    Promise.all([
+      supabase.from('avis').select(SELECT_AVIS_V3).eq('fiche_id', ficheId).eq('author_id', uid), mesFiches(uid),
+    ]).then(([{ data, error }, m]) => {
       if (perime) return;
-      if (error) return setKo({ reseau: messageErreur(error) });
+      const e = error ?? m.error;
+      if (e) return setKo({ reseau: messageErreur(e) });
+      setMiennes(m.data ?? []);
       const parRole: Partial<Record<Role, AvisV3>> = {};
       for (const a of (data ?? []) as unknown as AvisV3[]) if (a.role) parRole[a.role] = a;
       setMesAvis(parRole);
       setChargesDe(ficheId);
-      const m = !b && estRole(roleLien) ? parRole[roleLien] : undefined;
-      if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); setChargeDe(m.role ?? null); }
+      const deja = !b && estRole(roleLien) ? parRole[roleLien] : undefined;
+      if (deja) { setNote(Number(deja.note)); setTexte(deja.texte ?? ''); setQualites(deja.qualites); setChargeDe(deja.role ?? null); }
     });
     return () => { perime = true; };
   }, [ficheId, uid, roleLien, essai, b]);
@@ -141,9 +148,12 @@ function Formulaire({ chemin }: { chemin: string }) {
     const minuteur = setTimeout(async () => {
       setErreurRecherche(null);
       if (texteNom.length < 3) return setResultats(null);
-      const q = () => { const r = supabase.from('fiches').select(SELECT_FICHE).limit(6); return recupereesSeulement ? r.not('owner_id', 'is', null) : r; };
       const motif = `%${escapeLike(i ?? texteNom)}%`;
-      const [parNom, parInsta] = await Promise.all([q().ilike('nom', motif), q().ilike('insta', motif)]);
+      const par = (colonne: 'nom' | 'insta') => lireFiches((select, recuperees) => {
+        const r = supabase.from('fiches').select(select).ilike(colonne, motif).limit(6);
+        return recupereesSeulement ? recuperees(r) : r;
+      });
+      const [parNom, parInsta] = await Promise.all([par('nom'), par('insta')]);
       if (perime) return;
       const e = parNom.error ?? parInsta.error;
       // Ne jamais dire « personne ne porte ce nom » quand la base n'a pas répondu : on créerait une fiche en double.
@@ -226,7 +236,7 @@ function Formulaire({ chemin }: { chemin: string }) {
     if (tropTot() || cherche) return;
     if (etape !== 'qui' || fiche || !instaNorm) return aller(i + 1);
     setErreur(null); setCherche(true);
-    const { data, error } = await supabase.from('fiches').select(SELECT_FICHE).eq('insta', instaNorm).maybeSingle();
+    const { data, error } = await lireFiches((select) => supabase.from('fiches').select(select).eq('insta', instaNorm).maybeSingle());
     setCherche(false);
     if (error) return setErreur(messageErreur(error));
     if (data) { setFiche(data as unknown as Fiche); setRetrouvee(true); }
@@ -251,9 +261,12 @@ function Formulaire({ chemin }: { chemin: string }) {
       verrou.current = false; setEnvoi('non'); haptique.erreur(); return setErreur(messageErreur(e as Error));
     }
     garderBrouillon(null);
+    // La base peut garder l'avis masqué jusqu'à une décision : ne pas dire « publié ».
+    const { data: lu } = await supabase.from('avis').select('masque').eq('fiche_id', id).eq('author_id', uid!).eq('role', role).maybeSingle();
+    setRetenu(!!lu?.masque);
     haptique.succes();
     setEnvoi('publie');
-    setTimeout(() => router.dismissTo(`/fiche/${id}?publie=${attendra ? 'attente' : 'oui'}`), moins ? 0 : 650);
+    setTimeout(() => router.dismissTo(`/fiche/${id}?publie=${lu?.masque ? 'relecture' : attendra ? 'attente' : 'oui'}`), moins ? 0 : 650);
   };
 
   const choisirNote = (n: number) => { haptique.choix(); setNote(n); };
@@ -292,11 +305,11 @@ function Formulaire({ chemin }: { chemin: string }) {
       action="Noter quelqu'un d'autre" onAction={() => router.replace('/noter')} />);
   }
   if (ko) return message(<Vide icone="alerte" titre="Ça n'a pas chargé" texte={'reseau' in ko ? ko.reseau : undefined} action="Réessayer" onAction={reessayer} />);
-  if (fiche && uid && fiche.owner_id === uid) {
+  if (fiche && uid && miennes.includes(fiche.id)) {
     return message(<Vide icone="moi" titre="C'est ta fiche" texte="On ne se note pas soi-même. Partage plutôt ton lien « Note-moi »."
       action="Aller à ma fiche" onAction={() => router.replace(`/fiche/${fiche.id}`)} />);
   }
-  if (recupereesSeulement && fiche && !fiche.owner_id) {
+  if (recupereesSeulement && fiche && !fiche.recuperee) {
     return message(<Vide icone="bouclier" titre="Fiche pas encore récupérée" texte="Ici, on ne note que les personnes qui ont récupéré leur fiche."
       action="Fermer" onAction={partir} />);
   }
@@ -497,7 +510,7 @@ function Formulaire({ chemin }: { chemin: string }) {
               <Erreur texte={erreur} />
               {dernier ? (
                 <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier mon avis'} onPress={publier} desactive={!pret.mot || !note}
-                  chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (attendra ? 'Enregistré' : dejaNote ? 'Mis à jour' : "C'est en ligne") : undefined} />
+                  chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (retenu || attendra ? 'Enregistré' : dejaNote ? 'Mis à jour' : "C'est en ligne") : undefined} />
               ) : (
                 <Bouton titre="Continuer" onPress={continuer} chargement={cherche} desactive={!pret[etape]} />
               )}

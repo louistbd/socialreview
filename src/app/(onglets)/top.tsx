@@ -117,7 +117,7 @@ export default function Top() {
 function Entrer({ role }: { role: Role }) {
   const etapes: [string, string][] = [
     ['Récupère ta fiche', 'Cherche ton nom, puis touche «\u00a0C\'est toi\u00a0?\u00a0».'],
-    ['Accepte d\'apparaître', 'Dans Moi, active «\u00a0Apparaître dans le top\u00a0». Sans ton accord, tu n\'es jamais classé·e.'],
+    ['Accepte d\'apparaître', 'Dans Moi, active «\u00a0Apparaître dans le top\u00a0». Sans ton accord, tu n\'apparais jamais dans le classement.'],
     ['Reçois 5 avis dans le mois', `De 5 personnes différentes, comme ${ROLES[role].toLowerCase()}. Les comptes de moins de 7 jours ne comptent pas.`],
   ];
   return (

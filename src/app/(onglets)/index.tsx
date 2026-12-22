@@ -12,7 +12,7 @@ import { Action, Bouton, C, Ecran, Erreur, F, Groupe, Ligne, MAX_TITRE, Monogram
 import { aLaUne, ROLES, topDuMois, type AvisALaUne, type AvisV3, type LigneTop, type Role } from '@/lib/api';
 import { ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
-import { supabase } from '@/lib/supabase';
+import { mesFiches } from '@/lib/identite';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
@@ -53,12 +53,12 @@ export default function Accueil() {
     const garde = <T,>(p: Promise<T[]>) => p.catch((x) => { e = x; return [] as T[]; });
     const [t, u, f] = await Promise.all([
       Promise.all(ORDRE_ROLES.map((r) => garde(topDuMois(r, ville?.id)))), garde(aLaUne(ville?.id)),
-      uid ? supabase.from('fiches').select('id', { count: 'exact', head: true }).eq('owner_id', uid) : null,
+      uid ? mesFiches(uid) : null,
     ]);
     setErreur(e ? messageErreur(e) : null);
     setPremiers(ORDRE_ROLES.map((role, i) => ({ role, l: t[i][0] ?? null })));
     setUne(u);
-    setASaFiche(!!f?.count);
+    setASaFiche(!!f?.data?.length);
   }, [ville, uid]);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 

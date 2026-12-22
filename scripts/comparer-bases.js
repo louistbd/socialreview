@@ -72,7 +72,7 @@ const retirer = (r) => {
   return r;
 };
 
-const fausse = creerBase({ identitesFermees: true }), vraie = creerVraieBase();
+const fausse = creerBase(), vraie = creerVraieBase();
 // Montre à partir du premier écart.
 const DEBUT = (f, v) => Math.max(0, [...f].findIndex((c, i) => c !== v[i]) - 80);
 let pareils = 0;

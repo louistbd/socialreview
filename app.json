@@ -9,6 +9,8 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "ca.avise.app",
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": { "CFBundleDevelopmentRegion": "fr" },
       "icon": {
         "light": "./assets/images/icon.png",
         "dark": "./assets/images/icon-ios-dark.png",
