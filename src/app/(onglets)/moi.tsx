@@ -166,7 +166,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
             <Ligne titre="Lien « Note-moi »" detail="Il ouvre directement l'écran pour te noter." gauche={<Icone nom="lien" couleur={C.accent} />} onPress={partagerLien} />
             <Ligne titre="Carte story" detail="Ta note en image, à partager en story." gauche={<Icone nom="partager" couleur={C.accent} />}
               onPress={() => router.push(`/story?fiche=${fiche.id}`)} />
-            <Ligne titre="Apparaître dans le top" detail="Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte."
+            <Ligne titre="Apparaître dans le top" 
+              detail={<Text style={T.mention}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte.</Text>}
               gauche={<Icone nom="trophee" couleur={C.accent} />}
               droite={<Switch value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
                 trackColor={{ true: C.ambre, false: C.bordChamp }} thumbColor={SUR_TEINTE} {...({ activeThumbColor: SUR_TEINTE } as object)} />} />

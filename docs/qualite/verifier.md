@@ -25,7 +25,7 @@ un, enlever `CONNU(n)` de l'essai (ou la ligne de `CONNUS` dans `mise-en-page.es
 - `.github/workflows/controles.yml` : les mêmes contrôles à chaque envoi, sans clé, en trois tâches parallèles.
 
 Dans Noter, « Continuer » et « Publier » ignorent exprès une touche moins de 500 ms après un changement d'étape : un essai passe par
-`suivant(page)` (`outils.js`), sinon il échoue à tort.
+`avancer(page)` (`outils.js`), sinon il échoue à tort.
 
 ## Une nouvelle fonction en base
 
@@ -36,6 +36,6 @@ La fausse base refuse, comme la vraie, une fonction ou une colonne qu'elle ne co
 
 ## Fidélité, vérifiée le 2026-12-22
 
-Les 21 migrations (v5 comprise) ont été jouées sur un PostgreSQL 16 local, avec les mêmes données d'exemple. Sur 192 comparaisons (lectures avec 3 comptes
+Les 21 premières migrations (jusqu'à `v5_limites`) ont été jouées sur un PostgreSQL 16 local, avec les mêmes données d'exemple. Sur 192 comparaisons (lectures avec 3 comptes
 et sans compte, refus, écritures, modération), 192 sont identiques. Les limites par jour et le masquage v5 sont recopiés mais pas dans cette comparaison. Supabase Auth n'a pas pu être comparé :
 ses réponses sont écrites d'après sa forme connue.

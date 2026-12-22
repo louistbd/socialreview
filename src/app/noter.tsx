@@ -49,6 +49,9 @@ export default function Noter() {
   const [ko, setKo] = useState<{ introuvable: true } | { reseau: string } | null>(null);
   const [essai, setEssai] = useState(0);
   const [quitter, setQuitter] = useState(false);
+  // « Nouvelle fiche » avec un @ qui a déjà la sienne : on reprend cette fiche, et on le dit.
+  const [retrouvee, setRetrouvee] = useState(false);
+  const [cherche, setCherche] = useState(false);
   const [fiche, setFiche] = useState<Fiche | null>(null);
   // Plan B iOS : pas de nouvelle fiche, même par un lien /noter?nom=… (elle ne serait pas récupérée).
   const [nouvelle, setNouvelle] = useState(!recupereesSeulement && !!(params.nom || params.insta));
@@ -187,9 +190,21 @@ export default function Noter() {
     haptique.choix(); setNouvelle(true);
   };
   const changerDePersonne = () => {
-    setFiche(null); setNouvelle(false); setMesAvis({}); setInsta(params.insta ?? '');
+    setFiche(null); setNouvelle(false); setRetrouvee(false); setMesAvis({}); setInsta(params.insta ?? '');
     setChargesDe(null); setChargeDe(null); setRole(estRole(params.role) ? params.role : null);
     if (dejaRoles.length) { setNote(0); setTexte(''); setQualites([]); }
+  };
+
+  // La base retrouve une fiche par son @ : sans ce contrôle, « créer » une fiche existante remplacerait mon ancien avis sans le montrer.
+  const continuer = async () => {
+    if (tropTot() || cherche) return;
+    if (etape !== 'qui' || fiche || !instaNorm) return aller(i + 1);
+    setErreur(null); setCherche(true);
+    const { data, error } = await supabase.from('fiches').select(SELECT_FICHE).eq('insta', instaNorm).maybeSingle();
+    setCherche(false);
+    if (error) return setErreur(messageErreur(error));
+    if (data) { setFiche(data as unknown as Fiche); setRetrouvee(true); }
+    aller(i + 1);
   };
 
   const publier = async () => {
@@ -336,7 +351,7 @@ export default function Noter() {
   // ——— 2. À quel titre ———
   const leRole = role ? ROLES[role].toLowerCase() : null;
   const leTitre = (
-    <Bloc titre="À quel titre ?" texte={`Tu notes ${prenom} dans un seul rôle. Il sera écrit sur ton avis.`}>
+    <Bloc titre="À quel titre ?" texte={`${retrouvee && fiche ? `@${fiche.insta} a déjà une fiche : ${nomDe(fiche)}. On la reprend. ` : ''}Tu notes ${prenom} dans un seul rôle. Il sera écrit sur ton avis.`}>
       <View accessibilityRole="radiogroup" accessibilityLabel="À quel titre tu notes cette personne" style={s.puces}>
         {ORDRE_ROLES.map((r) => (
           <Puce key={r} titre={ROLES[r]} aide={AIDE_ROLE[r]} choisie={role === r} seule onPress={() => choisirRole(r)} desactive={!charges || bloque(r)}
@@ -439,7 +454,7 @@ export default function Noter() {
                 <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier mon avis'} onPress={publier} desactive={!pret.mot || !note}
                   chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (attendra ? 'Enregistré' : dejaNote ? 'Mis à jour' : "C'est en ligne") : undefined} />
               ) : (
-                <Bouton titre="Continuer" onPress={() => { if (!tropTot()) aller(i + 1); }} desactive={!pret[etape]} />
+                <Bouton titre="Continuer" onPress={continuer} chargement={cherche} desactive={!pret[etape]} />
               )}
             </View>
           </View>

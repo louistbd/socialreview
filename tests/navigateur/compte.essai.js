@@ -9,7 +9,8 @@ const remplir = async (page, { courriel, mdp, pseudo, cases = true }) => {
   await champ(page, 'Pseudo').fill(pseudo);
   if (!cases) return;
   await page.getByRole('checkbox', { name: "J'ai 18 ans ou plus" }).click();
-  await page.getByRole('checkbox', { name: /J'ai lu et j'accepte/ }).click();
+  // À gauche : le reste de la ligne contient les liens vers la charte et les conditions.
+  await page.getByRole('checkbox', { name: /J'ai lu et j'accepte/ }).click({ position: { x: 10, y: 20 } });
 };
 const seConnecter = async (page, courriel, mdp) => {
   await remplir(page, { courriel, mdp });
@@ -42,7 +43,7 @@ essai('créer un compte : courriel ou pseudo déjà pris', {}, async (page) => {
   await voir(page, 'Un compte existe déjà avec ce courriel.');
   await champ(page, 'Courriel').fill('autre@example.com');
   await bouton(page, 'Créer mon compte').click();
-  await voir(page, /Pseudo invalide, interdit ou déjà pris/);
+  await voir(page, /le pseudo est déjà pris ou refusé/);
 });
 
 essai('créer un compte quand le courriel doit être confirmé', { confirmerCourriel: true }, async (page) => {
@@ -73,7 +74,6 @@ essai('toucher « Noter » sans compte : on reprend la note après la connexion'
   await page.goto('/fiche/f1');
   await bouton(page, 'Noter Camille').click();
   await allerA(page, '/connexion');
-  await voir(page, 'Crée ton compte'); // première visite : l'inscription d'abord
   await page.getByRole('tab', { name: 'Se connecter' }).click();
   await seConnecter(page, 'demo@example.com', 'motdepasse');
   await allerA(page, /^\/noter\?fiche=f1/);

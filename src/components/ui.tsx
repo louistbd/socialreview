@@ -1,7 +1,6 @@
 import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/400Regular';
 import { InstrumentSans_500Medium } from '@expo-google-fonts/instrument-sans/500Medium';
 import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/600SemiBold';
-import { InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans/700Bold';
 import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo, ActivityIndicator, Animated, Appearance, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text,
@@ -22,10 +21,10 @@ else if (typeof document !== 'undefined') document.head.appendChild(document.cre
 // Une police par graisse : sur Android, fontWeight ne choisit pas la graisse d'une police chargée.
 export const F = {
   normal: 'InstrumentSans_400Regular', moyen: 'InstrumentSans_500Medium',
-  demi: 'InstrumentSans_600SemiBold', gras: 'InstrumentSans_700Bold',
+  demi: 'InstrumentSans_600SemiBold',
 };
 export const POLICES = {
-  InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold,
+  InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold,
 };
 
 // Échelle typographique (DESIGN.md).
@@ -91,7 +90,7 @@ export function Ecran({ children, titre, droite, plein, onRefresh, large, sousTi
         {titre && (
           <View style={{ gap: 6, marginBottom: 8 }}>
             <View style={s.titreLigne}>
-              <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={[T.grand, { flex: 1 }]}>{titre}</Text>
+              <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={[T.grand, { flex: 1, minWidth: 0 }, web && ({ overflowWrap: 'anywhere' } as object)]}>{titre}</Text>
               {droite}
             </View>
             {sousTitre}
@@ -266,7 +265,7 @@ export function Puce({ titre, choisie, onPress, seule, aide, style, desactive }:
 export const Etiquette = ({ children, icone }: { children: ReactNode; icone?: NomIcone }) => (
   <View style={s.etiquette}>
     {icone && <Icone nom={icone} taille={15} couleur={C.accent} />}
-    <Text style={[T.doux, { color: C.texte }]}>{children}</Text>
+    <Text style={[T.doux, { color: C.texte, flexShrink: 1 }]}>{children}</Text>
   </View>
 );
 
@@ -439,7 +438,7 @@ const s = StyleSheet.create({
   },
   puceAide: { flexDirection: 'column', alignItems: 'flex-start', gap: 4, borderRadius: 16, paddingVertical: 12, minHeight: 72 },
   puceChoisie: { backgroundColor: C.ambre, borderColor: C.ambre },
-  etiquette: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.haute },
+  etiquette: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.haute },
   groupe: { backgroundColor: C.carte, borderRadius: 18, overflow: 'hidden' },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10 },
   vide: { alignItems: 'center', gap: 10, paddingVertical: 28, paddingHorizontal: 8 },

@@ -49,12 +49,6 @@ const nePasVoir = async (page, texte) => {
 const chemin = (page) => { const u = new URL(page.url()); return u.pathname + u.search; };
 const allerA = (page, attendu) => page.waitForURL((u) => (attendu instanceof RegExp ? attendu.test(u.pathname + u.search) : u.pathname === attendu));
 
-// Dans Noter, « Continuer » et « Publier » ignorent exprès une touche moins de 500 ms après un changement d'étape.
-const suivant = async (page, nom = 'Continuer') => {
-  await page.waitForTimeout(600);
-  await bouton(page, nom).click();
-};
-
 // Donne une note au clavier : 5 ★, puis une demi-étoile de moins à chaque flèche.
 async function donnerNote(page, note) {
   const etoiles = page.getByRole('slider', { name: 'Ta note' });
@@ -62,4 +56,7 @@ async function donnerNote(page, note) {
   for (let n = 5; n > note; n -= 0.5) await etoiles.press('ArrowLeft');
 }
 
-module.exports = { assert, preparer, bouton, champ, voir, nePasVoir, chemin, allerA, suivant, donnerNote };
+// Noter ignore exprès une touche moins de 500 ms après un changement d'étape (double touche) : on attend, comme une personne.
+const avancer = async (page, nom = 'Continuer') => { await page.waitForTimeout(550); await bouton(page, nom).click(); };
+
+module.exports = { avancer, assert, preparer, bouton, champ, voir, nePasVoir, chemin, allerA, donnerNote };

@@ -3,10 +3,11 @@ import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { BarreLaterale } from '@/components/Barres';
 import { PALETTES } from '@/components/couleurs';
-import { C, CLAIR, F, POLICES, useMoinsDeMouvement, useOrdi } from '@/components/ui';
+import { C, CLAIR, F, POLICES, T, useMoinsDeMouvement, useOrdi } from '@/components/ui';
+import { CONFIGUREE } from '@/lib/supabase';
 import { SessionProvider } from '@/lib/useSession';
 
 SplashScreen.preventAutoHideAsync();
@@ -60,7 +61,16 @@ export default function Layout() {
   const ordi = useOrdi();
   const monter = useMoinsDeMouvement() ? 'fade' as const : 'slide_from_bottom' as const;
   useEffect(() => { if (pret || erreur) SplashScreen.hideAsync(); }, [pret, erreur]);
-  if (!pret && !erreur) return null;
+  // Sur le web, le texte s'affiche tout de suite avec une police du système : l'accueil s'ouvre plus vite.
+  if (!pret && !erreur && Platform.OS !== 'web') return null;
+  if (!CONFIGUREE) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: C.fond }}>
+        <Text accessibilityRole="header" style={T.titre}>Il manque le fichier .env</Text>
+        <Text style={T.corps}>Copie .env.example en .env, remplis les deux lignes, puis relance l&apos;appli. Le README explique comment.</Text>
+      </View>
+    );
+  }
 
   const pile = (
     <Stack screenOptions={{
