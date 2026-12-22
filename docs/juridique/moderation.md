@@ -15,8 +15,8 @@
 - **Chaque jour** : lire la boîte courriel de contact.
 - **Tenir un journal** (un tableau suffit) : date, fiche, motif, décision, raison. La base garde 1 an une
   copie de chaque avis, réponse ou fiche retirés (table `archives`, v3), mais pas la raison de ta décision ni les
-  signalements rejetés : le journal la complète. L'archive contient aussi l'identifiant des auteurs et des personnes
-  qui ont signalé, même si leur compte est supprimé : ne l'utilise que pour une action en justice. Garde-le 1 an (délai pour agir en diffamation, C.c.Q.
+  signalements rejetés : le journal la complète. L'archive contient aussi l'identifiant des auteurs, même si leur
+  compte est supprimé, et celui des personnes qui ont signalé, tant qu'elles ont leur compte : ne l'utilise que pour une action en justice. Garde-le 1 an (délai pour agir en diffamation, C.c.Q.
   art. 2929), puis efface-le.
 - Avant de supprimer, **lis la fiche entière** : un avis isolé peut être limite, une série d'avis du même
   auteur ou postés le même jour peut révéler une campagne.
