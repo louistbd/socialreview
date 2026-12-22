@@ -3,11 +3,12 @@ import { ReactNode, useCallback, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Etoiles } from '@/components/Etoiles';
 import { Action, Bouton, C, Carte, Ecran, Erreur, F, Feuille, Groupe, Section, SqueletteLigne, T, Vide } from '@/components/ui';
-import { archives, type Archive, type MotifContestation } from '@/lib/api';
+import { archives, MARQUE_REPONSE, type Archive, type MotifContestation } from '@/lib/api';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
 import { nomDe, SELECT_AVIS, type Avis } from '@/lib/types';
+import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 
 type Signalement = {
@@ -32,7 +33,9 @@ const MOTIF: Record<string, string> = {
 };
 
 export default function Admin() {
-  const { profil, loading } = useSession();
+  const { session, profil, loading } = useSession();
+  const uid = session?.user.id;
+  const action = useAction();
   const [tous, setTous] = useState<Signalement[] | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [liens, setLiens] = useState<Lien[]>([]);
@@ -59,6 +62,7 @@ export default function Admin() {
     ]);
     const e = s.error ?? c.error ?? l.error ?? v.error;
     setErreur(e ? messageErreur(e) : null);
+    if (e) return; // ne jamais afficher « Tout est traité » quand la base n'a pas répondu
     // Triés par la base : priorite 2 (info privée, danger), 1 (contestation), 0 (signalement).
     setTous((s.data as unknown as Signalement[]) ?? []);
     setClaims((c.data as unknown as Claim[]) ?? []);
@@ -69,14 +73,18 @@ export default function Admin() {
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
   if (loading) return <Ecran><Groupe><SqueletteLigne /><SqueletteLigne /></Groupe></Ecran>;
+  if (session && !profil) return <Ecran><Vide icone="alerte" titre="Compte non vérifié" texte="Impossible de lire ton profil. Vérifie ta connexion, puis rouvre cet écran." action="Retour à l'accueil" onAction={() => router.replace('/')} /></Ecran>;
   if (!admin) return <Redirect href="/" />;
+  if (tous === null && erreur) {
+    return <Ecran titre="Modération"><Vide icone="alerte" titre="Ça n'a pas chargé" texte={erreur} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /></Ecran>;
+  }
 
   const agir = async (appel: () => PromiseLike<{ error: { message: string } | null }>) => {
-    setErreur(null); setChoix(null);
-    const { error } = await appel();
-    if (error) setErreur(messageErreur(error)); else charger();
+    // La feuille reste ouverte jusqu'à la réponse : une seule action à la fois, et l'erreur se lit là où on a touché.
+    if (await action.lancer(() => sansErreur(appel()))) { setChoix(null); await charger(); }
   };
   const rpc = (nom: 'traiter_signalement' | 'valider_claim' | 'valider_lien' | 'expulser', args: Record<string, unknown>) => () => supabase.rpc(nom, args);
+  const fermer = () => { if (!action.enCours) { setChoix(null); action.oublier(); } };
   const contestations = tous?.filter((x) => x.conteste) ?? [];
   const signalements = tous && tous.filter((x) => !x.conteste);
   const total = contestations.length + (signalements?.length ?? 0) + claims.length + liens.length;
@@ -105,7 +113,16 @@ export default function Admin() {
       ))}
 
       <Section titre="Signalements" action={<Compte n={signalements?.length ?? 0} />} />
-      {signalements === null ? <Groupe><SqueletteLigne /></Groupe> : signalements.length === 0 ? <Rien /> : signalements.map((s) => (
+      {signalements === null ? <Groupe><SqueletteLigne /></Groupe> : signalements.length === 0 ? <Rien /> : signalements.map((s) => s.fiche && s.detail?.startsWith(MARQUE_REPONSE) ? (
+        // Une réponse signalée (voir signalerReponse) : on la retire depuis la fiche, jamais la fiche elle-même.
+        <Carte key={s.id}>
+          <Text style={T.label}>Réponse signalée</Text>
+          <Text style={T.doux}>Par {s.reporter?.pseudo ?? '?'}, {s.detail.slice(MARQUE_REPONSE.length).trim()}</Text>
+          <Action titre={`Voir la fiche de ${nomDe(s.fiche)}`} onPress={() => router.push(`/fiche/${s.fiche!.id}`)} />
+          <Text style={T.mention}>Pour la retirer : options de l'avis, puis « Retirer la réponse ».</Text>
+          <Boutons options={[{ titre: 'Classer', question: 'Le signalement sera clos. Si la réponse enfreint la charte, retire-la avant depuis la fiche.', faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: false })) }]} onChoix={setChoix} />
+        </Carte>
+      ) : (
         <Carte key={s.id} style={s.motif === 'danger' && { borderWidth: 1, borderColor: C.erreur }}>
           <Text style={[T.label, s.motif === 'danger' && { color: C.erreur }]}>{MOTIF[s.motif] ?? s.motif}</Text>
           <Text style={T.doux}>Par {s.reporter?.pseudo ?? '?'}{s.detail ? ` : « ${s.detail} »` : ''}</Text>
@@ -159,7 +176,7 @@ export default function Admin() {
       <Section titre="Archive des retraits" action={
         <Action titre={archiveOuverte ? 'Replier' : 'Afficher'} onPress={() => {
           setArchiveOuverte(!archiveOuverte);
-          if (!archive) archives().then(setArchive, (e) => setErreur(messageErreur(e)));
+          if (!archive) archives().then(setArchive, (e) => { setArchiveOuverte(false); setErreur(messageErreur(e)); });
         }} />} />
       <Text style={[T.mention, { marginTop: -8 }]}>Avis et fiches retirés par la modération, gardés 1 an puis effacés.</Text>
       {archiveOuverte && (archive === null ? <Groupe><SqueletteLigne /></Groupe> : archive.length === 0 ? <Vide icone="coche" titre="Aucun retrait" /> : (
@@ -168,7 +185,7 @@ export default function Admin() {
             <View key={a.id} style={{ padding: 16, gap: 4 }}>
               <Text style={T.label}>{a.type === 'avis' ? 'Avis retiré' : 'Fiche retirée'}, le {new Date(a.retire_le).toLocaleDateString('fr-CA')}</Text>
               {typeof a.contenu.texte === 'string' && <Text style={T.doux} numberOfLines={3}>« {a.contenu.texte} »</Text>}
-              {typeof a.contenu.nom === 'string' && <Text style={T.doux}>{a.contenu.nom}</Text>}
+              {a.type === 'fiche' && <Text style={T.doux}>{nomDe(a.contenu as { nom: string | null; insta: string | null })}</Text>}
             </View>
           ))}
         </Groupe>
@@ -187,20 +204,22 @@ export default function Admin() {
             <Text style={T.label}>{a.auteur?.pseudo ?? 'Compte supprimé'}, relation « {a.relation} », le {new Date(a.created_at).toLocaleDateString('fr-CA')}</Text>
             <AvisCite note={a.note} texte={a.texte} fiche={a.fiche_id} masque={a.masque} />
             <Boutons onChoix={setChoix} options={[{
-              titre: "Supprimer l'avis", danger: true, question: "L'avis sera effacé pour de bon, sans copie dans l'archive.",
+              titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.",
               faire: () => agir(async () => {
-                const r = await supabase.from('avis').delete().eq('id', a.id).select('id');
-                return { error: r.error ?? (r.data?.length ? null : { message: "L'avis n'a pas pu être supprimé." }) };
+                // Par un signalement, comme les autres retraits : c'est ce chemin qui garde la copie d'un an.
+                const r = await supabase.from('signalements').insert({ avis_id: a.id, motif: 'autre', detail: 'Ancien avis sans rôle, retiré par la modération.', reporter_id: uid }).select('id').single();
+                return r.error ? r : supabase.rpc('traiter_signalement', { p_id: r.data.id, p_supprimer: true });
               }),
             }]} />
           </Carte>
       ))}
 
       {/* Toute action admin est définitive : on la confirme (Alert ne marche pas sur le web). */}
-      <Feuille visible={!!choix} onClose={() => setChoix(null)} titre={`${choix?.titre ?? ''} ?`}>
+      <Feuille visible={!!choix} onClose={fermer} titre={`${choix?.titre ?? ''} ?`}>
         <Text style={T.corps}>{choix?.question}</Text>
-        <Bouton titre={choix?.titre ?? ''} variante={choix?.danger ? 'danger' : 'plein'} onPress={() => choix?.faire()} />
-        <Bouton titre="Annuler" variante="discret" onPress={() => setChoix(null)} />
+        <Erreur texte={action.erreur} />
+        <Bouton titre={choix?.titre ?? ''} variante={choix?.danger ? 'danger' : 'plein'} chargement={action.enCours} onPress={() => choix?.faire()} />
+        <Bouton titre="Annuler" variante="discret" onPress={fermer} />
       </Feuille>
     </Ecran>
   );

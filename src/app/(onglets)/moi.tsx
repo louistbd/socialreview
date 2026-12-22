@@ -5,6 +5,7 @@ import { Switch, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { Icone } from '@/components/Icone';
+import { SUR_TEINTE } from '@/components/couleurs';
 import { Logo } from '@/components/Logo';
 import {
   Action, Bouton, C, Ecran, Erreur, Feuille, Groupe, Info, Ligne, Monogramme, Section, SqueletteLigne, T, Vide, virgule,
@@ -13,17 +14,18 @@ import { reglerTop, ROLES, SELECT_AVIS_V3, statsParRole, type AvisV3 } from '@/l
 import type { StatRole } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
-import { lienNoteMoi, partager } from '@/lib/lien';
+import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
-import { nomDe, type Fiche } from '@/lib/types';
+import { nomDe, SELECT_FICHE, type Fiche } from '@/lib/types';
+import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
+import { derniereVisite } from '@/lib/visites';
 import { CONTACT } from '@/lib/textes';
 
 type MaFiche = Fiche & { dans_le_top?: boolean };
 type Claim = { id: string; code: string; statut: 'en_attente' | 'valide' | 'rejete'; fiche: { id: string; nom: string | null; insta: string | null } | null };
 type Bloque = { bloque_id: string; bloque: { pseudo: string } | null };
 type AvisAvecFiche = AvisV3 & { fiche: Pick<Fiche, 'id' | 'nom' | 'insta'> | null };
-const STATUT = { en_attente: 'En attente de vérification', valide: 'Validée', rejete: 'Refusée' };
 
 export default function Moi() {
   const { session, profil, loading } = useSession();
@@ -61,6 +63,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const [anciens, setAnciens] = useState<AvisAvecFiche[]>([]);
   const [fiche, setFiche] = useState<MaFiche | null>(null);
   const [stats, setStats] = useState<StatRole[]>([]);
+  const [nbNouveaux, setNbNouveaux] = useState(0);
+  const action = useAction();
   const [claims, setClaims] = useState<Claim[]>([]);
   const [bloques, setBloques] = useState<Bloque[]>([]);
   const [dansLeTop, setDansLeTop] = useState(false);
@@ -72,23 +76,31 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
 
   const charger = useCallback(async () => {
     const [a, f, c, b] = await Promise.all([
-      supabase.from('avis').select(`${SELECT_AVIS_V3}, fiche:fiches(id, nom, insta)`).eq('author_id', uid).order('created_at', { ascending: false }),
-      supabase.from('fiches').select('*, ville:villes(id, nom, region, pays)').eq('owner_id', uid).limit(1).maybeSingle(),
+      supabase.from('avis').select(`${SELECT_AVIS_V3}, reponse:reponses(texte), fiche:fiches(id, nom, insta)`).eq('author_id', uid).order('created_at', { ascending: false }),
+      supabase.from('fiches').select(`${SELECT_FICHE}, dans_le_top`).eq('owner_id', uid).limit(1).maybeSingle(),
       supabase.from('claims').select('id, code, statut, fiche:fiches(id, nom, insta)').eq('user_id', uid).order('created_at', { ascending: false }),
       supabase.from('blocages').select('bloque_id, bloque:profiles!blocages_bloque_id_fkey(pseudo)'),
     ]);
     const e = a.error ?? f.error ?? c.error ?? b.error;
-    if (e) setErreur(messageErreur(e));
+    // La base n'a pas répondu : on garde ce qui est affiché, sans dire « tu n'as noté personne ».
+    if (e) return setErreur(messageErreur(e));
+    setErreur(null);
     // Un avis sans rôle (ancienne relation hors rôle) n'est lu que par son auteur et l'admin : section à part.
     const lus = (a.data ?? []) as unknown as AvisAvecFiche[];
     setAvis(lus.filter((x) => x.role));
     setAnciens(lus.filter((x) => !x.role));
-    const maFiche = f.data as MaFiche | null;
+    const maFiche = f.data as unknown as MaFiche | null;
     setFiche(maFiche);
     setDansLeTop(maFiche?.dans_le_top ?? false);
     if (maFiche && !maFiche.dans_le_top) setQuestionTop(!(await AsyncStorage.getItem(`avise.question-top.${maFiche.id}`)));
     if (maFiche) {
       try { setStats(await statsParRole(maFiche.id)); } catch (x) { setErreur(messageErreur(x as Error)); }
+      // Ce qui est arrivé depuis ma dernière visite de ma fiche.
+      let q = supabase.from('avis').select('id', { count: 'exact', head: true }).eq('fiche_id', maFiche.id).not('role', 'is', null)
+        .eq('masque', false).lte('visible_le', new Date().toISOString());
+      const visite = await derniereVisite(maFiche.id);
+      if (visite) q = q.gt('visible_le', visite);
+      setNbNouveaux((await q).count ?? 0);
     }
     setClaims((c.data as unknown as Claim[]) ?? []);
     setBloques((b.data as unknown as Bloque[]) ?? []);
@@ -98,22 +110,26 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
 
   const basculerTop = async (oui: boolean) => {
     if (!fiche) return;
-    haptique.choix();
-    setDansLeTop(oui);
-    try { await reglerTop(fiche.id, oui); } catch (e) { setDansLeTop(!oui); setErreur(messageErreur(e as Error)); }
+    await action.lancer(async () => {
+      haptique.choix();
+      setDansLeTop(oui);
+      try { await reglerTop(fiche.id, oui); } catch (e) { setDansLeTop(!oui); setErreur(messageErreur(e as Error)); }
+    });
   };
   const partagerLien = async () => {
     if (!fiche) return;
-    const r = await partager('Coloc, vente, service : on a eu affaire ensemble ? Note-moi sur Avisé. Ça prend trente secondes.', lienNoteMoi(fiche.id));
-    if (r === 'copie') setInfo('Lien copié. Colle-le dans ta bio ou en story.');
+    const url = lienNoteMoi(fiche.id);
+    setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, 'Lien copié. Colle-le dans ta bio, en story ou dans un message.'));
   };
+  const fermer = () => { setPanneau(null); action.oublier(); };
   const supprimerAvis = async (id: string) => {
-    // Sans droit de lecture, la base ne supprime rien et ne dit rien : on vérifie qu'une ligne est partie.
-    const { data, error } = await supabase.from('avis').delete().eq('id', id).select('id');
-    setPanneau(null);
-    if (error) setErreur(messageErreur(error));
-    else if (!data?.length) setErreur("Cet avis n'a pas pu être supprimé. Réessaie plus tard.");
-    else { setInfo('Avis supprimé.'); charger(); }
+    const fait = await action.lancer(async () => {
+      // Sans droit de lecture, la base ne supprime rien et ne dit rien : on vérifie qu'une ligne est partie.
+      const { data, error } = await supabase.from('avis').delete().eq('id', id).select('id');
+      if (error) throw error;
+      if (!data?.length) throw new Error('introuvable');
+    });
+    if (fait) { fermer(); setInfo('Avis supprimé.'); charger(); }
   };
   const debloquer = async (id: string) => {
     const { error } = await supabase.from('blocages').delete().eq('bloque_id', id);
@@ -121,32 +137,39 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   };
   const deconnexion = async () => { await supabase.auth.signOut({ scope: 'local' }); router.replace('/'); };
   const supprimerCompte = async () => {
-    const { error } = await supabase.rpc('supprimer_mon_compte');
-    if (error) { setPanneau(null); return setErreur(messageErreur(error)); }
+    if (!await action.lancer(() => sansErreur(supabase.rpc('supprimer_mon_compte')))) return;
     await supabase.auth.signOut({ scope: 'local' });
     router.replace('/');
   };
-  const enAttente = claims.filter((c) => c.statut !== 'valide');
+  const demandes = claims.filter((c) => c.statut === 'en_attente' || (c.statut === 'rejete' && !fiche));
+  const echec = avis === null && !!erreur;
 
   return (
     <Ecran plein titre={pseudo || 'Moi'} onRefresh={charger}
       droite={<Monogramme nom={pseudo || '?'} taille={48} />}>
       <Info texte={info} />
-      <Erreur texte={erreur} />
+      {!echec && <Erreur texte={erreur} />}
 
+      {echec ? <Vide icone="alerte" titre="Ça n'a pas chargé" texte={erreur!} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /> : (<>
       <Section titre="Ma fiche" />
       {avis === null ? <Groupe><SqueletteLigne /></Groupe> : fiche ? (
         <>
+          {nbNouveaux > 0 && (
+            <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
+              <Text style={T.section}>{nbNouveaux === 1 ? '1 nouvel avis sur toi' : `${nbNouveaux} nouveaux avis sur toi`}</Text>
+              <Bouton titre={nbNouveaux === 1 ? 'Le lire' : 'Les lire'} onPress={() => router.push(`/fiche/${fiche.id}`)} />
+            </View>
+          )}
           <Groupe>
             <Ligne titre={nomDe(fiche)} onPress={() => router.push(`/fiche/${fiche.id}`)} gauche={<Monogramme nom={nomDe(fiche)} />}
               detail={stats.length ? stats.map((x) => `${ROLES[x.role]} ${virgule(x.moyenne)} ★, ${x.nb} avis`).join(' · ') : 'Pas encore de note'} />
-            <Ligne titre="Lien « Note-moi »" detail="Partage-le pour recevoir des avis." gauche={<Icone nom="lien" couleur={C.accent} />} onPress={partagerLien} />
+            <Ligne titre="Lien « Note-moi »" detail="Il ouvre directement l'écran pour te noter." gauche={<Icone nom="lien" couleur={C.accent} />} onPress={partagerLien} />
             <Ligne titre="Carte story" detail="Ta note en image, à partager en story." gauche={<Icone nom="partager" couleur={C.accent} />}
               onPress={() => router.push(`/story?fiche=${fiche.id}`)} />
             <Ligne titre="Apparaître dans le top" detail="Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte."
               gauche={<Icone nom="trophee" couleur={C.accent} />}
               droite={<Switch value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
-                trackColor={{ true: C.accent, false: C.haute }} thumbColor={C.texte} {...({ activeThumbColor: C.texte } as object)} />} />
+                trackColor={{ true: C.ambre, false: C.bordChamp }} thumbColor={SUR_TEINTE} {...({ activeThumbColor: SUR_TEINTE } as object)} />} />
           </Groupe>
           {questionTop && !dansLeTop && (
             <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
@@ -166,11 +189,12 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
           <Bouton titre="Chercher ma fiche" variante="secondaire" onPress={() => router.navigate('/chercher')} />
         </View>
       )}
-      {enAttente.length > 0 && (
+      {demandes.length > 0 && (
         <Groupe>
-          {enAttente.map((c) => (
-            <Ligne key={c.id} titre={c.fiche ? `Demande pour ${nomDe(c.fiche)}` : 'Fiche supprimée'}
-              detail={`${STATUT[c.statut]}. Code à mettre dans ta bio : ${c.code}`} chevron={false} />
+          {demandes.map((c) => (
+            <Ligne key={c.id} titre={c.fiche ? `Demande pour ${nomDe(c.fiche)}` : 'Fiche supprimée'} chevron={false}
+              detail={c.statut === 'rejete' ? <Text style={T.mention}>Refusée : le code n'a pas été trouvé dans la bio. Tu peux refaire une demande depuis la fiche.</Text>
+                : <Text style={T.mention}>En attente de vérification. Code à mettre dans ta bio : <Text selectable style={{ color: C.accent }}>{c.code}</Text></Text>} />
           ))}
         </Groupe>
       )}
@@ -202,6 +226,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         </>
       )}
 
+      </>)}
+
       {bloques.length > 0 && (
         <>
           <Section titre="Comptes bloqués" />
@@ -227,15 +253,17 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         <Ligne titre="Supprimer mon compte" danger onPress={() => setPanneau({ type: 'quitter' })} chevron={false} />
       </Groupe>
 
-      <Feuille visible={panneau?.type === 'supprimerAvis'} onClose={() => setPanneau(null)} titre="Supprimer cet avis ?">
+      <Feuille visible={panneau?.type === 'supprimerAvis'} onClose={fermer} titre="Supprimer cet avis ?">
         <Text style={T.corps}>Il disparaît tout de suite de la fiche. Tu pourras en écrire un nouveau plus tard.</Text>
-        <Bouton titre="Supprimer l'avis" variante="danger" onPress={() => panneau?.type === 'supprimerAvis' && supprimerAvis(panneau.id)} />
-        <Bouton titre="Annuler" variante="discret" onPress={() => setPanneau(null)} />
+        <Erreur texte={action.erreur} />
+        <Bouton titre="Supprimer l'avis" variante="danger" chargement={action.enCours} onPress={() => panneau?.type === 'supprimerAvis' && supprimerAvis(panneau.id)} />
+        <Bouton titre="Annuler" variante="discret" onPress={fermer} />
       </Feuille>
-      <Feuille visible={panneau?.type === 'quitter'} onClose={() => setPanneau(null)} titre="Supprimer ton compte ?">
+      <Feuille visible={panneau?.type === 'quitter'} onClose={fermer} titre="Supprimer ton compte ?">
         <Text style={T.corps}>Ton compte, tes avis et ta fiche seront supprimés pour de bon. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.</Text>
-        <Bouton titre="Supprimer mon compte" variante="danger" onPress={supprimerCompte} />
-        <Bouton titre="Annuler" variante="discret" onPress={() => setPanneau(null)} />
+        <Erreur texte={action.erreur} />
+        <Bouton titre="Supprimer mon compte" variante="danger" chargement={action.enCours} titreChargement="Suppression…" onPress={supprimerCompte} />
+        <Bouton titre="Annuler" variante="discret" onPress={fermer} />
       </Feuille>
     </Ecran>
   );

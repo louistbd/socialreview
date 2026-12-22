@@ -1,4 +1,4 @@
-import { Link, router, useLocalSearchParams } from 'expo-router';
+import { type Href, Link, router, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,13 +7,14 @@ import { PuceVille, useVilleAccueil, type VilleCourte } from '@/components/Choix
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import {
-  Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Groupe, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T, Vide,
+  Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Feuille, Groupe, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T, Vide,
   useMarge, useMoinsDeMouvement, useOrdi, virgule,
 } from '@/components/ui';
-import { MAX_QUALITES, noterV4, QUALITES, ROLES, SELECT_AVIS_V3, type AvisV3, type Qualite, type Role } from '@/lib/api';
+import { enAttente, MAX_QUALITES, noterV4, QUALITES, ROLES, SELECT_AVIS_V3, type AvisV3, type Qualite, type Role } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
+import { cheminNoter } from '@/lib/recuperation';
 import { recupereesSeulement } from '@/lib/reglages';
 import { sujetInterdit } from '@/lib/sujets';
 import { AIDE_ROLE, estRole, MAX_ROLES, ORDRE_ROLES, qualitesDuRole } from '@/lib/roles';
@@ -43,6 +44,11 @@ export default function Noter() {
   // Qui
   const [recherche, setRecherche] = useState(params.insta ? `@${params.insta}` : params.nom ?? '');
   const [resultats, setResultats] = useState<Fiche[] | null>(null);
+  const [erreurRecherche, setErreurRecherche] = useState<string | null>(null);
+  // Ce qui empêche de commencer : fiche du lien introuvable, ou base injoignable. `essai` relance les lectures.
+  const [ko, setKo] = useState<{ introuvable: true } | { reseau: string } | null>(null);
+  const [essai, setEssai] = useState(0);
+  const [quitter, setQuitter] = useState(false);
   const [fiche, setFiche] = useState<Fiche | null>(null);
   // Plan B iOS : pas de nouvelle fiche, même par un lien /noter?nom=… (elle ne serait pas récupérée).
   const [nouvelle, setNouvelle] = useState(!recupereesSeulement && !!(params.nom || params.insta));
@@ -65,30 +71,45 @@ export default function Noter() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState<'non' | 'en_cours' | 'publie'>('non');
   const verrou = useRef(false);
+  const arrivee = useRef(0);
   const [entree] = useState(() => new Animated.Value(1));
+  // Au changement d'étape seulement (nettoyage de l'effet), pas à l'ouverture de l'écran.
+  useEffect(() => () => { arrivee.current = Date.now(); }, [i]);
   const uid = session?.user.id;
 
-  useEffect(() => { if (!loading && !session) router.replace('/connexion'); }, [loading, session]);
-
-  // Fiche passée en lien : on la charge.
+  // Fiche passée en lien : on la charge, même sans compte (son nom sert à l'invitation ; la base ne montre alors que les
+  // fiches récupérées). `uid` et non `session` : un jeton renouvelé ne doit rien recharger.
+  const { fiche: ficheLien, role: roleLien } = params;
   useEffect(() => {
-    if (!params.fiche || !session) return;
-    supabase.from('fiches').select(SELECT_FICHE).eq('id', params.fiche).maybeSingle()
-      .then(({ data }) => setFiche(data as unknown as Fiche | null));
-  }, [params.fiche, session]);
+    if (!ficheLien || loading) return;
+    let perime = false;
+    supabase.from('fiches').select(SELECT_FICHE).eq('id', ficheLien).maybeSingle().then(({ data, error }) => {
+      if (perime) return;
+      // 22P02 : l'identifiant du lien est abîmé, la fiche n'existe donc pas.
+      if (error && error.code !== '22P02') return setKo({ reseau: messageErreur(error) });
+      setKo(data ? null : { introuvable: true });
+      setFiche(data as unknown as Fiche | null);
+    });
+    return () => { perime = true; };
+  }, [ficheLien, uid, loading, essai]);
 
   // Fiche choisie : mes avis sur elle, par rôle. Venu avec un rôle déjà noté, on reprend cet avis pour ne pas l'écraser sans le voir.
+  const ficheId = fiche?.id;
   useEffect(() => {
-    if (!fiche || !uid) return;
-    supabase.from('avis').select(SELECT_AVIS_V3).eq('fiche_id', fiche.id).eq('author_id', uid).then(({ data }) => {
+    if (!ficheId || !uid) return;
+    let perime = false;
+    supabase.from('avis').select(SELECT_AVIS_V3).eq('fiche_id', ficheId).eq('author_id', uid).then(({ data, error }) => {
+      if (perime) return;
+      if (error) return setKo({ reseau: messageErreur(error) });
       const parRole: Partial<Record<Role, AvisV3>> = {};
       for (const a of (data ?? []) as unknown as AvisV3[]) if (a.role) parRole[a.role] = a;
       setMesAvis(parRole);
-      setChargesDe(fiche.id);
-      const m = estRole(params.role) ? parRole[params.role] : undefined;
+      setChargesDe(ficheId);
+      const m = estRole(roleLien) ? parRole[roleLien] : undefined;
       if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); setChargeDe(m.role ?? null); }
     });
-  }, [fiche, uid, params.role]);
+    return () => { perime = true; };
+  }, [ficheId, uid, roleLien, essai]);
 
   // Une seule recherche « Nom ou @ » : on touche une fiche existante, sinon on crée la fiche.
   useEffect(() => {
@@ -98,16 +119,20 @@ export default function Noter() {
     const texteNom = t.replace(/^@/, '');
     let perime = false;
     const minuteur = setTimeout(async () => {
+      setErreurRecherche(null);
       if (texteNom.length < 3) return setResultats(null);
       const q = () => { const r = supabase.from('fiches').select(SELECT_FICHE).limit(6); return recupereesSeulement ? r.not('owner_id', 'is', null) : r; };
       const motif = `%${escapeLike(i ?? texteNom)}%`;
       const [parNom, parInsta] = await Promise.all([q().ilike('nom', motif), q().ilike('insta', motif)]);
       if (perime) return;
+      const e = parNom.error ?? parInsta.error;
+      // Ne jamais dire « personne ne porte ce nom » quand la base n'a pas répondu : on créerait une fiche en double.
+      if (e) { setResultats(null); return setErreurRecherche(messageErreur(e)); }
       const toutes = [...(parInsta.data ?? []), ...(parNom.data ?? [])] as unknown as Fiche[];
       setResultats(toutes.filter((f, k) => toutes.findIndex((g) => g.id === f.id) === k).slice(0, 6));
     }, texteNom.length < 3 ? 0 : 260);
     return () => { perime = true; clearTimeout(minuteur); };
-  }, [recherche, fiche, nouvelle]);
+  }, [recherche, fiche, nouvelle, essai]);
 
   const instaNorm = insta.trim() ? normalizeInsta(insta) : null;
   const instaInvalide = insta.trim() !== '' && !instaNorm;
@@ -130,7 +155,10 @@ export default function Noter() {
   const quiPret = !instaInvalide && (!!fiche || (nouvelle && (!!nom.trim() || !!instaNorm) && (!villeRequise || !!ville) && adulte));
   const rolePret = !!role && charges && !bloque(role);
   const pret: Record<Etape, boolean> = { qui: quiPret, role: rolePret, note: note > 0 && rolePret, mot: rolePret };
-  const dejaNote = !!role && !!mesAvis[role];
+  const ancien = role ? mesAvis[role] : undefined;
+  const dejaNote = !!ancien;
+  // Un avis à 2 étoiles ou moins attend 24 h, sauf s'il était déjà bas et déjà public (la base ne relance pas le délai).
+  const attendra = note <= 2 && !(ancien && Number(ancien.note) <= 2 && !enAttente(ancien));
   const listeRoles = dejaRoles.map((r) => ROLES[r].toLowerCase()).join(', ');
 
   const aller = (n: number) => {
@@ -140,7 +168,14 @@ export default function Noter() {
     entree.setValue(0);
     Animated.timing(entree, { toValue: 1, duration: 220, useNativeDriver: natif }).start();
   };
-  const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // Une double touche sur « Continuer » tombe sur le bouton de l'étape suivante, qui est au même endroit : sans ce délai,
+  // elle publierait l'avis sans montrer l'aperçu.
+  const tropTot = () => Date.now() - arrivee.current < 500;
+  const partir = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const texteInitial = (chargeDe && mesAvis[chargeDe]?.texte) || '';
+  // Un texte écrit ne se perd pas sur une touche à côté.
+  const fermer = () => (envoi === 'non' && !!texte.trim() && texte !== texteInitial ? setQuitter(true) : partir());
+  const reessayer = () => { setKo(null); setEssai((n) => n + 1); };
 
   const choisirFiche = (f: Fiche) => {
     haptique.choix(); setFiche(f); setResultats(null);
@@ -158,7 +193,7 @@ export default function Noter() {
   };
 
   const publier = async () => {
-    if (verrou.current) return;
+    if (verrou.current || tropTot()) return;
     if (!role) return setErreur('Dis à quel titre tu as eu affaire à cette personne.');
     verrou.current = true;
     setErreur(null); setEnvoi('en_cours');
@@ -171,7 +206,7 @@ export default function Noter() {
     } catch (e) { verrou.current = false; setEnvoi('non'); haptique.erreur(); return setErreur(messageErreur(e as Error)); }
     haptique.succes();
     setEnvoi('publie');
-    setTimeout(() => router.dismissTo(`/fiche/${id}?publie=${note <= 2 ? 'attente' : 'oui'}`), moins ? 0 : 650);
+    setTimeout(() => router.dismissTo(`/fiche/${id}?publie=${attendra ? 'attente' : 'oui'}`), moins ? 0 : 650);
   };
 
   const choisirNote = (n: number) => { haptique.choix(); setNote(n); };
@@ -194,18 +229,32 @@ export default function Noter() {
     setQualites((l) => (l.includes(q) ? l.filter((x) => x !== q) : [...l, q]));
   };
 
+  const message = (contenu: ReactNode) => (
+    <Boite ordi={ordi} onFermer={partir}>
+      <View style={{ paddingTop: (ordi ? 0 : top) + 6, paddingHorizontal: 8, alignItems: 'flex-end' }}>
+        <BoutonIcone nom="fermer" label="Fermer" onPress={partir} />
+      </View>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: marge, paddingBottom: Math.max(bottom, 24) }}>
+        <View style={{ width: '100%', maxWidth: 440 }}>{contenu}</View>
+      </ScrollView>
+    </Boite>
+  );
+  if (!loading && !session) return message(<SansCompte fiche={fiche} suite={cheminNoter(params)} />);
+  if (ko && 'introuvable' in ko) {
+    return message(<Vide icone="alerte" titre="Fiche introuvable" texte="Elle n'existe pas ou a été retirée."
+      action="Noter quelqu'un d'autre" onAction={() => router.replace('/noter')} />);
+  }
+  if (ko) return message(<Vide icone="alerte" titre="Ça n'a pas chargé" texte={'reseau' in ko ? ko.reseau : undefined} action="Réessayer" onAction={reessayer} />);
+  if (fiche && uid && fiche.owner_id === uid) {
+    return message(<Vide icone="moi" titre="C'est ta fiche" texte="On ne se note pas soi-même. Partage plutôt ton lien « Note-moi »."
+      action="Aller à ma fiche" onAction={() => router.replace(`/fiche/${fiche.id}`)} />);
+  }
   if (recupereesSeulement && fiche && !fiche.owner_id) {
-    return (
-      <Boite ordi={ordi}>
-        <View style={{ flex: 1, padding: 24, paddingTop: top + 24, justifyContent: 'center' }}>
-          <Vide icone="bouclier" titre="Fiche pas encore récupérée" texte="Ici, on ne note que les personnes qui ont récupéré leur fiche."
-            action="Fermer" onAction={fermer} />
-        </View>
-      </Boite>
-    );
+    return message(<Vide icone="bouclier" titre="Fiche pas encore récupérée" texte="Ici, on ne note que les personnes qui ont récupéré leur fiche."
+      action="Fermer" onAction={partir} />);
   }
   if (loading || (params.fiche && !fiche)) {
-    return <Boite ordi={ordi}><View style={{ padding: 24, paddingTop: top + 80, gap: 16 }}><Squelette h={32} l="70%" /><Squelette h={56} rond={14} /></View></Boite>;
+    return <Boite ordi={ordi} onFermer={partir}><View accessibilityLabel="Chargement" style={{ padding: 24, paddingTop: top + 80, gap: 16 }}><Squelette h={32} l="70%" /><Squelette h={56} rond={14} /></View></Boite>;
   }
 
   // ——— 1. Qui ———
@@ -241,7 +290,9 @@ export default function Noter() {
     <Bloc titre="Qui veux-tu noter ?" texte="Un coloc, ton proprio, quelqu'un à qui tu as acheté, vendu ou payé un service. 18 ans ou plus.">
       <Champ label="Nom ou @" value={recherche} onChangeText={setRecherche} autoCapitalize="none" autoCorrect={false}
         spellCheck={false} autoComplete="off" grand autoFocus={!natif} returnKeyType="search" />
-      {resultats === null ? (
+      {erreurRecherche ? (
+        <View style={{ gap: 4 }}><Erreur texte={erreurRecherche} /><Action titre="Réessayer" onPress={() => setEssai((n) => n + 1)} /></View>
+      ) : resultats === null ? (
         recherche.trim().length >= 3 ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : null
       ) : (
         <Groupe>
@@ -332,7 +383,7 @@ export default function Noter() {
         <View style={{ gap: 12, marginTop: 12 }}>
           <Text accessibilityRole="header" style={T.section}>Aperçu</Text>
           <AvisCard apercu avis={apercu} fiche={fiche ? { id: fiche.id, nom: fiche.nom, insta: fiche.insta } : { id: '', nom: nom.trim() || null, insta: instaNorm }} />
-          {note <= 2 && (
+          {attendra && (
             <View style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.accentFond }}>
               <Icone nom="alerte" taille={18} couleur={C.accent} />
               <Text style={[T.doux, { color: C.texte, flex: 1 }]}>Un avis à 2 étoiles ou moins est publié 24 h plus tard. D'ici là, tu peux encore le modifier.</Text>
@@ -358,7 +409,7 @@ export default function Noter() {
   const quiSansBouton = etape === 'qui' && !fiche && !nouvelle; // on choisit dans la liste
 
   return (
-    <Boite ordi={ordi}>
+    <Boite ordi={ordi} onFermer={fermer}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         {/* En-tête : retour, progression, fermer */}
         <View style={{ paddingTop: (ordi ? 0 : top) + 6, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -386,26 +437,61 @@ export default function Noter() {
               <Erreur texte={erreur} />
               {dernier ? (
                 <Bouton titre={dejaNote ? 'Mettre à jour mon avis' : 'Publier mon avis'} onPress={publier} desactive={!pret.mot || !note}
-                  chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (dejaNote ? 'Mis à jour' : "C'est en ligne") : undefined} />
+                  chargement={envoi === 'en_cours'} titreChargement="Publication…" fait={envoi === 'publie' ? (attendra ? 'Enregistré' : dejaNote ? 'Mis à jour' : "C'est en ligne") : undefined} />
               ) : (
-                <Bouton titre="Continuer" onPress={() => aller(i + 1)} desactive={!pret[etape]} />
+                <Bouton titre="Continuer" onPress={() => { if (!tropTot()) aller(i + 1); }} desactive={!pret[etape]} />
               )}
             </View>
           </View>
         )}
       </KeyboardAvoidingView>
+      <Feuille visible={quitter} onClose={() => setQuitter(false)} titre="Quitter sans publier ?">
+        <Text style={T.corps}>Ton avis n'est pas publié, et ton texte sera perdu.</Text>
+        <Bouton titre="Continuer mon avis" onPress={() => setQuitter(false)} />
+        <Bouton titre="Quitter" variante="danger" onPress={() => { setQuitter(false); partir(); }} />
+      </Feuille>
     </Boite>
   );
 }
 
 // Sur ordinateur, la feuille est une boîte au centre, sur un voile (le web n'a pas de vraie feuille).
-function Boite({ ordi, children }: { ordi: boolean; children: ReactNode }) {
+function Boite({ ordi, children, onFermer }: { ordi: boolean; children: ReactNode; onFermer: () => void }) {
   if (!ordi) return <View style={{ flex: 1, backgroundColor: C.fond }}>{children}</View>;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: C.voile, alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
-      <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Fermer" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Fermer" onPress={onFermer} />
       <View accessibilityViewIsModal style={{ width: 600, maxWidth: '100%', height: '100%', maxHeight: 820, backgroundColor: C.fond, borderRadius: 24, borderWidth: 1, borderColor: C.bord, overflow: 'hidden', paddingTop: 14 }}>
         {children}
+      </View>
+    </View>
+  );
+}
+
+// Ouvert sans compte, souvent par un lien « Note-moi » : on dit pourquoi il faut un compte, et `suite` ramène ici après.
+// Un écran plutôt qu'une redirection : celle-ci laissait un écran vide le temps de télécharger Connexion.
+function SansCompte({ fiche, suite }: { fiche: Fiche | null; suite: string }) {
+  const versConnexion = (q: string) => router.replace(`/connexion?${q}suite=${encodeURIComponent(suite)}` as Href);
+  // Télécharge l'écran d'avance. Pas router.prefetch : il réutiliserait un écran ouvert sans mode=inscription ni suite.
+  useEffect(() => { import('./connexion').catch(() => {}); }, []);
+  return (
+    <View style={{ gap: 20 }}>
+      <View style={{ alignItems: 'center', gap: 12 }}>
+        {fiche && <Monogramme nom={nomDe(fiche)} taille={72} />}
+        <Text accessibilityRole="header" style={[T.titre, { textAlign: 'center' }]}>
+          {fiche ? `Tu as eu affaire à ${nomDe(fiche)} ?` : 'Connecte-toi pour noter'}
+        </Text>
+        <Text style={[T.corps, { color: C.doux, textAlign: 'center' }]}>
+          {fiche ? "Coloc, vente, service : dis comment ça s'est passé. Il te faut un compte, puis tu reviens ici." : 'Il te faut un compte. Tu reviens ici tout de suite après.'}
+        </Text>
+      </View>
+      <View style={{ gap: 8 }}>
+        <Point>Ton avis est signé de ton pseudo, jamais de ton courriel.</Point>
+        <Point>Tu peux le modifier ou le supprimer à tout moment.</Point>
+      </View>
+      <View style={{ gap: 10 }}>
+        <Bouton titre="Créer mon compte" onPress={() => versConnexion('mode=inscription&')} />
+        <Bouton titre="J'ai déjà un compte" variante="secondaire" onPress={() => versConnexion('mode=connexion&')} />
+        {fiche && <Bouton titre="Voir sa fiche d'abord" variante="discret" onPress={() => router.replace(`/fiche/${fiche.id}`)} />}
       </View>
     </View>
   );

@@ -1,0 +1,60 @@
+# Sécurité de la base : règles et vérification (v5)
+
+La clé de l'appli est publique : toutes les règles sont donc dans la base, pas dans l'appli. Chaque règle ci-dessous
+a au moins un test dans `tests/db/local/regles/`.
+
+## Vérifier
+
+```bash
+tests/db/local/lancer.sh             # tout, en quelques secondes
+tests/db/local/lancer.sh limites     # un seul fichier
+```
+
+Le script crée un PostgreSQL jetable sans réseau, imite Supabase (`auth`, rôles `anon`, `authenticated` et
+`service_role`), rejoue **toutes** les migrations, puis teste les règles. Il ne lit ni `.env` ni la vraie base.
+À lancer avant d'ajouter une migration à la base, et après chaque nouvelle migration.
+
+`10_catalogue.sql` contient la liste complète des droits et des fonctions ouvertes. Une nouvelle table ou fonction
+publique le fait échouer : c'est voulu, il faut alors l'ajouter à la liste en connaissance de cause.
+
+Pas couvert ici : l'API de Supabase elle-même, l'inscription et les courriels (Supabase Auth), les réglages du tableau
+de bord, les tâches planifiées (seule leur inscription est vérifiée) et PostgreSQL 17 (le test tourne sur la version locale).
+
+## Les règles
+
+| Sujet | Règle | Test |
+|---|---|---|
+| Fiches non récupérées | Lisibles avec un compte seulement ; leurs avis, réponses et statistiques aussi | 20 |
+| Avis à 2 ★ ou moins | Lisibles après 24 h ; avant, par l'auteur et l'admin seulement | 20 |
+| Avis masqués ou sans rôle | Lisibles par l'auteur et l'admin seulement | 20 |
+| Réponses | Masquées avec leur avis, et quand la personne qui répond est expulsée | 20, 40 |
+| Blocage par la personne notée | Les avis de l'auteur bloqué, anciens compris, disparaissent pour elle seule ; il n'écrit plus sur sa fiche | 20 |
+| Identités | E-mails, votes, signalements et créateurs de fiches ne sont jamais donnés aux membres (l’admin voit les signalements) | 30, 60 |
+| Sans compte | Seul le pseudo des auteurs d'avis visibles se lit | 30 |
+| Écriture | Un membre n'écrit que ce que l'appli prévoit, et en son nom | 10, 30 |
+| Masquage | 3 signaleurs distincts ; une décision de l'admin tient tant que l'avis ne change pas | 40 |
+| Expulsion | Plus aucune action, sauf supprimer son compte ou sa fiche ; e-mail refusé à l'inscription | 40 |
+| Récupération | Validée par l'admin, pour l'@ vérifié et lui seul | 50 |
+| Admin | Chaque action vérifie elle-même le rôle | 60 |
+| Conservation | Signalements traités : 12 mois. Archive : 1 an. Compteur d'actions : 2 jours | 85 |
+
+## Limites par compte et par 24 h
+
+| Action | Maximum |
+|---|---|
+| Nouveaux avis (et donc nouvelles fiches) | 10 |
+| Signalements | 20, plus 20 pour « danger » |
+| Contestations | 20 |
+| Demandes de récupération | 5 |
+| Liens nom / @Instagram proposés | 5 |
+| Blocages | 50 |
+| Votes « utile » | 200 |
+
+Ce qui est supprimé compte quand même. Les maximums se changent dans `20261222100002_v5_limites.sql` (par une nouvelle
+migration). La création de comptes se limite dans Supabase Auth, pas ici.
+
+## Choix faits
+
+- Le blocage ne masque pas les avis pour les autres : sinon, bloquer effacerait ses mauvais avis (décision du 2026-12-18).
+- `fiches.created_by` reste mais est toujours vide ; l'information est gardée dans `private.fiches_createurs`.
+- Les migrations v5 ne changent aucun masquage existant.

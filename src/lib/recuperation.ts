@@ -10,3 +10,9 @@ export function lireLien(url: string | null): LienRecu {
 
 // Après la connexion, on ne reprend que le parcours Noter : jamais une adresse quelconque reçue par un lien.
 export const suiteSure = (suite?: string) => (suite && /^\/noter(\?|$)/.test(suite) ? suite : null);
+
+// L'adresse de Noter avec ses paramètres, à passer en `suite` : le lien « Note-moi » survit à la création du compte.
+export function cheminNoter(p: Record<string, string | undefined>) {
+  const q = ['fiche', 'role', 'nom', 'insta'].filter((k) => p[k]).map((k) => `${k}=${encodeURIComponent(p[k]!)}`).join('&');
+  return `/noter${q ? `?${q}` : ''}`;
+}

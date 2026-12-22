@@ -7,7 +7,7 @@ import { C } from './ui';
 export type NomIcone =
   | 'retour' | 'lieu' | 'coche' | 'alerte' | 'bouclier' | 'accueil' | 'chercher' | 'plus' | 'moi' | 'fermer'
   | 'chevron' | 'partager' | 'utile' | 'plusOptions' | 'drapeau' | 'bloquer' | 'trophee' | 'lien' | 'bas' | 'repondre'
-  | 'balance';
+  | 'balance' | 'canape' | 'cle' | 'etiquette' | 'sac' | 'outil' | 'equipe';
 
 // Décoratives : les lecteurs d'écran les ignorent (le texte à côté dit tout).
 const cache = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
@@ -89,6 +89,28 @@ export function Icone({ nom, taille = 20, couleur = C.doux, plein }: { nom: NomI
       {nom === 'balance' && (
         <>
           <Path d="M12 4v16M7.5 20h9M5 7h14M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z" {...trait} />
+        </>
+      )}
+      {/* Les six rôles. */}
+      {nom === 'canape' && <Path d="M6 11V8a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 18 8v3M3.5 12.5a1.75 1.75 0 0 1 3.5 0V14h10v-1.5a1.75 1.75 0 0 1 3.5 0V18h-17zM6 18v1.75M18 18v1.75" {...trait} />}
+      {nom === 'cle' && (
+        <>
+          <Circle cx={8} cy={15.5} r={4} {...trait} />
+          <Path d="M11 12.5l8.5-8.5M15.5 8l3 3M13 10.5l1.75 1.75" {...trait} />
+        </>
+      )}
+      {nom === 'etiquette' && (
+        <>
+          <Path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h6.3l8 8a1.5 1.5 0 0 1 0 2.1l-5.7 5.7a1.5 1.5 0 0 1-2.1 0l-8-8z" {...trait} />
+          <Circle cx={8.5} cy={8.5} r={1.2} fill={couleur} />
+        </>
+      )}
+      {nom === 'sac' && <Path d="M5.5 8h13l1 12h-15zM8.75 10.5V7a3.25 3.25 0 0 1 6.5 0v3.5" {...trait} />}
+      {nom === 'outil' && <Path d="M19.7 7.2l-3.1 3.1-2.9-2.9 3.1-3.1a5 5 0 0 0-6.4 6.4L4.3 16.8a2 2 0 0 0 2.9 2.9l6.1-6.1a5 5 0 0 0 6.4-6.4z" {...trait} />}
+      {nom === 'equipe' && (
+        <>
+          <Circle cx={9} cy={8.5} r={3.25} {...trait} />
+          <Path d="M3 19.5c.5-3.5 2.9-5.25 6-5.25s5.5 1.75 6 5.25zM15.5 5.6a3.1 3.1 0 0 1 0 5.9M17.5 14.7c1.9.7 3.1 2.3 3.5 4.8" {...trait} />
         </>
       )}
     </Svg>

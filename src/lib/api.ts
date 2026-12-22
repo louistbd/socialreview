@@ -16,7 +16,7 @@
 //   repartitionDe(ficheId), `nb_total` dans fiche_stats (égal à `nb`).
 // - Arbitrages juridiques : `date` et `ex` remplacés par `perso` ; fiches.dans_le_top vaut false par défaut,
 //   y compris à la récupération (la personne l'active avec reglerTop) ; expulser(userId) et expulses() (admin) ;
-//   un e-mail expulsé ne peut plus servir à s'inscrire ; archives() (admin) : retraits de la modération, gardés 1 an.
+//   un courriel expulsé ne peut plus servir à s'inscrire ; archives() (admin) : retraits de la modération, gardés 1 an.
 //
 // v4 (docs/produit/v4-roles.md) : on note quelqu'un dans un rôle. Écarts au contrat v4 :
 // - Formes v3 gardées pour que l'interface actuelle compile : topDuMois(villeId?, mois?) (dépréciée, top des colocs),
@@ -83,7 +83,7 @@ export const ERREURS_V3: Record<string, string> = {
   raison_requise: 'Explique en quelques mots pourquoi tu contestes cet avis.',
   charte_requise: "Coche « J'ai lu et j'accepte la charte ».",
   expulse: 'Ton compte a été exclu par la modération.',
-  email_banni: 'Cette adresse e-mail ne peut plus être utilisée sur Avisé.',
+  email_banni: 'Ce courriel ne peut plus servir à créer un compte sur Avisé.',
   info_privee: 'Pas de numéro de téléphone ni d’adresse : retire-les de ton texte.',
   role_requis: 'Dis à quel titre tu as croisé cette personne.',
   role_invalide: 'Choisis un titre dans la liste.',
@@ -137,6 +137,17 @@ export const MOTIFS_CONTESTATION: Record<MotifContestation, string> = {
 // Réservé à la propriétaire de la fiche. La raison n'est obligatoire que pour « autre ».
 export const contester = async (avisId: string, motif: MotifContestation, raison?: string): Promise<void> =>
   ok(await supabase.rpc('contester', { p_avis_id: avisId, p_motif: motif, p_raison: raison ?? null }));
+
+// Signaler la réponse sous un avis. La base n'a pas de cible « réponse » : le signalement vise la fiche, avec cette marque
+// au début du détail. Pas l'avis : 3 signalements masqueraient l'avis à cause de sa réponse.
+export const MARQUE_REPONSE = '[Réponse]';
+export const signalerReponse = async (a: { ficheId: string; uid: string; auteur: string; reponse: string; raison: string }): Promise<void> => {
+  const cite = a.reponse.length > 180 ? `${a.reponse.slice(0, 180)}…` : a.reponse;
+  ok(await supabase.from('signalements').insert({
+    fiche_id: a.ficheId, motif: 'autre', reporter_id: a.uid,
+    detail: `${MARQUE_REPONSE} sous l'avis de ${a.auteur} : « ${cite} » Raison : ${a.raison}`.slice(0, 500),
+  }));
+};
 
 export type MeilleurAvis = {
   id: string; note: number; texte: string; role: Role; relation: Relation; pseudo: string; created_at: string;

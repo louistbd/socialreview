@@ -45,8 +45,8 @@ coéquipier·ère, et plus jamais dans sa vie privée. Le détail est dans `docs
 - **Loi 25 et Code civil** : le risque passe d'élevé à moyen.
 - **Ce qui bloque encore** : l'avocat, l'EFVP, l'accord avec Supabase et l'e-mail de contact.
 
-**Données** : à ta demande, tes 3 anciens avis sans rôle (romane ×2, Charles Bruneau) ont été supprimés. La base ne
-contient plus aucun avis. Les fiches « romane » et « Charles Bruneau » existent encore, sans avis.
+**Données** : à ta demande, tes 3 anciens avis sans rôle (personne A ×2, personne B) ont été supprimés. La base ne
+contient plus aucun avis. Les fiches de la personne A et de la personne B existent encore, sans avis.
 
 **Pas encore vérifié** : publier un avis depuis l'écran (le navigateur est connecté sur ton compte, donc personne
 ne l'a fait), la limite de 2 rôles à l'écran, et un vrai téléphone.
@@ -98,7 +98,7 @@ Quatre pôles travaillent en parallèle d'après `docs/produit/v3-cahier-des-cha
   les fiches récupérées : la règle Apple 5.1.1 (viii) interdit de compiler des données sur des gens sans leur accord.
 
 **Ce que toi seul peux faire avant d'ouvrir** (le détail est dans `docs/juridique/liste-publication.md`, section C)
-1. Décider du sort des 2 avis sur de vraies personnes (« romane » et « Charles Bruneau »). Le Juridique recommande de les supprimer.
+1. Décider du sort des 2 avis sur de vraies personnes (personne A et personne B). Le Juridique recommande de les supprimer.
 2. Créer un e-mail de contact et me le donner.
 3. Accepter le DPA de Supabase (supabase.com/legal/dpa) et faire l'**EFVP**.
 4. **Consulter un avocat** : les questions sont prêtes dans la liste.

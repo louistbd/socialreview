@@ -5,24 +5,38 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { BarreLaterale } from '@/components/Barres';
-import { C, F, POLICES, useOrdi } from '@/components/ui';
+import { PALETTES } from '@/components/couleurs';
+import { C, CLAIR, F, POLICES, useMoinsDeMouvement, useOrdi } from '@/components/ui';
 import { SessionProvider } from '@/lib/useSession';
 
 SplashScreen.preventAutoHideAsync();
 
-// Web : barres de défilement et contrôles sombres, couleur de la barre du téléphone, pas de flash au toucher.
+// Web : la langue pour les lecteurs d'écran, la couleur de la barre du téléphone dans les deux modes, l'anneau de focus
+// au clavier, pas de flash au toucher. Les couleurs elles-mêmes sont posées par ui.tsx.
 if (typeof document !== 'undefined') {
-  document.documentElement.style.colorScheme = 'dark';
+  document.documentElement.lang = 'fr-CA';
   document.documentElement.style.backgroundColor = C.fond;
-  const meta = (nom: string, contenu: string) => {
-    const m = document.querySelector(`meta[name="${nom}"]`) ?? document.head.appendChild(document.createElement('meta'));
-    m.setAttribute('name', nom);
-    m.setAttribute('content', contenu);
-  };
-  meta('theme-color', C.fond);
+  for (const [mode, p] of [['dark', PALETTES.sombre], ['light', PALETTES.clair]] as const) {
+    const m = document.head.appendChild(document.createElement('meta'));
+    m.name = 'theme-color';
+    m.media = `(prefers-color-scheme: ${mode})`;
+    m.content = p.fond;
+  }
   const style = document.head.appendChild(document.createElement('style'));
   style.textContent = 'body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+    `[tabindex]:not([role=slider]):focus-visible,a:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}` +
     '@media (prefers-reduced-motion: reduce){*{animation-duration:0s!important;transition-duration:0s!important}}';
+}
+
+// La carte story est dessinée sur du noir : son écran reste sombre, même si le téléphone est en mode clair.
+function ModeStory() {
+  const story = usePathname() === '/story';
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (story) document.documentElement.dataset.mode = 'sombre';
+    else delete document.documentElement.dataset.mode;
+  }, [story]);
+  return null;
 }
 
 // Règle de visibilité : seul l'accueil public peut être indexé par les moteurs de recherche.
@@ -44,6 +58,7 @@ export const unstable_settings = { anchor: '(onglets)' };
 export default function Layout() {
   const [pret, erreur] = useFonts(POLICES);
   const ordi = useOrdi();
+  const monter = useMoinsDeMouvement() ? 'fade' as const : 'slide_from_bottom' as const;
   useEffect(() => { if (pret || erreur) SplashScreen.hideAsync(); }, [pret, erreur]);
   if (!pret && !erreur) return null;
 
@@ -56,10 +71,10 @@ export default function Layout() {
       <Stack.Screen name="(onglets)" options={{ headerShown: false, title: 'Avisé' }} />
       <Stack.Screen name="fiche/[id]" options={{ title: '' }} />
       {/* Noter : une feuille qui monte du bas, avec ses propres en-tête et barre de progression. */}
-      <Stack.Screen name="noter" options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'modal', animation: 'slide_from_bottom', headerShown: false, title: 'Noter' }} />
-      <Stack.Screen name="connexion" options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false, title: 'Connexion' }} />
+      <Stack.Screen name="noter" options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'modal', animation: monter, headerShown: false, title: 'Noter' }} />
+      <Stack.Screen name="connexion" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Connexion' }} />
       <Stack.Screen name="nouveau-mot-de-passe" options={{ title: 'Mot de passe' }} />
-      <Stack.Screen name="story" options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false, title: 'Carte story' }} />
+      <Stack.Screen name="story" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Carte story' }} />
       <Stack.Screen name="admin" options={{ title: 'Modération' }} />
       <Stack.Screen name="legal" options={{ title: 'Mentions légales' }} />
       <Stack.Screen name="charte" options={{ title: 'Charte' }} />
@@ -70,7 +85,8 @@ export default function Layout() {
 
   return (
     <SessionProvider>
-      <StatusBar style="light" />
+      <StatusBar style={CLAIR ? 'dark' : 'light'} />
+      <ModeStory />
       <Indexation />
       {ordi ? (
         <View style={{ flex: 1, flexDirection: 'row', backgroundColor: C.fond }}>
