@@ -15,12 +15,12 @@ const JOUR = 864e5;
 const COLONNES = {
   villes: ['id', 'nom', 'region', 'pays', 'population'],
   profiles: ['id', 'pseudo', 'is_admin', 'created_at'],
-  fiches: ['id', 'nom', 'insta', 'region', 'ville_id', 'adulte', 'owner_id', 'created_by', 'created_at', 'dans_le_top'],
+  fiches: ['id', 'nom', 'insta', 'region', 'ville_id', 'adulte', 'owner_id', 'created_by', 'created_at', 'dans_le_top', 'recuperee'],
   avis: ['id', 'fiche_id', 'author_id', 'note', 'texte', 'created_at', 'updated_at', 'masque', 'relation', 'qualites', 'visible_le',
     'role', 'qualites_v3', 'nb_utiles', 'mon_utile', 'compte_recent'],
   reponses: ['avis_id', 'texte', 'created_at'],
   signalements: ['id', 'fiche_id', 'avis_id', 'motif', 'detail', 'reporter_id', 'statut', 'created_at', 'conteste',
-    'motif_contestation', 'traite_le', 'priorite', 'avis_signale'],
+    'motif_contestation', 'traite_le', 'priorite', 'avis_signale', 'signaleur_recent'],
   claims: ['id', 'fiche_id', 'user_id', 'code', 'statut', 'created_at', 'insta'],
   liens: ['id', 'fiche_id', 'insta', 'propose_par', 'statut', 'created_at'],
   blocages: ['bloqueur_id', 'bloque_id', 'created_at'],
@@ -30,6 +30,8 @@ const COLONNES = {
   demandes_retrait: ['id', 'nom', 'insta', 'lien', 'courriel', 'motif', 'message', 'statut', 'created_at', 'traite_le'],
   fiche_stats: ['fiche_id', 'moyenne', 'nb', 'nb_total'],
 };
+// Lisibles par personne une fois 20261223110000_v6_identites.sql appliquée : creerBase({ identitesFermees: true }).
+const FERMEES = { fiches: ['owner_id', 'created_by'], profiles: ['is_admin', 'created_at'] };
 // Calculées par une fonction : lues seulement si on les demande, jamais avec « * ».
 const CALCULEES = { avis: ['nb_utiles', 'mon_utile', 'compte_recent'] };
 // Clés étrangères : table → [colonne, table visée].
@@ -89,10 +91,18 @@ const INFO_PRIVEE = new RegExp(
   + '|quai|montee|croissant|terrasse|promenade|street|road'
   + '|place(?=\\s+[a-z])(?!\\s+(de\\s+(parking|stationnement|garage)|pour|libre|dans|en|au|sur|et|a)\\b)'
   + '|cote(?=\\s+[a-z])(?!\\s+(cour|rue|jardin|nord|sud|est|ouest)\\b))\\b');
-const filtrerTexte = (t) => {
+// private.filtre_texte. Renvoie le texte sans les caractères qui renversent l'affichage.
+const filtrerTexte = (brut, estNom = false) => {
+  if (!brut || [...brut].length > 1000) return brut; // trop long : la contrainte de la table le refuse
+  if (estNom && (/[\u0001-\u001F\u202A-\u202E\u2066-\u2069]/.test(brut) || /[\u0300-\u036F]{4}/.test(brut))) refuser('texte_interdit');
+  if (estNom && !brut.replace(/[\s\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u2800\u3164\uFE00-\uFE0F\uFFA0]/g, '')) refuser('fiches_nom_check');
+  const t = brut.normalize('NFKC').replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '').replace(/\s+/g, ' ');
   if (MOTS_INTERDITS.test(sansAccents(t).replace(/[_.]/g, ' '))) refuser('texte_interdit');
   if (INFO_PRIVEE.test(sansAccents((t ?? '').replace(/côté/gi, '-')))) refuser('info_privee');
+  return estNom ? brut : brut.replace(/[\u0001-\u0008\u202A-\u202E\u2066-\u2069]/g, '');
 };
+const PSEUDO_RESERVE = (p) => /^(admin.*|moderat(eur|rice|ion).*|support|(equipe|support|app)?avise(app|equipe|support|securite|officiel)?)$/
+  .test(p.toLowerCase().replace(/[013457_.]/g, (c) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' })[c] ?? ''));
 
 const arrondi = (n, chiffres = 1) => Number(n.toFixed(chiffres));
 const moyenne = (l) => l.reduce((s, x) => s + x, 0) / l.length;
@@ -173,7 +183,7 @@ function donnees(vide) {
   // La file de la modération.
   const signalement = (id, o) => ({
     id, fiche_id: null, avis_id: null, motif: 'autre', detail: null, statut: 'en_attente', created_at: ilYa(1), conteste: false,
-    motif_contestation: null, traite_le: null, avis_signale: null, ...o, // null : reçus avant la migration v5_file_moderation
+    motif_contestation: null, traite_le: null, avis_signale: null, signaleur_recent: false, ...o, // null : reçus avant la migration v5_file_moderation
   });
   tables.signalements.push(
     signalement('s1', { avis_id: '2', reporter_id: 'x', conteste: true, motif_contestation: 'faux', detail: 'Je travaille le vendredi soir.' }),
@@ -215,8 +225,8 @@ const ID = /^([a-z]?\d{1,2}|f\d-[a-z]+-\d|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{
 // `rpc` ajoute ou remplace des fonctions : pour essayer un écran avant que sa migration soit appliquée.
 // Ex. creerBase({ rpc: { ma_fonction: ({ p_x }, { uid, t }) => t.avis.length } })
 // `confirmerCourriel` : l'inscription attend le lien reçu par courriel (« Confirm email » dans Supabase).
-function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
-  let t = donnees(vide);
+function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, identitesFermees = false } = {}) {
+  let t = { ...donnees(vide), accords: [] };
   let suivant = 100;
   const nouvelId = () => `00000000-0000-4000-8000-${String(++suivant).padStart(12, '0')}`;
   const maintenant = () => new Date().toISOString();
@@ -274,29 +284,29 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
         compte_recent: Date.now() - new Date(trouver('profiles', x.author_id)?.created_at) < 7 * JOUR };
     }
     if (table === 'signalements') return { ...x, priorite: x.motif_contestation === 'prive' || x.motif === 'danger' ? 2 : x.conteste ? 1 : 0 };
+    if (table === 'fiches') return { ...x, recuperee: x.owner_id !== null };
     return x;
   }
 
-  const colonne = (table, c) => {
+  const colonne = (table, c, uid) => {
     if (!COLONNES[table].includes(c)) throw new ErreurBase(400, '42703', `column ${table}.${c} does not exist`);
+    if ((identitesFermees && FERMEES[table]?.includes(c)) || (!uid && table === 'profiles' && !['id', 'pseudo'].includes(c))) {
+      throw new ErreurBase(uid ? 403 : 401, '42501', `permission denied for table ${table}`);
+    }
     return c;
   };
   function choisir(table, ligne, select, uid) {
     const resultat = {};
-    const lisible = (c) => {
-      if (!uid && table === 'profiles' && !['id', 'pseudo'].includes(c)) throw new ErreurBase(401, '42501', 'permission denied for table profiles');
-      return c;
-    };
     for (const morceau of decouper(select)) {
       if (morceau === '*') {
-        for (const c of COLONNES[table]) if (!CALCULEES[table]?.includes(c)) resultat[lisible(c)] = ligne[c];
+        for (const c of COLONNES[table]) if (!CALCULEES[table]?.includes(c)) resultat[colonne(table, c, uid)] = ligne[c];
         continue;
       }
       const lie = morceau.match(/^(?:(\w+):)?(\w+)(?:!(\w+))?\((.*)\)$/);
       if (lie) { resultat[lie[1] ?? lie[2]] = lier(table, ligne, lie[2], lie[3], lie[4], uid); continue; }
       const [, alias, nom] = morceau.match(/^(?:(\w+):)?(\w+)$/) ?? [];
       if (!nom) throw new ErreurBase(400, 'PGRST100', `"failed to parse select parameter (${select})"`);
-      resultat[alias ?? nom] = ligne[lisible(colonne(table, nom))];
+      resultat[alias ?? nom] = ligne[colonne(table, nom, uid)];
     }
     return resultat;
   }
@@ -318,12 +328,12 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     const trouvees = lignes(cible, uid).filter((y) => y[inverses[0][0]] === ligne.id).map((y) => choisir(cible, y, select, uid));
     return cible === 'reponses' ? trouvees[0] ?? null : trouvees; // une seule réponse par avis
   }
-  function filtrer(table, l, params) {
+  function filtrer(table, l, params, uid) {
     for (const [cle, valeur] of params) {
       if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(cle)) continue;
       const [, non, op, x] = valeur.match(/^(not\.)?(\w+)\.([\s\S]*)$/) ?? [];
       if (!OPERATEURS[op] || !/^\w+$/.test(cle)) throw new ErreurBase(400, 'FAUSSE_BASE', `filtre non géré par la fausse base : ${cle}=${valeur}`);
-      colonne(table, cle);
+      colonne(table, cle, uid);
       if (op === 'eq' && cle.endsWith('id') && cle !== 'ville_id' && !(table === 'villes') && !ID.test(x) && x !== 'x') {
         throw new ErreurBase(400, '22P02', `invalid input syntax for type uuid: "${x}"`);
       }
@@ -331,9 +341,9 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     }
     return l;
   }
-  function ordonner(table, l, ordre) {
+  function ordonner(table, l, ordre, uid) {
     if (!ordre) return l;
-    const cles = ordre.split(',').map((o) => [colonne(table, o.split('.')[0]), o.includes('.desc') ? -1 : 1]);
+    const cles = ordre.split(',').map((o) => [colonne(table, o.split('.')[0], uid), o.includes('.desc') ? -1 : 1]);
     return [...l].sort((a, b) => {
       for (const [c, sens] of cles) if (a[c] !== b[c]) return (a[c] > b[c] ? 1 : -1) * sens;
       return 0;
@@ -344,6 +354,8 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   const effacerAvis = (id) => {
     const avis = trouver('avis', id);
     retirer('avis', (a) => a.id !== id);
+    // Un avis masqué puis retiré : le prochain sur la même fiche attendra l'admin 30 jours (private.retenir_masque).
+    if (avis?.masque && trouver('profiles', avis.author_id) && trouver('fiches', avis.fiche_id)) t.actions.push({ user_id: avis.author_id, action: `masque:${avis.fiche_id}`, fait_le: maintenant() });
     // Un « danger » en attente survit à l'avis : il se rattache à la fiche (private.garder_dangers).
     if (avis && trouver('fiches', avis.fiche_id)) {
       t.signalements.filter((s) => s.avis_id === id && s.motif === 'danger' && !s.conteste && s.statut === 'en_attente' && trouver('profiles', s.reporter_id))
@@ -362,10 +374,10 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     retirer('profiles', (x) => x.id !== uid);
     siens.forEach((a) => effacerAvis(a.id));
     retirer('utiles', (x) => x.user_id !== uid);
-    const signales = t.signalements.filter((x) => x.reporter_id === uid).map((x) => x.avis_id);
+    const signales = t.signalements.filter((x) => x.reporter_id === uid && !x.signaleur_recent && Date.now() - new Date(x.created_at) < 365 * JOUR).map((x) => x.avis_id);
     retirer('signalements', (x) => x.reporter_id !== uid);
     // Recalculé seulement si, avec celui-ci, 3 signalements en attente masquaient l'avis (private.maj_masque_retrait).
-    signales.filter((id) => new Set(t.signalements.filter((s) => s.avis_id === id && s.statut === 'en_attente' && !s.conteste).map((s) => s.reporter_id)).size >= 2)
+    signales.filter((id) => new Set(t.signalements.filter((s) => s.avis_id === id && s.statut === 'en_attente' && !s.conteste && !s.signaleur_recent).map((s) => s.reporter_id)).size >= 2)
       .forEach((id) => majMasque(id));
     // La copie de ses avis ne porte plus son identifiant (private.copie_sans_auteur).
     t.signalements.forEach((s) => { if (!s.avis_id && s.avis_signale?.author_id === uid) { const { author_id, ...reste } = s.avis_signale; s.avis_signale = reste; } });
@@ -374,6 +386,10 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     retirer('blocages', (x) => x.bloqueur_id !== uid && x.bloque_id !== uid);
     retirer('profiles', (x) => x.id !== uid);
     retirer('comptes', (x) => x.id !== uid);
+    retirer('accords', (x) => x.user_id !== uid);
+    // Les archives gardent le signalement, sans l'identifiant de qui est parti (private.nettoyer_archives).
+    const anonyme = (s) => { if (s?.reporter_id === uid) delete s.reporter_id; };
+    t.archives.forEach((a) => { anonyme(a.signalement); a.contenu.signalements?.forEach(anonyme); });
   };
   // Masqué par 3 personnes, sans compter celles dont l'admin a déjà rejeté le signalement pour cette version de l'avis.
   // Un nouveau signalement peut masquer, jamais démasquer.
@@ -382,7 +398,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     if (!a) return;
     const ici = t.signalements.filter((s) => s.avis_id === avisId && !s.conteste);
     const rejete = (uid) => ici.some((s) => s.reporter_id === uid && s.statut === 'rejete' && (s.traite_le ?? s.created_at) >= a.updated_at);
-    const signaleurs = new Set(ici.filter((s) => s.statut === 'en_attente' && !rejete(s.reporter_id)).map((s) => s.reporter_id));
+    const signaleurs = new Set(ici.filter((s) => s.statut === 'en_attente' && !s.signaleur_recent && !rejete(s.reporter_id)).map((s) => s.reporter_id));
     a.masque = signaleurs.size >= 3 || expulse(a.author_id) || (nouveau && a.masque);
   };
 
@@ -424,10 +440,9 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     const ancien = ici.find((a) => a.role === p_role);
     if (!ancien && ici.length >= 2) refuser('trop_de_roles');
     if (!ancien) limiter(uid, 'avis', 10, 'limite_jour');
-    const texte = p_texte?.trim() || null;
-    filtrerTexte(texte);
+    const texte = filtrerTexte(p_texte?.trim() || null);
     if (!(p_note >= 0.5 && p_note <= 5 && Number.isInteger(p_note * 2))) contrainte('avis', 'avis_note_demi_check');
-    if (texte?.length > 1000) contrainte('avis', 'avis_texte_check');
+    if (texte && [...texte].length > 1000) contrainte('avis', 'avis_texte_check');
     if (qualites.length > 3) contrainte('avis', 'avis_qualites_check');
 
     const demain = new Date(Date.now() + JOUR).toISOString();
@@ -438,8 +453,12 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       else if (ancien.note > 2) contenu.visible_le = demain;
       Object.assign(ancien, contenu);
     } else {
+      // private.avis_a_revoir : un avis masqué ou retiré par la modération ne revient pas en ligne tout seul.
+      const recent = (d) => Date.now() - new Date(d) < 30 * JOUR;
+      const masque = t.actions.some((a) => a.user_id === uid && a.action === `masque:${f.id}` && recent(a.fait_le))
+        || t.archives.some((a) => a.type === 'avis' && recent(a.retire_le) && a.contenu.author_id === uid && a.contenu.fiche_id === f.id);
       t.avis.push({
-        id: nouvelId(), fiche_id: f.id, author_id: uid, role: p_role, qualites_v3: null, masque: false, created_at: maintenant(),
+        id: nouvelId(), fiche_id: f.id, author_id: uid, role: p_role, qualites_v3: null, masque, created_at: maintenant(),
         relation: { coloc: 'coloc', prestataire: 'client' }[p_role] ?? 'autre', visible_le: p_note <= 2 ? demain : maintenant(), ...contenu,
       });
     }
@@ -447,14 +466,15 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   }
   function creerFiche(nom, insta, ville_id, adulte, uid) {
     existe(uid, 'fiches', 'created_by');
-    filtrerTexte(nom);
+    filtrerTexte(nom, true);
     if (!adulte) contrainte('fiches', 'fiches_adulte_check');
     if (!nom && !insta) contrainte('fiches', 'fiches_nom_ou_insta_check');
-    if (nom?.length > 60) contrainte('fiches', 'fiches_nom_check');
+    if (nom && [...nom].length > 60) contrainte('fiches', 'fiches_nom_check');
     if (insta && !/^[a-z0-9._]{1,30}$/.test(insta)) contrainte('fiches', 'fiches_insta_check');
     if (!insta && !ville_id) contrainte('fiches', 'fiches_lieu_check');
     const f = { id: nouvelId(), nom, insta, region: null, ville_id: ville_id ?? null, adulte: true, owner_id: null, created_by: null, created_at: maintenant(), dans_le_top: false };
     t.fiches.push(f);
+    (t.createurs ??= {})[f.id] = uid;
     return f;
   }
   // Donne son @ à une fiche ; si une autre fiche le porte déjà, les deux fusionnent.
@@ -477,11 +497,14 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     const a = trouver('avis', avisId);
     return a ? { note: a.note, texte: a.texte, role: a.role, author_id: a.author_id, updated_at: a.updated_at } : null;
   };
+  // Un compte de moins de 3 jours : son signalement entre dans la file, mais ne masque rien.
+  const recent = (uid) => Date.now() - new Date(trouver('profiles', uid)?.created_at) < 3 * JOUR;
   const archiver = (type, objet, signalement, uid) => {
     const avis = type === 'avis' ? [objet] : t.avis.filter((a) => a.fiche_id === objet.id);
-    const signalements = t.signalements.filter((s) => (type === 'fiche' && s.fiche_id === objet.id) || avis.some((a) => a.id === s.avis_id)).map((s) => ({ ...s }));
-    const contenu = type === 'avis' ? { ...objet, reponse: t.reponses.find((r) => r.avis_id === objet.id) ?? null, signalements } : { ...objet, avis, signalements };
-    t.archives.push({ id: nouvelId(), type, objet_id: objet.id, contenu, signalement, retire_par: uid, retire_le: maintenant() });
+    const signalements = t.signalements.filter((s) => (type === 'fiche' && s.fiche_id === objet.id) || avis.some((a) => a.id === s.avis_id)).map((s) => completer('signalements', s));
+    const contenu = type === 'avis' ? { ...objet, reponse: t.reponses.find((r) => r.avis_id === objet.id) ?? null, ...(signalement.id && { signalements }) } // une expulsion ne les recopie pas
+      : { ...objet, avis, signalements };
+    t.archives.push({ id: nouvelId(), type, objet_id: objet.id, contenu, signalement: signalement?.id ? completer('signalements', signalement) : signalement, retire_par: uid, retire_le: maintenant() });
   };
   const admin = (uid) => { if (!estAdmin(uid)) refuser('interdit'); };
 
@@ -515,15 +538,17 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   const RPC_SANS_COMPTE = ['chercher_villes', 'a_la_une', 'top_du_mois', 'stats_par_role', 'qualites_de', 'repartition_de', 'demander_retrait'];
   const RPC = {
     // v6_droits_personnes. La réponse est la même que la fiche existe ou non.
-    demander_retrait: ({ p_nom, p_insta, p_lien, p_courriel, p_motif, p_message }) => {
-      const net = (x) => x?.trim() || null;
-      const d = { nom: net(p_nom), insta: instaPropre(p_insta), lien: net(p_lien), courriel: (p_courriel ?? '').trim().toLowerCase(), motif: p_motif, message: net(p_message) };
+    demander_retrait: ({ p_nom, p_insta, p_lien, p_courriel, p_motif, p_message }, { uid }) => {
+      const net = (x) => (x ?? '').replace(/[\u0001-\u001F\u007F-\u009F\u061C\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF]/g, '').trim() || null;
+      const d = { nom: net(p_nom), insta: instaPropre(net(p_insta)), lien: net(p_lien), courriel: (net(p_courriel) ?? '').toLowerCase(), motif: p_motif, message: p_message?.trim() || null };
       if (!d.nom && !d.insta && !d.lien) refuser('personne_requise');
       if (!['pas_moi_accord', 'faux', 'info_privee', 'danger', 'autre'].includes(p_motif)) refuser('motif_invalide');
-      if (!/^[^\s@<>"(),:;\\]{1,64}@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(d.courriel)) refuser('courriel_invalide');
+      if ([[d.nom, 100], [d.insta, 100], [d.lien, 500], [d.message, 2000]].some(([x, max]) => x && [...x].length > max)) refuser('texte_trop_long');
+      if (d.courriel.length > 254 || !/^[^\s@<>"(),:;\\]{1,64}@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(d.courriel)) refuser('courriel_invalide');
       if (/^[a-z][a-z0-9+.-]*:/i.test(d.lien) && !/^(https?|appliavis):\/\//i.test(d.lien)) refuser('lien_invalide');
       // La même demande renvoyée ne compte qu'une fois.
       if (t.demandes_retrait.some((x) => x.statut === 'en_attente' && Object.keys(d).every((c) => x[c] === d[c]))) return;
+      if (uid) limiter(uid, 'retrait', 5); // sans compte : les limites par adresse et par heure ne sont pas imitées
       t.demandes_retrait.push({ id: nouvelId(), ...d, statut: 'en_attente', created_at: maintenant(), traite_le: null });
     },
     traiter_demande_retrait: ({ p_id, p_statut }, { uid }) => {
@@ -533,10 +558,42 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       if (d?.statut !== 'en_attente') refuser('introuvable');
       Object.assign(d, { statut: p_statut, traite_le: maintenant() });
     },
-    mes_donnees: (_, { uid }) => ({
-      compte: { courriel: trouver('comptes', uid).email, ...trouver('profiles', uid) },
-      avis: t.avis.filter((a) => a.author_id === uid), fiches: t.fiches.filter((f) => f.owner_id === uid),
-    }),
+    mes_donnees: (_, { uid }) => {
+      const p = trouver('profiles', uid) ?? refuser('introuvable');
+      const sans = (...cles) => (x) => Object.fromEntries(Object.entries(x).filter(([c]) => !cles.includes(c)));
+      const garder = (...cles) => (x) => Object.fromEntries(cles.map((c) => [c, x[c] ?? null]));
+      const date = (x) => ({ ...sans('created_at')(x), cree_le: x.created_at });
+      const fiches = t.fiches.filter((f) => f.owner_id === uid), a_moi = fiches.map((f) => f.id);
+      const retires = t.archives.flatMap((h) => (h.type === 'avis' ? [h.contenu] : h.contenu.avis ?? []).filter((a) => a.author_id === uid).map((a) => ({ ...a, retire_le: h.retire_le })));
+      const archives = (type) => t.archives.filter((h) => h.type === type && h.contenu.owner_id === uid).map((h) => ({ ...h.contenu, retire_le: h.retire_le }));
+      return {
+        extrait_le: maintenant(),
+        compte: { id: uid, pseudo: p.pseudo, courriel: trouver('comptes', uid).email, cree_le: p.created_at, derniere_connexion: null, is_admin: p.is_admin, inscription: {} },
+        accord: t.accords.filter((a) => a.user_id === uid).map(garder('version_textes', 'accepte_le'))[0] ?? null,
+        expulsion: t.expulsions.filter((e) => e.user_id === uid).map((e) => ({ le: e.created_at }))[0] ?? null,
+        fiches: fiches.map((f) => ({ ...garder('id', 'nom', 'insta', 'region', 'dans_le_top')(f), ville: trouver('villes', f.ville_id)?.nom ?? null, cree_le: f.created_at,
+          avis_recus: t.avis.filter((a) => a.fiche_id === f.id && publie(a) && !bloquesPar(uid).includes(a.author_id))
+            .map((a) => ({ ...garder('id', 'note', 'texte', 'role', 'qualites')(a), pseudo: trouver('profiles', a.author_id).pseudo, cree_le: a.created_at })),
+          palmares: t.palmares.filter((m) => m.fiche_id === f.id).map(sans('fiche_id')) })),
+        fiches_creees: t.fiches.filter((f) => t.createurs?.[f.id] === uid).map((f) => date(garder('id', 'nom', 'insta', 'created_at')(f))),
+        avis: t.avis.filter((a) => a.author_id === uid).map((a) => ({ ...sans('author_id')(a), fiche_nom: trouver('fiches', a.fiche_id).nom, fiche_insta: trouver('fiches', a.fiche_id).insta })),
+        reponses: t.reponses.filter((r) => a_moi.includes(trouver('avis', r.avis_id).fiche_id)).map(date),
+        signalements_et_contestations: t.signalements.filter((s) => s.reporter_id === uid)
+          .map((s) => date(garder('id', 'fiche_id', 'avis_id', 'conteste', 'motif', 'motif_contestation', 'detail', 'statut', 'created_at', 'traite_le')(s))),
+        recuperations: t.claims.filter((c) => c.user_id === uid).map(sans('user_id')),
+        liens_proposes: t.liens.filter((l) => l.propose_par === uid).map(sans('propose_par')),
+        blocages: t.blocages.filter((b) => b.bloqueur_id === uid).map((b) => ({ pseudo: trouver('profiles', b.bloque_id).pseudo, id: b.bloque_id, cree_le: b.created_at })),
+        votes_utile: t.utiles.filter((v) => v.user_id === uid).map((v) => ({ avis_id: v.avis_id, cree_le: v.created_at ?? null })),
+        actions_recentes: t.actions.filter((a) => a.user_id === uid).map(garder('action', 'fait_le')),
+        archives: { avis_retires: retires.map((a) => date(garder('retire_le', 'note', 'texte', 'role', 'created_at')(a))),
+          fiches_retirees: archives('fiche').map(garder('retire_le', 'nom', 'insta')),
+          reponses_retirees: archives('reponse').map((r) => date(garder('retire_le', 'avis_id', 'texte', 'created_at')(r))) },
+        non_inclus: ['signalements_recus', 'exclusion_du_top', 'demandes_de_retrait', 'journaux_de_connexion'],
+      };
+    },
+    // v6_identites
+    mes_fiches: (_, { uid }) => t.fiches.filter((f) => f.owner_id === uid).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((f) => f.id),
+    admin_moi: (_, { uid }) => estAdmin(uid),
     chercher_villes: ({ p_texte }) => {
       const m = sansAccents(p_texte.trim());
       const debut = (v) => sansAccents(v.nom).startsWith(m);
@@ -565,7 +622,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       if (!publie(a)) refuser('introuvable');
       retirer('utiles', (v) => v.avis_id !== p_avis_id || v.user_id !== uid);
       if (p_oui) limiter(uid, 'vote', 200);
-      if (p_oui) t.utiles.push({ avis_id: p_avis_id, user_id: uid });
+      if (p_oui) t.utiles.push({ avis_id: p_avis_id, user_id: uid, created_at: maintenant() });
     },
     contester: ({ p_avis_id, p_motif, p_raison }, { uid }) => {
       if (expulse(uid)) refuser('expulse');
@@ -577,7 +634,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       if (deja) return void Object.assign(deja, { detail, motif_contestation: p_motif });
       limiter(uid, 'contestation', 20);
       t.signalements.push({ id: nouvelId(), fiche_id: null, avis_id: p_avis_id, motif: 'autre', detail, reporter_id: uid, statut: 'en_attente',
-        created_at: maintenant(), conteste: true, motif_contestation: p_motif, traite_le: null, avis_signale: copie(p_avis_id) });
+        created_at: maintenant(), conteste: true, motif_contestation: p_motif, traite_le: null, avis_signale: copie(p_avis_id), signaleur_recent: recent(uid) });
     },
     demander_claim: ({ p_fiche_id, p_insta }, { uid }) => {
       if (expulse(uid)) refuser('expulse');
@@ -686,7 +743,8 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       x.created_at = maintenant();
       if (table === 'reponses') {
         if (trouver('fiches', trouver('avis', x.avis_id)?.fiche_id)?.owner_id !== uid) interdit();
-        filtrerTexte(x.texte);
+        x.texte = filtrerTexte(x.texte);
+        if ([...x.texte].length > 1000) contrainte('reponses', 'reponses_texte_check');
         const deja = t.reponses.find((r) => r.avis_id === x.avis_id);
         if (deja && !fusionner) doublon('reponses_pkey');
         retirer('reponses', (r) => r !== deja);
@@ -701,7 +759,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
         if (!['harcelement', 'faux', 'mineur', 'cest_moi', 'autre', 'danger'].includes(x.motif)) {
           throw new ErreurBase(400, '22P02', `invalid input value for enum motif_signalement: "${x.motif}"`);
         }
-        Object.assign(x, { id: nouvelId(), fiche_id: x.fiche_id ?? null, avis_id: x.avis_id ?? null, statut: 'en_attente', conteste: false, motif_contestation: null, traite_le: null, avis_signale: copie(x.avis_id) });
+        Object.assign(x, { id: nouvelId(), fiche_id: x.fiche_id ?? null, avis_id: x.avis_id ?? null, statut: 'en_attente', conteste: false, motif_contestation: null, traite_le: null, avis_signale: copie(x.avis_id), signaleur_recent: recent(uid) });
         // Le même envoi répété est ignoré.
         if (t.signalements.some((s) => s.statut === 'en_attente' && !s.conteste && ['reporter_id', 'motif', 'avis_id', 'fiche_id'].every((c) => s[c] === x[c])
           && (s.detail ?? null) === (x.detail ?? null))) { ignores.add(x); continue; }
@@ -719,7 +777,18 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     else if (table !== 'blocages') throw new ErreurBase(uid ? 403 : 401, '42501', `permission denied for table ${table}`);
     if (table === 'avis') l.forEach((a) => effacerAvis(a.id));
     else if (table === 'fiches') l.forEach((f) => effacerFiche(f.id));
-    else if (table === 'reponses') retirer('reponses', (r) => !l.some((x) => x.avis_id === r.avis_id));
+    else if (table === 'reponses') {
+      // Retirée par la modération : gardée un an (private.archiver_reponse).
+      for (const r of l) {
+        const a = trouver('avis', r.avis_id), f = trouver('fiches', a.fiche_id);
+        if (!estAdmin(uid) || f.owner_id === uid) continue;
+        const debut = `[Réponse] sous l'avis de ${trouver('profiles', a.author_id).pseudo} : « ${r.texte.slice(0, 80)}`;
+        const s = t.signalements.filter((x) => x.fiche_id === f.id && x.detail?.startsWith(debut)).map((x) => completer('signalements', x));
+        t.archives.push({ id: nouvelId(), type: 'reponse', objet_id: r.avis_id, signalement: s.at(-1) ?? null, retire_par: uid, retire_le: maintenant(),
+          contenu: { avis_id: r.avis_id, texte: r.texte, created_at: r.created_at, fiche_id: f.id, fiche_nom: f.nom, fiche_insta: f.insta, owner_id: f.owner_id, signalements: s.length ? s : null } });
+      }
+      retirer('reponses', (r) => !l.some((x) => x.avis_id === r.avis_id));
+    }
     else retirer('blocages', (b) => b.bloqueur_id !== uid || !l.some((x) => x.bloque_id === b.bloque_id));
     return l;
   }
@@ -731,11 +800,11 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       l = ecrire(table, corps, uid, { fusionner: prefere.includes('merge-duplicates') });
       if (!prefere.includes('return=representation')) return { status: 201 };
     } else if (methode === 'DELETE') {
-      l = effacer(table, filtrer(table, l, params), uid);
+      l = effacer(table, filtrer(table, l, params, uid), uid);
       if (!prefere.includes('return=representation')) return { status: 204 };
     } else if (methode !== 'GET' && methode !== 'HEAD') {
       throw new ErreurBase(405, 'FAUSSE_BASE', `méthode non gérée par la fausse base : ${methode} ${table}`);
-    } else l = ordonner(table, filtrer(table, l, params), params.get('order'));
+    } else l = ordonner(table, filtrer(table, l, params, uid), params.get('order'), uid);
     // Le total compte toutes les lignes trouvées ; il n'est donné que si on le demande.
     const total = prefere.includes('count=') ? l.length : '*';
     choisir(table, {}, select, uid); // une colonne inconnue est refusée même sans aucune ligne
@@ -764,13 +833,14 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     if (t.comptes.some((c) => c.email === email.toLowerCase())) throw new ErreurAuth(422, 'user_already_exists', 'User already registered');
     const pseudo = data.pseudo ?? '';
     // private.handle_new_user : tout refus remonte avec ce seul message, sans la raison.
-    if (data.majeur !== true || data.charte !== true || t.emails_bannis.includes(emailNormal(email)) || !/^[a-zA-Z0-9_.]{3,20}$/.test(pseudo)
+    if (data.majeur !== true || data.charte !== true || t.emails_bannis.includes(emailNormal(email)) || PSEUDO_RESERVE(pseudo) || !/^[a-zA-Z0-9_.]{3,20}$/.test(pseudo)
       || MOTS_INTERDITS.test(sansAccents(pseudo).replace(/[_.]/g, ' ')) || t.profiles.some((p) => p.pseudo.toLowerCase() === pseudo.toLowerCase())) {
       throw new ErreurAuth(500, 'unexpected_failure', 'Database error saving new user');
     }
     const id = nouvelId();
     t.comptes.push({ id, email: email.toLowerCase(), mot_de_passe: password, a_confirmer: confirmerCourriel });
     t.profiles.push({ id, pseudo, is_admin: false, created_at: maintenant() });
+    t.accords.push({ user_id: id, version_textes: /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(data.version_textes ?? '') ? data.version_textes : null, accepte_le: maintenant() });
     return confirmerCourriel ? utilisateur(trouver('comptes', id)) : session(id);
   }
   function compte(methode, chemin, params, corps, uid) {
