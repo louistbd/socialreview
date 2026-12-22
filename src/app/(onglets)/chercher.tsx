@@ -1,8 +1,7 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Icone } from '@/components/Icone';
-import { Action, Bouton, C, Champ, Ecran, Erreur, Groupe, Ligne, Monogramme, NIVEAU_2, Section, SqueletteLigne, T, Vide } from '@/components/ui';
+import { Action, Bouton, C, Champ, Ecran, Erreur, Groupe, Ligne, Monogramme, NIVEAU_2, Points, Section, SqueletteLigne, T, Vide } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
@@ -22,6 +21,8 @@ export default function Chercher() {
   const [cherche, setCherche] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const connecte = !!session;
+  // Venu du champ de l'accueil : on tape tout de suite, sans toucher un deuxième champ.
+  const { saisir } = useLocalSearchParams<{ saisir?: string }>();
 
   useEffect(() => {
     // Un lien de profil Instagram collé tel quel devient le @.
@@ -63,24 +64,25 @@ export default function Chercher() {
   return (
     <Ecran plein titre="Chercher">
       <Champ label="Nom ou @" value={q} onChangeText={setQ} autoCapitalize="none" autoCorrect={false} spellCheck={false}
-        returnKeyType="search" inputMode="search" chargement={cherche} grand />
+        returnKeyType="search" inputMode="search" chargement={cherche} grand
+        viser={!!saisir} onFocus={() => { if (saisir) router.setParams({ saisir: undefined }); }} />
       <Erreur texte={erreur} />
 
       {resultats === null ? (
         cherche ? <Groupe>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</Groupe> : (
           <>
             <Section titre="Trois façons de trouver quelqu'un" />
-            <Groupe>
-              <Ligne titre="Son nom" detail="Trois lettres suffisent pour commencer." gauche={<Icone nom="moi" couleur={C.accent} />} />
-              <Ligne titre="Son @ Instagram" detail="Le plus sûr quand plusieurs personnes ont le même nom." gauche={<Icone nom="chercher" couleur={C.accent} />} />
-              <Ligne titre="Le lien de son profil" detail="Copie-le dans Instagram et colle-le ici." gauche={<Icone nom="lien" couleur={C.accent} />} />
-            </Groupe>
+            <Points points={[
+              ['moi', 'Son nom', 'Trois lettres suffisent pour commencer.'],
+              ['chercher', 'Son @ Instagram', 'Le plus sûr quand plusieurs personnes ont le même nom.'],
+              ['lien', 'Le lien de son profil', 'Copie-le dans Instagram et colle-le ici.'],
+            ]} />
           </>
         )
       ) : resultats.length === 0 ? (
         <Vide icone="plus" titre="Personne à ce nom pour l'instant"
           texte={connecte ? "Vérifie l'orthographe, ou cherche son @Insta. Tu as eu affaire à elle comme coloc, proprio, vendeur(se) ou prestataire ? Laisse le premier avis." : 'Connecte-toi pour chercher parmi toutes les fiches, ou pour créer la sienne.'}
-          action={recupereesSeulement ? undefined : connecte ? `Noter « ${tape} »` : 'Se connecter'} onAction={creer} />
+          action={recupereesSeulement ? undefined : connecte ? `Noter «\u00a0${tape}\u00a0»` : 'Se connecter'} onAction={creer} />
       ) : (
         <>
           <Text accessibilityLiveRegion="polite" style={T.mention}>{resultats.length} {resultats.length > 1 ? 'fiches' : 'fiche'}</Text>
