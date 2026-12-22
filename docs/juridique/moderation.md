@@ -14,9 +14,9 @@
   Mineur, Harcèlement, Faux, C'est moi, Autre, puis récupérations et liens.
 - **Chaque jour** : lire la boîte courriel de contact.
 - **Tenir un journal** (un tableau suffit) : date, fiche, motif, décision, raison. La base garde 1 an une
-  copie de chaque avis ou fiche retirés (table `archives`, v3), mais pas la raison de ta décision ni les
-  signalements rejetés : le journal la complète. L'archive contient aussi l'identifiant des auteurs et des personnes
-  qui ont signalé, même si leur compte est supprimé : ne l'utilise que pour une action en justice. Garde-le 1 an (délai pour agir en diffamation, C.c.Q.
+  copie de chaque avis, réponse ou fiche retirés (table `archives`, v3), mais pas la raison de ta décision ni les
+  signalements rejetés : le journal la complète. L'archive contient aussi l'identifiant des auteurs, même si leur
+  compte est supprimé, et celui des personnes qui ont signalé, tant qu'elles ont leur compte : ne l'utilise que pour une action en justice. Garde-le 1 an (délai pour agir en diffamation, C.c.Q.
   art. 2929), puis efface-le.
 - Avant de supprimer, **lis la fiche entière** : un avis isolé peut être limite, une série d'avis du même
   auteur ou postés le même jour peut révéler une campagne.
@@ -167,7 +167,8 @@ retrait de la fiche, ou de l'avis s'il enfreint la charte.
 Réponds par écrit **dans les 30 jours** (Loi 25, art. 32 : sans réponse dans ce délai, la demande est
 réputée refusée). Avec un compte, la personne peut toucher « Télécharger mes données » dans Moi.
 Le fichier ne contient pas les signalements reçus, l'exclusion du top, les demandes de retrait, les journaux, la copie
-des avis qu'elle a signalés, ni ses signalements gardés dans l'archive. **Dis-le dans ta réponse.** Si elle les demande, ne donne jamais
+des avis qu'elle a signalés, ses signalements gardés dans l'archive, ni sa réponse à un avis retiré depuis (elle est dans
+l'archive de cet avis : donne-la à la main). **Dis-le dans ta réponse.** Si elle les demande, ne donne jamais
 l'identité de la personne qui a signalé, et parles-en à l'avocat. Sinon, une copie à la main = export de ses lignes `profiles`, `avis`, `reponses`,
 `signalements`, `claims`, `blocages` depuis le tableau de bord Supabase, en CSV.
 
