@@ -54,21 +54,21 @@ traiter à part : un « Danger », et une contestation si tu as rejeté un simpl
 **La copie de l'avis signalé.** Chaque signalement garde l'avis tel qu'il était quand on l'a signalé, même si son
 auteur l'a changé depuis. Juge les deux versions : un avis corrigé peut rester en ligne, mais le premier texte peut
 justifier un avertissement. Cette copie est effacée 90 jours après le traitement ; le signalement, lui,
-reste 12 mois. Ne la recopie pas ailleurs, sauf pour la police ou l'avocat. **L'écran Modération ne l'affiche pas
-encore** (2026-12-22, correction en cours) : en attendant, elle se lit dans Supabase, table `signalements`, colonne
-`avis_signale`.
+reste 12 mois. Ne la recopie pas ailleurs, sauf pour la police ou l'avocat. L'écran Modération la montre quand
+l'avis a changé (« Modifié depuis le signalement ») ou disparu.
 
 **Un « Danger » dont l'avis a disparu.** Si l'auteur supprime son avis ou son compte avant que tu aies traité le
 signalement, le « Danger » reste dans la file, rattaché à la fiche.
 - Lis la copie de l'avis et le détail, puis suis la section 5.
-- **Ne touche pas « Supprimer la fiche » par réflexe** : elle appartient souvent à la personne à protéger, et le
-  signalement partirait avec elle. Pour le fermer, rejette-le une fois que tu as fait le nécessaire, et note ta
-  décision dans ton journal.
+- Le signalement vise l'auteur de l'avis, **pas la personne de la fiche** : elle est souvent celle à protéger. Ne
+  supprime pas sa fiche, le signalement partirait avec elle.
+- Fais le nécessaire, puis touche **Classer** et note ta décision dans ton journal.
 - Traite-le en 24 h, comme les autres.
 
 **N'attends jamais la limite.** Un signalement jamais traité est effacé 12 mois après son envoi, même un « Danger ».
 Cette limite protège les données de l'auteur ; ce n'est pas un délai pour toi. Un « Danger » se traite sans tarder, en
-24 h : effacé sans avoir été lu, il laisserait quelqu'un sans aide. Ouvre la file chaque jour. Autre effet : un avis
+24 h : effacé sans avoir été lu, il laisserait quelqu'un sans aide. Ouvre la file chaque jour. Après
+11 mois, un avertissement rouge s'affiche sur la carte. Autre effet : un avis
 masqué par 3 signalements oubliés reste masqué quand ils s'effacent, et il n'est plus dans la file. Seul un nouveau
 signalement l'y ramène.
 
