@@ -96,7 +96,7 @@ export default function Retrait() {
 
       <Section titre="Où te répondre ?" />
       <Champ label="Ton courriel" value={courriel} onChangeText={setCourriel} autoCapitalize="none" keyboardType="email-address" autoComplete="email"
-        textContentType="emailAddress" maxLength={254} aide="Pour te répondre."
+        textContentType="emailAddress" maxLength={254} aide="Seule la modération le voit."
         erreur={saisi && saisi.length > 5 && !courrielOk ? 'Courriel incomplet.' : null} />
       <Champ label="Ce qu'on doit savoir" optionnel={motif !== 'autre'} multiline max={2000} value={message} onChangeText={setMessage}
         aide="Ta ville, l'avis en cause, ce qui est faux : ça nous aide à trouver la bonne fiche." />
