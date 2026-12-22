@@ -56,11 +56,12 @@ personnels (Loi 25, art. 3.3), et ces renseignements sont hébergés hors du Qu�
 | Déclaration 18 ans et accord à la charte | Membre | Faible | `private.handle_new_user` |
 | Nom, @Instagram et ville d'une personne notée | **Un tiers** | Moyenne | table `fiches` |
 | Rôle, note, texte, qualités | **Un tiers** | **Moyenne à élevée** : le texte est libre et touche à la réputation | table `avis` |
-| Signalements et contestations | Membre | **Élevée** : peut décrire un danger, de la violence, un litige | table `signalements` |
+| Signalements et contestations, avec une copie de l'avis visé | Membre | **Élevée** : peut décrire un danger, de la violence, un litige | table `signalements`, `20261222111000_v5_file_moderation.sql` |
 | Demande de récupération (code, @Instagram) | Membre | Moyenne : relie un compte à une identité | table `claims` |
 | Lien proposé entre un nom et un @Instagram | Un tiers | Moyenne | table `liens` |
 | Blocages, votes « Utile » | Membre | Moyenne : révèle des relations | tables `blocages`, `utiles` |
 | Archive des retraits, comptes expulsés, courriels bannis | Administration | **Élevée** | tables `archives`, `expulsions`, `emails_bannis` |
+| Qui a créé une fiche ; nombre d'actions récentes | Automatique | Moyenne | `20261222100000_v5_droits.sql`, `20261222100002_v5_limites.sql` |
 | Adresse IP, date, appareil | Automatique | Moyenne | Journaux des hébergeurs |
 
 **Pas recueilli** : photo, position, contacts, téléphone, date de naissance, statistiques d'usage. Il n'y a aucun
@@ -137,7 +138,22 @@ Gravité et probabilité vont de 1 (faible) à 3 (élevée). Ce sont **nos propo
 | 9 | Accès par les autorités américaines | 2 | 1 | Peu de données d'identité, dit dans la politique | Section 9 ci-dessous | [À REMPLIR] |
 | 10 | Trois personnes s'entendent pour masquer un avis honnête | 2 | 2 | La modération relit et rétablit | Relire vite ; art. 12.1 à vérifier avec l'avocat | [À REMPLIR] |
 | 11 | Données gardées sans fin : courriel et pseudo d'un compte expulsé, @ d'une fiche retirée | 2 | 2 | Accès réservé à l'administration, dit dans la politique | Demander à l'avocat si « sans limite » est acceptable | [À REMPLIR] |
-| 12 | Une demande par courriel reste sans réponse | 3 | 2 | Délais écrits : 7 jours pour un retrait, 30 jours pour un accès | Créer la boîte, la lire chaque jour, prévoir un remplaçant | [À REMPLIR] |
+| 12 | Le texte d'un auteur qui a supprimé son avis ou son compte reste dans un signalement « Danger » | 2 | 2 | Seulement si le « Danger » n'est pas encore traité ; lisible par l'administration seule ; dit dans la politique | Fixer une durée maximale même sans traitement, et raccourcir les 12 mois (voir plus bas) | [À REMPLIR] |
+| 13 | Une demande par courriel reste sans réponse | 3 | 2 | Délais écrits : 7 jours pour un retrait, 30 jours pour un accès | Créer la boîte, la lire chaque jour, prévoir un remplaçant | [À REMPLIR] |
+
+### Le risque 12 en détail : effacement ou sécurité ?
+
+**Notre avis : défendable, à condition de limiter la durée.** À faire confirmer par l'avocat.
+- **Pour** : le but est précis (protéger quelqu'un), seul un « Danger » non traité est visé, l'accès est réservé à
+  l'administration, et la personne en est informée. À notre compréhension, l'art. 23 demande de détruire un
+  renseignement quand son but est atteint : tant que le danger n'a pas été examiné, il ne l'est pas.
+- **Contre** : un « Danger » jamais traité resterait sans limite. Et une fois le danger examiné, garder 12 mois le texte
+  de quelqu'un qui est parti est difficile à justifier.
+- **Point faible aujourd'hui** : l'écran Modération n'affiche pas la copie. Garder un texte que la modération ne voit
+  pas affaiblit l'argument de la sécurité : l'écran doit la montrer.
+- **Demandé au pôle Sécurité** : effacer la copie de l'avis 90 jours après le traitement, et garder la ligne du
+  signalement 12 mois ; effacer tout signalement non traité après 12 mois ; retirer l'identifiant de l'auteur de la
+  copie quand son compte est supprimé. Ces durées sont notre proposition, aucune loi ne les fixe à notre connaissance.
 
 ## 8. Conservation et destruction
 
@@ -145,7 +161,9 @@ Gravité et probabilité vont de 1 (faible) à 3 (élevée). Ce sont **nos propo
 |---------------|-------|:-------------:|
 | Compte et avis | Jusqu'à la suppression du compte | Oui, à la demande |
 | Retraits de la modération, avis d'un compte expulsé | 1 an | Oui, chaque jour |
-| Signalements traités | 12 mois | Oui, chaque jour |
+| Signalements traités, avec la copie de l'avis | 12 mois | Oui, chaque jour |
+| Signalements **non traités** | Tant qu'ils attendent. Un « Danger » survit à l'avis et au compte de son auteur. | **Non** : limite demandée (risque 12) |
+| Nombre d'actions récentes | Environ 2 jours | Oui, chaque jour |
 | Demandes de récupération et liens proposés | Tant que le compte et la fiche existent | Avec eux |
 | Courriel banni, pseudo d'un compte expulsé, @ d'une fiche retirée | Sans limite | **Non** |
 | Journal de modération tenu à la main | 1 an (`moderation.md`) | **Non, à faire toi-même** |
