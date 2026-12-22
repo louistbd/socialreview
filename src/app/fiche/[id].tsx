@@ -1,6 +1,6 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { Etoiles } from '@/components/Etoiles';
@@ -19,10 +19,12 @@ import {
 import { PLURIEL_ROLE, type StatRole } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
-import { lienNoteMoi, lienSite, partager } from '@/lib/lien';
+import { lienFiche, lienNoteMoi, lienSite, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
+import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
+import { derniereVisite, estNouveau, marquerVisite } from '@/lib/visites';
 import { lieu } from '@/lib/villes';
 import { recupereesSeulement } from '@/lib/reglages';
 import { CONTACT } from '@/lib/textes';
@@ -37,7 +39,7 @@ const rang = (n: number) => (n === 1 ? '1re place' : `${n}e place`);
 
 export default function FichePage() {
   const { id, publie } = useLocalSearchParams<{ id: string; publie?: string }>();
-  const { session, loading } = useSession();
+  const { session, profil, loading } = useSession();
   const noter = useOuvrirNoter();
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
   // v4 : une note par rôle, jamais de moyenne globale (une note de coloc ne dit rien d'une vendeuse).
@@ -50,19 +52,27 @@ export default function FichePage() {
   const [panneau, setPanneau] = useState<Panneau | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  // Ce qui est arrivé sur MA fiche depuis ma dernière visite : lu une fois à l'ouverture, puis la visite est notée.
+  const [nouveaux, setNouveaux] = useState<string[]>([]);
+  const visite = useRef<string | null | undefined>(undefined);
+  const action = useAction();
   const uid = session?.user.id ?? null;
 
   const charger = useCallback(async () => {
     const [f, s, a, b] = await Promise.all([
       supabase.from('fiches').select('id, nom, insta, region, owner_id, ville:villes(id, nom, region, pays)').eq('id', id).maybeSingle(),
-      statsParRole(id).catch(() => []),
+      statsParRole(id).catch((x: Error) => x),
       supabase.from('avis').select(`${SELECT_AVIS_V3}, reponse:reponses(texte)`).eq('fiche_id', id).order('created_at', { ascending: false }),
       palmaresDe(id).catch(() => []),
     ]);
-    // Erreur réseau : on ne dit pas « n'existe pas » (un id invalide, lui, renvoie 22P02 = fiche introuvable).
-    setErreur(f.error && f.error.code !== '22P02' ? messageErreur(f.error) : null);
-    setFiche(f.error && f.error.code !== '22P02' ? undefined : (f.data as unknown as Fiche | null));
-    setStats(s);
+    // Erreur réseau : on ne dit ni « n'existe pas » (un id invalide, lui, renvoie 22P02) ni « aucun avis », et on garde
+    // ce qui était affiché.
+    const e = (f.error?.code === '22P02' ? null : f.error) ?? (s instanceof Error || 'message' in s ? s as Error : null) ?? (f.error ? null : a.error);
+    setErreur(e ? messageErreur(e) : null);
+    if (e) return;
+    const laFiche = f.data as unknown as Fiche | null;
+    setFiche(laFiche);
+    setStats(s as StatRole[]);
     // « Utile » fait remonter les meilleurs avis. Les avis à 2 ★ ou moins restent cachés 24 h, sauf pour leur auteur.
     const tous = ((a.data ?? []) as unknown as AvisV3[])
       // Un avis sans rôle n'est lu que par l'admin : pas sur la fiche (il reste à l'écran Admin).
@@ -70,6 +80,14 @@ export default function FichePage() {
       .sort((x, y) => y.nb_utiles - x.nb_utiles || y.created_at.localeCompare(x.created_at));
     setAvis(tous);
     setBadges(b);
+    if (uid && laFiche?.owner_id === uid) {
+      if (visite.current === undefined) visite.current = await derniereVisite(id);
+      const depuis = visite.current;
+      setNouveaux(tous.filter((x) => !x.masque && estNouveau(x.visible_le, depuis)).map((x) => x.id));
+      // La date de la base, pas celle du téléphone, qui peut être déréglée.
+      const dernier = tous.map((x) => x.visible_le).sort().at(-1);
+      if (dernier) marquerVisite(id, dernier);
+    }
   }, [id, uid]);
 
   useFocusEffect(useCallback(() => { if (!loading) charger(); }, [charger, loading]));
@@ -102,7 +120,7 @@ export default function FichePage() {
   if (fiche === undefined) {
     return (
       <Ecran>
-        {erreur ? <Erreur texte={erreur} /> : (
+        {erreur ? <Vide icone="alerte" titre="Ça n'a pas chargé" texte={erreur} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /> : (
           <View style={{ alignItems: 'center', gap: 14, paddingTop: 12 }} accessibilityLabel="Chargement de la fiche">
             <Squelette h={84} l={84} rond={42} /><Squelette h={28} l="55%" /><Squelette h={14} l="35%" />
             <Squelette h={110} rond={18} />
@@ -125,23 +143,36 @@ export default function FichePage() {
   const monAvis = roleVu ? avis.find((a) => a.author_id === uid && a.role === roleVu) : undefined;
   const badgesVus = roleVu ? badges.filter((b) => b.role === roleVu) : badges;
   const sousTitre = [fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ');
-  const fermer = () => setPanneau(null);
+  const fermer = () => { setPanneau(null); action.oublier(); };
   const finPublie = () => router.setParams({ publie: undefined });
-  // L'invitation ne nomme jamais la personne qui vient d'être notée.
-  const inviter = async () => {
-    const r = await partager('Sur Avisé, on note ses colocs, son proprio et les gens avec qui on achète ou vend.', lienSite()!).catch(() => 'annule' as const);
-    if (r === 'copie') setInfo('Lien copié.');
+  const envoyerLien = async (message: string, url: string, copie?: string) => {
+    setInfo(suitePartage(await partager(message, url), url, copie));
   };
+  // L'invitation ne nomme jamais la personne qui vient d'être notée.
+  const inviter = () => envoyerLien('Sur Avisé, on note ses colocs, son proprio et les gens avec qui on achète ou vend.', lienSite()!);
+  const demanderAvis = () => envoyerLien(MESSAGE_NOTE_MOI, lienNoteMoi(fiche.id), 'Lien copié. Colle-le dans ta bio, en story ou dans un message.');
 
+  // L'erreur s'affiche dans la feuille, là où la personne regarde ; la feuille ne se ferme que si c'est fait.
   const supprimerFiche = async () => {
-    const { error } = await supabase.rpc('supprimer_ma_fiche', { p_fiche_id: fiche.id });
-    if (error) { fermer(); setErreur(messageErreur(error)); } else router.replace('/moi');
+    if (await action.lancer(() => sansErreur(supabase.rpc('supprimer_ma_fiche', { p_fiche_id: fiche.id })))) { fermer(); router.replace('/moi'); }
   };
   const bloquer = async (auteur: string) => {
-    const { error } = await supabase.from('blocages').insert({ bloqueur_id: uid, bloque_id: auteur });
-    fermer();
-    if (error) setErreur(messageErreur(error)); else { setInfo('Compte bloqué. Tu ne verras plus ses avis.'); charger(); }
+    if (await action.lancer(() => sansErreur(supabase.from('blocages').insert({ bloqueur_id: uid, bloque_id: auteur })))) {
+      fermer(); setInfo('Compte bloqué. Tu ne verras plus ses avis.'); charger();
+    }
   };
+  const supprimerReponse = async (avisId: string) => {
+    if (await action.lancer(() => sansErreur(supabase.from('reponses').delete().eq('avis_id', avisId)))) {
+      fermer(); setInfo('Réponse supprimée.'); charger();
+    }
+  };
+  // Une personne sans Instagram ne peut pas récupérer sa fiche : la modération publie sa réponse, reçue par courriel.
+  const repondPour = !!profil?.is_admin && !fiche.owner_id;
+  const neufs = proprietaire ? avisVus.filter((a) => nouveaux.includes(a.id)) : [];
+  const autres = avisVus.filter((a) => !neufs.includes(a));
+  const carte = (a: AvisV3) => (
+    <AvisCard key={a.id} plat avis={a} moi={uid} onOptions={session ? () => setPanneau({ type: 'options', avis: a }) : undefined} />
+  );
 
   return (
     <Ecran onRefresh={charger}>
@@ -174,7 +205,9 @@ export default function FichePage() {
 
       <View style={{ backgroundColor: C.carte, borderRadius: 20, padding: 20, gap: 14, alignItems: 'center' }}>
         {stats.length === 0 ? (
-          <Text style={[T.doux, { textAlign: 'center' }]}>
+          proprietaire ? (
+            <Text style={[T.doux, { textAlign: 'center' }]}>Pas encore d'avis sur toi. Envoie ton lien à un ancien coloc, à un client ou à quelqu'un à qui tu as vendu : il ouvre directement le bon écran.</Text>
+          ) : <Text style={[T.doux, { textAlign: 'center' }]}>
             Personne n'a encore donné d'avis sur {nom}. Tu as eu affaire à {prenom} comme coloc, proprio, vendeur(se) ou prestataire ?
           </Text>
         ) : !statVue ? (
@@ -243,7 +276,7 @@ export default function FichePage() {
       )}
 
       {proprietaire ? (
-        <Bouton titre="Partager ma fiche" icone="partager" variante="secondaire" onPress={() => router.navigate('/moi')} />
+        <Bouton titre="Demander un avis" icone="partager" onPress={demanderAvis} />
       ) : (
         <Bouton titre={monAvis ? `Modifier mon avis de ${comme}` : comme ? `Noter ${prenom} comme ${comme}` : `Noter ${prenom}`}
           onPress={() => noter(fiche.id, roleVu ?? undefined)} />
@@ -256,14 +289,8 @@ export default function FichePage() {
         </Groupe>
       )}
 
-      {avisVus.length > 0 && (
-        <View>
-          <Text accessibilityRole="header" style={[T.section, { marginTop: 16, marginBottom: 4 }]}>{comme ? `Avis comme ${comme}` : 'Avis'}</Text>
-          {avisVus.map((a) => (
-            <AvisCard key={a.id} plat avis={a} moi={uid} onOptions={session ? () => setPanneau({ type: 'options', avis: a }) : undefined} />
-          ))}
-        </View>
-      )}
+      {neufs.length > 0 && <Avis titre="Nouveau depuis ta dernière visite">{neufs.map(carte)}</Avis>}
+      {autres.length > 0 && <Avis titre={neufs.length ? 'Déjà vus' : comme ? `Avis comme ${comme}` : 'Avis'}>{autres.map(carte)}</Avis>}
 
       {proprietaire && (
         <View style={{ marginTop: 24 }}>
@@ -275,19 +302,21 @@ export default function FichePage() {
       <Feuille visible={panneau?.type === 'options'} onClose={fermer} titre="Cet avis">
         {panneau?.type === 'options' && (
           <Groupe>
-            {proprietaire && <Ligne titre={panneau.avis.reponse ? 'Modifier ma réponse' : 'Répondre'} gauche={<Icone nom="repondre" />} onPress={() => setPanneau({ type: 'repondre', avis: panneau.avis })} />}
+            {(proprietaire || repondPour) && <Ligne titre={repondPour ? 'Publier sa réponse' : panneau.avis.reponse ? 'Modifier ma réponse' : 'Répondre'} detail={repondPour ? 'Modération : réponse reçue par courriel.' : undefined} gauche={<Icone nom="repondre" />} onPress={() => setPanneau({ type: 'repondre', avis: panneau.avis })} />}
+            {proprietaire && panneau.avis.reponse && <Ligne titre="Supprimer ma réponse" danger gauche={<Icone nom="fermer" couleur={C.erreur} />} chevron={false} onPress={() => supprimerReponse(panneau.avis.id)} />}
             {proprietaire && <Ligne titre="Contester cet avis" detail="Demander une vérification à la modération." gauche={<Icone nom="balance" />} onPress={() => setPanneau({ type: 'contester', avis: panneau.avis })} />}
             {panneau.avis.author_id === uid && <Ligne titre="Modifier mon avis" gauche={<Icone nom="repondre" />} onPress={() => { fermer(); noter(fiche.id, panneau.avis.role ?? undefined); }} />}
             {panneau.avis.author_id !== uid && <Ligne titre="Signaler" gauche={<Icone nom="drapeau" />} onPress={() => setPanneau({ type: 'signaler', cible: { avis_id: panneau.avis.id } })} />}
             {panneau.avis.author_id !== uid && <Ligne titre={`Bloquer ${panneau.avis.auteur?.pseudo ?? 'ce compte'}`} gauche={<Icone nom="bloquer" />} onPress={() => setPanneau({ type: 'bloquer', avis: panneau.avis })} />}
           </Groupe>
         )}
+        <Erreur texte={action.erreur} />
       </Feuille>
 
       <Feuille visible={panneau?.type === 'fiche'} onClose={fermer} titre={nom}>
         <Groupe>
           {(proprietaire || fiche.owner_id) && <Ligne titre="Partager la fiche" gauche={<Icone nom="partager" />}
-            onPress={() => { fermer(); partager(`La fiche de ${nom} sur Avisé`, lienNoteMoi(fiche.id)); }} />}
+            onPress={() => { fermer(); envoyerLien(proprietaire ? 'Ma fiche sur Avisé' : `La fiche de ${nom} sur Avisé`, lienFiche(fiche.id)); }} />}
           {!proprietaire && session && <Ligne titre="Signaler cette fiche" detail="Fausse fiche, mineur, harcèlement…" gauche={<Icone nom="drapeau" />}
             onPress={() => setPanneau({ type: 'signaler', cible: { fiche_id: fiche.id } })} />}
           {!session && <Ligne titre="Se connecter pour signaler" gauche={<Icone nom="drapeau" />} onPress={() => { fermer(); router.push('/connexion'); }} />}
@@ -312,14 +341,15 @@ export default function FichePage() {
           <>
             <Text style={T.corps}>Tu ne verras plus les avis de {panneau.avis.auteur?.pseudo ?? 'ce compte'}, et ce compte ne pourra plus noter ta fiche. Tu peux le débloquer depuis Moi.
               {proprietaire && ' Ses avis déjà publiés sur ta fiche restent visibles pour les autres. Pour en faire retirer un, conteste-le.'}</Text>
-            <Bouton titre="Bloquer" variante="danger" onPress={() => bloquer(panneau.avis.author_id)} />
+            <Erreur texte={action.erreur} />
+            <Bouton titre="Bloquer" variante="danger" chargement={action.enCours} onPress={() => bloquer(panneau.avis.author_id)} />
             <Bouton titre="Annuler" variante="discret" onPress={fermer} />
           </>
         )}
       </Feuille>
 
-      <Feuille visible={panneau?.type === 'repondre'} onClose={fermer} titre="Ta réponse">
-        {panneau?.type === 'repondre' && <Repondre avis={panneau.avis} onFait={() => { fermer(); setInfo('Réponse publiée.'); charger(); }} />}
+      <Feuille visible={panneau?.type === 'repondre'} onClose={fermer} titre={repondPour ? 'Sa réponse' : 'Ta réponse'}>
+        {panneau?.type === 'repondre' && <Repondre avis={panneau.avis} pour={repondPour} onFait={() => { fermer(); setInfo('Réponse publiée.'); charger(); }} />}
       </Feuille>
 
       <Feuille visible={panneau?.type === 'contester'} onClose={fermer} titre="Contester cet avis">
@@ -334,7 +364,8 @@ export default function FichePage() {
 
       <Feuille visible={panneau?.type === 'supprimer'} onClose={fermer} titre="Supprimer ta fiche ?">
         <Text style={T.corps}>Ta fiche et tous ses avis seront supprimés. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @. C'est définitif.</Text>
-        <Bouton titre="Supprimer ma fiche" variante="danger" onPress={supprimerFiche} />
+        <Erreur texte={action.erreur} />
+        <Bouton titre="Supprimer ma fiche" variante="danger" chargement={action.enCours} titreChargement="Suppression…" onPress={supprimerFiche} />
         <Bouton titre="Annuler" variante="discret" onPress={fermer} />
       </Feuille>
     </Ecran>
@@ -360,22 +391,28 @@ function Histogramme({ repartition }: { repartition: { note: number; nb: number 
   );
 }
 
-function Repondre({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
+function Avis({ titre, children }: { titre: string; children: ReactNode }) {
+  return (
+    <View>
+      <Text accessibilityRole="header" style={[T.section, { marginTop: 16, marginBottom: 4 }]}>{titre}</Text>
+      {children}
+    </View>
+  );
+}
+
+// `pour` : la modération publie la réponse d'une personne qui ne peut pas récupérer sa fiche.
+function Repondre({ avis, onFait, pour }: { avis: AvisV3; onFait: () => void; pour: boolean }) {
   const [texte, setTexte] = useState(avis.reponse?.texte ?? '');
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [envoi, setEnvoi] = useState(false);
+  const { enCours, erreur, lancer } = useAction();
   const envoyer = async () => {
-    setEnvoi(true);
-    const { error } = await supabase.from('reponses').upsert({ avis_id: avis.id, texte: texte.trim() });
-    setEnvoi(false);
-    if (error) setErreur(messageErreur(error)); else onFait();
+    if (await lancer(() => sansErreur(supabase.from('reponses').upsert({ avis_id: avis.id, texte: texte.trim() })))) onFait();
   };
   return (
     <>
-      <Text style={T.doux}>Ta réponse s'affiche sous l'avis de {avis.auteur?.pseudo ?? 'cette personne'}. Reste calme et factuel : elle sera lue par tout le monde.</Text>
+      <Text style={T.doux}>{pour ? 'Colle ici le texte reçu, sans le changer. Il' : 'Ta réponse'} s'affiche sous l'avis de {avis.auteur?.pseudo ?? 'cette personne'}. Reste calme et factuel : elle sera lue par tout le monde.</Text>
       <Champ label="Réponse" value={texte} onChangeText={setTexte} max={1000} multiline />
       <Erreur texte={erreur} />
-      <Bouton titre="Publier la réponse" onPress={envoyer} desactive={!texte.trim()} chargement={envoi} />
+      <Bouton titre="Publier la réponse" onPress={envoyer} desactive={!texte.trim()} chargement={enCours} />
     </>
   );
 }
@@ -383,12 +420,9 @@ function Repondre({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
 function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
   const [motif, setMotif] = useState<MotifContestation | null>(null);
   const [raison, setRaison] = useState('');
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [envoi, setEnvoi] = useState(false);
+  const { enCours, erreur, lancer } = useAction();
   const envoyer = async () => {
-    setEnvoi(true);
-    try { await contester(avis.id, motif!, raison.trim() || undefined); onFait(); } catch (e) { setErreur(messageErreur(e as Error)); }
-    setEnvoi(false);
+    if (await lancer(() => contester(avis.id, motif!, raison.trim() || undefined))) onFait();
   };
   return (
     <>
@@ -403,7 +437,7 @@ function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
           aide={motif === 'prive' ? "Dis quelle info est privée ou hors du rôle. L'avis passe en tête de la file." : 'Ce qui aidera la modération à trancher.'} />
       )}
       <Erreur texte={erreur} />
-      <Bouton titre="Envoyer la demande" onPress={envoyer} chargement={envoi}
+      <Bouton titre="Envoyer la demande" onPress={envoyer} chargement={enCours}
         desactive={!motif || (motif === 'autre' && raison.trim().length < 5)} />
     </>
   );
@@ -413,15 +447,13 @@ function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
 function Recuperer({ fiche, onRetrait }: { fiche: Fiche; onRetrait: () => void }) {
   const [insta, setInsta] = useState('');
   const [code, setCode] = useState<string | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [envoi, setEnvoi] = useState(false);
+  const { enCours, erreur, lancer } = useAction();
   const instaNorm = fiche.insta ?? normalizeInsta(insta);
-  const demander = async () => {
-    setEnvoi(true); setErreur(null);
+  const demander = () => lancer(async () => {
     const { data, error } = await supabase.rpc('demander_claim', { p_fiche_id: fiche.id, p_insta: fiche.insta ? null : instaNorm });
-    setEnvoi(false);
-    if (error) setErreur(messageErreur(error)); else setCode(data);
-  };
+    if (error) throw error;
+    setCode(data);
+  });
   if (code) {
     return (
       <>
@@ -430,6 +462,7 @@ function Recuperer({ fiche, onRetrait }: { fiche: Fiche; onRetrait: () => void }
           <Text selectable accessibilityLabel={`Ton code : ${code.split('').join(' ')}`}
             style={{ fontFamily: F.demi, fontSize: 32, letterSpacing: 4, color: C.accent }}>{code}</Text>
         </View>
+        <Bouton titre={`Ouvrir @${instaNorm}`} variante="secondaire" onPress={() => Linking.openURL(`https://instagram.com/${instaNorm}`)} />
         <Text style={T.mention}>Tu retrouves ce code et l'état de ta demande dans Moi.</Text>
       </>
     );
@@ -450,7 +483,7 @@ function Recuperer({ fiche, onRetrait }: { fiche: Fiche; onRetrait: () => void }
           erreur={insta.trim() && !instaNorm ? 'Lettres, chiffres, points et _ seulement (30 au maximum).' : null} />
       )}
       <Erreur texte={erreur} />
-      <Bouton titre="Recevoir mon code" onPress={demander} desactive={!instaNorm} chargement={envoi} />
+      <Bouton titre="Recevoir mon code" onPress={demander} desactive={!instaNorm} chargement={enCours} />
       <Bouton titre="Demander son retrait" variante="secondaire" onPress={onRetrait} />
     </>
   );

@@ -38,7 +38,10 @@ const MOTIFS: [RegExp, string][] = [
   [/rate limit/i, 'Trop de tentatives, réessaie dans un moment.'],
   [/Email address .* is invalid/i, 'Courriel invalide ou refusé. Utilise une vraie adresse.'],
   [/not authorized|Error sending confirmation email/i, "Le courriel de confirmation n'a pas pu être envoyé. Réessaie plus tard."],
-  [/Network request failed|Failed to fetch/i, 'Impossible de joindre Avisé. Vérifie ta connexion, puis réessaie.'],
+  [/JWT expired/i, 'Ta session a expiré. Reconnecte-toi, puis réessaie.'],
+  [/row-level security|permission denied/i, "Tu n'as pas le droit de faire ça."],
+  // Chrome, iPhone (Safari : « Load failed »), Firefox et l'appli native ne disent pas la même chose.
+  [/Network request failed|Failed to fetch|Load failed|NetworkError|timed? ?out/i, 'Impossible de joindre Avisé. Vérifie ta connexion, puis réessaie.'],
   [/fiches_insta_check/i, '@Insta invalide.'],
   [/fiches_nom_check/i, 'Le nom doit faire entre 1 et 60 caractères.'],
   [/fiches_adulte_check/i, 'Coche « Cette personne a 18 ans ou plus ».'],
