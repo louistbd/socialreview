@@ -94,6 +94,8 @@ essai('mot de passe oublié : du lien reçu au nouveau mot de passe', {}, async 
 
   await page.goto(page.base.courriels[0].lien);
   await voir(page, 'Choisis un nouveau mot de passe');
+  // Les jetons du lien ne restent ni dans l'adresse ni dans l'historique.
+  await page.waitForURL((u) => !u.href.includes('access_token'));
   await champ(page, 'Nouveau mot de passe').fill('motdepasse');
   await bouton(page, 'Enregistrer').click();
   await voir(page, "C'est déjà ton mot de passe actuel. Choisis-en un autre.");

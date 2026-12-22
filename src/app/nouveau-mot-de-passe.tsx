@@ -1,11 +1,11 @@
 import * as Linking from 'expo-linking';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Platform, Text } from 'react-native';
 import { Bouton, Champ, Ecran, Erreur, F, MAX_TITRE, T, Vide } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
-import { lireLien } from '@/lib/recuperation';
+import { lireLien, type LienRecu } from '@/lib/recuperation';
 import { supabase } from '@/lib/supabase';
 
 const MDP_MIN = 8; // même valeur à l'inscription (connexion.tsx)
@@ -19,11 +19,23 @@ function courrielDuLien(jeton: string): string | null {
   } catch { return null; }
 }
 
+// Gardé en mémoire, jamais sur l'appareil : si l'écran est redessiné (fenêtre élargie), l'adresse n'a déjà plus les jetons.
+let lienLu: LienRecu = null;
+const prendreLien = () => {
+  const recu = lireLien(Platform.OS === 'web' ? (typeof window === 'undefined' ? null : window.location.href) : Linking.getLinkingURL());
+  return (lienLu = recu ?? lienLu);
+};
+
 // Ouvert par le lien « Mot de passe oublié ». La session du lien n'est prise qu'au moment d'enregistrer :
 // ouvrir le lien ne change donc rien au compte connecté.
 export default function NouveauMotDePasse() {
-  const [lien] = useState(() => lireLien(
-    Platform.OS === 'web' ? (typeof window === 'undefined' ? null : window.location.href) : Linking.getLinkingURL()));
+  const [lien] = useState(prendreLien);
+  // Web : une fois lus, les jetons quittent l'adresse, donc l'historique du navigateur. Par le routeur, pour qui ce qui suit
+  // le « # » est un paramètre de l'écran : après un history.replaceState fait à la main, il remet l'adresse complète.
+  // Et pas router.setParams, qui viserait la route racine.
+  const navigation = useNavigation<{ setParams: (p: { '#'?: string }) => void }>();
+  const { '#': ancre } = useLocalSearchParams<{ '#'?: string }>();
+  useEffect(() => { if (Platform.OS === 'web' && ancre) navigation.setParams({ '#': undefined }); }, [ancre, navigation]);
   const [mdp, setMdp] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
@@ -54,6 +66,7 @@ export default function NouveauMotDePasse() {
     const s = await supabase.auth.setSession(lien);
     const error = s.error ?? (await supabase.auth.updateUser({ password: mdp })).error;
     if (error) { setChargement(false); haptique.erreur(); return setErreur(messageErreur(error)); }
+    lienLu = null; // Il a servi.
     await deconnecterAilleurs();
   };
 
