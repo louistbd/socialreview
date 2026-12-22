@@ -62,4 +62,21 @@ proposer de traduire. Un `public/index.html` avec `lang="fr-CA"` suffit (essayé
 
 À 320, 390 et 1280 px : aucune page vide avec un `.env` rempli, aucune erreur dans la console, aucun autre débordement sur les écrans, les
 étapes de Noter et les feuilles Signaler et Récupérer. Le format 1280 px n'a aucun défaut.
-Pas essayé : iOS et Android natifs, un vrai téléphone, Safari et Firefox.
+Pas essayé : iOS et Android natifs, un vrai téléphone.
+
+## 2e passe, sur la version assemblée (vague 4)
+
+Trouvés et corrigés, avec un essai chacun (`incidents.essai.js`) :
+- **Avis perdu** si on touche « Retour », si la page se recharge ou si la session expire en écrivant. Il est maintenant gardé dans l'onglet,
+  pour ce compte seulement, et effacé quand on publie, quitte exprès, se déconnecte ou ferme l'onglet.
+- **Fiche en double** : la réponse se perd après la création d'une fiche sans @, on touche encore « Publier ».
+- **« Publication… » sans fin** sur un réseau muet : toute demande s'arrête au bout de 20 s et on peut réessayer.
+- **Fiche ou compte supprimés ailleurs** : message technique en anglais, et compte supprimé qui restait « connecté » sans pseudo.
+- **Emoji en tête d'un nom** : initiale illisible. **Nom de plus de 60 lettres** venu de la recherche ou d'un lien.
+- **Top** : le nombre de jours restants restait celui de l'ouverture de l'appli.
+
+Vérifiés sans défaut : double appui (publier, inscription), retour arrière depuis les feuilles, la connexion et après publication, recherche
+lente dépassée par la suivante, deux onglets, 1000 caractères, changement d'heure.
+
+Laissés : on touche un champ moins de 0,25 s après l'ouverture d'une feuille, le curseur n'y va pas et Échap ne fait rien (animation de
+react-native-web). L'accueil déclare `index, follow` dans la page, alors que `vercel.json` envoie `noindex` : l'en-tête l'emporte.

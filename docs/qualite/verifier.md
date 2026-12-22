@@ -22,10 +22,21 @@ un, enlever `CONNU(n)` de l'essai (ou la ligne de `CONNUS` dans `mise-en-page.es
 - `scripts/parcours-fonctions.js` : les 66 vérifications du pôle Fonctions (doubles touches, pannes, « Note-moi »).
 - `tests/couleurs.test.ts` : contraste des textes en mode sombre et en mode clair. Nouvelle paire de couleurs : l'ajouter à la liste.
 - `tests/fausse-base.test.ts` : compare noms de tables, colonnes, fonctions et qualités avec les migrations.
-- `.github/workflows/controles.yml` : les mêmes contrôles à chaque envoi, sans clé, en trois tâches parallèles.
+- `.github/workflows/controles.yml` : les mêmes contrôles à chaque envoi, sans clé. Les parcours y tournent dans Chromium, WebKit (Safari)
+  et Firefox. Sur son ordinateur : `NAVIGATEUR=webkit node --test tests/navigateur/*.essai.js`, après `npx playwright install webkit`.
+- `tests/navigateur/incidents.essai.js` : réseau coupé ou muet, session expirée, deux onglets, fiche ou compte supprimés ailleurs, emojis.
 
 Dans Noter, « Continuer » et « Publier » ignorent exprès une touche moins de 500 ms après un changement d'étape : un essai passe par
 `avancer(page)` (`outils.js`), sinon il échoue à tort.
+
+## Le site en ligne
+
+`node scripts/controle-en-ligne.js https://adresse-du-site` (moins d'une minute, ne modifie rien) : chaque page ouverte directement, réglages de
+`vercel.json`, site caché de Google, cache, secrets oubliés dans le code livré, variables Vercel, base qui répond, erreurs dans le navigateur.
+Une ligne « PROBLÈME » dit quoi faire. Codes : 0 tout va bien, 1 un problème, 2 pas de navigateur (Playwright absent).
+Limites : il regarde sans compte, donc ni connexion ni publication. Une demande qui pourrait écrire est coupée et signalée. Si une nouvelle
+fonction en lecture est appelée sans compte, l'ajouter à `LECTURES` dans le script. `controle-en-ligne.essai.js` l'essaie sur un faux Vercel
+en bon état, puis abîmé de 14 façons.
 
 ## Une nouvelle fonction en base
 
