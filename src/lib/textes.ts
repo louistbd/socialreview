@@ -243,8 +243,8 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 |---------------|-------|
 | Ton compte, tes avis, tes réponses, tes votes, tes blocages | Tant que ton compte existe. Effacés dès que tu le supprimes. |
 | Un avis que tu modifies ou supprimes | L'ancien texte est effacé tout de suite, sauf s'il avait été signalé (lignes suivantes). |
-| Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie est gardée **1 an** dans une archive que seule l'administration peut lire, au cas où il y aurait une action en justice, puis effacée automatiquement. Elle contient l'avis, ou la fiche avec tous ses avis, et leurs signalements. |
-| Les identifiants de compte dans cette archive | Ceux de l'auteur de chaque avis et du titulaire d'une fiche retirée : **1 an**, comme l'archive, **même s'ils suppriment leur compte**. Celui d'une personne qui a signalé : retiré dès qu'elle supprime son compte ; ce qu'elle a écrit reste. Un identifiant est un code interne. Une fois le compte supprimé, il ne mène plus à un pseudo ni à un courriel dans l'appli, sauf au pseudo d'un compte expulsé. |
+| Un avis, une réponse ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie est gardée **1 an** dans une archive que seule l'administration peut lire, au cas où il y aurait une action en justice, puis effacée automatiquement. Elle contient l'avis ou la réponse, ou la fiche avec tous ses avis, les réponses qui vont avec, et leurs signalements. |
+| Les identifiants de compte dans cette archive | Ceux de l'auteur de chaque avis et du titulaire d'une fiche ou d'une réponse retirée : **1 an**, comme l'archive, **même s'ils suppriment leur compte**. Celui d'une personne qui a signalé : retiré dès qu'elle supprime son compte ; ce qu'elle a écrit reste. Un identifiant est un code interne. Une fois le compte supprimé, il ne mène plus à un pseudo ni à un courriel dans l'appli, sauf au pseudo d'un compte expulsé. |
 | Tes signalements et contestations | Au plus tard **12 mois** après leur traitement, ou 12 mois après leur envoi s'ils n'ont jamais été traités. Effacés plus tôt si tu supprimes ton compte, ou si l'avis ou la fiche disparaît, sauf la copie archivée ci-dessus et le cas « Danger » ci-dessous. |
 | La copie de l'avis visé par un signalement | Effacée **90 jours** après le traitement du signalement, ou avec lui s'il disparaît avant. Si l'avis est retiré par la modération, elle reste dans l'archive ci-dessus. |
 | Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si cet avis est supprimé ou si son auteur supprime son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Si l'auteur supprime son compte, son identifiant est retiré de la copie. Les durées des deux lignes précédentes s'appliquent, et tout est effacé plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
@@ -271,7 +271,7 @@ Que tu aies un compte ou qu'une fiche parle de toi, tu peux :
 
 **Avec un compte**, touche « Télécharger mes données » dans Moi : tu reçois un fichier avec ce qu'on garde sur toi. Il
 ne contient pas les signalements reçus, une exclusion du top, les demandes de retrait, les journaux de connexion, la
-copie des avis que tu as signalés, ni tes signalements gardés dans l'archive : demande-les-nous, on te dira ce qu'on peut te donner sans nuire à quelqu'un d'autre.
+copie des avis que tu as signalés, tes signalements gardés dans l'archive, ni ta réponse à un avis retiré depuis : demande-les-nous, on te dira ce qu'on peut te donner sans nuire à quelqu'un d'autre.
 
 Beaucoup se fait directement dans l'appli. Pour le reste, écris à **[À REMPLIR PAR LOUIS : courriel de
 contact]** en précisant ta demande. On peut te demander de prouver ton identité. On te répond **par écrit
@@ -485,7 +485,7 @@ Tu veux garder une copie ? Touche d'abord **Télécharger mes données**, dans 
 
 - les fiches que tu as créées sur d'autres personnes, sans tes avis ;
 - l'@Instagram de ta fiche retirée, seul, pour empêcher qu'on la recrée ;
-- si la modération avait retiré ta fiche, un de tes avis, ou une fiche où tu avais écrit, une copie pendant
+- si la modération avait retiré ta fiche, un de tes avis, une de tes réponses, ou une fiche où tu avais écrit, une copie pendant
   1 an, **avec l'identifiant de ton compte** ;
 - si tu avais signalé un contenu que la modération a retiré, une copie de ce que tu as écrit pendant 1 an,
   **sans** l'identifiant de ton compte ;
