@@ -1,6 +1,6 @@
 # Fiches App Store et Google Play (v4)
 
-> Pôle Juridique, 2026-12-18, refait le 2026-12-19 pour la v4 : Avisé se présente comme une appli de
+> **Brouillon de travail, pas un avis d'avocat.** Pôle Juridique, 2026-12-18, refait le 2026-12-19 pour la v4 : Avisé se présente comme une appli de
 > **réputation entre particuliers** (colocation, logement, ventes, services, équipes), où l'on note une
 > personne seulement dans un rôle (voir `docs/produit/v4-roles.md` et `risques-v4.md`).
 > Les règles citées ont été lues le même jour sur les pages officielles :
@@ -49,10 +49,10 @@ croire le contraire à l'examinateur.
 > SIX RÔLES, PAS UN DE PLUS
 > • Coloc : propre, paie à temps, communique bien ?
 > • Proprio : répond vite, répare vite, respecte le bail ? Noté par ses locataires.
-> • Vendeur·se et acheteur·se : l'objet était-il conforme, le paiement fait comme convenu ?
+> • Vendeur(se) et acheteur(se) : l'objet était-il conforme, le paiement fait comme convenu ?
 > • Prestataire : déménageur, coiffeuse, tuteur, photographe à son compte… travail soigné, devis
 >   respecté ?
-> • Coéquipier·ère : a-t-il fait sa part du projet ?
+> • Coéquipier(ère) : a-t-il fait sa part du projet ?
 > Chaque rôle a sa propre note. Être une bonne coloc ne dit rien d'une vendeuse.
 >
 > DES AVIS QUI ENGAGENT
@@ -87,8 +87,8 @@ Récupère ta fiche pour y entrer.
 
 **URL de la politique de confidentialité** : [À REMPLIR PAR LOUIS : URL de la page web publique tirée
 de `mentions-legales-v3.md`]
-**URL d'assistance** : [À REMPLIR PAR LOUIS : URL d'une page avec l'e-mail de contact]
-**E-mail de contact** : [À REMPLIR PAR LOUIS : e-mail de contact]
+**URL d'assistance** : [À REMPLIR PAR LOUIS : URL d'une page avec le courriel de contact]
+**Courriel de contact** : [À REMPLIR PAR LOUIS : courriel de contact]
 
 ## 2. Catégorie
 
@@ -201,8 +201,8 @@ photos, messages privés (il n'y en a pas), informations financières, santé, i
 - Les utilisateurs peuvent-ils demander la suppression de leurs données ? **Oui**.
 - **Lien web de suppression du compte** (obligatoire) : [À REMPLIR PAR LOUIS : URL de la page web qui
   explique comment supprimer son compte : dans l'appli (Moi → Supprimer mon compte), sur le site web, ou
-  par e-mail]. La page doit citer le nom « Avisé » et dire ce qui est effacé et ce qui est gardé (voir la
-  section 9 de `mentions-legales-v3.md`).
+  par courriel. C'est l'adresse du site suivie de `/supprimer-compte`]. La page cite le nom « Avisé » et dit ce qui est
+  effacé et ce qui est gardé (source : `supprimer-compte.md`).
 - Engagement envers la politique Familles : non applicable (18+).
 
 ## 6. Notes pour les examinateurs d'Apple (« App Review Information »)
@@ -231,8 +231,7 @@ WHAT IS NEVER ALLOWED
 Private life is out of scope: there are no dating, ex-partner, friend, family, neighbour or coworker
 roles. Our community guidelines forbid any comment on a person's physical appearance, love or sex life,
 health, religion, origins or family, even positive ones. Such reviews are removed and the author can be
-expelled. Reviews written before this version that are not about one of these roles are hidden from
-everyone.
+expelled.
 
 WHY THIS IS LEGITIMATE (Guidelines 5.1.1 and 5.1.2)
 - Every review comes directly from a user, about a transaction or a shared housing or team experience

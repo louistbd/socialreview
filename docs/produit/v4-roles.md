@@ -22,10 +22,10 @@ pas à zéro : l'avocat et l'EFVP restent obligatoires.
 |------|---------|--------------|--------------------------------------------|
 | `coloc` | Coloc | Une personne qui a vécu avec elle | propre, paie à temps, respecte le calme, partage bien, communique bien, fiable |
 | `proprio` | Proprio | Un locataire, à propos de son propriétaire ou gestionnaire | répond vite, répare vite, respecte le bail, honnête, respecte l'intimité, prix juste |
-| `vendeur` | Vendeur·se | Un acheteur, dans une vente entre particuliers | conforme à l'annonce, honnête sur l'état, ponctuel·le, prix respecté, sympathique |
-| `acheteur` | Acheteur·se | Un vendeur, dans une vente entre particuliers | ponctuel·le, paie comme convenu, tient parole, poli·e |
-| `prestataire` | Prestataire | Un client d'un travailleur autonome : déménageur, coiffeur, photographe, tuteur, réparateur… | travail soigné, ponctuel·le, respecte le devis, bon conseil, communique bien |
-| `equipe` | Coéquipier·ère | Un membre de la même équipe de projet, d'études ou de sport | fait sa part, fiable, ponctuel·le, bonnes idées, bonne ambiance |
+| `vendeur` | Vendeur(se) | Un acheteur, dans une vente entre particuliers | conforme à l'annonce, honnête sur l'état, ponctuel(le), prix respecté, sympathique |
+| `acheteur` | Acheteur(se) | Un vendeur, dans une vente entre particuliers | ponctuel(le), paie comme convenu, tient parole, poli(e) |
+| `prestataire` | Prestataire | Un client d'un travailleur autonome : déménageur, coiffeur, photographe, tuteur, réparateur… | travail soigné, ponctuel(le), respecte le devis, bon conseil, communique bien |
+| `equipe` | Coéquipier(ère) | Un membre de la même équipe de projet, d'études ou de sport | fait sa part, fiable, ponctuel(le), bonnes idées, bonne ambiance |
 
 **Écartés volontairement** :
 - toute la vie privée : date, ex, relation perso, ami, famille, voisin ;

@@ -1,5 +1,8 @@
 # Relecture juridique des écrans de l'Interface v3 (2e tour)
 
+> **Document d'archive (v3) et brouillon de travail, pas un avis d'avocat.** L'état à jour est dans
+> `liste-publication.md`.
+>
 > Pôle Juridique, 2026-12-18 vers 23 h. Lu dans `interface-v3-099b4e` tel quel, **y compris les
 > modifications non commitées** de `fiche/[id].tsx` et `admin.tsx`. Comparé aux migrations de
 > `claude/fonctions-v3-e8e3cc` jusqu'à c20d286 (`20261218110000_v3` à `20261218140000_v3_moderation`).
@@ -37,25 +40,9 @@
 | 23 | `src/app/(onglets)/index.tsx` | « On parle de toi sur Avisé ? Récupère ta fiche pour voir chaque avis, y répondre et en contester un si besoin. » | Ajouter « … ou la faire retirer ». | Non (recommandé) |
 | 24 | `src/app/_layout.tsx` | Balise `robots` posée par JavaScript après le chargement : `noindex, nofollow` partout sauf `/`. | Garder, et ajouter si l'hébergeur le permet un en-tête `X-Robots-Tag: noindex` sur toutes les routes sauf `/` : les robots qui n'exécutent pas le JavaScript ne voient pas la balise. | Non (les fiches non récupérées sont déjà protégées par la RLS) |
 
-## Texte demandé pour `supprimer-compte.tsx` (lignes 2 à 4)
+## Texte de `supprimer-compte.tsx` (lignes 2 à 4)
 
-Titre : **Supprimer ton compte Avisé**
-
-```
-Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Supprimer mon compte**, et confirme.
-
-Ce qui est effacé tout de suite :
-- ton compte, ton pseudo et ton adresse courriel ;
-- tes avis, tes réponses, tes votes « Utile », tes blocages, tes signalements et tes contestations ;
-- ta fiche, si tu l'avais récupérée : elle et ses avis sont effacés, et elle ne pourra plus être recréée.
-
-Ce qui reste :
-- une fiche que tu as créée sur quelqu'un d'autre reste, sans tes avis ;
-- si la modération avait retiré un de tes avis, sa copie est gardée 1 an dans une archive que seule l'administration peut lire, puis effacée ;
-- si ton compte avait été expulsé, ton adresse courriel reste dans la liste qui empêche de se réinscrire.
-
-Tu n'as plus accès à l'appli ? Écris à ${CONTACT} depuis l'adresse de ton compte, en demandant la suppression. On la fait et on te le confirme par courriel dans les 30 jours.
-```
+Depuis la v5, sa source est `supprimer-compte.md`, recopiée dans `src/lib/textes.ts`.
 
 ## À retenir
 
