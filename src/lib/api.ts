@@ -236,7 +236,7 @@ export const expulses = async (): Promise<Expulse[]> => {
 
 // Retraits de la modération (avis avec sa réponse, ou fiche avec ses avis), effacés après 1 an.
 export type Archive = {
-  id: string; type: 'avis' | 'fiche'; objet_id: string; contenu: Record<string, unknown>;
+  id: string; type: 'avis' | 'fiche' | 'reponse'; objet_id: string; contenu: Record<string, unknown>;
   signalement: Record<string, unknown> | null; retire_le: string;
 };
 export const archives = async (): Promise<Archive[]> =>
@@ -261,13 +261,19 @@ export const demanderRetrait = async (d: DemanderRetrait): Promise<void> => ok(a
   p_message: d.message.trim() || null,
 }));
 
-// Admin. Une liste vide tant que la table n'existe pas.
+// Admin.
 export type DemandeRetrait = {
   id: string; nom: string | null; insta: string | null; lien: string | null; courriel: string; motif: MotifRetrait;
   message: string | null; created_at: string;
 };
+// Les dangers à part et d'abord : le formulaire est public, un flot de demandes ne doit pas les repousser hors de la liste.
+// Vide tant que la table n'existe pas. `total` compte aussi celles qui ne tiennent pas à l'écran.
+const RETRAITS_MAX = 100;
 export const demandesRetrait = async () => {
-  const r = await supabase.from('demandes_retrait').select('id, nom, insta, lien, courriel, motif, message, created_at')
-    .eq('statut', 'en_attente').order('created_at');
-  return pasEncoreEnBase(r.error) ? { data: [], error: null } : r;
+  const lire = () => supabase.from('demandes_retrait').select('id, nom, insta, lien, courriel, motif, message, created_at', { count: 'exact' })
+    .eq('statut', 'en_attente').order('created_at').limit(RETRAITS_MAX);
+  const [dangers, autres] = await Promise.all([lire().eq('motif', 'danger'), lire().neq('motif', 'danger')]);
+  const error = dangers.error ?? autres.error;
+  if (error) return { data: [], total: 0, error: pasEncoreEnBase(error) ? null : error };
+  return { data: [...(dangers.data ?? []), ...(autres.data ?? [])] as DemandeRetrait[], total: (dangers.count ?? 0) + (autres.count ?? 0), error: null };
 };

@@ -34,7 +34,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         ]);
         if (uid !== id) return; // déconnectée ou changée de compte entre-temps
         // Le compte a été supprimé sur un autre appareil : sa session vit encore un peu, mais plus rien ne marcherait.
-        if (!data && !error) return void supabase.auth.signOut({ scope: 'local' });
+        // Un envoi parti sans jeton (réseau faible) lit aussi un profil vide, mais admin_moi le refuse : là, on ne déconnecte pas.
+        if (!data && !error && !moi.error) return void supabase.auth.signOut({ scope: 'local' });
         profilLu = !!data && !moi.error;
         setEtat({ session, profil: data && { ...data, admin: !!moi.data }, loading: false });
       }, 0);
