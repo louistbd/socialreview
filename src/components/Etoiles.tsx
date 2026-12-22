@@ -15,7 +15,7 @@ function Etoile({ part, taille }: { part: number; taille: number }) {
     <Svg width={taille} height={taille} viewBox="0 0 24 24">
       <Defs><ClipPath id={id}><Rect x={0} y={0} width={24 * part} height={24} /></ClipPath></Defs>
       <Path d={ETOILE} fill="none" stroke={C.etoileVide} strokeWidth={trait} strokeLinejoin="round" />
-      {part > 0 && <Path d={ETOILE} fill={C.etoile} stroke={C.etoile} strokeWidth={trait} strokeLinejoin="round" clipPath={`url(#${id})`} />}
+      {part > 0 && <Path d={ETOILE} fill={C.etoile} stroke={C.etoileTrait} strokeWidth={trait} strokeLinejoin="round" clipPath={`url(#${id})`} />}
     </Svg>
   );
 }
@@ -26,12 +26,14 @@ const remplissage = (valeur: number, n: number) => Math.max(0, Math.min(1, valeu
 // Lecture seule sans onChange (au dixième : 4,6 remplit 60 % de la 5e étoile).
 // Avec onChange : toucher, glisser le doigt, flèches du clavier, ou balayage du lecteur d'écran.
 // `demi` : pas de 0,5 (moitié gauche d'une étoile = n − 0,5).
-export function Etoiles({ valeur, onChange, taille = 18, demi }: {
-  valeur: number; onChange?: (n: number) => void; taille?: number; demi?: boolean;
+// `seule` : une seule étoile pleine, à côté d'une note écrite en chiffres.
+export function Etoiles({ valeur, onChange, taille = 18, demi, seule }: {
+  valeur: number; onChange?: (n: number) => void; taille?: number; demi?: boolean; seule?: boolean;
 }) {
+  if (seule) return <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Etoile part={1} taille={taille} /></View>;
   if (!onChange) {
     return (
-      <View accessible accessibilityLabel={`${virgule(valeur)} sur 5`} style={{ flexDirection: 'row', gap: taille / 8 }}>
+      <View accessible accessibilityRole="image" accessibilityLabel={`${virgule(valeur)} sur 5`} style={{ flexDirection: 'row', gap: taille / 8 }}>
         {[1, 2, 3, 4, 5].map((n) => <Etoile key={n} part={remplissage(valeur, n)} taille={taille} />)}
       </View>
     );
@@ -90,6 +92,7 @@ function Saisie({ valeur, onChange, taille, pas }: { valeur: number; onChange: (
       accessibilityRole="adjustable"
       accessibilityLabel="Ta note"
       accessibilityValue={{ min: 0, max: 5, now: valeur, text: valeur ? `${virgule(valeur)} sur 5` : 'Pas encore de note' }}
+      aria-valuemin={0} aria-valuemax={5} aria-valuenow={valeur} aria-valuetext={valeur ? `${virgule(valeur)} sur 5` : 'Pas encore de note'}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => onChange(borne(valeur + (e.nativeEvent.actionName === 'increment' ? pas : -pas)))}
       // Sur le web, l'anneau ne s'affiche que pour le clavier (:focus-visible), pas au clic.

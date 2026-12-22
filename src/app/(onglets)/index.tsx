@@ -7,8 +7,9 @@ import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { Logo } from '@/components/Logo';
-import { Bouton, BoutonIcone, C, Ecran, Erreur, F, Groupe, Ligne, Monogramme, Section, Squelette, T, useMarge, useOrdi, Vide, virgule } from '@/components/ui';
-import { aLaUne, topDuMois, type AvisALaUne, type AvisV3, type LigneTop, type Role } from '@/lib/api';
+import { ICONE_ROLE, TuilesRoles } from '@/components/Roles';
+import { Action, Bouton, C, Ecran, Erreur, F, Groupe, Ligne, MAX_TITRE, Monogramme, NIVEAU_2, Section, Squelette, T, useMarge, useOrdi, Vide, virgule } from '@/components/ui';
+import { aLaUne, ROLES, topDuMois, type AvisALaUne, type AvisV3, type LigneTop, type Role } from '@/lib/api';
 import { ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
@@ -16,13 +17,13 @@ import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { CONTACT } from '@/lib/textes';
 
-const MOIS_COURANT = new Date().toLocaleDateString('fr-CA', { month: 'long' });
-
-const DEPARTS: { role: Role; titre: string; detail: string }[] = [
-  { role: 'proprio', titre: 'Note ton proprio', detail: 'Répond-il vite ? Répare-t-il ce qui casse ?' },
-  { role: 'coloc', titre: 'Note un coloc', detail: 'Le ménage, le calme, le loyer payé à temps.' },
-  { role: 'vendeur', titre: 'Note un vendeur', detail: 'Marketplace, Kijiji : était-ce conforme ?' },
-];
+// Montré tant qu'on n'a pas de compte : en un coup d'œil, qui est noté, comme quoi, et par qui. Personne inventée,
+// et c'est écrit au-dessus.
+const EXEMPLE: AvisV3 = {
+  id: 'exemple', note: 4.5, texte: 'Un an de coloc sans accroc. Loyer payé le 1er, cuisine toujours propre.', role: 'coloc', relation: 'coloc',
+  qualites: ['propre', 'paie_a_temps'], created_at: '', visible_le: '', author_id: '', fiche_id: '', masque: false, auteur: { pseudo: 'sam_mtl' },
+  nb_utiles: 0, mon_utile: false, compte_recent: false,
+};
 
 // « À la une » arrive à plat ; la carte d'avis attend la forme d'un avis.
 const versAvis = (a: AvisALaUne): AvisV3 => ({
@@ -32,14 +33,14 @@ const versAvis = (a: AvisALaUne): AvisV3 => ({
 });
 
 export default function Accueil() {
-  const { session } = useSession();
+  const { session, loading } = useSession();
   const ordi = useOrdi();
   const { width } = useWindowDimensions();
-  const etroit = width < 360;
   const marge = useMarge();
+  const largeur = width * 0.78;
   const noter = useOuvrirNoter();
   const [ville, choisirVille] = useVilleAccueil();
-  // Le n° 1 de chaque rôle ; les rôles qui ont un n° 1 passent devant.
+  // Le n° 1 de chaque rôle, s'il y en a un.
   const [premiers, setPremiers] = useState<{ role: Role; l: LigneTop | null }[] | null>(null);
   const [une, setUne] = useState<AvisALaUne[] | null>(null);
   const [aSaFiche, setASaFiche] = useState(true);
@@ -55,130 +56,154 @@ export default function Accueil() {
       uid ? supabase.from('fiches').select('id', { count: 'exact', head: true }).eq('owner_id', uid) : null,
     ]);
     setErreur(e ? messageErreur(e) : null);
-    const p = ORDRE_ROLES.map((role, i) => ({ role, l: t[i][0] ?? null }));
-    setPremiers([...p.filter((x) => x.l), ...p.filter((x) => !x.l)]);
+    setPremiers(ORDRE_ROLES.map((role, i) => ({ role, l: t[i][0] ?? null })));
     setUne(u);
     setASaFiche(!!f?.count);
   }, [ville, uid]);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
-  // Rien à montrer dans cette ville : trois départs concrets plutôt que des cadres vides. La ville se change dans Top.
-  const desert = !!premiers && !!une && !une.length && premiers.every((p) => !p.l);
+  // Seulement les rôles qui ont un n° 1 : pas de cadre vide. Rien du tout dans cette ville : les rôles à noter.
+  const numeros1 = (premiers ?? []).filter((p): p is { role: Role; l: LigneTop } => !!p.l);
+  const desert = !!premiers && !!une && !une.length && !numeros1.length;
+  const deuxColonnes = ordi && width >= 1200;
+  const visite = !loading && !session;
 
-  return (
-    <Ecran plein onRefresh={charger}>
+  const exemple = visite && (
+    <View style={{ gap: 10, marginTop: deuxColonnes ? 0 : 16 }}>
+      <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Un exemple d'avis</Text>
+      <AvisCard apercu avis={EXEMPLE} fiche={{ id: '', nom: 'Camille Exemple', insta: null }} />
+    </View>
+  );
+  const taFiche = !aSaFiche && !loading && (
+    <View style={{ marginTop: deuxColonnes && !visite ? 0 : 16, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
+      <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>On parle de toi sur Avisé ?</Text>
+      <Text style={[T.doux, { color: C.texte }]}>
+        {uid ? 'Récupère ta fiche' : 'Crée un compte pour trouver ta fiche'}{'\u00a0'}: tu verras chaque avis, tu pourras y répondre, en contester un ou la faire retirer.
+      </Text>
+      {/* Sans compte, les fiches non récupérées sont invisibles : on passe d'abord par l'inscription. */}
+      <Bouton titre={uid ? 'Récupérer ma fiche' : 'Créer mon compte'} variante="secondaire"
+        onPress={() => (uid ? router.navigate('/chercher') : router.push('/connexion?mode=inscription'))} />
+    </View>
+  );
+  // Sans compte, la voie pour faire retirer une fiche (Juridique, risques-v3 n° 19). Tant que l'adresse n'est pas
+  // remplie, on mène aux mentions plutôt que d'afficher un crochet « à remplir ».
+  const contact = !uid && (CONTACT.startsWith('[') ? (
+    <Pressable onPress={() => router.push('/legal')} accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center', marginTop: 8 }}>
+      <Text style={[T.mention, { textAlign: 'center', textDecorationLine: 'underline' }]}>Une fiche te concerne ? Vois tes droits</Text>
+    </Pressable>
+  ) : (
+    <Text style={[T.mention, { textAlign: 'center', marginTop: 16 }]} selectable>Une fiche te concerne ? Écris-nous : {CONTACT}</Text>
+  ));
+
+  const principal = (
+    <>
       {!ordi && (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
           <Logo taille={26} />
-          <BoutonIcone nom="plus" label="Noter quelqu'un" onPress={() => noter()} fond />
+          {visite && <Action titre="Se connecter" onPress={() => router.push('/connexion')} />}
         </View>
       )}
 
-      <View style={{ gap: 10, paddingTop: ordi ? 0 : 12 }}>
-        {/* Tirets insécables : « bouche-à-oreille » ne se coupe jamais. */}
-        <Text accessibilityRole="header" style={[T.grand, etroit && { fontSize: 26, lineHeight: 32, letterSpacing: -0.6 }]}>{'Le bouche\u2011à\u2011oreille, signé.'}</Text>
-        <Text style={[T.corps, { color: C.doux }]}>Avant de signer un bail, d'acheter ou d'engager quelqu'un, vois ce qu'en disent ceux qui l'ont croisé.</Text>
+      {/* Le temps de lire la session, le titre reste caché : sinon il change sous les yeux. */}
+      <View style={{ gap: 10, paddingTop: ordi ? 0 : 8, opacity: loading ? 0 : 1 }}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE}
+          style={[visite ? T.grand : T.titre, width < 360 && { fontSize: 27, lineHeight: 33, letterSpacing: -0.6 }]}>
+          {visite ? 'Coloc, proprio, vendeur\u00a0: lis les avis avant de dire oui.' : 'Avec qui vas-tu faire affaire\u00a0?'}
+        </Text>
+        {visite && <Text style={[T.corps, { color: C.doux }]}>Sur Avisé, on note les gens avec qui on a vécu, acheté ou travaillé. Chaque avis est signé.</Text>}
       </View>
 
-      <Pressable onPress={() => router.navigate('/chercher')} accessibilityRole="search" accessibilityLabel="Chercher un nom ou un @"
+      <Pressable onPress={() => router.navigate('/chercher')} accessibilityRole="link" accessibilityLabel="Chercher un nom ou un @"
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-          { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 18, borderRadius: 16, backgroundColor: C.carte, borderWidth: 1, borderColor: C.bord },
+          { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 18, borderRadius: 16, backgroundColor: C.carte, borderWidth: 1, borderColor: C.bordChamp },
           (pressed || hovered) && { backgroundColor: C.haute },
         ]}>
-        <Icone nom="chercher" couleur={C.doux} />
-        <Text style={[T.corps, { color: C.doux }]}>Chercher un nom ou un @</Text>
+        <Icone nom="chercher" couleur={C.accent} />
+        <Text style={[T.corps, { color: C.doux, flex: 1 }]}>Chercher un nom ou un @</Text>
       </Pressable>
-      <Bouton titre="Noter quelqu'un" icone="plus" onPress={() => noter()} />
+      {/* Sur ordinateur, « Noter quelqu'un » est déjà dans la barre latérale. */}
+      {!ordi && <Bouton titre="Noter quelqu'un" icone="plus" onPress={() => noter()} />}
 
       <Erreur texte={erreur} />
+      {!deuxColonnes && exemple}
 
       {desert ? (
         <>
-          <Section titre="Par qui commencer ?" />
-          <Groupe>
-            {DEPARTS.map((d) => (
-              <Ligne key={d.role} titre={d.titre} detail={d.detail} gauche={<Icone nom="plus" couleur={C.accent} />} onPress={() => noter(undefined, d.role)} />
-            ))}
-          </Groupe>
+          <Section titre="Tu as eu affaire à qui ?" />
+          <TuilesRoles onChoix={(r) => noter(undefined, r)} />
         </>
       ) : (<>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24 }}>
-        <Text accessibilityRole="header" style={T.section}>Ce mois-ci</Text>
-        <PuceVille ville={ville} onChoix={(v) => { setPremiers(null); setUne(null); choisirVille(v); }} />
-      </View>
-      {premiers === null ? (
-        <View style={{ backgroundColor: C.carte, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-          <Squelette h={52} l={52} rond={26} /><View style={{ flex: 1, gap: 8 }}><Squelette h={14} l="40%" /><Squelette h={18} l="70%" /></View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
+          <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Les n° 1 du mois</Text>
+          <PuceVille ville={ville} onChoix={(v) => { setPremiers(null); setUne(null); choisirVille(v); }} />
         </View>
-      ) : (
-        // Un top par rôle : on fait défiler les rôles du bout du doigt.
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={(ordi ? 300 : width * 0.78) + 12} decelerationRate="fast"
-          accessibilityLabel="Le n° 1 de chaque rôle" style={{ marginHorizontal: -marge, flexGrow: 0 }} contentContainerStyle={{ gap: 12, paddingHorizontal: marge }}>
-          {premiers.map(({ role, l }) => <CartePremier key={role} role={role} l={l} ville={ville?.nom} largeur={ordi ? 300 : width * 0.78} />)}
-        </ScrollView>
-      )}
+        {premiers === null ? (
+          <View style={{ backgroundColor: C.carte, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+            <Squelette h={52} l={52} rond={26} /><View style={{ flex: 1, gap: 8 }}><Squelette h={14} l="40%" /><Squelette h={18} l="70%" /></View>
+          </View>
+        ) : numeros1.length === 0 ? (
+          <Groupe><Ligne titre="Le podium est encore vide" detail="Vois comment y entrer." gauche={<Icone nom="trophee" couleur={C.accent} />} onPress={() => router.navigate('/top')} /></Groupe>
+        ) : ordi ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+            {numeros1.map(({ role, l }) => <CartePremier key={role} role={role} l={l} largeur="48%" />)}
+          </View>
+        ) : (
+          // Un top par rôle : on fait défiler les rôles du bout du doigt.
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={largeur + 12} decelerationRate="fast"
+            accessibilityLabel="Le n° 1 de chaque rôle" style={{ marginHorizontal: -marge, flexGrow: 0 }} contentContainerStyle={{ gap: 12, paddingHorizontal: marge }}>
+            {numeros1.map(({ role, l }) => <CartePremier key={role} role={role} l={l} largeur={numeros1.length === 1 ? width - 2 * marge : largeur} />)}
+          </ScrollView>
+        )}
 
-      <Section titre="À la une" />
-      <Text style={[T.doux, { marginTop: -8 }]}>Les bons avis récents, sur des personnes qui ont choisi d'apparaître dans le top.</Text>
-      {une === null ? (
-        <View style={{ gap: 12, paddingVertical: 8 }}><Squelette h={14} l="60%" /><Squelette h={14} l="90%" /><Squelette h={14} l="75%" /></View>
-      ) : une.length === 0 ? (
-        <Vide icone="utile" titre="Rien à la une pour l'instant" texte="Les bons avis des personnes qui ont rejoint le top apparaîtront ici." />
-      ) : (
-        <View>{une.map((a) => <AvisCard key={a.id} plat avis={versAvis(a)} fiche={{ id: a.fiche_id, nom: a.nom, insta: a.insta }} />)}</View>
-      )}
+        <Section titre="Avis récents" />
+        {une === null ? (
+          <View style={{ gap: 12, paddingVertical: 8 }}><Squelette h={14} l="60%" /><Squelette h={14} l="90%" /><Squelette h={14} l="75%" /></View>
+        ) : une.length === 0 ? (
+          <Vide icone="utile" titre="Pas encore d'avis à montrer ici" texte="On affiche les bons avis des personnes qui ont choisi d'apparaître dans le top." />
+        ) : (
+          <>
+            {une.map((a) => <AvisCard key={a.id} avis={versAvis(a)} fiche={{ id: a.fiche_id, nom: a.nom, insta: a.insta }} />)}
+            <Text style={T.mention}>De bons avis, sur des personnes qui ont choisi d'apparaître dans le top.</Text>
+          </>
+        )}
       </>)}
+    </>
+  );
 
-      {!aSaFiche && (
-        <View style={{ marginTop: 24, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
-          <Text accessibilityRole="header" style={T.section}>On parle de toi sur Avisé ?</Text>
-          <Text style={[T.doux, { color: C.texte }]}>
-            {uid ? 'Récupère ta fiche' : 'Crée un compte pour trouver ta fiche'} : tu verras chaque avis, tu pourras y répondre, en contester un ou la faire retirer.
-          </Text>
-          {/* Sans compte, les fiches non récupérées sont invisibles : on passe d'abord par l'inscription. */}
-          <Bouton titre={uid ? 'Récupérer ma fiche' : 'Créer mon compte'} variante="secondaire"
-            onPress={() => (uid ? router.navigate('/chercher') : router.push('/connexion?mode=inscription'))} />
+  return (
+    <Ecran plein large={deuxColonnes} onRefresh={charger}>
+      {deuxColonnes ? (
+        <View style={{ flexDirection: 'row', gap: 48, alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 16 }}>{principal}</View>
+          <View style={{ width: 340, gap: 16 }}>{exemple}{taFiche}{contact}</View>
         </View>
-      )}
-
-      {/* Sans compte, la voie pour faire retirer une fiche (Juridique, risques-v3 n° 19). */}
-      {!uid && (
-        <Text style={[T.mention, { textAlign: 'center', marginTop: 16 }]} selectable>
-          Une fiche te concerne ? Écris-nous : {CONTACT}
-        </Text>
-      )}
+      ) : <>{principal}{taFiche}{contact}</>}
     </Ecran>
   );
 }
 
-// Le n° 1 d'un rôle, ou l'invitation quand son top se joue encore. Mène au top de ce rôle.
-function CartePremier({ role, l, ville, largeur }: { role: Role; l: LigneTop | null; ville?: string; largeur: number }) {
+// Le n° 1 d'un rôle. Mène au top de ce rôle.
+function CartePremier({ role, l, largeur }: { role: Role; l: LigneTop; largeur: number | '48%' }) {
   return (
     <Pressable onPress={() => router.navigate(`/top?role=${role}`)} accessibilityRole="link"
-      accessibilityLabel={l ? `Top ${PLURIEL_ROLE[role]} : n° 1, ${nomDe(l)}, ${virgule(l.moyenne)} sur 5. Voir tout le top` : `Top ${PLURIEL_ROLE[role]} : se joue encore. Voir comment y entrer`}
+      accessibilityLabel={`Top ${PLURIEL_ROLE[role]} : n° 1, ${nomDe(l)}, ${virgule(l.moyenne)} sur 5. Voir tout le top`}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-        { width: largeur, minHeight: 112, backgroundColor: C.carte, borderRadius: 20, padding: 16, gap: 10 },
+        { width: largeur, backgroundColor: C.carte, borderRadius: 20, padding: 16, gap: 14, flexDirection: 'row', alignItems: 'center' },
         (pressed || hovered) && { backgroundColor: C.haute },
       ]}>
-      <Text style={[T.mention, { color: C.accent, fontFamily: F.moyen }]}>Top {PLURIEL_ROLE[role]}{ville ? ` · ${ville}` : ''}</Text>
-      {l ? (
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          <Monogramme nom={nomDe(l)} taille={44} />
-          <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-            <Text style={[T.label, { fontFamily: F.demi, fontSize: 17 }]} numberOfLines={1}>{nomDe(l)}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={[T.doux, { color: C.texte, fontFamily: F.demi }]}>{virgule(l.moyenne)}</Text>
-              <Etoiles valeur={l.moyenne} taille={12} />
-              <Text style={T.mention}>{l.nb} avis</Text>
-            </View>
-          </View>
+      <Monogramme nom={nomDe(l)} taille={60} />
+      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icone nom={ICONE_ROLE[role]} taille={16} couleur={C.accent} />
+          <Text style={[T.mention, { color: C.accent, fontFamily: F.moyen, flex: 1 }]} numberOfLines={1}>{ROLES[role]}</Text>
         </View>
-      ) : (
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          <Icone nom="trophee" couleur={C.faible} />
-          <Text style={[T.doux, { flex: 1 }]}>Le top des {PLURIEL_ROLE[role]} de {MOIS_COURANT} se joue encore. Voir comment y entrer.</Text>
+        <Text style={[T.label, { fontFamily: F.demi, fontSize: 18, lineHeight: 23 }]} numberOfLines={1}>{nomDe(l)}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <Text style={[T.doux, { color: C.texte, fontFamily: F.demi }]}>{virgule(l.moyenne)}</Text>
+          <Etoiles valeur={l.moyenne} taille={13} seule />
+          <Text style={T.mention}>{l.nb} avis</Text>
         </View>
-      )}
+      </View>
     </Pressable>
   );
 }

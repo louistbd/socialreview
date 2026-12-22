@@ -42,14 +42,16 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
       {fiche && (
         <Pressable disabled={apercu} onPress={() => router.push(`/fiche/${fiche.id}`)} accessibilityRole={apercu ? undefined : 'link'} accessibilityLabel={`Voir la fiche de ${nomDe(fiche)}`}
           style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }, pressed && { opacity: 0.7 }]}>
-          <Monogramme nom={nomDe(fiche)} taille={40} />
+          <Monogramme nom={nomDe(fiche)} taille={48} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[T.label, { fontFamily: F.demi }]} numberOfLines={1}>{nomDe(fiche)}</Text>
-            {fiche.nom && fiche.insta && <Text style={T.mention} numberOfLines={1}>@{fiche.insta}</Text>}
+            <Text style={[T.label, { fontFamily: F.demi, fontSize: 17 }]} numberOfLines={1}>{nomDe(fiche)}</Text>
+            <Text style={T.mention} numberOfLines={1}>{[avis.role && `Comme ${ROLES[avis.role].toLowerCase()}`, fiche.nom && fiche.insta && `@${fiche.insta}`].filter(Boolean).join(', ')}</Text>
           </View>
           {!apercu && <Icone nom="chevron" taille={18} couleur={C.faible} />}
         </Pressable>
       )}
+      {/* Avec la personne notée en tête, la note la suit et l'auteur signe en bas : on ne confond pas les deux noms. */}
+      {fiche ? <Etoiles valeur={avis.note} taille={20} /> : (
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -61,6 +63,7 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
         </View>
         <Etoiles valeur={avis.note} taille={16} />
       </View>
+      )}
       {avis.masque && <Text style={T.mention}>Masqué : en attente de vérification par la modération.</Text>}
       {mien && enAttente && (
         <View style={{ flexDirection: 'row', gap: 8, padding: 12, borderRadius: 12, backgroundColor: C.accentFond }}>
@@ -71,6 +74,12 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
       {avis.texte && <Text style={T.corps}>{avis.texte}</Text>}
       {avis.qualites.length > 0 && (
         <Text style={T.doux}>{avis.qualites.map((q) => QUALITES[q]).join(', ')}</Text>
+      )}
+      {fiche && (
+        <Text style={T.mention}>
+          Signé <Text style={{ fontFamily: F.demi, color: C.doux }}>{avis.auteur?.pseudo ?? 'compte supprimé'}</Text>
+          {avis.compte_recent && !mien ? ' (nouveau compte)' : ''}, {apercu ? "à l'instant" : ilYa(avis.created_at)}
+        </Text>
       )}
       {avis.reponse && (
         <View style={{ borderLeftWidth: 2, borderLeftColor: C.accent, paddingLeft: 12, gap: 2 }}>
@@ -83,7 +92,7 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
           {mien || !moi ? (
             vote.nb > 0 ? <Text style={[T.mention, { paddingHorizontal: 6 }]}>{vote.nb} {vote.nb > 1 ? 'personnes ont' : 'personne a'} trouvé cet avis utile</Text> : <View />
           ) : (
-            <Pressable onPress={voter} accessibilityRole="button" accessibilityState={{ selected: vote.oui }}
+            <Pressable onPress={voter} accessibilityRole="button" accessibilityState={{ selected: vote.oui }} {...({ 'aria-pressed': vote.oui } as object)}
               accessibilityLabel={`Utile${vote.nb ? `, ${vote.nb}` : ''}`}
               style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 10, borderRadius: 999 },
                 vote.oui && { backgroundColor: C.accentFond }, pressed && { opacity: 0.7 }]}>

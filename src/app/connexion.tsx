@@ -4,19 +4,19 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
-import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, T, useMarge } from '@/components/ui';
+import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, MAX_TITRE, T, useMarge } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { suiteSure } from '@/lib/recuperation';
 import { supabase } from '@/lib/supabase';
 
-const lienStyle = { color: C.accent, textDecorationLine: 'underline' as const };
-
 export default function Connexion() {
   const params = useLocalSearchParams<{ mode?: string; suite?: string }>();
   const { top, bottom } = useSafeAreaInsets();
   const marge = useMarge();
-  const [inscription, setInscription] = useState(params.mode === 'inscription');
+  // Première visite : « Noter » mène ici. On dit pourquoi, et on propose d'abord de créer le compte.
+  const pourNoter = !!params.suite?.startsWith('/noter');
+  const [inscription, setInscription] = useState(params.mode ? params.mode === 'inscription' : pourNoter);
   const [email, setEmail] = useState('');
   const [mdp, setMdp] = useState('');
   const [pseudo, setPseudo] = useState('');
@@ -70,13 +70,16 @@ export default function Connexion() {
         <View style={{ width: '100%', maxWidth: 440, gap: 20 }}>
           <View style={{ gap: 10, paddingTop: 8 }}>
             <View style={{ marginBottom: 14 }}><Logo taille={28} /></View>
-            <Text accessibilityRole="header" style={T.grand}>{inscription ? 'Crée ton compte' : 'Connecte-toi'}</Text>
-            <Text style={T.doux}>{inscription ? 'Ton pseudo signe tes avis. Ton courriel reste privé.' : 'Pour noter, voir toutes les fiches et gérer la tienne. Pas encore de compte ? Crée-le en trente secondes.'}</Text>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>{inscription ? 'Crée ton compte' : 'Connecte-toi'}</Text>
+            <Text style={[T.corps, { color: C.doux }]}>
+              {pourNoter ? 'Sur Avisé, chaque avis est signé : il te faut un compte pour noter. ' : ''}
+              {inscription ? 'Ton pseudo est public, ton courriel reste privé.' : pourNoter ? '' : 'Pour noter, voir toutes les fiches et gérer la tienne.'}
+            </Text>
           </View>
 
           <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.carte, borderRadius: 14, padding: 4 }}>
             {[false, true].map((ins) => (
-              <Pressable key={String(ins)} accessibilityRole="tab" accessibilityState={{ selected: inscription === ins }}
+              <Pressable key={String(ins)} accessibilityRole="tab" accessibilityState={{ selected: inscription === ins }} aria-selected={inscription === ins}
                 onPress={() => { setInscription(ins); setErreur(null); setInfo(null); }}
                 style={{ flex: 1, minHeight: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: inscription === ins ? C.haute : 'transparent' }}>
                 <Text style={[T.label, { fontFamily: inscription === ins ? F.demi : F.moyen, color: inscription === ins ? C.texte : C.doux }]}>
@@ -98,14 +101,12 @@ export default function Connexion() {
               <View>
                 <Case coche={majeur} onChange={setMajeur} label="J'ai 18 ans ou plus" />
                 {/* Une seule case pour les deux textes ; la clé `charte: true` du contrat vaut pour les deux. */}
-                <Case coche={charte} onChange={setCharte} label="J'ai lu et j'accepte la charte et les conditions d'utilisation">
-                  <Text style={T.corps}>
-                    J'ai lu et j'accepte la{' '}
-                    <Text accessibilityRole="link" onPress={() => router.push('/charte')} style={lienStyle}>charte</Text>
-                    {' '}et les{' '}
-                    <Text accessibilityRole="link" onPress={() => router.push('/conditions')} style={lienStyle}>conditions d'utilisation</Text>
-                  </Text>
-                </Case>
+                <Case coche={charte} onChange={setCharte} label="J'ai lu et j'accepte la charte et les conditions d'utilisation" />
+                {/* Hors de la case : un lien dans une case à cocher est invisible pour un lecteur d'écran. */}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, paddingLeft: 38 }}>
+                  <Action titre="Lire la charte" onPress={() => router.push('/charte')} />
+                  <Action titre="Lire les conditions" onPress={() => router.push('/conditions')} />
+                </View>
               </View>
             </>
           )}
@@ -116,9 +117,9 @@ export default function Connexion() {
           )}
           <Bouton titre={inscription ? 'Créer mon compte' : 'Se connecter'} onPress={valider} chargement={chargement}
             titreChargement={inscription ? 'Création…' : 'Connexion…'} desactive={manque.length > 0} />
-          <Text style={[T.mention, { textAlign: 'center' }]}>
-            <Text accessibilityRole="link" onPress={() => router.push('/legal')} style={{ textDecorationLine: 'underline' }}>Confidentialité et mentions légales</Text>
-          </Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/legal')} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Text style={[T.mention, { textAlign: 'center', textDecorationLine: 'underline' }]}>Confidentialité et mentions légales</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
