@@ -1,0 +1,18 @@
+name: Diagnostic provisoire
+on: push
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { NAVIGATEUR: webkit, EXPO_NO_TELEMETRY: '1', EXPO_PUBLIC_SUPABASE_URL: 'https://exemple.supabase.co', EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_test }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx expo export -p web
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps webkit
+      - run: node scripts/diag.js
