@@ -132,28 +132,66 @@ qu'un avis est faux.
 Le retrait d'une fiche à la demande de la personne qu'elle concerne **est accordé**. C'est la contrepartie
 qui rend défendable un outil sans accord préalable (Loi 25, art. 28.1 ; C.c.Q. art. 35 et 37).
 
-- **Avec Instagram** : invite la personne à récupérer sa fiche, puis à la supprimer elle-même. C'est
-  plus rapide et la preuve d'identité est faite par le code dans sa bio.
-- **Sans Instagram, ou sans compte** (par courriel) : vérifie que la demande est plausible, sans exiger de
-  pièce d'identité. Par exemple : écrit depuis une adresse à son nom, ou capable de citer la ville et un
-  détail de la fiche. En cas de doute sérieux (quelqu'un qui veut faire disparaître la fiche d'un autre),
-  demande une preuve simple : un message depuis un réseau social public à son nom.
-- Pour supprimer : signale toi-même la fiche dans l'appli avec le motif « C'est moi », puis supprime-la
-  depuis Moi → Modération. Une fiche avec @Instagram ne pourra plus être recréée ; une fiche avec un nom
-  seul peut l'être : surveille ce nom.
-- Vise 7 jours. On a promis **30 jours au plus**, et par écrit. Si la fiche met quelqu'un en danger ou accuse d'un
-  crime, retire-la tout de suite : la loi demande d'agir promptement (`audit-loi.md`).
+**Mais n'importe qui peut écrire en se faisant passer pour elle**, et retirer une fiche avec un @Instagram bloque ce @
+pour toujours. **Répondre au courriel ne prouve rien** : cela montre seulement que l'adresse existe. Vérifie donc
+avant de retirer. Les demandes arrivent par le formulaire `/retrait`, par courriel, ou par un signalement
+« C'est moi » : la règle est la même.
 
-**Les demandes du formulaire `/retrait`** arrivent dans Modération. Pour chacune :
-1. si elle parle d'un danger ou d'une info privée, lis la fiche tout de suite ;
-2. vérifie que la demande est plausible, comme ci-dessus ;
-3. retire la fiche ou l'avis si la demande est fondée ;
-4. **réponds par courriel, dans les 30 jours**, avec ta décision et ta raison. L'appli n'envoie rien à ta place. Un refus
-   doit rappeler que la personne peut se plaindre à la Commission d'accès à l'information ;
-5. marque la demande « traitée » ou « refusée ».
+**Étape 1. Y a-t-il un danger ?** Lis la fiche tout de suite. Une menace, une adresse, une info privée ou une accusation
+de crime enfreint la charte : supprime **cet avis**, peu importe qui demande. Le @ n'est pas bloqué, et une copie reste
+1 an dans l'archive. Si une vie est en danger, vois la section 5.
 
-Le formulaire ne dit jamais si une fiche existe. Fais pareil : ne le confirme pas à quelqu'un que la fiche ne
-concerne pas.
+Tu as un doute sur un avis et tu veux le cacher le temps de vérifier ? L'appli n'a pas de bouton pour ça. Dans Supabase,
+table `avis`, mets `masque` à `true` sur sa ligne. Tu le retrouves dans « Avis masqués sans signalement », où tu peux le
+démasquer ou le supprimer. Ne rejette aucun signalement sur cet avis avant ta décision : il pourrait revenir en ligne.
+Une fiche entière ne se masque pas.
+
+**Étape 2. Vérifie la personne.**
+
+| La fiche a | Preuve à demander |
+|------------|-------------------|
+| Un @Instagram | **Un code dans la bio de ce @.** Invente un code différent chaque fois, par exemple « avise-4827 ». La personne l'y met, te le dit, tu regardes, elle l'enlève. Avec un compte, elle peut aussi récupérer sa fiche et la supprimer elle-même. |
+| Un nom seul | Un message envoyé depuis un compte public ou un site à son nom, ou le courriel de son commerce. Sinon, une question ouverte : « Qui a pu te noter, à quel sujet, et vers quelle date ? » |
+
+- **Un détail écrit sur la fiche ne prouve rien** : tous les membres peuvent la lire. Demande un détail qui n'y est pas.
+- Ne donne jamais la bonne réponse, ni le pseudo de l'auteur d'un avis, et ne dis pas ce qui était faux.
+- **Jamais de pièce d'identité**, de selfie ni d'adresse. Si on t'en envoie, efface-les.
+- Un code en bio peut être vu par une personne violente. Si la personne a peur, propose de le laisser quelques minutes, à
+  une heure convenue.
+
+**Étape 3. Décide.**
+
+| Résultat | Que faire |
+|----------|-----------|
+| Vérifié | Retire la fiche. |
+| Nom seul, demande plausible, rien ne la contredit | Retire la fiche : aucun @ n'est bloqué, et une erreur se rattrape. |
+| Avec un @, mais pas de code (compte perdu, piraté ou fermé) | Demande la preuve prévue pour un nom seul. Si elle est solide, retire la fiche. |
+| Impossible à vérifier | **Ne retire pas la fiche.** Relis chaque avis avec la section 3 et supprime ceux qui enfreignent la charte. Réponds, et laisse la porte ouverte à une autre preuve. |
+| Quelqu'un demande pour un autre | Refuse, sauf un parent pour son enfant ou une personne avec un mandat : demande conseil à l'avocat. Une fiche de mineur se retire toujours. |
+
+- **Où retirer** : dans Modération, sur la demande elle-même. Pour une demande reçue par courriel, signale toi-même la fiche
+  avec le motif « C'est moi », puis supprime-la depuis Modération.
+- Une fiche avec un nom seul peut être recréée : surveille ce nom.
+- **Tu t'es trompé ?** La copie de l'archive ne se remet pas en ligne d'un bouton. Pour débloquer un @, efface sa ligne
+  dans Supabase, table `blocked_instas`.
+
+**Étape 4. Réponds par courriel**, puis marque la demande « traitée » ou « refusée ». L'appli n'envoie rien à ta place. Vise 7
+jours. On a promis **30 jours au plus**, et par écrit. Une demande non vérifiée reçoit aussi une réponse avant 30 jours. Un refus
+donne ta raison et rappelle que la personne peut se plaindre à la Commission d'accès à l'information.
+
+Le formulaire ne dit jamais si une fiche existe. Fais pareil tant que la personne n'est pas vérifiée.
+
+**Modèle, pour vérifier** :
+> Bonjour, on a bien reçu ta demande. Avant d'agir, on doit savoir que c'est bien toi : n'importe qui peut remplir ce
+> formulaire. Si tu as un Instagram, mets ce code dans ta bio, puis réponds à ce message : [code]. Sinon, dis-nous qui a pu
+> te noter, à quel sujet, et vers quelle date. N'envoie aucune pièce d'identité.
+> L'équipe Avisé
+
+**Modèle, si on ne peut pas vérifier** :
+> Bonjour, on n'a pas pu confirmer que cette demande vient de la personne concernée, donc on ne peut pas retirer de
+> fiche. Tu peux nous envoyer une autre preuve quand tu veux. Tu peux aussi porter plainte à la Commission
+> d'accès à l'information du Québec.
+> L'équipe Avisé
 
 ### 4.3 Droit de réponse d'une personne sans fiche récupérée
 
