@@ -9,7 +9,7 @@ essai('demander un retrait sans compte', {}, async (page) => {
   await champ(page, 'Nom sur la fiche').fill('Sacha Fictif');
   await champ(page, 'Ton courriel').fill('sacha@example.com');
   await bouton(page, 'Envoyer ma demande').click();
-  await voir(page, 'Ta demande est enregistrée');
+  await voir(page, 'Demande envoyée');
 });
 
 essai('une adresse refusée par la base se dit clairement', {}, async (page) => {
@@ -27,7 +27,7 @@ essai('envoyer une demande, la retrouver en tête de la Modération et la traite
   await voir(page, /SOS violence conjugale/);
   await champ(page, '@Instagram').fill('camille.exemple');
   await bouton(page, 'Envoyer ma demande').click(); // le courriel du compte est déjà rempli
-  await voir(page, /dans les 30 jours, à demo@example\.com/);
+  await voir(page, /Ton courriel : demo@example\.com/);
   await page.goto('/admin');
   await voir(page, 'Demandes de retrait');
   await bouton(page, 'Chercher la fiche').click();

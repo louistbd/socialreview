@@ -89,7 +89,7 @@ export default function Layout() {
       <Stack.Screen name="legal" options={{ title: 'Mentions légales' }} />
       <Stack.Screen name="charte" options={{ title: 'Charte' }} />
       <Stack.Screen name="conditions" options={{ title: 'Conditions' }} />
-      <Stack.Screen name="retrait" options={{ title: 'Une fiche parle de moi' }} />
+      <Stack.Screen name="retrait" options={{ title: 'Demander un retrait' }} />
       <Stack.Screen name="supprimer-compte" options={{ title: 'Supprimer ton compte Avisé' }} />
     </Stack>
   );

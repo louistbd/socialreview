@@ -228,8 +228,7 @@ const PARCOURS = {
     const appels = await base(p, {
       demander_claim: (c) => (c.p_insta ? 'A1B2C3' : { erreur: 'insta_requis' }),
       claims: () => [{ id: 'c1', code: 'A1B2C3', statut: etat, fiche: { id: 'f2', nom: 'Sacha Fictif', insta: null } }],
-      fiches: (_c, u) => (u.searchParams.get('owner_id') ? [] : undefined),
-      profiles: () => [{ id: MOI, pseudo: 'alex_demo', is_admin: false }],
+      mes_fiches: () => [], admin_moi: () => false,
     });
     await p.goto(`${U}/fiche/f2`);
     await p.getByText('Fiche créée par un membre').click();
@@ -418,7 +417,7 @@ const PARCOURS = {
     await p.getByLabel('Ton courriel').fill('sacha@example.com');
     await photo(p, 'retrait-danger');
     await bouton(p, 'Envoyer ma demande').click();
-    await voir(p, 'retrait : enregistrée, avec le délai des textes', /on te répond par courriel dans les 30 jours, à sacha@example\.com/);
+    await voir(p, 'retrait : enregistrée, avec le délai des textes', /On te répond par écrit, au courriel que tu as donné, au plus tard dans les 30 jours/);
     await photo(p, 'retrait-fini');
     const d = p.base.tables.demandes_retrait;
     verifier('retrait : la demande est complète', d.length === 1 && d[0].motif === 'danger' && d[0].nom === 'Sacha Fictif' && d[0].insta === null, JSON.stringify(d));
@@ -431,6 +430,27 @@ const PARCOURS = {
       await p.getByText(chemin === '/legal' ? 'Une fiche parle de moi' : 'Une fiche parle de toi ? Demande son retrait').filter({ visible: true }).last().click();
       await voir(p, `retrait : atteint depuis ${chemin}`, 'Pas besoin de compte.');
     }
+  },
+  async 'la base avant et après v6_identites'(b) {
+    for (const avant of [true, false]) {
+      const p = await ouvrir(b, { connecte: true, avant }), quand = avant ? 'avant' : 'après';
+      const lus = []; p.on('request', (q) => { if (/owner_id|is_admin|created_by/.test(q.url())) lus.push(q.url()); });
+      await p.goto(`${U}/moi`);
+      await voir(p, `${quand} v6 : Moi montre ma fiche`, 'Voir ma fiche'); await voir(p, `${quand} v6 : l'admin voit Modération`, 'Modération');
+      await p.goto(`${U}/fiche/f3`); await voir(p, `${quand} v6 : ma fiche est la mienne`, 'Demander un avis');
+      await p.goto(`${U}/noter?fiche=f3`); await voir(p, `${quand} v6 : je ne me note pas`, "C'est ta fiche");
+      await p.goto(`${U}/chercher`); await p.getByLabel(/nom/i).first().fill('Camille'); await voir(p, `${quand} v6 : la recherche répond`, 'Camille Exemple');
+      if (!avant) verifier('après v6 : aucune lecture des colonnes fermées', !lus.length, lus.join(' '));
+      const q = await ouvrir(b, { avant });
+      await q.goto(`${U}/fiche/f2`); await voir(q, `${quand} v6, sans compte : fiche non récupérée fermée`, 'Connecte-toi pour voir cette fiche');
+      await q.goto(`${U}/fiche/f3`); await voir(q, `${quand} v6, sans compte : fiche récupérée lisible`, /Fiche récupérée|Alex/);
+    }
+  },
+  async 'avis retenu par la modération'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    await p.goto(`${U}/fiche/f1?publie=relecture`);
+    await voir(p, 'avis retenu : jamais dit « publié »', 'Une personne de la modération le relit avant que les autres le voient.');
+    await photo(p, 'avis-retenu');
   },
   async 'les phrases demandées par Juridique'(b) {
     const p = await ouvrir(b, { connecte: true });
@@ -468,7 +488,7 @@ const PARCOURS = {
     verifier('retrait en panne : le texte reste', await p.getByLabel("Ce qu'on doit savoir").inputValue() === 'Cette fiche mélange deux personnes.', '');
     reponse = undefined;
     await bouton(p, 'Envoyer ma demande').click();
-    await voir(p, 'retrait : reprend', 'Ta demande est enregistrée');
+    await voir(p, 'retrait : reprend', 'Demande envoyée');
     verifier('retrait : le lien Instagram devient un @', p.base.tables.demandes_retrait[0]?.insta === 'sacha.fictif', '');
   },
   async 'Modération : demandes de retrait'(b) {
