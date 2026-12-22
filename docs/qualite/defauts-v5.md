@@ -1,6 +1,6 @@
 # Défauts trouvés (Qualité, 2026-12-22)
 
-**État après assemblage (Pilotage) : tout est corrigé, sauf le n° 11 (léger).** N° 1 : migration
+**État après assemblage (Pilotage) : tout est corrigé.** N° 1 : migration
 `20261222110000_v5_filtre_mots.sql`, appliquée par Louis (il l’a confirmé). Les descriptions ci-dessous datent d'avant les corrections.
 Qualité a réessayé chaque correction dans le navigateur (le n° 7 et le message du n° 13 : relus dans le code). `/noter` sans compte n'est plus
 vide : l'invitation s'affiche. Contraste : tous les textes dépassent 4,5 en mode sombre et en mode clair.

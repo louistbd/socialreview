@@ -1,6 +1,6 @@
 import * as Linking from 'expo-linking';
-import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/Logo';
@@ -8,13 +8,15 @@ import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, MAX_TITRE
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { suiteSure } from '@/lib/recuperation';
+import { AVIS_STOCKAGE } from '@/lib/stockage';
 import { supabase } from '@/lib/supabase';
 
 // À l'inscription seulement : d'anciens comptes ont un mot de passe plus court. Même valeur dans nouveau-mot-de-passe.tsx.
 const MDP_MIN = 8;
 
 export default function Connexion() {
-  const params = useLocalSearchParams<{ mode?: string; suite?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; suite?: string; '#'?: string }>();
+  const navigation = useNavigation<{ setParams: (p: { '#'?: string }) => void }>();
   const { top, bottom } = useSafeAreaInsets();
   const marge = useMarge();
   // Première visite : « Noter » mène ici. On dit pourquoi, et on propose d'abord de créer le compte.
@@ -26,7 +28,10 @@ export default function Connexion() {
   const [majeur, setMajeur] = useState(false);
   const [charte, setCharte] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
+  // Retour du courriel de confirmation : Supabase ajoute des jetons après le « # ». On ne s'en sert pas, et on les ôte de l'adresse.
+  const ancre = params['#'];
+  const [info, setInfo] = useState<string | null>(() => (ancre?.includes('access_token=') ? 'Courriel confirmé. Connecte-toi pour continuer.' : null));
+  useEffect(() => { if (Platform.OS === 'web' && ancre) navigation.setParams({ '#': undefined }); }, [ancre, navigation]);
   const [chargement, setChargement] = useState(false);
 
   const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -35,8 +40,11 @@ export default function Connexion() {
 
   const valider = async () => {
     setErreur(null); setInfo(null); setChargement(true);
+    // S'il faut confirmer son courriel, le lien reçu ramène ici, et « Note-moi » n'est pas perdu.
+    const reprise = suiteSure(params.suite);
+    const emailRedirectTo = Linking.createURL('/connexion', { queryParams: { mode: 'connexion', ...(reprise && { suite: reprise }) } });
     const { data, error } = inscription
-      ? await supabase.auth.signUp({ email: email.trim(), password: mdp, options: { data: { pseudo: pseudo.trim(), majeur, charte } } })
+      ? await supabase.auth.signUp({ email: email.trim(), password: mdp, options: { emailRedirectTo, data: { pseudo: pseudo.trim(), majeur, charte } } })
       : await supabase.auth.signInWithPassword({ email: email.trim(), password: mdp });
     setChargement(false);
     if (error) { haptique.erreur(); return setErreur(messageErreur(error)); }
@@ -92,6 +100,7 @@ export default function Connexion() {
             ))}
           </View>
 
+          {AVIS_STOCKAGE && <Info texte={AVIS_STOCKAGE} />}
           <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
           <Champ label="Mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete={inscription ? 'new-password' : 'current-password'}
             aide={inscription ? `${MDP_MIN} caractères au minimum.` : undefined} />
