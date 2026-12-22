@@ -36,7 +36,7 @@ export default function Story() {
   useEffect(() => {
     if (!id) return;
     Promise.all([
-      supabase.from('fiches').select('id, nom, insta, region, owner_id').eq('id', id).maybeSingle(),
+      supabase.from('fiches').select('id, nom, insta, region').eq('id', id).maybeSingle(),
       annee
         ? bilanDeLAnnee(id, annee).then((b) => { setBilan(b); return b ? [{ role: b.role, moyenne: b.moyenne, nb: b.nbDansLeRole }] : []; }).catch((x: Error) => x)
         : statsParRole(id).catch((x: Error) => x),

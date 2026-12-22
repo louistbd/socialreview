@@ -6,8 +6,9 @@ import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
 import { escapeLike } from '@/lib/recherche';
+import { lireFiches } from '@/lib/identite';
 import { supabase } from '@/lib/supabase';
-import { nomDe, SELECT_FICHE, type Fiche, type Stats } from '@/lib/types';
+import { nomDe, type Fiche, type Stats } from '@/lib/types';
 import { recupereesSeulement } from '@/lib/reglages';
 import { useSession } from '@/lib/useSession';
 import { lieu } from '@/lib/villes';
@@ -33,13 +34,13 @@ export default function Chercher() {
       setCherche(true);
       const motif = `%${escapeLike(texte)}%`;
       // Règle de visibilité : sans compte, seulement les fiches récupérées.
-      const base = () => {
-        const r = supabase.from('fiches').select(SELECT_FICHE).limit(20);
-        return connecte && !recupereesSeulement ? r : r.not('owner_id', 'is', null);
-      };
-      const [parNom, parInsta] = await Promise.all([base().ilike('nom', motif), base().ilike('insta', motif)]);
-      const fiches = [...(parNom.data ?? []), ...(parInsta.data ?? [])]
-        .filter((f, i, tous) => tous.findIndex((g) => g.id === f.id) === i).slice(0, 20) as unknown as Fiche[];
+      const par = (colonne: 'nom' | 'insta') => lireFiches((select, recuperees) => {
+        const r = supabase.from('fiches').select(select).ilike(colonne, motif).limit(20);
+        return connecte && !recupereesSeulement ? r : recuperees(r);
+      });
+      const [parNom, parInsta] = await Promise.all([par('nom'), par('insta')]);
+      const fiches = ([...(parNom.data ?? []), ...(parInsta.data ?? [])] as unknown as Fiche[])
+        .filter((f, i, tous) => tous.findIndex((g) => g.id === f.id) === i).slice(0, 20);
       // v4 : pas de moyenne globale (une note de coloc ne dit rien d'une vendeuse) ; ici, seulement le nombre d'avis.
       const { data: stats } = await supabase.from('fiche_stats').select('*').in('fiche_id', fiches.map((f) => f.id));
       // Une réponse lente ne doit pas remplacer celle d'une recherche plus récente.

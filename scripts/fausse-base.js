@@ -49,7 +49,9 @@ const servir = (port = 8099) => new Promise((resolve, reject) => {
 });
 
 // Une erreur qui vient de l'appli ou d'une migration manquante, pas un refus normal (mauvais mot de passe, 2 rôles…).
-const anormale = (r) => r.status >= 300 && /^(PGRST(?!116)|42703$|FAUSSE_BASE$)/.test(r.corps?.error_code ?? r.corps?.code ?? '');
+// Tant que v6_identites n'est pas appliquée, l'appli essaie le nouveau nom puis revient à l'ancien : prévu (src/lib/identite.ts).
+const repli = (r) => /recuperee|mes_fiches|admin_moi/.test(r.corps?.message ?? '');
+const anormale = (r) => !repli(r) && r.status >= 300 && /^(PGRST(?!116)|42703$|FAUSSE_BASE$)/.test(r.corps?.error_code ?? r.corps?.code ?? '');
 
 // Un navigateur qui ne connaît que localhost : même une requête partie pendant la fermeture d'une page ne sort pas.
 // NAVIGATEUR=webkit (Safari) ou firefox : les mêmes parcours ailleurs que dans Chromium. Eux passent par un relais qui n'existe pas.
@@ -63,8 +65,9 @@ const lancerNavigateur = () => require('playwright')[MOTEUR].launch(MOTEUR === '
 // - vide : une base sans avis (seule la fiche f1 existe)
 // - appareil : un nom d'appareil Playwright ; largeur : une largeur en pixels, à la place
 // - base : une base déjà ouverte (page.base), pour voir la même chose depuis deux comptes
+// - avant : la base d'avant la migration v6_identites (AVISE_AVANT=1 pour rejouer tous les parcours ainsi)
 // - rpc, confirmerCourriel : voir creerBase ; contexte : options Playwright en plus
-async function ouvrir(navigateur, { connecte = false, vide = false, appareil = 'iPhone 13', largeur, base, rpc, confirmerCourriel, contexte } = {}) {
+async function ouvrir(navigateur, { connecte = false, vide = false, appareil = 'iPhone 13', largeur, base, rpc, avant, confirmerCourriel, contexte } = {}) {
   const { devices } = require('playwright');
   const { defaultBrowserType, ...telephone } = devices[appareil];
   const taille = largeur && (largeur < 900
@@ -75,7 +78,7 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
   if (MOTEUR === 'firefox') delete reglages.isMobile; // Playwright ne sait pas le faire avec Firefox : même largeur, sans zoom de téléphone
   const c = await navigateur.newContext(reglages);
   // AVISE_PG : un vrai PostgreSQL local répond à la place (tests/navigateur/vraie-base.sh).
-  const b = base ?? (process.env.AVISE_PG ? require('./vraie-base').creerVraieBase({ vide, confirmerCourriel }) : creerBase({ vide, rpc, confirmerCourriel }));
+  const b = base ?? (process.env.AVISE_PG ? require('./vraie-base').creerVraieBase({ vide, confirmerCourriel }) : creerBase({ vide, rpc, avant, confirmerCourriel }));
   const aMoi = []; // les erreurs de cette page seulement
   const noter = (ligne) => { journal.push(ligne); aMoi.push(ligne); };
 

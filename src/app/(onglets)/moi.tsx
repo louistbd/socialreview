@@ -18,8 +18,9 @@ import { enregistrerFichier } from '@/lib/fichier';
 import { haptique } from '@/lib/haptique';
 import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { AVIS_STOCKAGE, stockage } from '@/lib/stockage';
+import { lireFiches, mesFiches } from '@/lib/identite';
 import { supabase } from '@/lib/supabase';
-import { nomDe, SELECT_FICHE, type Fiche } from '@/lib/types';
+import { nomDe, type Fiche } from '@/lib/types';
 import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 import { derniereVisite } from '@/lib/visites';
@@ -30,13 +31,18 @@ type Claim = { id: string; code: string; statut: 'en_attente' | 'valide' | 'reje
 type Bloque = { bloque_id: string; bloque: { pseudo: string } | null };
 const DONNEES_PAS_ENCORE = CONTACT.startsWith('[') ? "Le téléchargement n'est pas encore ouvert. Réessaie dans quelques jours."
   : `Le téléchargement n'est pas encore ouvert. Écris-nous à ${CONTACT} : on t'envoie tes données dans les 30 jours.`;
+const maFicheAMoi = async (uid: string) => {
+  const { data, error } = await mesFiches(uid);
+  if (error || !data?.length) return { data: null, error };
+  return lireFiches((select) => supabase.from('fiches').select(`${select}, dans_le_top`).eq('id', data[0]).maybeSingle());
+};
 type AvisAvecFiche = AvisV3 & { fiche: Pick<Fiche, 'id' | 'nom' | 'insta'> | null };
 
 export default function Moi() {
   const { session, profil, loading } = useSession();
   if (loading) return <Ecran plein titre="Moi"><Groupe>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</Groupe></Ecran>;
   if (!session) return <MoiSansCompte />;
-  return <MoiConnecte uid={session.user.id} pseudo={profil?.pseudo ?? ''} admin={!!profil?.is_admin} />;
+  return <MoiConnecte uid={session.user.id} pseudo={profil?.pseudo ?? ''} admin={!!profil?.admin} />;
 }
 
 function SansStockage() {
@@ -98,7 +104,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const charger = useCallback(async () => {
     const [a, f, c, b] = await Promise.all([
       supabase.from('avis').select(`${SELECT_AVIS_V3}, reponse:reponses(texte), fiche:fiches(id, nom, insta)`).eq('author_id', uid).order('created_at', { ascending: false }),
-      supabase.from('fiches').select(`${SELECT_FICHE}, dans_le_top`).eq('owner_id', uid).limit(1).maybeSingle(),
+      maFicheAMoi(uid),
       supabase.from('claims').select('id, code, statut, fiche:fiches(id, nom, insta)').eq('user_id', uid).order('created_at', { ascending: false }),
       supabase.from('blocages').select('bloque_id, bloque:profiles!blocages_bloque_id_fkey(pseudo)'),
     ]);
@@ -151,7 +157,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       try {
         const contenu = JSON.stringify(await mesDonnees(), null, 2);
         const r = await enregistrerFichier(`mes-donnees-avise-${new Date().toISOString().slice(0, 10)}.json`, contenu);
-        if (r === 'telecharge') setSuiteDonnees('Fichier enregistré : garde-le pour toi. À la fin, « non_inclus » nomme ce qu\'il ne contient pas.');
+        if (r === 'telecharge') setSuiteDonnees('Fichier enregistré : garde-le pour toi. Il ne contient pas les signalements reçus, une exclusion du top, les demandes de retrait ni les journaux de connexion.');
       } catch (e) {
         if (!pasEncoreEnBase(e)) throw e;
         setSuiteDonnees(DONNEES_PAS_ENCORE);

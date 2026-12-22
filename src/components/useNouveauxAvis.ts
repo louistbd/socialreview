@@ -1,5 +1,6 @@
 import { usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { mesFiches } from '@/lib/identite';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
 import { derniereVisite } from '@/lib/visites';
@@ -16,12 +17,13 @@ export function useNouveauxAvis(): number {
     if (!uid) return;
     let perime = false;
     (async () => {
-      const { data: fiche, error } = await supabase.from('fiches').select('id').eq('owner_id', uid).limit(1).maybeSingle();
+      const { data: miennes, error } = await mesFiches(uid);
       if (error) return; // Base muette : on garde ce qui est affiché.
       let nb = 0;
+      const fiche = miennes?.[0];
       if (fiche) {
-        const visite = await derniereVisite(fiche.id);
-        let q = supabase.from('avis').select('id', { count: 'exact', head: true }).eq('fiche_id', fiche.id).not('role', 'is', null)
+        const visite = await derniereVisite(fiche);
+        let q = supabase.from('avis').select('id', { count: 'exact', head: true }).eq('fiche_id', fiche).not('role', 'is', null)
           .eq('masque', false).lte('visible_le', new Date().toISOString());
         if (visite) q = q.gt('visible_le', visite);
         const r = await q;
