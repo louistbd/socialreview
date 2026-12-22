@@ -1,9 +1,10 @@
 // Une seule commande pour savoir si Avisé marche : npm run verifier
-// Types, lint et tests en même temps, puis l'export web avec une fausse base, puis les parcours dans un navigateur.
+// En même temps : types, lint, tests, textes juridiques à jour, règles de la base (toutes les migrations sur un PostgreSQL
+// jetable, s'il y en a un sur l'ordinateur). Puis l'export web avec une fausse base, puis les parcours dans un navigateur.
 // Aucune clé, aucune connexion à la vraie base. Codes de sortie : 0 tout va bien, 1 quelque chose casse,
 // 2 rien n'est cassé mais les parcours n'ont pas pu tourner (Playwright absent).
 /* eslint-env node */
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -15,9 +16,9 @@ const env = {
 const outil = (paquet, commande) => path.join(path.dirname(require.resolve(`${paquet}/package.json`, { paths: [racine] })), commande);
 
 // Lance une étape avec Node (pas de npx : la même chose marche sous Windows) et n'affiche sa sortie que si elle échoue.
-const etape = (nom, args) => new Promise((resolve) => {
+const etape = (nom, args, programme = process.execPath) => new Promise((resolve) => {
   const debut = Date.now();
-  const p = spawn(process.execPath, args, { cwd: racine, env });
+  const p = spawn(programme, args, { cwd: racine, env });
   let sortie = '';
   p.stdout.on('data', (d) => { sortie += d; });
   p.stderr.on('data', (d) => { sortie += d; });
@@ -28,13 +29,25 @@ const etape = (nom, args) => new Promise((resolve) => {
   });
 });
 
+// Les règles de la base demandent bash et PostgreSQL. Sous Windows, GitHub les vérifie à chaque envoi.
+const REGLES = 'tests/db/local/lancer.sh';
+const postgres = process.platform !== 'win32' && fs.existsSync(path.join(racine, REGLES))
+  && spawnSync('bash', ['-c', 'ls -d /usr/lib/postgresql/*/bin || command -v initdb'], { stdio: 'ignore' }).status === 0;
+
+// Avec les fins de ligne de Windows, la comparaison des textes juridiques échouerait à tort.
+const finsWindows = fs.readFileSync(path.join(racine, 'src/lib/textes.ts'), 'utf8').includes('\r\n');
+
 async function principal() {
   const expo = outil('expo', 'bin/cli');
   const bases = await Promise.all([
     etape('Types', [outil('typescript', 'bin/tsc'), '--noEmit']),
     etape('Lint', [expo, 'lint']),
     etape('Tests', [outil('jest', 'bin/jest.js'), '--selectProjects', 'app']),
+    ...(finsWindows ? [] : [etape('Textes juridiques', ['docs/juridique/generer-textes.mjs', '--verifier'])]),
+    ...(postgres ? [etape('Règles de la base', [REGLES], 'bash')] : []),
   ]);
+  if (finsWindows) console.log('--     Textes juridiques : pas comparés ici (fins de ligne de Windows), GitHub les vérifie à chaque envoi');
+  if (!postgres) console.log('--     Règles de la base : pas essayées ici (il faut PostgreSQL), GitHub les vérifie à chaque envoi');
   const exporte = await etape('Export web', [expo, 'export', '-p', 'web']);
   let casse = [...bases, exporte].some((e) => !e.ok);
 
@@ -43,8 +56,11 @@ async function principal() {
   if (exporte.ok && playwright) {
     const dossier = path.join(racine, 'tests/navigateur');
     const essais = fs.readdirSync(dossier).filter((f) => f.endsWith('.essai.js')).map((f) => path.join(dossier, f));
-    const r = await etape('Parcours dans le navigateur', ['--test', '--test-reporter=spec', ...essais]);
-    casse ||= !r.ok;
+    const [r, fonctions] = await Promise.all([
+      etape('Parcours dans le navigateur', ['--test', '--test-reporter=spec', ...essais]),
+      etape('Parcours Fonctions', ['scripts/parcours-fonctions.js']),
+    ]);
+    casse ||= !r.ok || !fonctions.ok;
     const connus = new Set([...r.sortie.matchAll(/# défaut (\d+)|défaut connu (\d+)/g)].map((m) => Number(m[1] ?? m[2])));
     if (connus.size) console.log(`Défauts connus encore là : ${[...connus].sort((a, b) => a - b).join(', ')} (docs/qualite/defauts-v5.md)`);
   }

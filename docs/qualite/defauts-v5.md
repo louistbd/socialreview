@@ -2,6 +2,8 @@
 
 **État après assemblage (Pilotage) : tout est corrigé, sauf le n° 11 (léger).** Le n° 1 attend que la migration
 `20261222110000_v5_filtre_mots.sql` soit appliquée à la vraie base. Les descriptions ci-dessous datent d'avant les corrections.
+Qualité a réessayé chaque correction dans le navigateur (le n° 7 et le message du n° 13 : relus dans le code). `/noter` sans compte n'est plus
+vide : l'invitation s'affiche. Contraste : tous les textes dépassent 4,5 en mode sombre et en mode clair.
 
 Trouvés sur la fausse base. Pour reproduire : `npm run verifier` une fois, puis
 un script avec `ouvrir(b, { connecte: true })` (voir `scripts/fausse-base.js`), ou l'appli lancée normalement pour les n° 1 et 4 à 6.

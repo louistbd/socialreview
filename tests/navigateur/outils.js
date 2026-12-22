@@ -2,8 +2,7 @@
 /* eslint-env node */
 const assert = require('node:assert/strict');
 const { test, before, after } = require('node:test');
-const { chromium } = require('playwright');
-const { servir, ouvrir } = require('../../scripts/fausse-base');
+const { servir, lancerNavigateur, ouvrir } = require('../../scripts/fausse-base');
 
 // Prépare le site et le navigateur d'un fichier, et renvoie `essai(nom, options, parcours)`.
 // À la fin de chaque parcours, la page ne doit avoir laissé aucune erreur.
@@ -12,7 +11,7 @@ function preparer() {
   before(async () => {
     serveur = await servir(0);
     adresse = `http://localhost:${serveur.address().port}`;
-    navigateur = await chromium.launch();
+    navigateur = await lancerNavigateur();
   });
   after(async () => { await navigateur?.close(); serveur?.close(); });
 

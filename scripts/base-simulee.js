@@ -126,7 +126,7 @@ function donnees(vide) {
     ...[1, 2, 3, 4, 5, 6].map((n) => profil(`v${n}`, `voisin_${n}`)), ...[4, 5, 6].map((n) => profil(`p${n}`, `perso_${n}`)),
   ];
   const fiche = (id, nom, insta, owner_id, dans_le_top) => ({
-    id, nom, insta, region: null, ville_id: 1, adulte: true, owner_id, created_by: 'a1', created_at: ilYa(60), dans_le_top,
+    id, nom, insta, region: null, ville_id: 1, adulte: true, owner_id, created_by: null, created_at: ilYa(60), dans_le_top,
   });
   const avis = (id, fiche_id, author_id, note, role, qualites, texte, jours) => ({
     id, fiche_id, author_id, note, texte, role, qualites, qualites_v3: null, masque: false,
@@ -139,7 +139,7 @@ function donnees(vide) {
     villes, profiles,
     fiches: [fiche('f1', 'Camille Exemple', 'camille.exemple', 'x', true)],
     avis: [], reponses: [], utiles: [], signalements: [], claims: [], liens: [], blocages: [], palmares: [], expulsions: [], archives: [],
-    instas_bloques: [], emails_bannis: [], exclusions_top: [],
+    instas_bloques: [], emails_bannis: [], exclusions_top: [], actions: [],
     comptes: profiles.map((p) => ({ id: p.id, email: p.id === UID ? 'demo@example.com' : `${p.pseudo}@example.com`, mot_de_passe: MOT_DE_PASSE })),
   };
   if (vide) return tables;
@@ -232,13 +232,15 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   // Qui voit quoi (les politiques RLS). uid est null sans compte.
   const VOIT = {
     villes: () => true,
-    profiles: () => true,
+    // Sans compte : les auteurs d'avis visibles, et rien que leur pseudo (voir choisir).
+    profiles: (p, uid) => !!uid || t.avis.some((a) => a.author_id === p.id && VOIT.avis(a, uid)),
     fiches: (f, uid) => !!uid || !!f.owner_id,
     avis: (a, uid) => estAdmin(uid) || (!!uid && a.author_id === uid)
       || (publie(a) && !bloquesPar(uid).includes(a.author_id) && (!!uid || !!trouver('fiches', a.fiche_id)?.owner_id)),
     reponses: (r, uid) => {
       const a = trouver('avis', r.avis_id);
-      return estAdmin(uid) || (!!a && VOIT.avis(a, uid) && !a.masque) || (!!uid && trouver('fiches', a?.fiche_id)?.owner_id === uid);
+      const proprio = trouver('fiches', a?.fiche_id)?.owner_id;
+      return estAdmin(uid) || (!!a && VOIT.avis(a, uid) && !a.masque && !expulse(proprio)) || (!!uid && proprio === uid);
     },
     signalements: (_, uid) => estAdmin(uid),
     claims: (c, uid) => c.user_id === uid || estAdmin(uid),
@@ -279,16 +281,20 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   };
   function choisir(table, ligne, select, uid) {
     const resultat = {};
+    const lisible = (c) => {
+      if (!uid && table === 'profiles' && !['id', 'pseudo'].includes(c)) throw new ErreurBase(401, '42501', 'permission denied for table profiles');
+      return c;
+    };
     for (const morceau of decouper(select)) {
       if (morceau === '*') {
-        for (const c of COLONNES[table]) if (!CALCULEES[table]?.includes(c)) resultat[c] = ligne[c];
+        for (const c of COLONNES[table]) if (!CALCULEES[table]?.includes(c)) resultat[lisible(c)] = ligne[c];
         continue;
       }
       const lie = morceau.match(/^(?:(\w+):)?(\w+)(?:!(\w+))?\((.*)\)$/);
       if (lie) { resultat[lie[1] ?? lie[2]] = lier(table, ligne, lie[2], lie[3], lie[4], uid); continue; }
       const [, alias, nom] = morceau.match(/^(?:(\w+):)?(\w+)$/) ?? [];
       if (!nom) throw new ErreurBase(400, 'PGRST100', `"failed to parse select parameter (${select})"`);
-      resultat[alias ?? nom] = ligne[colonne(table, nom)];
+      resultat[alias ?? nom] = ligne[lisible(colonne(table, nom))];
     }
     return resultat;
   }
@@ -345,19 +351,30 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   const effacerCompte = (uid) => {
     t.avis.filter((a) => a.author_id === uid).forEach((a) => effacerAvis(a.id));
     retirer('utiles', (x) => x.user_id !== uid);
+    const signales = t.signalements.filter((x) => x.reporter_id === uid).map((x) => x.avis_id);
     retirer('signalements', (x) => x.reporter_id !== uid);
+    signales.forEach((id) => majMasque(id));
     retirer('claims', (x) => x.user_id !== uid);
     retirer('liens', (x) => x.propose_par !== uid);
     retirer('blocages', (x) => x.bloqueur_id !== uid && x.bloque_id !== uid);
-    t.fiches.forEach((f) => { if (f.created_by === uid) f.created_by = null; });
     retirer('profiles', (x) => x.id !== uid);
     retirer('comptes', (x) => x.id !== uid);
   };
+  // Masqué par 3 personnes, sans compter celles dont l'admin a déjà rejeté le signalement pour cette version de l'avis.
   const majMasque = (avisId) => {
     const a = trouver('avis', avisId);
     if (!a) return;
-    const signaleurs = new Set(t.signalements.filter((s) => s.avis_id === avisId && s.statut === 'en_attente' && !s.conteste).map((s) => s.reporter_id));
+    const ici = t.signalements.filter((s) => s.avis_id === avisId && !s.conteste);
+    const rejete = (uid) => ici.some((s) => s.reporter_id === uid && s.statut === 'rejete' && (s.traite_le ?? s.created_at) >= a.updated_at);
+    const signaleurs = new Set(ici.filter((s) => s.statut === 'en_attente' && !rejete(s.reporter_id)).map((s) => s.reporter_id));
     a.masque = signaleurs.size >= 3 || expulse(a.author_id);
+  };
+
+  // Les limites par compte et par 24 h (private.limiter). Ce qui est supprimé ensuite compte quand même.
+  t.avis.forEach((a) => t.actions.push({ user_id: a.author_id, action: 'avis', fait_le: a.created_at }));
+  const limiter = (uid, action, max, erreur = `rate limit (${action})`) => {
+    if (t.actions.filter((a) => a.user_id === uid && a.action === action && Date.now() - new Date(a.fait_le) < JOUR).length >= max) refuser(erreur);
+    t.actions.push({ user_id: uid, action, fait_le: maintenant() });
   };
 
   // ——— Écrire un avis (private.noter_role et les déclencheurs de la table avis) ———
@@ -375,17 +392,17 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       if (!f) f = creerFiche(p_nom?.trim() || null, insta, p_ville_id, p_adulte, uid);
     } else if (insta && !f.insta && !t.instas_bloques.includes(insta)
       && !t.liens.some((l) => l.fiche_id === f.id && l.insta === insta && l.statut === 'en_attente')) {
+      limiter(uid, 'lien', 5);
       t.liens.push({ id: nouvelId(), fiche_id: f.id, insta, propose_par: uid, statut: 'en_attente', created_at: maintenant() });
     }
     if (f.owner_id === uid) refuser('auto_avis');
 
     if (expulse(uid)) refuser('expulse');
     if (bloquesPar(f.owner_id).includes(uid)) refuser('bloque');
-    const miens = t.avis.filter((a) => a.author_id === uid);
-    const ici = miens.filter((a) => a.fiche_id === f.id && a.role);
+    const ici = t.avis.filter((a) => a.author_id === uid && a.fiche_id === f.id && a.role);
     const ancien = ici.find((a) => a.role === p_role);
     if (!ancien && ici.length >= 2) refuser('trop_de_roles');
-    if (!ancien && miens.filter((a) => Date.now() - new Date(a.created_at) < JOUR).length >= 10) refuser('limite_jour');
+    if (!ancien) limiter(uid, 'avis', 10, 'limite_jour');
     const texte = p_texte?.trim() || null;
     filtrerTexte(texte);
     if (!(p_note >= 0.5 && p_note <= 5 && Number.isInteger(p_note * 2))) contrainte('avis', 'avis_note_demi_check');
@@ -414,7 +431,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     if (nom?.length > 60) contrainte('fiches', 'fiches_nom_check');
     if (insta && !/^[a-z0-9._]{1,30}$/.test(insta)) contrainte('fiches', 'fiches_insta_check');
     if (!insta && !ville_id) contrainte('fiches', 'fiches_lieu_check');
-    const f = { id: nouvelId(), nom, insta, region: null, ville_id: ville_id ?? null, adulte: true, owner_id: null, created_by: uid, created_at: maintenant(), dans_le_top: false };
+    const f = { id: nouvelId(), nom, insta, region: null, ville_id: ville_id ?? null, adulte: true, owner_id: null, created_by: null, created_at: maintenant(), dans_le_top: false };
     t.fiches.push(f);
     return f;
   }
@@ -496,6 +513,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       if (a.author_id === uid) refuser('auto_utile');
       if (!publie(a)) refuser('introuvable');
       retirer('utiles', (v) => v.avis_id !== p_avis_id || v.user_id !== uid);
+      if (p_oui) limiter(uid, 'vote', 200);
       if (p_oui) t.utiles.push({ avis_id: p_avis_id, user_id: uid });
     },
     contester: ({ p_avis_id, p_motif, p_raison }, { uid }) => {
@@ -505,8 +523,9 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       if (!detail && p_motif === 'autre') refuser('raison_requise');
       if (!['faux', 'pas_moi', 'prive', 'insultant', 'autre'].includes(p_motif)) contrainte('signalements', 'motif_contestation_check');
       const deja = t.signalements.find((s) => s.avis_id === p_avis_id && s.reporter_id === uid && s.conteste && s.statut === 'en_attente');
-      if (deja) Object.assign(deja, { detail, motif_contestation: p_motif });
-      else t.signalements.push({ id: nouvelId(), fiche_id: null, avis_id: p_avis_id, motif: 'autre', detail, reporter_id: uid, statut: 'en_attente',
+      if (deja) return void Object.assign(deja, { detail, motif_contestation: p_motif });
+      limiter(uid, 'contestation', 20);
+      t.signalements.push({ id: nouvelId(), fiche_id: null, avis_id: p_avis_id, motif: 'autre', detail, reporter_id: uid, statut: 'en_attente',
         created_at: maintenant(), conteste: true, motif_contestation: p_motif, traite_le: null });
     },
     demander_claim: ({ p_fiche_id, p_insta }, { uid }) => {
@@ -515,10 +534,15 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       if (!f || f.owner_id) refuser('non_recuperable');
       const insta = f.insta ? null : instaPropre(p_insta) ?? refuser('insta_requis');
       if (insta && t.instas_bloques.includes(insta)) refuser('fiche_bloquee');
-      let c = t.claims.find((x) => x.fiche_id === f.id && x.user_id === uid && x.statut === 'en_attente');
-      if (c) c.insta = insta;
-      else t.claims.push(c = { id: nouvelId(), fiche_id: f.id, user_id: uid, code: 'EF34AB', statut: 'en_attente', created_at: maintenant(), insta });
-      return c.code;
+      // Un autre @ : une nouvelle demande, avec un nouveau code, remplace l'ancienne.
+      const enCours = (x) => x.fiche_id === f.id && x.user_id === uid && x.statut === 'en_attente';
+      const meme = t.claims.find((x) => enCours(x) && x.insta === insta);
+      if (meme) return meme.code;
+      retirer('claims', (x) => !enCours(x));
+      limiter(uid, 'recuperation', 5);
+      const code = `EF34A${'BCDEF'[t.actions.filter((a) => a.user_id === uid && a.action === 'recuperation').length - 1]}`;
+      t.claims.push({ id: nouvelId(), fiche_id: f.id, user_id: uid, code, statut: 'en_attente', created_at: maintenant(), insta });
+      return code;
     },
     regler_top: ({ p_fiche_id, p_oui }, { uid }) => {
       if (expulse(uid)) refuser('expulse');
@@ -604,6 +628,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   function ecrire(table, corps, uid, { fusionner }) {
     const interdit = () => { throw new ErreurBase(uid ? 403 : 401, '42501', `new row violates row-level security policy for table "${table}"`); };
     const l = [corps].flat().map((x) => { Object.keys(x).forEach((c) => colonne(table, c)); return { ...x }; });
+    const ignores = new Set();
     for (const x of l) {
       if (!uid || expulse(uid)) interdit();
       x.created_at = maintenant();
@@ -617,6 +642,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
         if (x.bloqueur_id !== uid) interdit();
         if (x.bloqueur_id === x.bloque_id) contrainte('blocages', 'blocages_check');
         if (t.blocages.some((b) => b.bloqueur_id === uid && b.bloque_id === x.bloque_id)) doublon('blocages_pkey');
+        limiter(uid, 'blocage', 50);
       } else if (table === 'signalements') {
         if (x.reporter_id !== uid) interdit();
         if (!!x.fiche_id === !!x.avis_id) contrainte('signalements', 'signalements_check');
@@ -624,16 +650,20 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
           throw new ErreurBase(400, '22P02', `invalid input value for enum motif_signalement: "${x.motif}"`);
         }
         Object.assign(x, { id: nouvelId(), fiche_id: x.fiche_id ?? null, avis_id: x.avis_id ?? null, statut: 'en_attente', conteste: false, motif_contestation: null, traite_le: null });
+        // Le même envoi répété est ignoré.
+        if (t.signalements.some((s) => s.statut === 'en_attente' && !s.conteste && ['reporter_id', 'motif', 'avis_id', 'fiche_id'].every((c) => s[c] === x[c])
+          && (s.detail ?? null) === (x.detail ?? null))) { ignores.add(x); continue; }
+        limiter(uid, x.motif === 'danger' ? 'danger' : 'signalement', 20);
       } else throw new ErreurBase(uid ? 403 : 401, '42501', `permission denied for table ${table}`);
       t[table].push(x);
       if (table === 'signalements') majMasque(x.avis_id);
     }
-    return l;
+    return l.filter((x) => !ignores.has(x));
   }
   function effacer(table, l, uid) {
     if (table === 'avis') l = l.filter((a) => (a.author_id === uid && !expulse(uid)) || estAdmin(uid));
     else if (table === 'fiches') l = estAdmin(uid) ? l : [];
-    else if (table === 'reponses') l = l.filter((r) => trouver('fiches', trouver('avis', r.avis_id).fiche_id).owner_id === uid);
+    else if (table === 'reponses') l = l.filter((r) => estAdmin(uid) || trouver('fiches', trouver('avis', r.avis_id).fiche_id).owner_id === uid);
     else if (table !== 'blocages') throw new ErreurBase(uid ? 403 : 401, '42501', `permission denied for table ${table}`);
     if (table === 'avis') l.forEach((a) => effacerAvis(a.id));
     else if (table === 'fiches') l.forEach((f) => effacerFiche(f.id));

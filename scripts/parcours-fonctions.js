@@ -3,8 +3,7 @@
 // node scripts/parcours-fonctions.js [dossier des captures] [clair]
 /* eslint-env node */
 /* eslint-disable import/no-unresolved */
-const { chromium } = require('playwright');
-const { servir, ouvrir: ouvrirBase, journal } = require('./fausse-base');
+const { servir, lancerNavigateur, ouvrir: ouvrirBase, journal } = require('./fausse-base');
 const ouvrir = async (...a) => { const p = await ouvrirBase(...a); await p.emulateMedia({ colorScheme: clair ? 'light' : 'dark' }); return p; };
 const PORT = 8111 + (process.argv[3] ? 1 : 0), U = `http://localhost:${PORT}`, captures = process.argv[2], clair = process.argv[3] === 'clair';
 const MOI = '00000000-0000-4000-8000-000000000001';
@@ -284,7 +283,7 @@ const PARCOURS = {
 };
 
 (async () => {
-  const srv = await servir(PORT), b = await chromium.launch();
+  const srv = await servir(PORT), b = await lancerNavigateur();
   const file = Object.entries(PARCOURS);
   const travailler = async () => { for (let x; (x = file.shift());) await x[1](b).catch((e) => verifier(x[0], false, e.message.slice(0, 400))); };
   await Promise.all([1, 2, 3, 4].map(travailler)); // quatre parcours à la fois

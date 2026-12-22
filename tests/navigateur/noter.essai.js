@@ -151,5 +151,5 @@ essai('ouvrir le lien d’une note sans compte : on y revient après la connexio
   await champ(page, 'Courriel').fill('demo@example.com');
   await champ(page, 'Mot de passe').fill('motdepasse');
   await bouton(page, 'Se connecter').click();
-  await allerA(page, /^\/noter\?fiche=f1/);
+  await allerA(page, /^\/noter\?fiche=f1&role=coloc/);
 });

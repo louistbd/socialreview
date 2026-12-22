@@ -25,11 +25,16 @@ const debordements = (page) => page.evaluate(() => {
     if ((r.right > innerWidth + 1 || r.left < -1) && !defile(e)) trouves.push(`« ${nom} » sort de l'écran (${Math.round(r.left)} à ${Math.round(r.right)} px)`);
     const b = feuille && e.closest('[role=button], [role=radio], [role=checkbox], [role=tab]');
     if (b) {
-      const texte = document.createRange();
-      texte.selectNodeContents(e);
-      const t = texte.getBoundingClientRect(), c = b.getBoundingClientRect();
+      // Mot par mot : l'espace en fin de ligne dépasse du cadre sans se voir.
+      const mots = [...e.childNodes].filter((n) => n.nodeType === 3).flatMap((n) => [...n.data.matchAll(/\S+/g)].map((m) => {
+        const mot = document.createRange();
+        mot.setStart(n, m.index);
+        mot.setEnd(n, m.index + m[0].length);
+        return mot.getBoundingClientRect();
+      }));
+      const c = b.getBoundingClientRect();
       const coupe = getComputedStyle(e).textOverflow === 'ellipsis'; // « … » est voulu
-      if (!coupe && (t.right > c.right + 1 || t.left < c.left - 1 || t.bottom > c.bottom + 2)) trouves.push(`« ${nom} » sort de son bouton`);
+      if (!coupe && mots.some((t) => t.right > c.right + 1 || t.left < c.left - 1 || t.bottom > c.bottom + 2)) trouves.push(`« ${nom} » sort de son bouton`);
     }
   }
   return [...new Set(trouves)];
@@ -37,6 +42,7 @@ const debordements = (page) => page.evaluate(() => {
 // On note tout ce qui déborde, écran par écran, et on juge à la fin : un défaut n'en cache pas un autre.
 const regarder = async (page, ecran) => {
   await page.waitForTimeout(250); // fin des transitions d'un écran à l'autre
+  await page.evaluate(() => document.fonts.ready.then(() => {})); // l'appli s'affiche avant ses polices
   (page.debords ??= []).push(...(await debordements(page)).map((d) => `${ecran} : ${d}`));
 };
 // Défauts connus (docs/qualite/defauts-v5.md), affichés sans bloquer. Corrigé ? Enlever la ligne.
@@ -51,6 +57,9 @@ const juger = (page, t) => {
 const PUBLICS = [
   ['/', /bouche|Noter quelqu/], ['/top', /Podium des/], ['/chercher', 'Trois façons de trouver quelqu\'un'], ['/moi', 'Créer un compte'],
   ['/fiche/f1', 'Avis modérés, droit de réponse'], ['/fiche/f2', 'Connecte-toi pour voir cette fiche'], ['/connexion', 'Connecte-toi'],
+  ['/noter', 'Connecte-toi pour noter'], ['/noter?fiche=f1', 'Tu as eu affaire à Camille Exemple ?'],
+];
+const TEXTES = [
   ['/connexion?mode=inscription', 'Crée ton compte'], ['/nouveau-mot-de-passe', 'Ce lien ne marche plus'], ['/charte', /respect|charte/i],
   ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite'],
 ];
@@ -67,7 +76,7 @@ const allonger = ({ tables: t }) => {
   t.villes.forEach((v) => { v.nom = 'Sainte-Marguerite-du-Lac-Masson'; });
 };
 
-for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency: 3 }, () => {
+for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency: 4 }, () => {
   const visiter = async (page, ecrans, t) => {
     for (const [adresse, texte] of ecrans) {
       await page.goto(adresse);
@@ -77,6 +86,7 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
     juger(page, t);
   };
   essai(`${largeur} px : sans compte`, { largeur }, (page, _, t) => visiter(page, PUBLICS, t));
+  essai(`${largeur} px : sans compte, inscription et textes`, { largeur }, (page, _, t) => visiter(page, TEXTES, t));
   essai(`${largeur} px : sans compte, base vide`, { largeur, vide: true }, (page, _, t) => visiter(page, [['/', "Un exemple d'avis"], ['/top', 'Les trois places sont à prendre'], ['/fiche/f1', /Personne n'a encore donné d'avis/]], t));
   essai(`${largeur} px : avec un compte`, { largeur, connecte: true }, (page, _, t) => visiter(page, CONNECTE, t));
   essai(`${largeur} px : avec les textes les plus longs`, { largeur, connecte: true }, async (page, _, t) => {
