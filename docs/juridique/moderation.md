@@ -1,6 +1,7 @@
 # Guide de modération d'Avisé (pour l'admin)
 
-> Pôle Juridique et Modération, 2026-12-18. Pour Louis et toute personne qui tient la file admin.
+> **Brouillon de travail, pas un avis d'avocat.** Pôle Juridique et Modération, 2026-12-18, mis à jour le
+> 2026-12-22. Pour Louis et toute personne qui tient la file admin.
 > Ce guide applique la charte (`charte-v3.md`) et les conditions (`conditions-utilisation.md`).
 > Les délais sont des engagements : la Loi concernant le cadre juridique des technologies de
 > l'information (art. 22) protège un hébergeur des contenus de ses membres, sauf s'il a connaissance
@@ -9,9 +10,9 @@
 
 ## 1. La routine
 
-- **Chaque jour** : ouvrir Moi → Espace admin et vider la file, dans cet ordre : Danger, contestations,
+- **Chaque jour** : ouvrir Moi → Modération et vider la file, dans cet ordre : Danger, contestations,
   Mineur, Harcèlement, Faux, C'est moi, Autre, puis récupérations et liens.
-- **Chaque jour** : lire la boîte e-mail de contact.
+- **Chaque jour** : lire la boîte courriel de contact.
 - **Tenir un journal** (un tableau suffit) : date, fiche, motif, décision, raison. La base garde 1 an une
   copie de chaque avis ou fiche retirés (table `archives`, v3), mais pas la raison de ta décision ni les
   signalements rejetés : le journal la complète. Garde-le 1 an (délai pour agir en diffamation, C.c.Q.
@@ -50,13 +51,14 @@ rejetés avec lui (`traiter_signalement`). S'il avait été masqué par 3 signal
 
 **Échelle des sanctions** (conditions, art. 8) :
 1. suppression du contenu ;
-2. avertissement par e-mail (depuis l'adresse de contact, à l'e-mail du compte, visible dans Supabase) ;
+2. avertissement par courriel (depuis l'adresse de contact, au courriel du compte, visible dans Supabase) ;
 3. expulsion : au 2e avertissement, ou tout de suite pour une menace, une info privée publiée exprès,
-   un contenu sur un mineur, un faux compte.
+   un contenu sur un mineur, une accusation de crime répétée, un faux compte.
 
-**Expulser** (bouton de l'Espace admin, v3) : le compte reste mais ne peut plus noter, voter, signaler,
-contester ni répondre ; tous ses avis sont masqués ; son e-mail ne peut plus servir à s'inscrire. Rien
-n'est effacé : supprime ensuite, un par un, les avis qui enfreignent la charte (ils iront dans l'archive).
+**Expulser** (bouton de l'écran Modération) : le compte reste mais ne peut plus noter, voter, signaler,
+contester ni répondre ; tous ses avis sont masqués ; son courriel ne peut plus servir à s'inscrire. Rien
+n'est effacé, et une copie de tous ses avis va dans l'archive pour 1 an. Supprime ensuite, un par un, les avis
+qui enfreignent la charte.
 Un avis masqué par l'expulsion ne redevient pas visible si l'on rejette un signalement.
 
 **Modèle d'avertissement** :
@@ -88,9 +90,9 @@ qu'un avis est faux.
      a peut-être un autre souvenir que la personne.
    - « C'est faux » sur un fait mineur (« toujours en retard ») : garder, et rappeler à la personne
      qu'elle peut répondre publiquement sous l'avis.
-   - « C'est faux » sur un fait grave (« m'a volé », « m'a trompée avec ma sœur ») : supprimer.
+   - « C'est faux » sur un fait grave (« m'a volé », « a trafiqué le bail ») : supprimer.
    - Avis négatif mais honnête : garder.
-4. Réponds à la personne par e-mail dans les 72 h : décision et raison, en une phrase.
+4. Réponds à la personne par courriel dans les 72 h : décision et raison, en une phrase.
 
 ### 4.2 Retrait d'une fiche à la demande de la personne
 
@@ -99,20 +101,21 @@ qui rend défendable un outil sans accord préalable (Loi 25, art. 28.1 ; C.c.Q.
 
 - **Avec Instagram** : invite la personne à récupérer sa fiche, puis à la supprimer elle-même. C'est
   plus rapide et la preuve d'identité est faite par le code dans sa bio.
-- **Sans Instagram, ou sans compte** (par e-mail) : vérifie que la demande est plausible, sans exiger de
+- **Sans Instagram, ou sans compte** (par courriel) : vérifie que la demande est plausible, sans exiger de
   pièce d'identité. Par exemple : écrit depuis une adresse à son nom, ou capable de citer la ville et un
   détail de la fiche. En cas de doute sérieux (quelqu'un qui veut faire disparaître la fiche d'un autre),
   demande une preuve simple : un message depuis un réseau social public à son nom.
 - Pour supprimer : signale toi-même la fiche dans l'appli avec le motif « C'est moi », puis supprime-la
-  depuis l'Espace admin. Une fiche avec @Instagram ne pourra plus être recréée ; une fiche avec un nom
+  depuis Moi → Modération. Une fiche avec @Instagram ne pourra plus être recréée ; une fiche avec un nom
   seul peut l'être : surveille ce nom.
 - Réponds sous 7 jours.
 
 ### 4.3 Droit de réponse d'une personne sans fiche récupérée
 
-Une personne qui ne peut pas récupérer sa fiche peut envoyer une réponse par e-mail. Tant que la fonction
-« réponse publiée par l'admin » n'existe pas, propose-lui le retrait de la fiche ou le retrait de l'avis
-s'il enfreint la charte.
+Une personne qui ne peut pas récupérer sa fiche peut envoyer une réponse par courriel : la politique de
+confidentialité (section 11) le promet. Il n'y a pas encore de bouton. Vérifie d'abord que c'est bien elle (4.2), puis
+ajoute la réponse à la main dans Supabase, table `reponses` : l'identifiant de l'avis et le texte. Propose-lui aussi le
+retrait de la fiche, ou de l'avis s'il enfreint la charte.
 
 ### 4.4 Demandes d'accès, de rectification, de copie
 
@@ -128,7 +131,7 @@ appeler.
 | Situation | Que faire |
 |-----------|-----------|
 | Menace précise contre la vie ou la sécurité de quelqu'un (« je vais la tuer samedi », lieu, date, arme) | **Appelle le 911** (ou le poste de police du lieu) avec la fiche, le texte et le pseudo. Supprime le contenu après en avoir gardé une copie, expulse l'auteur. Garde la copie pour la police. |
-| Signalement « Danger » sans danger immédiat (« il est violent avec ses ex ») | Ne publie rien. Réponds au signaleur, s'il a laissé un e-mail ou un détail, qu'il peut appeler le 911 en urgence ou **SOS violence conjugale, 1 800 363-9010** (24 h sur 24). Avisé n'enquête pas. |
+| Signalement « Danger » sans danger immédiat (« il est violent avec ses ex ») | Ne publie rien. Réponds au signaleur, s'il a laissé un courriel ou un détail, qu'il peut appeler le 911 en urgence ou **SOS violence conjugale, 1 800 363-9010** (24 h sur 24). Avisé n'enquête pas. |
 | Quelqu'un parle de se faire du mal | Pas de jugement. Donne le **988** (appel ou texto, au Québec les appels vont aux services de la province) ou le **1 866 APPELLE** (1 866 277-3553). Si c'est imminent : 911. |
 | Exploitation sexuelle d'un enfant, image intime d'un mineur, leurre | Ne télécharge rien, ne transfère rien. Signale à **Cyberaide.ca** (service national, tenu par le Centre canadien de protection de l'enfance) et à la police. Supprime le contenu, expulse l'auteur. |
 | Un mineur décrit comme victime d'abus physiques ou sexuels | Au Québec, **toute personne** qui a un motif raisonnable de croire qu'un enfant est victime d'abus sexuels ou physiques doit le signaler au **DPJ** (Loi sur la protection de la jeunesse, art. 39). Appelle le DPJ de la région. |
@@ -145,35 +148,33 @@ Exemples inventés, pour s'entraîner.
 | « Menteur. Ne lui prêtez pas d'argent. » | Garder | Opinion tirée d'une expérience. Si la personne conteste, elle peut répondre. |
 | « Il m'a volé 300 $ et la police est au courant. » | Supprimer (24 h) | Accusation de crime. Le signaleur peut aller à la police ; Avisé n'est pas un tribunal. |
 | « M'a laissé 300 $ de loyer impayé quand il est parti. » | Garder | Expérience précise, formulée comme un fait vécu, pas comme un crime. Supprimer si la personne conteste avec une preuve contraire. |
-| « Ex toxique, fuyez. » | Garder | Opinion, pas d'accusation précise. Limite : à supprimer si plusieurs avis semblables arrivent en même temps de comptes récents. |
+| « Ex toxique, fuyez. » | Supprimer | Vie amoureuse : hors du rôle (v4). |
 | « Elle a une MTS, faites attention. » | Supprimer, avertir | Santé et vie sexuelle : info privée. |
 | « Il habite au 4e, rue Saint-Denis, au-dessus du dépanneur. » | Supprimer, expulser | Adresse : info privée publiée exprès. |
 | « Il a 16 ans mais il fait plus vieux. » | Supprimer la fiche, avertir | Mineur. |
 | « Je vais lui péter la gueule s'il revient. » | Supprimer, expulser, garder une copie | Menace. Police si elle est précise. |
-| « Sort avec Julie Tremblay depuis 2 mois. » | Supprimer | Parle d'une autre personne et de sa vie amoureuse. |
+| « Sort avec [prénom et nom] depuis 2 mois. » | Supprimer | Parle d'une autre personne et de sa vie amoureuse. |
 | « Grosse vache. » | Supprimer, avertir | Insulte sur le physique. Le filtre ne connaît pas toutes les insultes. |
 | « Sa sœur est encore pire. » | Supprimer | Vise une autre personne. |
 
-## 7. Les contenus de la vraie base, lus le 2026-12-18
+## 7. Les fiches de test sur de vraies personnes
 
-Lecture faite avec la clé publique, comme un visiteur sans compte : **2 fiches, 2 avis, 3 comptes**
-(`loxis`, `demo_alice`, `demo_bob`). Les avis masqués éventuels ne sont pas visibles par ce moyen.
-**Rien n'a été supprimé.** La décision revient à Louis, depuis l'Espace admin.
+La base a contenu des avis de test sur deux vraies personnes, appelées ici **personne A** et **personne B**. Ils
+étaient moqueurs ou insultants. D'après `docs/pilotage/retour-louis.md` (2026-12-19), **les avis sont supprimés,
+mais les deux fiches existent encore**, sans avis. La base n'a pas été relue depuis.
 
-| Fiche | Avis | Décision recommandée | Pourquoi |
-|-------|------|----------------------|----------|
-| « romane », @rorogoat (une ville, id GeoNames 3014728) | 1 ★ par `loxis` : « aime faire caca et ne pas passer de temps avec louis et victor » | **Supprimer l'avis, puis la fiche** | Moquerie sur une fonction du corps, sans rapport avec une expérience : c'est exactement « humiliate someone publicly » (Google) et « bullying » (Apple 1.2). Il nomme aussi deux autres personnes. La fiche vise un vrai compte Instagram, sans autre avis : rien ne justifie de la garder. |
-| « Charles Bruneau », @charles (région Provence-Alpes-Côte d'Azur, France) | 1 ★ par `loxis` : « rat strasbourgeois » | **Supprimer l'avis, puis la fiche** | Insulte (« rat ») et moquerie sur l'origine, que le filtre n'attrape pas. De plus, @charles est très probablement le compte d'une autre personne que « Charles Bruneau » : la fiche relie un nom à l'Instagram d'un inconnu, le risque d'erreur sur la personne que le cahier des charges veut éviter. |
+| Fiche | Décision recommandée | Pourquoi |
+|-------|----------------------|----------|
+| Personne A | **Supprimer la fiche** | Elle vise un vrai compte Instagram, et rien ne justifie de la garder. |
+| Personne B | **Supprimer la fiche** | L'@Instagram relié est très probablement celui d'un inconnu : c'est l'erreur sur la personne qu'on veut éviter. |
 
-Les deux avis viennent du même compte, qui semble être un compte de test. Recommandation : avant toute
-ouverture et toute soumission aux stores, **vider la base de tout contenu de test sur de vraies
-personnes**. Si un examinateur d'Apple ou de Google voit l'un de ces avis, c'est un refus pour la règle
-1.2 ou pour la politique « Bullying and Harassment ».
+Louis seul le fait, avant toute ouverture. Deux façons :
+- **dans l'appli** : signaler la fiche avec « Autre », puis « Supprimer la fiche » dans Modération. Son @Instagram
+  sera **bloqué pour toujours**, et une copie de la fiche ira 1 an dans l'archive ;
+- **dans Supabase**, table `fiches` : rien n'est bloqué ni archivé. À préférer pour la personne B, dont le @
+  appartient sans doute à quelqu'un d'autre.
 
-Pour supprimer une fiche depuis l'appli : la signaler avec le motif « Autre » ou « C'est moi », puis
-« Supprimer la fiche » dans l'Espace admin. Attention : son @Instagram sera **bloqué pour toujours**. Pour
-@charles, qui appartient sans doute à quelqu'un qui n'a rien à voir, c'est sans conséquence grave, mais si
-tu préfères ne pas le bloquer, supprime la fiche depuis le tableau de bord Supabase (table `fiches`).
+**Pour les prochains tests**, n'utilise que des personnes inventées, y compris dans les captures d'écran.
 
 ## 8. Les mots à ajouter au filtre
 
