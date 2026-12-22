@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { NumerosAide } from '@/components/Signaler';
-import { Action, Bouton, C, Champ, Ecran, Erreur, Puce, T } from '@/components/ui';
+import { Action, Bouton, C, Champ, Ecran, Erreur, NIVEAU_2, Puce, Section, T } from '@/components/ui';
 import { demanderRetrait, MOTIFS_RETRAIT, pasEncoreEnBase, type MotifRetrait } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
@@ -13,7 +13,7 @@ import { useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 
 const PAS_ENCORE = CONTACT.startsWith('[')
-  ? "Ce formulaire n'est pas encore ouvert : ta demande n'est pas partie. Avec un compte, tu peux déjà signaler la fiche avec le motif « C'est moi, je veux la supprimer »."
+  ? "Ce formulaire n'est pas encore ouvert : ta demande n'est pas partie. Avec un compte, tu peux déjà signaler la fiche avec le motif «\u00a0C'est moi, je veux la supprimer\u00a0»."
   : `Ce formulaire n'est pas encore ouvert : ta demande n'est pas partie. Écris-nous à ${CONTACT}.`;
 
 // Page publique, sans compte : faire retirer sa fiche ou corriger ce qui y est dit (politique de confidentialité, section 11).
@@ -25,6 +25,7 @@ export default function Retrait() {
   const [nom, setNom] = useState('');
   const [insta, setInsta] = useState('');
   const [lien, setLien] = useState(fiche ? lienFiche(fiche) : '');
+  const [avecLien, setAvecLien] = useState(!!fiche);
   const [saisi, setCourriel] = useState<string | null>(null);
   const courriel = saisi ?? session?.user.email ?? '';
   const [message, setMessage] = useState('');
@@ -70,13 +71,11 @@ export default function Retrait() {
     <Ecran key="saisie" titre="Une fiche parle de moi">
       <Text style={T.corps}>Demande son retrait ou une correction. Pas besoin de compte.</Text>
 
-      <View style={{ gap: 10 }}>
-        <Text style={T.label}>Pourquoi ?</Text>
-        <View accessibilityRole="radiogroup" accessibilityLabel="Pourquoi ?" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {(Object.keys(MOTIFS_RETRAIT) as MotifRetrait[]).map((m) => (
-            <Puce key={m} titre={MOTIFS_RETRAIT[m]} choisie={motif === m} seule onPress={() => { haptique.choix(); setMotif(m); }} />
-          ))}
-        </View>
+      <Section titre="Pourquoi ?" />
+      <View accessibilityRole="radiogroup" accessibilityLabel="Pourquoi ?" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {(Object.keys(MOTIFS_RETRAIT) as MotifRetrait[]).map((m) => (
+          <Puce key={m} titre={MOTIFS_RETRAIT[m]} choisie={motif === m} seule style={{ maxWidth: '100%' }} onPress={() => { haptique.choix(); setMotif(m); }} />
+        ))}
       </View>
       {motif === 'danger' && (
         <View accessibilityLiveRegion="polite" style={{ gap: 12 }}>
@@ -85,14 +84,18 @@ export default function Retrait() {
         </View>
       )}
 
-      <Text style={[T.label, { marginTop: 8 }]}>De quelle fiche s'agit-il ? Ce que tu sais suffit.</Text>
-      <Champ label="Nom sur la fiche" value={nom} onChangeText={setNom} maxLength={60} autoCapitalize="words" autoCorrect={false} />
-      <Champ label="@Instagram" value={insta} onChangeText={setInsta} autoCapitalize="none" autoCorrect={false} maxLength={200}
+      <Section titre="Quelle fiche ?" />
+      {!avecLien && <Text style={[T.doux, { marginTop: -8 }]}>Le nom ou le @ : un seul suffit.</Text>}
+      {avecLien && <Champ label="Lien de la fiche" value={lien} onChangeText={setLien} autoCapitalize="none" autoCorrect={false} inputMode="url" maxLength={300} />}
+      {/* Venu d'une fiche : son lien suffit déjà. */}
+      {!fiche && <Champ label="Nom sur la fiche" value={nom} onChangeText={setNom} maxLength={60} autoCapitalize="words" autoCorrect={false} />}
+      <Champ label="@Instagram" optionnel={!!fiche} value={insta} onChangeText={setInsta} autoCapitalize="none" autoCorrect={false} maxLength={200}
         erreur={instaInvalide ? 'Lettres, chiffres, points ou tirets bas.' : null} />
-      <Champ label="Lien de la fiche" value={lien} onChangeText={setLien} autoCapitalize="none" autoCorrect={false} inputMode="url" maxLength={300} />
+      {!avecLien && <Action titre="J'ai le lien de la fiche" icone="lien" onPress={() => setAvecLien(true)} />}
 
+      <Section titre="Où te répondre ?" />
       <Champ label="Ton courriel" value={courriel} onChangeText={setCourriel} autoCapitalize="none" keyboardType="email-address" autoComplete="email"
-        textContentType="emailAddress" maxLength={254} aide="Pour te répondre. Seule la modération le voit."
+        textContentType="emailAddress" maxLength={254} aide="Seule la modération le voit."
         erreur={saisi && saisi.length > 5 && !courrielOk ? 'Courriel incomplet.' : null} />
       <Champ label="Ce qu'on doit savoir" optionnel={motif !== 'autre'} multiline max={1000} value={message} onChangeText={setMessage}
         aide="Ta ville, l'avis en cause, ce qui est faux : ça nous aide à trouver la bonne fiche." />
@@ -102,9 +105,10 @@ export default function Retrait() {
         <Text style={[T.mention, { textAlign: 'center' }]}>Il manque {manque.join(', ')}.</Text>
       )}
       <Bouton titre="Envoyer ma demande" onPress={envoyer} chargement={envoi.enCours} titreChargement="Envoi…" desactive={manque.length > 0 || instaInvalide} />
-      <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 4 }}>
-        <Text style={[T.doux, { color: C.texte }]}>Tu as Instagram ? Le plus rapide est de récupérer ta fiche avec un compte : tu pourras répondre aux avis, les contester ou la supprimer.</Text>
-        <Action titre={session ? 'Chercher ma fiche' : 'Créer un compte'} onPress={() => (session ? router.navigate('/chercher') : router.push('/connexion?mode=inscription'))} />
+      <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12, marginTop: 16 }}>
+        <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Tu as Instagram ?</Text>
+        <Text style={[T.doux, { color: C.texte }]}>Le plus rapide est de récupérer ta fiche avec un compte : tu pourras répondre aux avis, les contester ou la supprimer.</Text>
+        <Bouton variante="secondaire" titre={session ? 'Chercher ma fiche' : 'Créer un compte'} onPress={() => (session ? router.navigate('/chercher') : router.push('/connexion?mode=inscription'))} />
       </View>
     </Ecran>
   );

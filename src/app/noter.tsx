@@ -321,13 +321,13 @@ function Formulaire({ chemin }: { chemin: string }) {
     <Bloc titre="Nouvelle fiche" texte="Son nom, son @ ou les deux. Rien d'autre : ni photo, ni adresse.">
       <Champ label="Nom" optionnel={!!instaNorm} value={nom} onChangeText={setNom} maxLength={NOM_MAX}
         autoCapitalize="words" autoComplete="off" autoCorrect={false} textContentType="none" />
-      <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} optionnel={!!nom.trim()} label="Instagram" />
       {nomCourt && (
-        <View accessibilityLiveRegion="polite" style={{ gap: 4 }}>
+        <View accessibilityLiveRegion="polite" style={{ gap: 4, padding: 14, borderRadius: 14, backgroundColor: C.accentFond }}>
           <Text style={[T.doux, { color: C.texte }]}>Beaucoup de gens portent ce prénom. Ajoute son nom de famille ou son @, pour ne pas viser la mauvaise personne.</Text>
           {roleDeCommerce && <Case coche={commerceCoche} onChange={setCommerce} label="C'est le nom d'un commerce" aide="Pour noter un proprio ou un prestataire." />}
         </View>
       )}
+      <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} optionnel={!!nom.trim() && (!nomCourt || commerce)} label="Instagram" />
       {villeRequise && (
         <View style={{ gap: 8 }}>
           <Text style={T.label}>Ville</Text>
