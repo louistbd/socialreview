@@ -43,6 +43,7 @@ de bord, les tâches planifiées (seule leur inscription est vérifiée) et Post
 | Demandes de retrait | Ouvertes à tous, même réponse que la fiche existe ou non ; lues par l'admin seulement. L'origine d'un envoi sans compte est une empreinte salée, effacée en 24 h, jamais l'adresse | 87 |
 | Mes données | Chacun lit ce que la base garde sur lui, sans rien apprendre de plus sur les autres | 88 |
 | Textes | Un nom se voit ; ni caractère qui renverse l'affichage, ni pile d'accents ; les pseudos de l'équipe (avise, admin, moderation, support…) sont réservés | 89 |
+| Réponses retirées | Une réponse retirée par l'admin reste 1 an dans l'archive, avec les signalements qui la citent ; effacée par son auteur, ou partie avec son avis ou sa fiche, elle n'y laisse rien de plus | 89 |
 | Accès | Chaque rôle face à chaque table et à chaque fonction d'admin ; compte supprimé : identifiant effacé partout, sauf archive et expulsion | 97 |
 | Accord | La version des textes acceptée est gardée, avec la date ; illisible, elle ne bloque pas l'inscription | 88 |
 
