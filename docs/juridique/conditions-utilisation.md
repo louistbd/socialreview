@@ -112,8 +112,8 @@ personne réexamine la décision.
 Une personne peut avoir une fiche sans l'avoir demandé. Elle peut :
 - la **récupérer**, répondre aux avis et en **contester** un ;
 - choisir d'apparaître ou non dans le **top du mois** (désactivé par défaut) ;
-- la **faire retirer**, elle-même une fois récupérée, ou sans compte avec le formulaire **Demander un
-  retrait**. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
+- la **faire retirer**, elle-même une fois récupérée, ou sans compte avec le formulaire **Une fiche parle de
+  moi**. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 Les démarches sont dans la politique de confidentialité, section 11.
 

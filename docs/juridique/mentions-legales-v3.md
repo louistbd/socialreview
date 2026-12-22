@@ -183,7 +183,7 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 | Tes signalements et contestations | Au plus tard **12 mois** après leur traitement, ou 12 mois après leur envoi s'ils n'ont jamais été traités. Effacés plus tôt si tu supprimes ton compte, ou si l'avis ou la fiche disparaît, sauf la copie archivée ci-dessus et le cas « Danger » ci-dessous. |
 | La copie de l'avis visé par un signalement | Effacée **90 jours** après le traitement du signalement, ou avec lui s'il disparaît avant. Si l'avis est retiré par la modération, elle reste dans l'archive ci-dessus. |
 | Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si cet avis est supprimé ou si son auteur supprime son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Si l'auteur supprime son compte, son identifiant est retiré de la copie. Les durées des deux lignes précédentes s'appliquent, et tout est effacé plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
-| Le nombre de tes actions récentes | Environ 2 jours. |
+| Le nombre de tes actions récentes | Environ 2 jours, sauf la trace de la ligne suivante. |
 | La trace d'un avis masqué que tu supprimes (ton compte et la fiche, sans le texte) | 30 jours, ou jusqu'à la suppression de ton compte. |
 | Une demande de retrait | **12 mois** après son traitement, ou **24 mois** après son envoi si elle n'a jamais été traitée. Elle n'est pas liée à ton compte : elle reste si tu le supprimes. |
 | L'empreinte technique d'une demande sans compte | 2 jours au plus. |
@@ -221,7 +221,7 @@ dans les 30 jours**.
    effacés. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 **Tu n'as pas d'Instagram, ou tu ne veux pas créer de compte ?**
-Remplis le formulaire **Demander un retrait** (`/retrait` sur le site), sans compte. Tu peux aussi écrire à
+Remplis le formulaire **Une fiche parle de moi** (`/retrait` sur le site), sans compte. Tu peux aussi écrire à
 **[À REMPLIR PAR LOUIS : courriel de contact]**, surtout pour faire publier une réponse à un avis. On vérifie que la fiche te concerne, sans te
 demander de pièce d'identité officielle, et on te répond **par écrit dans les 30 jours**.
 Avec un compte, tu peux aussi signaler la fiche avec le motif « C'est moi, je veux la supprimer ».

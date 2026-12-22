@@ -66,7 +66,7 @@ contester ou faire retirer sa fiche. Sois juste.
 - **Conteste un avis** faux, insultant, qui sort du rôle, qui révèle une info privée ou qui vient de
   quelqu'un que tu ne connais pas. La modération le vérifie en priorité.
 - **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou remplis le formulaire
-  **Demander un retrait**, sans compte. Une fiche retirée avec son @Instagram ne peut plus être
+  **Une fiche parle de moi**, sans compte. Une fiche retirée avec son @Instagram ne peut plus être
   recréée avec ce @.
 
 ## Un vrai danger ?
