@@ -66,7 +66,8 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
   const taille = largeur && (largeur < 900
     ? { viewport: { width: largeur, height: largeur < 375 ? 568 : 844 } }
     : { viewport: { width: largeur, height: 800 }, isMobile: false, hasTouch: false, userAgent: undefined, deviceScaleFactor: 1 });
-  const reglages = { ...telephone, locale: 'fr-CA', timezoneId: 'America/Montreal', ...taille, ...contexte };
+  // Même heure que « America/Montreal », un ancien nom que Playwright refuse avec Firefox.
+  const reglages = { ...telephone, locale: 'fr-CA', timezoneId: 'America/Toronto', ...taille, ...contexte };
   if (MOTEUR === 'firefox') delete reglages.isMobile; // Playwright ne sait pas le faire avec Firefox : même largeur, sans zoom de téléphone
   const c = await navigateur.newContext(reglages);
   const b = base ?? creerBase({ vide, rpc, confirmerCourriel });
@@ -104,7 +105,11 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
   const page = await c.newPage();
   page.base = b;
   page.journal = aMoi;
-  page.on('pageerror', (e) => noter(`ERR ${page.url()} ${e.message}`));
+  page.on('pageerror', (e) => {
+    // WebKit appelle « access control checks » une demande interrompue parce qu'on quitte la page. La fausse base autorise toujours tout.
+    if (MOTEUR === 'webkit' && /exemple\.supabase\.co\/.* due to access control checks/.test(e.message)) return;
+    noter(`ERR ${page.url()} ${e.message}`);
+  });
   page.on('console', (m) => {
     // Le navigateur signale chaque refus de la base (400, 422…) : `anormale` trie déjà ceux qui comptent.
     if (m.type() !== 'error' || (m.location().url ?? '').startsWith(SUPABASE)) return;
