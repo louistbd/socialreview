@@ -19,6 +19,9 @@ un, enlever `CONNU(n)` de l'essai (ou la ligne de `CONNUS` dans `mise-en-page.es
   (deux comptes sur la même base), `rpc`, `confirmerCourriel`, et `connecte: 'a1'` pour un compte qui n'est pas admin.
 - `scripts/base-simulee.js` : les données et les règles. Elle garde ce qu'on écrit et suit les migrations.
 - `tests/navigateur/*.essai.js` : les parcours. Un seul fichier : `node --test tests/navigateur/noter.essai.js` après un export.
+- `tests/navigateur/vraie-base.sh` : les mêmes parcours, mais sur un vrai PostgreSQL local et jetable, avec toutes les migrations, les
+  vrais droits et les vraies règles (`scripts/vraie-base.js` traduit les requêtes de l'appli). Environ 1 min 15, joué par GitHub à chaque
+  envoi. Reste à part : la vraie couche PostgREST et Supabase Auth, qui sont imitées.
 - `scripts/parcours-fonctions.js` : les 66 vérifications du pôle Fonctions (doubles touches, pannes, « Note-moi »).
 - `tests/couleurs.test.ts` : contraste des textes en mode sombre et en mode clair. Nouvelle paire de couleurs : l'ajouter à la liste.
 - `tests/fausse-base.test.ts` : compare noms de tables, colonnes, fonctions et qualités avec les migrations.

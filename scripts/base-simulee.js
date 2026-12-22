@@ -386,7 +386,12 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
 
   // Les limites par compte et par 24 h (private.limiter). Ce qui est supprimé ensuite compte quand même.
   t.avis.forEach((a) => t.actions.push({ user_id: a.author_id, action: 'avis', fait_le: a.created_at }));
+  // Un compte supprimé garde sa session jusqu'à la fin du jeton : ses écritures échouent sur la clé étrangère.
+  const existe = (uid, table, cle) => {
+    if (!trouver('profiles', uid)) throw new ErreurBase(409, '23503', `insert or update on table "${table}" violates foreign key constraint "${table}_${cle}_fkey"`);
+  };
   const limiter = (uid, action, max, erreur = `rate limit (${action})`) => {
+    existe(uid, 'actions', 'user_id');
     if (t.actions.filter((a) => a.user_id === uid && a.action === action && Date.now() - new Date(a.fait_le) < JOUR).length >= max) refuser(erreur);
     t.actions.push({ user_id: uid, action, fait_le: maintenant() });
   };
@@ -439,6 +444,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     return f.id;
   }
   function creerFiche(nom, insta, ville_id, adulte, uid) {
+    existe(uid, 'fiches', 'created_by');
     filtrerTexte(nom);
     if (!adulte) contrainte('fiches', 'fiches_adulte_check');
     if (!nom && !insta) contrainte('fiches', 'fiches_nom_ou_insta_check');
@@ -724,7 +730,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const expires_at = Math.floor(Date.now() / 1000) + 99999;
     return {
-      access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: uid, role: 'authenticated', exp: expires_at })}.c2lnbmF0dXJl`,
+      access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: uid, email: trouver('comptes', uid).email, role: 'authenticated', exp: expires_at })}.c2lnbmF0dXJl`,
       refresh_token: `r-${uid}`, token_type: 'bearer', expires_in: 99999, expires_at, user: utilisateur(trouver('comptes', uid)),
     };
   }
@@ -793,4 +799,4 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   return { repondre, session, appels, courriels, RPC, get tables() { return t; } };
 }
 
-module.exports = { creerBase, UID, MOT_DE_PASSE, COLONNES, QUALITES_DU_ROLE };
+module.exports = { creerBase, donnees, decouper, UID, MOT_DE_PASSE, COLONNES, QUALITES_DU_ROLE };

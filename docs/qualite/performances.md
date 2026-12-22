@@ -27,3 +27,10 @@ Sur une connexion rapide, l'accueil s'affiche en 0,5 s. La première visite tél
    ```
 
 Pas conseillé maintenant : remplacer la bibliothèque Supabase ou expo-router. Le gain serait réel, mais le travail et le risque aussi.
+
+## La base avec beaucoup de monde (Pilotage, 2026-12-22)
+
+PostgreSQL local jetable, toutes les migrations v5, données inventées : 20 000 comptes, 50 000 fiches, 100 000 avis, dont une fiche à
+1 500 avis. Temps de calcul de chaque lecture de l'appli, avec les droits d'un visiteur puis d'un membre : fiche moins de 50 ms, recherche
+moins de 50 ms, top moins de 120 ms, accueil moins de 250 ms, moyennes de la recherche moins de 450 ms, modération moins de 650 ms.
+Rien à corriger à cette taille. Pas mesuré : la vraie base (petite machine partagée), le réseau, beaucoup de visites en même temps.

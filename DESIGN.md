@@ -79,7 +79,7 @@ Tous les textes respectent WCAG 2.2 AA dans les deux modes (4,5:1), les contours
 ## Navigation
 
 - **Quatre onglets en bas : Accueil, Top, Chercher, Moi.** Noter n'est pas un onglet (l'étude : un onglet « + »
-  pousse à noter n'importe qui). On note depuis le bouton ambre de l'accueil, le « + » de l’accueil et du Top, la fiche de la
+  pousse à noter n'importe qui). On note depuis le bouton ambre de l'accueil, le bouton au bas du Top, la fiche de la
   personne ou la barre latérale sur ordinateur.
 - **iOS et Android : `NativeTabs`** (`expo-router/native-tabs`, `src/app/(onglets)/_layout.tsx`), donc la vraie barre
   du système, avec SF Symbols et Material, et qui se replie au défilement sur iOS.
@@ -96,17 +96,18 @@ Tous les textes respectent WCAG 2.2 AA dans les deux modes (4,5:1), les contours
 
 | Écran | Fichier | L'essentiel |
 |---|---|---|
-| Accueil | `(onglets)/index.tsx` | Sans compte : « Coloc, proprio, vendeur : lis les avis avant de dire oui. », la recherche, le bouton ambre, puis **un exemple d'avis** (personne inventée, annoncée comme exemple). Avec un compte, le titre est court et l'exemple disparaît. Ensuite les n° 1 du mois et les avis récents ; s'il n'y a rien, les six rôles en tuiles, qui ouvrent Noter. À partir de 1200 px, l'exemple et « On parle de toi » passent dans une colonne à droite. |
+| Accueil | `(onglets)/index.tsx` | Sans compte : « Coloc, proprio, vendeur : lis les avis avant de dire oui. », la recherche, le bouton ambre, puis **un exemple d'avis** (personne inventée, annoncée comme exemple). Avec un compte, le titre est court et l'exemple disparaît. Ensuite les n° 1 du mois et les avis récents ; s'il n'y a rien, les six rôles en tuiles, qui ouvrent Noter. À partir de 1200 px, l'exemple et « On parle de toi » passent dans une colonne à droite. Sans compte, « Fait pour être juste » dit en trois points ce qui protège la personne notée : seulement des règles que l'appli applique vraiment. Quatre avis récents, puis « Voir plus d'avis ». Le champ de recherche ouvre Chercher avec le curseur déjà dans le champ. |
 | Top | `(onglets)/top.tsx` | Une phrase qui dit la règle et les jours restants, le choix du rôle, puis **un vrai podium** (2, 1, 3 sur des marches). Vide, le podium reste dessiné : « Les trois places sont à prendre », et les trois étapes pour y entrer. Plein : l'avis sur le n° 1, la suite de la liste, puis les mêmes étapes. Jamais de classement des pires. |
 | Chercher | `(onglets)/chercher.tsx` | Un champ « Nom ou @ » et les trois façons de trouver quelqu'un. Sans compte, seulement les fiches récupérées, et on le dit sans ce mot. Pas de résultat : on propose de noter la personne. |
 | Moi | `(onglets)/moi.tsx` | Ma fiche, lien Note-moi, carte story, interrupteur « Apparaître dans le top » (coupé par défaut, une carte pose la question une fois), mes avis, comptes bloqués, réglages, déconnexion, suppression du compte. |
 | Fiche | `fiche/[id].tsx` | Monogramme, nom, badge « Fiche récupérée ». Note, histogramme des notes de ½ à 5 (façon Letterboxd), qualités les plus citées, badges du palmarès. Ligne de confiance discrète qui ouvre « Comment ça marche ». Avis en lignes denses séparées par des filets, triés par Utile ; un compte de moins de 7 jours porte la puce « Nouveau compte ». Les relations Date et Ex s'affichent « Relation perso ». Signaler et Bloquer sont dans des menus « ··· », jamais en bouton rouge. |
 | Noter | `noter.tsx` | Quatre étapes (voir plus bas). |
-| Connexion | `connexion.tsx` | Contrôle segmenté Se connecter / Créer un compte. Venu de Noter sans compte : on dit pourquoi il faut un compte et on ouvre sur l'inscription. À l'inscription, deux cases obligatoires : 18 ans ou plus, et « J'ai lu et j'accepte la charte et les conditions d'utilisation ». |
+| Connexion | `connexion.tsx` | Contrôle segmenté Se connecter / Créer un compte. Venu de Noter sans compte : on dit pourquoi il faut un compte et on ouvre sur l'inscription. À l'inscription, deux cases obligatoires : 18 ans ou plus, et « J'ai lu et j'accepte la charte et les conditions d'utilisation ». Formulaire vide, le bouton reste vif : y toucher dit ce qu'il faut remplir. |
 | Mot de passe | `nouveau-mot-de-passe.tsx` | Ouvert par le lien « Mot de passe oublié ? » reçu par courriel. Sur le web, les jetons du lien quittent l'adresse dès qu'ils sont lus (recharger la page demande donc un nouveau lien). Dit quel compte va changer, demande 8 caractères, puis déconnecte les autres appareils ; si ça échoue, on dit que le mot de passe est bien changé et on propose de réessayer. |
-| Carte story | `story.tsx` | Une carte 9:16 à capturer et le bouton « Partager mon lien ». |
+| Carte story | `story.tsx` | Une carte 9:16 à capturer et le bouton « Partager mon lien ». Sous 3 avis, pas de note : « Note-moi. » en grand et cinq étoiles vides. |
 | Modération | `admin.tsx` | Contestations en premier, puis signalements (danger en tête) avec « Expulser » l'auteur, liens proposés, récupérations. |
-| Charte, mentions, conditions | `charte.tsx`, `legal.tsx`, `conditions.tsx` | Les textes du pôle Juridique (`src/lib/textes.ts`), rendus par `Markdown`. Le courriel de contact est visible dans Moi. |
+| Charte, mentions, conditions | `charte.tsx`, `legal.tsx`, `conditions.tsx` | Les textes du pôle Juridique (`src/lib/textes.ts`), rendus par `Markdown`. Le courriel de contact est visible dans Moi dès qu'il est rempli. |
+| Page introuvable | `+not-found.tsx` | Une adresse inconnue : une phrase et le retour à l'accueil. |
 | Supprimer ton compte | `supprimer-compte.tsx` | Page publique, sans compte (URL demandée par Google Play), liée depuis les mentions. |
 
 **Règle de visibilité** : sans compte, une fiche non récupérée affiche « Connecte-toi pour voir cette fiche », et la
@@ -147,6 +148,15 @@ Aucun champ n'a de texte d'exemple : le v2 « ex. Camille Tremblay » est suppri
 - **Un bouton secondaire se voit partout** : dans une `Carte` ou une `Feuille`, il passe tout seul à `haute`. Rien à faire dans l'écran.
 - **Nouveaux avis** : pastille ambre sur l'onglet Moi (`useNouveauxAvis`), « 9+ » au plus. Elle s'éteint quand on a vu sa fiche.
 
+## Page web de départ et site installable
+
+- **`public/index.html`** s'affiche avant le JavaScript : fond et demi-étoile tout de suite, jamais un écran blanc. Il porte aussi la
+  description, `theme-color` dans les deux modes, le manifeste et l'icône d'écran d'accueil iOS. Ses couleurs sont copiées de `couleurs.ts`.
+- **Polices web** : `public/assets/polices/*.woff2`, déclarées dans `public/index.html` et pas chargées par `expo-font`
+  (`polices.web.ts` est vide). Ne pas les précharger : elles disputent le réseau au JavaScript et le titre arrive plus tard (mesuré).
+- **`public/manifest.webmanifest`** et `public/icones/` : icônes 192 et 512, une 512 « maskable » (l'étoile tient dans le cercle), 180 pour iOS.
+- **Titre de l'onglet** : `TITRES` dans `_layout.tsx` ; une fiche pose le sien avec `useTitre`. Tout nouvel écran s'y ajoute.
+
 ## Accessibilité
 
 - **Web : `accessibilityState` ne sort pas** (react-native-web l'ignore). Ajouter aussi `aria-checked`, `aria-selected`,
@@ -167,6 +177,7 @@ même mot revient après : « Publier » donne « Publié ».
 - `ui.tsx` : jetons ; `Ecran`, `Bouton` (plein, secondaire, discret, danger ; en cours, réussi), `BoutonIcone`, `Action`,
   `Champ`, `Case`, `Puce`, `Etiquette`, `Monogramme`, `Groupe` et `Ligne` (listes groupées façon réglages iOS),
   `Section`, `Squelette`, `Vide`, `Erreur`, `Info`, `Feuille`.
+- `Points` (dans `ui.tsx`) : trois ou quatre choses à savoir, sans carte, parce qu'il n'y a rien à toucher.
 - `Barres.tsx` : barre d'onglets web, barre latérale ordinateur, `useOuvrirNoter`.
 - `AvisCard.tsx` : un avis en carte ou en ligne (`plat`). Avec `fiche`, la personne notée est en tête et l'auteur signe en bas. Rôle, qualités, réponse, Utile et menu « ··· ».
 - `Etoiles.tsx`, `Signaler.tsx` (motifs et numéros d'aide), `ChoixVille.tsx` (puce ville et feuille de recherche),

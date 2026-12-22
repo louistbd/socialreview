@@ -139,8 +139,9 @@ On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de t�
 si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit rien sur toi.
 
 **Sur ton appareil seulement**, l'appli garde ta connexion, la ville choisie pour l'accueil, ta dernière visite sur ta
-fiche et ton « Pas maintenant » au sujet du top. Rien de cela ne sert à la publicité. Te déconnecter efface la
-connexion ; désinstaller l'appli ou effacer les données du site efface tout.
+fiche et ton « Pas maintenant » au sujet du top. L'avis que tu es en train d'écrire y reste aussi, pour ne pas le perdre :
+il s'efface quand tu l'envoies, quand tu l'abandonnes, ou quand tu fermes l'onglet ou l'appli. Rien de cela ne sert à la
+publicité. Te déconnecter efface la connexion et l'avis en cours ; désinstaller l'appli ou effacer les données du site efface tout.
 
 **Si tu demandes le retrait d'une fiche**, avec ou sans compte, on garde ce que tu écris dans le formulaire : ton
 courriel, le nom, le @Instagram ou le lien de la fiche, le motif et ton message. Seule l'administration le lit, pour

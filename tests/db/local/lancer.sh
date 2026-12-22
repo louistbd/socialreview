@@ -43,6 +43,9 @@ done
 echo "Migrations appliquées."
 sql -U maitre -f "$ici/01_outils.sql"
 
+# Une autre commande peut se servir de la base (tests/navigateur/vraie-base.sh), à la place des règles.
+if [ -n "${COMMANDE:-}" ]; then AVISE_PG="$dossier" bash -c "$COMMANDE"; exit; fi
+
 ko=0
 for f in "$ici"/regles/*"${1:-}"*.sql; do
   echo "$(basename "$f")"

@@ -7,11 +7,12 @@ import { PuceVille, useVilleAccueil, type VilleCourte } from '@/components/Choix
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import {
-  Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Feuille, Groupe, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T, Vide,
+  Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Feuille, Groupe, Info, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T, Vide,
   useMarge, useMoinsDeMouvement, useOrdi, virgule,
 } from '@/components/ui';
-import { enAttente, MAX_QUALITES, noterV4, QUALITES, ROLES, SELECT_AVIS_V3, type AvisV3, type Qualite, type Role } from '@/lib/api';
-import { messageErreur } from '@/lib/erreurs';
+import { enAttente, ficheDejaCreee, MAX_QUALITES, noterV4, QUALITES, ROLES, SELECT_AVIS_V3, type AvisV3, type Qualite, type Role } from '@/lib/api';
+import { garderBrouillon, lireBrouillon } from '@/lib/brouillon';
+import { estCoupure, messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
 import { cheminNoter } from '@/lib/recuperation';
@@ -29,11 +30,21 @@ import { lieu } from '@/lib/villes';
 const LIBELLES = ['Très mauvaise expérience', 'Mauvaise expérience', 'Expérience mitigée', 'Bonne expérience', 'Excellente expérience'];
 type Etape = 'qui' | 'role' | 'note' | 'mot';
 const natif = Platform.OS !== 'web';
+const NOM_MAX = 60;
 // « @x », un lien de profil, ou un mot sans espace avec . _ ou chiffre : c'est un Instagram.
 const resembleInsta = (t: string) => t.startsWith('@') || t.includes('instagram.com') || (/^[A-Za-z0-9._]+$/.test(t) && /[._0-9]/.test(t));
 
+type Params = { fiche?: string; nom?: string; insta?: string; role?: string };
+
+// Un formulaire par compte : après une reconnexion, il repart du brouillon.
 export default function Noter() {
-  const params = useLocalSearchParams<{ fiche?: string; nom?: string; insta?: string; role?: string }>();
+  const { session } = useSession();
+  const chemin = cheminNoter(useLocalSearchParams<Params>());
+  return <Formulaire key={`${session?.user.id} ${chemin}`} chemin={chemin} />;
+}
+
+function Formulaire({ chemin }: { chemin: string }) {
+  const params = useLocalSearchParams<Params>();
   const { session, profil, loading } = useSession();
   const { top, bottom } = useSafeAreaInsets();
   const marge = useMarge();
@@ -41,6 +52,8 @@ export default function Noter() {
   const etroit = useWindowDimensions().width < 360;
   const moins = useMoinsDeMouvement();
   const [villeDefaut] = useVilleAccueil();
+  const uid = session?.user.id;
+  const [b] = useState(() => lireBrouillon(uid, chemin));
 
   // Qui
   const [recherche, setRecherche] = useState(params.insta ? `@${params.insta}` : params.nom ?? '');
@@ -51,35 +64,35 @@ export default function Noter() {
   const [essai, setEssai] = useState(0);
   const [quitter, setQuitter] = useState(false);
   // « Nouvelle fiche » avec un @ qui a déjà la sienne : on reprend cette fiche, et on le dit.
-  const [retrouvee, setRetrouvee] = useState(false);
+  const [retrouvee, setRetrouvee] = useState(b?.retrouvee ?? false);
   const [cherche, setCherche] = useState(false);
-  const [fiche, setFiche] = useState<Fiche | null>(null);
+  const [fiche, setFiche] = useState<Fiche | null>(b?.fiche ?? null);
   // Plan B iOS : pas de nouvelle fiche, même par un lien /noter?nom=… (elle ne serait pas récupérée).
-  const [nouvelle, setNouvelle] = useState(!recupereesSeulement && !!(params.nom || params.insta));
-  const [nom, setNom] = useState(params.nom ?? '');
-  const [insta, setInsta] = useState(params.insta ?? '');
-  const [villeChoisie, setVille] = useState<VilleCourte | null>(null);
+  const [nouvelle, setNouvelle] = useState(b?.nouvelle ?? (!recupereesSeulement && !!(params.nom || params.insta)));
+  const [nom, setNom] = useState(b?.nom ?? (params.nom ?? '').slice(0, NOM_MAX));
+  const [insta, setInsta] = useState(b?.insta ?? params.insta ?? '');
+  const [villeChoisie, setVille] = useState<VilleCourte | null>(b?.ville ?? null);
   const ville = villeChoisie ?? villeDefaut ?? null;
-  const [adulte, setAdulte] = useState(false);
+  const [adulte, setAdulte] = useState(b?.adulte ?? false);
   // Note et contexte
-  const [note, setNote] = useState(0);
-  const [role, setRole] = useState<Role | null>(estRole(params.role) ? params.role : null);
-  const [qualites, setQualites] = useState<Qualite[]>([]);
-  const [texte, setTexte] = useState('');
+  const [note, setNote] = useState(b?.note ?? 0);
+  const [role, setRole] = useState<Role | null>(b?.role ?? (estRole(params.role) ? params.role : null));
+  const [qualites, setQualites] = useState<Qualite[]>(b?.qualites ?? []);
+  const [texte, setTexte] = useState(b?.texte ?? '');
   // Un avis par rôle : mes avis déjà publiés sur cette fiche, rangés par rôle.
   const [mesAvis, setMesAvis] = useState<Partial<Record<Role, AvisV3>>>({});
   // Le rôle dont l'avis a été chargé dans le formulaire : sa note et son texte ne passent pas à un autre rôle.
   const [chargesDe, setChargesDe] = useState<string | null>(null);
-  const [chargeDe, setChargeDe] = useState<Role | null>(null);
-  const [i, setI] = useState(0);
+  const [chargeDe, setChargeDe] = useState<Role | null>(b?.chargeDe ?? null);
+  const [i, setI] = useState(b?.i ?? 0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState<'non' | 'en_cours' | 'publie'>('non');
   const verrou = useRef(false);
+  const coupure = useRef(false); // un envoi est resté sans réponse
   const arrivee = useRef(0);
   const [entree] = useState(() => new Animated.Value(1));
   // Au changement d'étape seulement (nettoyage de l'effet), pas à l'ouverture de l'écran.
   useEffect(() => () => { arrivee.current = Date.now(); }, [i]);
-  const uid = session?.user.id;
 
   // Fiche passée en lien : on la charge, même sans compte (son nom sert à l'invitation ; la base ne montre alors que les
   // fiches récupérées). `uid` et non `session` : un jeton renouvelé ne doit rien recharger.
@@ -109,11 +122,11 @@ export default function Noter() {
       for (const a of (data ?? []) as unknown as AvisV3[]) if (a.role) parRole[a.role] = a;
       setMesAvis(parRole);
       setChargesDe(ficheId);
-      const m = estRole(roleLien) ? parRole[roleLien] : undefined;
+      const m = !b && estRole(roleLien) ? parRole[roleLien] : undefined;
       if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); setChargeDe(m.role ?? null); }
     });
     return () => { perime = true; };
-  }, [ficheId, uid, roleLien, essai]);
+  }, [ficheId, uid, roleLien, essai, b]);
 
   // Une seule recherche « Nom ou @ » : on touche une fiche existante, sinon on crée la fiche.
   useEffect(() => {
@@ -175,8 +188,12 @@ export default function Noter() {
   // Une double touche sur « Continuer » tombe sur le bouton de l'étape suivante, qui est au même endroit : sans ce délai,
   // elle publierait l'avis sans montrer l'aperçu.
   const tropTot = () => Date.now() - arrivee.current < 500;
-  const partir = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const partir = () => { garderBrouillon(null); return router.canGoBack() ? router.back() : router.replace('/'); };
   const texteInitial = (chargeDe && mesAvis[chargeDe]?.texte) || '';
+  useEffect(() => {
+    if (!uid || envoi === 'publie' || !texte.trim() || texte === texteInitial) return;
+    garderBrouillon({ uid, chemin, fiche, nouvelle, retrouvee, nom, insta, ville: villeChoisie, adulte, note, role, qualites, texte, chargeDe, i });
+  }, [uid, chemin, envoi, fiche, nouvelle, retrouvee, nom, insta, villeChoisie, adulte, note, role, qualites, texte, texteInitial, chargeDe, i]);
   // Un texte écrit ne se perd pas sur une touche à côté.
   const fermer = () => (envoi === 'non' && !!texte.trim() && texte !== texteInitial ? setQuitter(true) : partir());
   const reessayer = () => { setKo(null); setEssai((n) => n + 1); };
@@ -187,7 +204,7 @@ export default function Noter() {
   };
   const creer = () => {
     const t = recherche.trim();
-    if (resembleInsta(t)) { setInsta(normalizeInsta(t) ?? t.replace(/^@/, '')); setNom(''); } else { setNom(t); setInsta(''); }
+    if (resembleInsta(t)) { setInsta(normalizeInsta(t) ?? t.replace(/^@/, '')); setNom(''); } else { setNom(t.slice(0, NOM_MAX)); setInsta(''); }
     haptique.choix(); setNouvelle(true);
   };
   const changerDePersonne = () => {
@@ -215,11 +232,17 @@ export default function Noter() {
     setErreur(null); setEnvoi('en_cours');
     let id: string;
     try {
+      // Après une coupure, l'envoi d'avant est peut-être arrivé quand même : sans @, la base créerait la fiche une 2e fois.
+      const ficheId = fiche?.id ?? (coupure.current && !instaNorm ? await ficheDejaCreee(uid!, role, nom.trim()) : null);
       id = await noterV4({
-        ficheId: fiche?.id ?? null, nom: fiche ? null : nom.trim() || null, insta: instaNorm,
-        villeId: villeRequise ? ville?.id ?? null : null, adulte, note, texte: texte.trim() || null, role, qualites,
+        ficheId, nom: ficheId ? null : nom.trim() || null, insta: instaNorm,
+        villeId: villeRequise && !ficheId ? ville?.id ?? null : null, adulte, note, texte: texte.trim() || null, role, qualites,
       });
-    } catch (e) { verrou.current = false; setEnvoi('non'); haptique.erreur(); return setErreur(messageErreur(e as Error)); }
+    } catch (e) {
+      coupure.current ||= estCoupure(e as Error);
+      verrou.current = false; setEnvoi('non'); haptique.erreur(); return setErreur(messageErreur(e as Error));
+    }
+    garderBrouillon(null);
     haptique.succes();
     setEnvoi('publie');
     setTimeout(() => router.dismissTo(`/fiche/${id}?publie=${attendra ? 'attente' : 'oui'}`), moins ? 0 : 650);
@@ -288,7 +311,7 @@ export default function Noter() {
     </Bloc>
   ) : nouvelle ? (
     <Bloc titre="Nouvelle fiche" texte="Son nom, son @ ou les deux. Rien d'autre : ni photo, ni adresse.">
-      <Champ label="Nom" optionnel={!!instaNorm} value={nom} onChangeText={setNom} maxLength={60}
+      <Champ label="Nom" optionnel={!!instaNorm} value={nom} onChangeText={setNom} maxLength={NOM_MAX}
         autoCapitalize="words" autoComplete="off" autoCorrect={false} textContentType="none" />
       <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} optionnel={!!nom.trim()} label="Instagram" />
       {villeRequise && (
@@ -369,6 +392,7 @@ export default function Noter() {
   // ——— 4. Les qualités, un mot, l'aperçu ———
   const leMot = (
     <Bloc titre="Raconte en deux mots" texte="Tout est facultatif ici : tu peux publier tout de suite.">
+      <Info texte={b ? "On a gardé ce que tu avais écrit. Relis, puis publie." : null} />
       {role && (
         <View style={{ gap: 12, marginTop: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>

@@ -126,6 +126,13 @@ export const noterV4 = async (a: NoterV4): Promise<string> => ok(await supabase.
   p_note: a.note, p_texte: a.texte, p_role: a.role, p_qualites: a.qualites,
 }));
 
+// Mon dernier avis, s'il porte sur une fiche de ce nom : celle qu'un envoi sans réponse a peut-être déjà créée.
+export async function ficheDejaCreee(uid: string, role: Role, nom: string): Promise<string | null> {
+  const [a] = ok(await supabase.from('avis').select('fiche_id, role, fiche:fiches(nom)').eq('author_id', uid)
+    .order('created_at', { ascending: false }).limit(1)) as unknown as { fiche_id: string; role: Role; fiche: { nom: string | null } | null }[];
+  return a?.role === role && a.fiche?.nom === nom ? a.fiche_id : null;
+}
+
 export const utile = async (avisId: string, oui: boolean): Promise<void> =>
   ok(await supabase.rpc('utile', { p_avis_id: avisId, p_oui: oui }));
 
