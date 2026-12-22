@@ -30,15 +30,15 @@ select t.vaut('select count(*) from public.signalements', '0', 'l''auteur non pl
 
 -- Décision de l'admin
 select t.base();
-select id as sig from public.signalements where avis_id = :'avis' limit 1 \gset
+select id as sig from public.signalements where avis_id = :'avis' and motif = 'faux' limit 1 \gset
 select t.membre(:'chef');
 select t.passe(format('select public.traiter_signalement(%L, false)', :'sig'), 'l''admin garde l''avis');
 select t.base();
 select t.vaut(format('select pg_temp.masque(%L)', :'avis'), 'false', 'l''avis gardé redevient visible');
-select t.vaut(format('select count(*) from public.signalements where avis_id = %L and statut = ''rejete'' and traite_le is not null', :'avis'), '4', 'ses signalements sont traités et datés');
+select t.vaut(format('select count(*) from public.signalements where avis_id = %L and statut = ''rejete'' and traite_le is not null', :'avis'), '3', 'ses signalements sont traités et datés, sauf le danger');
 select pg_temp.signaler(:'s1', :'avis'), pg_temp.signaler(:'s2', :'avis'), pg_temp.signaler(:'s3', :'avis');
 select t.vaut(format('select pg_temp.masque(%L)', :'avis'), 'false', 'la décision de l''admin tient face aux mêmes signaleurs');
-select t.vaut(format('select count(*) from public.signalements where avis_id = %L and statut = ''en_attente''', :'avis'), '3', 'leurs nouveaux signalements arrivent quand même dans la file');
+select t.vaut(format('select count(*) from public.signalements where avis_id = %L and statut = ''en_attente'' and motif = ''faux''', :'avis'), '3', 'leurs nouveaux signalements arrivent quand même dans la file');
 -- L'avis a changé depuis la décision : on recompte tout le monde.
 update public.signalements set traite_le = now() - interval '2 days' where statut = 'rejete';
 update public.avis set updated_at = now() - interval '1 day' where id = :'avis';

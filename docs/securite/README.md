@@ -33,6 +33,7 @@ de bord, les tâches planifiées (seule leur inscription est vérifiée) et Post
 | Sans compte | Seul le pseudo des auteurs d'avis visibles se lit | 30 |
 | Écriture | Un membre n'écrit que ce que l'appli prévoit, et en son nom | 10, 30 |
 | Masquage | 3 signaleurs distincts ; une décision de l'admin tient tant que l'avis ne change pas | 40 |
+| File de modération | Garde le texte signalé même si l'avis change ; un « danger » en attente y reste, même si l'avis disparaît ou si un autre signalement est rejeté | 45 |
 | Expulsion | Plus aucune action, sauf supprimer son compte ou sa fiche ; e-mail refusé à l'inscription | 40 |
 | Récupération | Validée par l'admin, pour l'@ vérifié et lui seul | 50 |
 | Admin | Chaque action vérifie elle-même le rôle | 60 |
