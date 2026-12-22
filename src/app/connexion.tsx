@@ -10,6 +10,7 @@ import { haptique } from '@/lib/haptique';
 import { suiteSure } from '@/lib/recuperation';
 import { AVIS_STOCKAGE } from '@/lib/stockage';
 import { supabase } from '@/lib/supabase';
+import { VERSION_TEXTES } from '@/lib/versionTextes';
 
 // À l'inscription seulement : d'anciens comptes ont un mot de passe plus court. Même valeur dans nouveau-mot-de-passe.tsx.
 const MDP_MIN = 8;
@@ -44,7 +45,7 @@ export default function Connexion() {
     const reprise = suiteSure(params.suite);
     const emailRedirectTo = Linking.createURL('/connexion', { queryParams: { mode: 'connexion', ...(reprise && { suite: reprise }) } });
     const { data, error } = inscription
-      ? await supabase.auth.signUp({ email: email.trim(), password: mdp, options: { emailRedirectTo, data: { pseudo: pseudo.trim(), majeur, charte } } })
+      ? await supabase.auth.signUp({ email: email.trim(), password: mdp, options: { emailRedirectTo, data: { pseudo: pseudo.trim(), majeur, charte, version_textes: VERSION_TEXTES } } })
       : await supabase.auth.signInWithPassword({ email: email.trim(), password: mdp });
     setChargement(false);
     if (error) { haptique.erreur(); return setErreur(messageErreur(error)); }
@@ -129,6 +130,9 @@ export default function Connexion() {
           )}
           <Bouton titre={inscription ? 'Créer mon compte' : 'Se connecter'} onPress={valider} chargement={chargement}
             titreChargement={inscription ? 'Création…' : 'Connexion…'} desactive={manque.length > 0} />
+          <Pressable accessibilityRole="link" onPress={() => router.push('/retrait')} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Text style={[T.mention, { textAlign: 'center', textDecorationLine: 'underline' }]}>Une fiche parle de toi ? Demande son retrait</Text>
+          </Pressable>
           <Pressable accessibilityRole="link" onPress={() => router.push('/legal')} style={{ minHeight: 44, justifyContent: 'center' }}>
             <Text style={[T.mention, { textAlign: 'center', textDecorationLine: 'underline' }]}>Confidentialité et mentions légales</Text>
           </Pressable>

@@ -15,6 +15,7 @@ import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
 import { cheminNoter } from '@/lib/recuperation';
+import { nomComplet, ROLES_COMMERCE } from '@/lib/nom';
 import { recupereesSeulement } from '@/lib/reglages';
 import { sujetInterdit } from '@/lib/sujets';
 import { AIDE_ROLE, estRole, MAX_ROLES, ORDRE_ROLES, qualitesDuRole } from '@/lib/roles';
@@ -61,6 +62,8 @@ export default function Noter() {
   const [villeChoisie, setVille] = useState<VilleCourte | null>(null);
   const ville = villeChoisie ?? villeDefaut ?? null;
   const [adulte, setAdulte] = useState(false);
+  // Un seul mot sans @ : trop de monde porte ce prénom (Juridique, B6). Un commerce peut n'avoir qu'un mot.
+  const [commerceCoche, setCommerce] = useState(false);
   // Note et contexte
   const [note, setNote] = useState(0);
   const [role, setRole] = useState<Role | null>(estRole(params.role) ? params.role : null);
@@ -143,6 +146,9 @@ export default function Noter() {
   const nomAffiche = fiche ? nomDe(fiche) : nom.trim() || (instaNorm ? `@${instaNorm}` : 'cette personne');
   const prenom = fiche?.nom?.split(' ')[0] ?? (fiche ? nomAffiche : nom.trim().split(' ')[0] || nomAffiche);
   const villeRequise = !fiche && !instaNorm;
+  const nomCourt = !fiche && !instaNorm && !!nom.trim() && !nomComplet(nom);
+  const roleDeCommerce = !estRole(params.role) || ROLES_COMMERCE.includes(params.role);
+  const commerce = nomCourt && commerceCoche && roleDeCommerce;
 
   const dejaRoles = ORDRE_ROLES.filter((r) => mesAvis[r]);
   // 2 rôles au plus par auteur et par fiche (la base refuse le 3e : trop_de_roles).
@@ -156,8 +162,10 @@ export default function Noter() {
   const etapes: Etape[] = [...(params.fiche && fiche?.insta ? [] : ['qui' as const]), ...(roleImpose ? [] : ['role' as const]), 'note', 'mot'];
   const etape = etapes[Math.min(i, etapes.length - 1)];
 
-  const quiPret = !instaInvalide && (!!fiche || (nouvelle && (!!nom.trim() || !!instaNorm) && (!villeRequise || !!ville) && adulte));
-  const rolePret = !!role && charges && !bloque(role);
+  const quiPret = !instaInvalide && (!!fiche || (nouvelle && (!!nom.trim() || !!instaNorm) && (!villeRequise || !!ville) && (!nomCourt || commerce) && adulte));
+  // Un commerce ne se note que comme proprio ou prestataire.
+  const horsCommerce = (r: Role) => commerce && !ROLES_COMMERCE.includes(r);
+  const rolePret = !!role && charges && !bloque(role) && !horsCommerce(role);
   const pret: Record<Etape, boolean> = { qui: quiPret, role: rolePret, note: note > 0 && rolePret, mot: rolePret };
   const ancien = role ? mesAvis[role] : undefined;
   const dejaNote = !!ancien;
@@ -229,7 +237,7 @@ export default function Noter() {
   // Un rôle déjà noté : on charge son avis (note, texte, qualités). Un nouveau rôle, après l'avis d'un autre rôle :
   // on repart de zéro, pour ne pas écraser un avis avec le contenu d'un autre.
   const choisirRole = (r: Role) => {
-    if (!charges || bloque(r)) return;
+    if (!charges || bloque(r) || horsCommerce(r)) return;
     haptique.choix(); setErreur(null); setRole(r);
     const m = mesAvis[r];
     if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); setChargeDe(r); }
@@ -291,6 +299,12 @@ export default function Noter() {
       <Champ label="Nom" optionnel={!!instaNorm} value={nom} onChangeText={setNom} maxLength={60}
         autoCapitalize="words" autoComplete="off" autoCorrect={false} textContentType="none" />
       <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} optionnel={!!nom.trim()} label="Instagram" />
+      {nomCourt && (
+        <View accessibilityLiveRegion="polite" style={{ gap: 4 }}>
+          <Text style={[T.doux, { color: C.texte }]}>Beaucoup de gens portent ce prénom. Ajoute son nom de famille ou son @, pour ne pas viser la mauvaise personne.</Text>
+          {roleDeCommerce && <Case coche={commerceCoche} onChange={setCommerce} label="C'est le nom d'un commerce" aide="Pour noter un proprio ou un prestataire." />}
+        </View>
+      )}
       {villeRequise && (
         <View style={{ gap: 8 }}>
           <Text style={T.label}>Ville</Text>
@@ -355,11 +369,12 @@ export default function Noter() {
     <Bloc titre="À quel titre ?" texte={`${retrouvee && fiche ? `@${fiche.insta} a déjà une fiche : ${nomDe(fiche)}. On la reprend. ` : ''}Tu notes ${prenom} dans un seul rôle. Il sera écrit sur ton avis.`}>
       <View accessibilityRole="radiogroup" accessibilityLabel="À quel titre tu notes cette personne" style={s.puces}>
         {ORDRE_ROLES.map((r) => (
-          <Puce key={r} titre={ROLES[r]} aide={AIDE_ROLE[r]} choisie={role === r} seule onPress={() => choisirRole(r)} desactive={!charges || bloque(r)}
+          <Puce key={r} titre={ROLES[r]} aide={AIDE_ROLE[r]} choisie={role === r} seule onPress={() => choisirRole(r)} desactive={!charges || bloque(r) || horsCommerce(r)}
             style={{ width: etroit ? '100%' : '47.5%', flexGrow: 1 }} />
         ))}
       </View>
 
+      {commerce && <Text style={T.mention}>Un commerce se note comme proprio ou prestataire.</Text>}
       {dejaRoles.length >= MAX_ROLES && (
         <Text style={T.mention}>Tu as déjà noté cette personne dans {MAX_ROLES} rôles : tu peux modifier ces avis, pas en ajouter un autre.</Text>
       )}
@@ -386,6 +401,10 @@ export default function Noter() {
       <View style={{ marginTop: 12, gap: 10 }}>
         <Champ label="Un mot" optionnel multiline max={1000} value={texte} onChangeText={setTexte}
           aide={`Parle seulement de son comportement ${leRole ? `comme ${leRole}` : 'comme coloc, vendeur(se) ou prestataire'}. Jamais de son physique, de sa vie amoureuse, de sa santé, de sa religion, de ses origines ni de sa famille.`} />
+        {/* Une note basse sans un mot n'aide personne, et la personne notée ne peut pas y répondre (idees.md, n° 3). */}
+        {note > 0 && note <= 2 && !texte.trim() && (
+          <Text accessibilityLiveRegion="polite" style={[T.doux, { color: C.texte }]}>Dis ce qui s'est passé, avec des faits : ta note aidera plus, et {prenom} pourra te répondre.</Text>
+        )}
         {/* Un avertissement, jamais un refus : la modération tranche (Juridique, risques-v4 n° 8). */}
         {sujetInterdit(texte) && (
           <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.accentFond }}>

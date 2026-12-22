@@ -5,7 +5,7 @@ const CONNUES: Record<string, string> = {
   non_recuperable: 'Cette fiche ne peut pas être récupérée.',
   non_connecte: "Connecte-toi d'abord.",
   introuvable: 'Introuvable (déjà traité ?).',
-  decision_a_finir: "C'est à moitié fait. Ferme cette feuille : l'avis t'attend dans « Signalements », termine de là.",
+  decision_a_finir: "C'est à moitié fait. Ferme cette feuille : la suite t'attend dans « Signalements », termine de là.",
   majeur_requis: 'Il faut avoir 18 ans ou plus pour créer un compte.',
   texte_interdit: "Ton texte contient un mot interdit. Donne ton avis sans insulter ni accuser d'un crime.",
   limite_jour: "Tu as publié 10 avis en 24 h. Reviens demain pour en publier d'autres.",

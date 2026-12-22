@@ -398,11 +398,154 @@ const PARCOURS = {
       if (fois === '1er') await bouton(p, 'Afficher').click(); // le dernier « Afficher » : les avis sans rôle
       await bouton(p, "Supprimer l'avis").click(); await p.waitForTimeout(400);
       await bouton(p, "Supprimer l'avis").click();
-      await voir(p, `avis sans rôle, ${fois} échec : dit où le finir`, /l'avis t'attend dans « Signalements »/);
+      await voir(p, `avis sans rôle, ${fois} échec : dit où le finir`, /la suite t'attend dans « Signalements »/);
       await bouton(p, 'Annuler').click(); await p.waitForTimeout(400); etape2 = false;
     }
     verifier('avis sans rôle : la file est relue après l\'échec', lectures >= 6, `${lectures} lectures`);
     verifier('avis sans rôle : pas d\'effacement direct', compte(0, appels, 'DELETE', 'avis'), '');
+  },
+  async 'retrait sans compte'(b) {
+    const p = await ouvrir(b);
+    await p.goto(U);
+    await p.getByRole('link', { name: 'Une fiche parle de toi ? Demande son retrait' }).click();
+    await voir(p, 'retrait : atteint depuis l\'accueil', 'Pas besoin de compte.');
+    verifier('retrait : ne part pas vide', await bouton(p, 'Envoyer ma demande').isDisabled(), '');
+    await p.getByRole('radio', { name: 'Elle me met en danger' }).click();
+    await voir(p, 'retrait, danger : les numéros d\'aide d\'abord', 'SOS violence conjugale, 24 h/24');
+    await p.getByLabel('Nom sur la fiche').fill('Sacha Fictif');
+    await p.getByLabel('Ton courriel').fill('sacha@');
+    await voir(p, 'retrait : dit ce qui manque', 'Il manque un courriel valide.');
+    await p.getByLabel('Ton courriel').fill('sacha@example.com');
+    await photo(p, 'retrait-danger');
+    await bouton(p, 'Envoyer ma demande').click();
+    await voir(p, 'retrait : enregistrée, avec le délai des textes', /on te répond par courriel dans les 7 jours, à sacha@example\.com/);
+    await photo(p, 'retrait-fini');
+    const d = p.base.tables.demandes_retrait;
+    verifier('retrait : la demande est complète', d.length === 1 && d[0].motif === 'danger' && d[0].nom === 'Sacha Fictif' && d[0].insta === null, JSON.stringify(d));
+    await p.goto(`${U}/fiche/f2`);
+    await bouton(p, 'Elle parle de toi ? Demande son retrait').click();
+    await voir(p, 'retrait : atteint depuis une fiche fermée', 'Pas besoin de compte.');
+    verifier('retrait : la fiche est déjà remplie', (await p.getByLabel('Lien de la fiche').inputValue()).endsWith('/fiche/f2'), '');
+    for (const chemin of ['/connexion', '/legal']) {
+      await p.goto(U + chemin);
+      await p.getByText(chemin === '/legal' ? 'Une fiche parle de moi' : 'Une fiche parle de toi ? Demande son retrait').last().click();
+      await voir(p, `retrait : atteint depuis ${chemin}`, 'Pas besoin de compte.');
+    }
+  },
+  async 'retrait : refus et fonction pas encore en base'(b) {
+    const p = await ouvrir(b);
+    let reponse = { erreur: 'Could not find the function', code: 'PGRST202' };
+    await base(p, { demander_retrait: () => reponse });
+    await p.goto(`${U}/retrait`);
+    await p.getByRole('radio', { name: 'Autre raison' }).click();
+    await p.getByLabel('@Instagram').fill('https://instagram.com/sacha.fictif/');
+    await p.getByLabel('Ton courriel').fill('sacha@example.com');
+    await voir(p, 'retrait, autre : demande une explication', 'Il manque ton explication.');
+    await p.getByLabel("Ce qu'on doit savoir").fill('Cette fiche mélange deux personnes.');
+    await bouton(p, 'Envoyer ma demande').click();
+    await voir(p, 'retrait : pas encore en base, ne prétend pas que c\'est parti', /ta demande n'est pas partie/);
+    reponse = 'panne';
+    await bouton(p, 'Envoyer ma demande').click();
+    await voir(p, 'retrait en panne : le dit', 'Impossible de joindre Avisé');
+    verifier('retrait en panne : le texte reste', await p.getByLabel("Ce qu'on doit savoir").inputValue() === 'Cette fiche mélange deux personnes.', '');
+    reponse = undefined;
+    await bouton(p, 'Envoyer ma demande').click();
+    await voir(p, 'retrait : reprend', 'Ta demande est enregistrée');
+    verifier('retrait : le lien Instagram devient un @', p.base.tables.demandes_retrait[0]?.insta === 'sacha.fictif', '');
+  },
+  async 'Modération : demandes de retrait'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    const d = (id, o) => ({ id, nom: null, insta: null, lien: null, courriel: 'sacha@example.com', motif: 'faux', message: null, statut: 'en_attente', created_at: jour(1), ...o });
+    p.base.tables.demandes_retrait.push(d('d1', { nom: 'Sacha', message: 'Je n\'ai jamais fait de déménagement.', created_at: jour(3) }), d('d2', { motif: 'danger', insta: 'personne.ici', courriel: 'autre@example.com' }));
+    await p.goto(`${U}/admin`);
+    await voir(p, 'retraits : la section', 'Demandes de retrait');
+    const t = await texte(p);
+    verifier('retraits : en tête, danger d\'abord', t.indexOf('Elle me met en danger') < t.indexOf('Ce qui est dit est faux') && t.indexOf('Demandes de retrait') < t.indexOf('Contestations'), t.slice(0, 300));
+    await bouton(p, 'Chercher la fiche').click(); // la dernière : d1
+    await voir(p, 'retraits : la fiche est trouvée', 'Voir la fiche de Sacha Fictif');
+    await bouton(p, 'Chercher la fiche').click();
+    await voir(p, 'retraits : fiche introuvable, le dit', /Aucune fiche ne correspond/);
+    await photo(p, 'admin-retraits');
+    await bouton(p, 'Supprimer cette fiche').click();
+    await voir(p, 'retraits : prévient avant de supprimer', /Vérifie d'abord que la demande vient bien de cette personne/);
+    await p.waitForTimeout(400); await bouton(p, 'Supprimer cette fiche').click();
+    await p.getByText(/Vérifie d'abord/).waitFor({ state: 'hidden' });
+    verifier('retraits : la fiche est supprimée et archivée', !p.base.tables.fiches.some((f) => f.id === 'f2') && p.base.tables.archives.length === 1, '');
+    await p.getByRole('button', { name: 'Marquer traitée' }).last().click();
+    await voir(p, 'retraits : rappelle de répondre par courriel', /Réponds d'abord à sacha@example\.com/);
+    await photo(p, 'admin-retrait-traiter');
+    await p.waitForTimeout(400); await bouton(p, 'Marquer traitée').click();
+    await p.getByText(/Réponds d'abord/).waitFor({ state: 'hidden' });
+    verifier('retraits : statut enregistré', p.base.tables.demandes_retrait[0].statut === 'traitee' && p.base.tables.demandes_retrait[1].statut === 'en_attente', '');
+  },
+  async 'Modération sans la table des retraits'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    await base(p, { demandes_retrait: () => ({ erreur: 'Could not find the table', code: 'PGRST205' }) });
+    await p.goto(`${U}/admin`);
+    await voir(p, 'admin avant la migration : le reste marche', 'Contestations');
+    verifier('admin avant la migration : pas d\'erreur', !/erreur est survenue|Demandes de retrait/.test(await texte(p)), '');
+  },
+  async 'télécharger mes données'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    let absente = true;
+    await base(p, { mes_donnees: () => (absente ? { erreur: 'Could not find the function', code: 'PGRST202' } : undefined) });
+    await p.goto(`${U}/moi`);
+    await p.getByText('Télécharger mes données').click();
+    await voir(p, 'mes données, avant la migration : le dit', /Le téléchargement n'est pas encore ouvert/);
+    absente = false;
+    const [f] = await Promise.all([p.waitForEvent('download'), p.getByText('Télécharger mes données').click()]);
+    const contenu = require('fs').readFileSync(await f.path(), 'utf8');
+    verifier('mes données : un fichier JSON daté et lisible', /^mes-donnees-avise-\d{4}-\d\d-\d\d\.json$/.test(f.suggestedFilename()) && contenu.includes('\n  ') && JSON.parse(contenu).compte.courriel === 'demo@example.com', contenu.slice(0, 200));
+    await voir(p, 'mes données : confirmation', /Fichier enregistré/);
+    await photo(p, 'moi-donnees');
+  },
+  async 'nouvelle fiche : un prénom seul ne suffit pas'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    await p.goto(`${U}/noter?nom=Dominique`);
+    await voir(p, 'prénom seul : dit pourquoi', /Beaucoup de gens portent ce prénom/);
+    await p.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
+    if (await p.getByRole('button', { name: /^Choisir/ }).count()) { // la ville, si aucune n'est retenue
+      await p.getByRole('button', { name: /^Choisir/ }).last().click(); await p.getByRole('textbox').last().fill('Montr'); await p.getByText('Montréal').last().click();
+    }
+    await photo(p, 'noter-prenom-seul');
+    verifier('prénom seul : arrêté', await bouton(p, 'Continuer').isDisabled(), '');
+    await p.getByLabel('Instagram').fill('dominique.test');
+    verifier('prénom et @ : accepté', await bouton(p, 'Continuer').isEnabled(), '');
+    await p.getByLabel('Instagram').fill('');
+    await p.getByRole('checkbox', { name: "C'est le nom d'un commerce" }).click();
+    await bouton(p, 'Continuer').click();
+    await voir(p, 'commerce à un mot : seulement proprio ou prestataire', 'Un commerce se note comme proprio ou prestataire.');
+    verifier('commerce : coloc fermé, prestataire ouvert', await p.getByRole('radio', { name: /^Coloc/ }).isDisabled() && await p.getByRole('radio', { name: /^Prestataire/ }).isEnabled(), '');
+    await photo(p, 'noter-commerce');
+  },
+  async 'année, avis utiles, note basse sans texte'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    await p.clock.setFixedTime(new Date());
+    const annee = new Date().getMonth() === 0 ? new Date().getFullYear() - 1 : new Date().getFullYear();
+    await p.clock.setFixedTime(new Date(`${annee}-12-20T17:00:00Z`));
+    const modele = p.base.tables.avis[0];
+    ['v1', 'v2', 'v3', 'v4'].forEach((v, i) => p.base.tables.avis.push({ ...modele, id: `4${i}`, fiche_id: 'f3', author_id: v, note: 4, role: i < 3 ? 'coloc' : 'vendeur',
+      qualites: i < 3 ? ['propre'] : [], created_at: `${annee}-0${i + 1}-10T12:00:00Z`, visible_le: `${annee}-0${i + 1}-10T12:00:00Z` }));
+    p.base.tables.avis.push({ ...modele, id: '49', fiche_id: 'f3', author_id: 'v5', note: 1, created_at: `${annee - 1}-06-10T12:00:00Z`, visible_le: `${annee - 1}-06-10T12:00:00Z` });
+    await p.goto(`${U}/moi`);
+    await voir(p, 'Moi : les avis trouvés utiles', 'Tes avis ont été trouvés utiles 3 fois.');
+    await voir(p, 'Moi en décembre : ton année', `Ton année ${annee}`);
+    await photo(p, 'moi-annee');
+    await p.getByText(`Ton année ${annee}`).click();
+    await voir(p, 'année : la carte', `Mon année ${annee}`);
+    await voir(p, 'année : le rôle le plus noté, sans l\'an passé', /^3 avis, propre$/);
+    await photo(p, 'story-annee');
+    await p.clock.setFixedTime(new Date(`${annee}-06-20T17:00:00Z`));
+    await p.goto(`${U}/moi`); await voir(p, 'Moi en juin', 'Carte story');
+    verifier('Moi en juin : pas de bilan', !(await texte(p)).includes('Ton année'), '');
+    await p.clock.setFixedTime(new Date());
+    await p.goto(`${U}/noter?fiche=f1&role=vendeur`);
+    await p.getByRole('slider').or(p.getByLabel('1 étoile', { exact: true })).first().focus(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(600);
+    await bouton(p, 'Continuer').click();
+    await voir(p, 'note basse sans texte : invite aux faits', /Dis ce qui s'est passé, avec des faits/);
+    await p.getByLabel('Un mot').fill('Le vélo ne freinait plus.');
+    await p.getByText(/Dis ce qui s'est passé/).waitFor({ state: 'hidden' });
+    verifier('note basse avec texte : plus d\'invitation, publication ouverte', await bouton(p, 'Publier mon avis').isEnabled(), '');
   },
   async 'pannes : Fiche, Moi, Modération, Story'(b) {
     await Promise.all([['/fiche/f3', 'avis'], ['/moi', 'avis'], ['/admin', 'signalements'], ['/story?fiche=f3', 'fiches']].map(async ([chemin, table]) => {

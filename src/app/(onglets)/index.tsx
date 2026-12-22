@@ -15,7 +15,6 @@ import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
-import { CONTACT } from '@/lib/textes';
 
 // Montré tant qu'on n'a pas de compte : en un coup d'œil, qui est noté, comme quoi, et par qui. Personne inventée,
 // et c'est écrit au-dessus.
@@ -86,15 +85,12 @@ export default function Accueil() {
         onPress={() => (uid ? router.navigate('/chercher') : router.push('/connexion?mode=inscription'))} />
     </View>
   );
-  // Sans compte, la voie pour faire retirer une fiche (Juridique, risques-v3 n° 19). Tant que l'adresse n'est pas
-  // remplie, on mène aux mentions plutôt que d'afficher un crochet « à remplir ».
-  const contact = !uid && (CONTACT.startsWith('[') ? (
-    <Pressable onPress={() => router.push('/legal')} accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center', marginTop: 8 }}>
-      <Text style={[T.mention, { textAlign: 'center', textDecorationLine: 'underline' }]}>Une fiche te concerne ? Vois tes droits</Text>
+  // Sans compte, la voie pour faire retirer une fiche (Juridique, risques-v3 n° 19).
+  const contact = !uid && (
+    <Pressable onPress={() => router.push('/retrait')} accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center', marginTop: 8 }}>
+      <Text style={[T.mention, { textAlign: 'center', textDecorationLine: 'underline' }]}>Une fiche parle de toi ? Demande son retrait</Text>
     </Pressable>
-  ) : (
-    <Text style={[T.mention, { textAlign: 'center', marginTop: 16 }]} selectable>Une fiche te concerne ? Écris-nous : {CONTACT}</Text>
-  ));
+  );
 
   const principal = (
     <>

@@ -235,3 +235,32 @@ export type Archive = {
 export const archives = async (): Promise<Archive[]> =>
   ok(await supabase.from('archives').select('id, type, objet_id, contenu, signalement, retire_le')
     .order('retire_le', { ascending: false })) as Archive[];
+
+// v6 : droits des personnes ------------------------------------------------------------------------
+// La migration v6_droits_personnes n'est peut-être pas encore appliquée : la fonction ou la table est alors inconnue.
+export const pasEncoreEnBase = (e: unknown) => ['PGRST202', 'PGRST205', '42883', '42P01'].includes((e as { code?: string } | null)?.code ?? '');
+
+export const mesDonnees = async (): Promise<unknown> => ok(await supabase.rpc('mes_donnees'));
+
+export type MotifRetrait = 'pas_moi_accord' | 'faux' | 'info_privee' | 'danger' | 'autre';
+export const MOTIFS_RETRAIT: Record<MotifRetrait, string> = {
+  pas_moi_accord: 'Je ne veux pas de fiche', faux: 'Ce qui est dit est faux', info_privee: 'Elle révèle une info privée',
+  danger: 'Elle me met en danger', autre: 'Autre raison',
+};
+export type DemanderRetrait = { nom: string; insta: string | null; lien: string; courriel: string; motif: MotifRetrait; message: string };
+// Sans compte. La base ne dit jamais si la fiche existe : ne rien laisser croire à l'écran non plus.
+export const demanderRetrait = async (d: DemanderRetrait): Promise<void> => ok(await supabase.rpc('demander_retrait', {
+  p_nom: d.nom.trim() || null, p_insta: d.insta, p_lien: d.lien.trim() || null, p_courriel: d.courriel.trim(), p_motif: d.motif,
+  p_message: d.message.trim() || null,
+}));
+
+// Admin. Une liste vide tant que la table n'existe pas.
+export type DemandeRetrait = {
+  id: string; nom: string | null; insta: string | null; lien: string | null; courriel: string; motif: MotifRetrait;
+  message: string | null; created_at: string;
+};
+export const demandesRetrait = async () => {
+  const r = await supabase.from('demandes_retrait').select('id, nom, insta, lien, courriel, motif, message, created_at')
+    .eq('statut', 'en_attente').order('created_at');
+  return pasEncoreEnBase(r.error) ? { data: [], error: null } : r;
+};

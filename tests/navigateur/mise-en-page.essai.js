@@ -61,7 +61,7 @@ const PUBLICS = [
 ];
 const TEXTES = [
   ['/connexion?mode=inscription', 'Crée ton compte'], ['/nouveau-mot-de-passe', 'Ce lien ne marche plus'], ['/charte', /respect|charte/i],
-  ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite'],
+  ['/retrait', 'Pas besoin de compte.'], ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite'],
 ];
 const CONNECTE = [
   ['/', 'Les n° 1 du mois'], ['/top', 'Noa Inventé'], ['/top?role=equipe', 'Les trois places sont à prendre'], ['/chercher', 'Trois façons de trouver quelqu\'un'], ['/moi', 'Mes avis'],
