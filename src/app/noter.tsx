@@ -73,7 +73,8 @@ export default function Noter() {
   const verrou = useRef(false);
   const arrivee = useRef(0);
   const [entree] = useState(() => new Animated.Value(1));
-  useEffect(() => { arrivee.current = Date.now(); }, [i]);
+  // Au changement d'étape seulement (nettoyage de l'effet), pas à l'ouverture de l'écran.
+  useEffect(() => () => { arrivee.current = Date.now(); }, [i]);
   const uid = session?.user.id;
 
   // Fiche passée en lien : on la charge, même sans compte (son nom sert à l'invitation ; la base ne montre alors que les
@@ -469,7 +470,7 @@ function Boite({ ordi, children, onFermer }: { ordi: boolean; children: ReactNod
 // Ouvert sans compte, souvent par un lien « Note-moi » : on dit pourquoi il faut un compte, et `suite` ramène ici après.
 // Un écran plutôt qu'une redirection : celle-ci laissait un écran vide le temps de télécharger Connexion.
 function SansCompte({ fiche, suite }: { fiche: Fiche | null; suite: string }) {
-  const versConnexion = (q = '') => router.replace(`/connexion?${q}suite=${encodeURIComponent(suite)}` as Href);
+  const versConnexion = (q: string) => router.replace(`/connexion?${q}suite=${encodeURIComponent(suite)}` as Href);
   // Télécharge l'écran d'avance. Pas router.prefetch : il réutiliserait un écran ouvert sans mode=inscription ni suite.
   useEffect(() => { import('./connexion').catch(() => {}); }, []);
   return (
@@ -489,7 +490,7 @@ function SansCompte({ fiche, suite }: { fiche: Fiche | null; suite: string }) {
       </View>
       <View style={{ gap: 10 }}>
         <Bouton titre="Créer mon compte" onPress={() => versConnexion('mode=inscription&')} />
-        <Bouton titre="J'ai déjà un compte" variante="secondaire" onPress={() => versConnexion()} />
+        <Bouton titre="J'ai déjà un compte" variante="secondaire" onPress={() => versConnexion('mode=connexion&')} />
         {fiche && <Bouton titre="Voir sa fiche d'abord" variante="discret" onPress={() => router.replace(`/fiche/${fiche.id}`)} />}
       </View>
     </View>

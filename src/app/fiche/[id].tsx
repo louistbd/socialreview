@@ -13,7 +13,7 @@ import {
   Puce,
 } from '@/components/ui';
 import {
-  contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, ROLES, SELECT_AVIS_V3, statsParRole,
+  contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, ROLES, SELECT_AVIS_V3, signalerReponse, statsParRole,
   type AvisV3, type Badge, type Qualite, type Role,
 } from '@/lib/api';
 import { PLURIEL_ROLE, type StatRole } from '@/lib/roles';
@@ -31,6 +31,7 @@ import { CONTACT } from '@/lib/textes';
 
 type Panneau =
   | { type: 'options'; avis: AvisV3 } | { type: 'signaler'; cible: { fiche_id: string } | { avis_id: string }; motif?: 'cest_moi' }
+  | { type: 'signalerReponse'; avis: AvisV3 } | { type: 'retirerReponse'; avis: AvisV3 }
   | { type: 'repondre'; avis: AvisV3 } | { type: 'contester'; avis: AvisV3 } | { type: 'bloquer'; avis: AvisV3 }
   | { type: 'recuperer' } | { type: 'supprimer' } | { type: 'fiche' } | { type: 'confiance' };
 
@@ -162,12 +163,16 @@ export default function FichePage() {
     }
   };
   const supprimerReponse = async (avisId: string) => {
-    if (await action.lancer(() => sansErreur(supabase.from('reponses').delete().eq('avis_id', avisId)))) {
+    const fait = await action.lancer(async () => {
+      // Sans le droit, la base ne supprime rien et ne dit rien (l'admin l'obtient avec la migration v5_moderation).
+      const { data, error } = await supabase.from('reponses').delete().eq('avis_id', avisId).select('avis_id');
+      if (error) throw error;
+      if (!data?.length) throw new Error('interdit');
+    });
+    if (fait) {
       fermer(); setInfo('Réponse supprimée.'); charger();
     }
   };
-  // Une personne sans Instagram ne peut pas récupérer sa fiche : la modération publie sa réponse, reçue par courriel.
-  const repondPour = !!profil?.is_admin && !fiche.owner_id;
   const neufs = proprietaire ? avisVus.filter((a) => nouveaux.includes(a.id)) : [];
   const autres = avisVus.filter((a) => !neufs.includes(a));
   const carte = (a: AvisV3) => (
@@ -302,8 +307,10 @@ export default function FichePage() {
       <Feuille visible={panneau?.type === 'options'} onClose={fermer} titre="Cet avis">
         {panneau?.type === 'options' && (
           <Groupe>
-            {(proprietaire || repondPour) && <Ligne titre={repondPour ? 'Publier sa réponse' : panneau.avis.reponse ? 'Modifier ma réponse' : 'Répondre'} detail={repondPour ? 'Modération : réponse reçue par courriel.' : undefined} gauche={<Icone nom="repondre" />} onPress={() => setPanneau({ type: 'repondre', avis: panneau.avis })} />}
+            {proprietaire && <Ligne titre={panneau.avis.reponse ? 'Modifier ma réponse' : 'Répondre'} gauche={<Icone nom="repondre" />} onPress={() => setPanneau({ type: 'repondre', avis: panneau.avis })} />}
             {proprietaire && panneau.avis.reponse && <Ligne titre="Supprimer ma réponse" danger gauche={<Icone nom="fermer" couleur={C.erreur} />} chevron={false} onPress={() => supprimerReponse(panneau.avis.id)} />}
+            {!proprietaire && panneau.avis.reponse && <Ligne titre="Signaler la réponse" gauche={<Icone nom="drapeau" />} onPress={() => setPanneau({ type: 'signalerReponse', avis: panneau.avis })} />}
+            {!proprietaire && !!profil?.is_admin && panneau.avis.reponse && <Ligne titre="Retirer la réponse" detail="Modération. L'avis reste." danger gauche={<Icone nom="fermer" couleur={C.erreur} />} onPress={() => setPanneau({ type: 'retirerReponse', avis: panneau.avis })} />}
             {proprietaire && <Ligne titre="Contester cet avis" detail="Demander une vérification à la modération." gauche={<Icone nom="balance" />} onPress={() => setPanneau({ type: 'contester', avis: panneau.avis })} />}
             {panneau.avis.author_id === uid && <Ligne titre="Modifier mon avis" gauche={<Icone nom="repondre" />} onPress={() => { fermer(); noter(fiche.id, panneau.avis.role ?? undefined); }} />}
             {panneau.avis.author_id !== uid && <Ligne titre="Signaler" gauche={<Icone nom="drapeau" />} onPress={() => setPanneau({ type: 'signaler', cible: { avis_id: panneau.avis.id } })} />}
@@ -348,8 +355,25 @@ export default function FichePage() {
         )}
       </Feuille>
 
-      <Feuille visible={panneau?.type === 'repondre'} onClose={fermer} titre={repondPour ? 'Sa réponse' : 'Ta réponse'}>
-        {panneau?.type === 'repondre' && <Repondre avis={panneau.avis} pour={repondPour} onFait={() => { fermer(); setInfo('Réponse publiée.'); charger(); }} />}
+      <Feuille visible={panneau?.type === 'repondre'} onClose={fermer} titre="Ta réponse">
+        {panneau?.type === 'repondre' && <Repondre avis={panneau.avis} onFait={() => { fermer(); setInfo('Réponse publiée.'); charger(); }} />}
+      </Feuille>
+
+      <Feuille visible={panneau?.type === 'signalerReponse'} onClose={fermer} titre="Signaler la réponse">
+        {panneau?.type === 'signalerReponse' && <SignalerReponse avis={panneau.avis} uid={uid!}
+          onFait={() => { fermer(); setInfo("Merci, c'est transmis. Seule la modération voit ton signalement."); }} />}
+      </Feuille>
+
+      <Feuille visible={panneau?.type === 'retirerReponse'} onClose={fermer} titre="Retirer cette réponse ?">
+        {panneau?.type === 'retirerReponse' && (
+          <>
+            <Text style={T.corps}>« {panneau.avis.reponse?.texte} »</Text>
+            <Text style={T.doux}>Elle sera effacée pour de bon. L'avis reste en ligne.</Text>
+            <Erreur texte={action.erreur} />
+            <Bouton titre="Retirer la réponse" variante="danger" chargement={action.enCours} onPress={() => supprimerReponse(panneau.avis.id)} />
+            <Bouton titre="Annuler" variante="discret" onPress={fermer} />
+          </>
+        )}
       </Feuille>
 
       <Feuille visible={panneau?.type === 'contester'} onClose={fermer} titre="Contester cet avis">
@@ -400,8 +424,7 @@ function Avis({ titre, children }: { titre: string; children: ReactNode }) {
   );
 }
 
-// `pour` : la modération publie la réponse d'une personne qui ne peut pas récupérer sa fiche.
-function Repondre({ avis, onFait, pour }: { avis: AvisV3; onFait: () => void; pour: boolean }) {
+function Repondre({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
   const [texte, setTexte] = useState(avis.reponse?.texte ?? '');
   const { enCours, erreur, lancer } = useAction();
   const envoyer = async () => {
@@ -409,10 +432,28 @@ function Repondre({ avis, onFait, pour }: { avis: AvisV3; onFait: () => void; po
   };
   return (
     <>
-      <Text style={T.doux}>{pour ? 'Colle ici le texte reçu, sans le changer. Il' : 'Ta réponse'} s'affiche sous l'avis de {avis.auteur?.pseudo ?? 'cette personne'}. Reste calme et factuel : elle sera lue par tout le monde.</Text>
+      <Text style={T.doux}>Ta réponse s'affiche sous l'avis de {avis.auteur?.pseudo ?? 'cette personne'}. Reste calme et factuel : elle sera lue par tout le monde.</Text>
       <Champ label="Réponse" value={texte} onChangeText={setTexte} max={1000} multiline />
       <Erreur texte={erreur} />
       <Bouton titre="Publier la réponse" onPress={envoyer} desactive={!texte.trim()} chargement={enCours} />
+    </>
+  );
+}
+
+function SignalerReponse({ avis, uid, onFait }: { avis: AvisV3; uid: string; onFait: () => void }) {
+  const [raison, setRaison] = useState('');
+  const { enCours, erreur, lancer } = useAction();
+  const envoyer = async () => {
+    if (await lancer(() => signalerReponse({
+      ficheId: avis.fiche_id, uid, auteur: avis.auteur?.pseudo ?? 'compte supprimé', reponse: avis.reponse!.texte, raison: raison.trim(),
+    }))) onFait();
+  };
+  return (
+    <>
+      <Text style={T.doux}>La réponse seulement, pas l'avis. La modération la relit et la retire si elle enfreint la charte.</Text>
+      <Champ label="Ce qui ne va pas" value={raison} onChangeText={setRaison} max={200} multiline />
+      <Erreur texte={erreur} />
+      <Bouton titre="Envoyer le signalement" onPress={envoyer} desactive={raison.trim().length < 5} chargement={enCours} />
     </>
   );
 }

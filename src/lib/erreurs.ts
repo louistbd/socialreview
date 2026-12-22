@@ -34,7 +34,7 @@ const MOTIFS: [RegExp, string][] = [
   [/New password should be different/i, "C'est déjà ton mot de passe actuel. Choisis-en un autre."],
   [/session missing|session_not_found|refresh token|invalid jwt|token is expired/i, 'Ce lien a expiré ou a déjà servi. Demandes-en un nouveau depuis la connexion.'],
   [/Error sending recovery email/i, "Le courriel n'a pas pu être envoyé. Réessaie plus tard."],
-  [/Password should be/i, 'Mot de passe trop court (6 caractères minimum).'],
+  [/Password should be/i, 'Mot de passe trop court (8 caractères minimum).'],
   [/rate limit/i, 'Trop de tentatives, réessaie dans un moment.'],
   [/Email address .* is invalid/i, 'Courriel invalide ou refusé. Utilise une vraie adresse.'],
   [/not authorized|Error sending confirmation email/i, "Le courriel de confirmation n'a pas pu être envoyé. Réessaie plus tard."],

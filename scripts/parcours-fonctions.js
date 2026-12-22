@@ -1,11 +1,12 @@
 // Les parcours du pôle Fonctions, joués dans un navigateur avec la fausse base (voir fausse-base.js pour construire dist/) :
 // lien « Note-moi » sans compte, écrans de la personne qui possède sa fiche, récupération, Modération, pannes, doubles touches.
-// node scripts/parcours-fonctions.js [dossier des captures]
+// node scripts/parcours-fonctions.js [dossier des captures] [clair]
 /* eslint-env node */
 /* eslint-disable import/no-unresolved */
 const { chromium } = require('playwright');
-const { servir, ouvrir, journal } = require('./fausse-base');
-const PORT = 8111, U = `http://localhost:${PORT}`, captures = process.argv[2];
+const { servir, ouvrir: ouvrirBase, journal } = require('./fausse-base');
+const ouvrir = async (...a) => { const p = await ouvrirBase(...a); await p.emulateMedia({ colorScheme: clair ? 'light' : 'dark' }); return p; };
+const PORT = 8111 + (process.argv[3] ? 1 : 0), U = `http://localhost:${PORT}`, captures = process.argv[2], clair = process.argv[3] === 'clair';
 const MOI = '00000000-0000-4000-8000-000000000001';
 const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' };
 const jour = (n) => new Date(Date.now() - n * 864e5).toISOString();
@@ -116,7 +117,7 @@ const PARCOURS = {
     const appels = await base(p, {
       avis: (_c, u, m) => (m === 'HEAD' ? liste.filter((x) => u.searchParams.getAll('visible_le').every((f) => !f.startsWith('gt.') || x.visible_le > f.slice(3))) : (u.searchParams.get('fiche_id') && !u.searchParams.get('author_id')) ? liste : undefined),
       stats_par_role: () => [{ role: 'coloc', moyenne: 4.5, nb: 1 }, { role: 'vendeur', moyenne: 2, nb: 1 }],
-      reponses: (_c, _u, m) => (m === 'DELETE' ? [] : refus ? { erreur: 'texte_interdit' } : []),
+      reponses: (_c, _u, m) => (m === 'DELETE' ? [{ avis_id: '2' }] : refus ? { erreur: 'texte_interdit' } : []),
       contester: () => null, blocages: (_c, _u, m) => (m === 'POST' ? [] : undefined),
       supprimer_ma_fiche: () => (refus ? { erreur: 'interdit' } : null),
     });
@@ -228,16 +229,42 @@ const PARCOURS = {
     await voir(p, 'archive : une fiche sans nom montre son @', '@fiche.retiree');
     await p.goto(`${U}/fiche/f2`); await p.waitForTimeout(500);
   },
-  async 'modération : réponse pour une personne sans Instagram'(b) {
+  async 'réponse : signaler, retirer'(b) {
     const p = await ouvrir(b, { connecte: true });
-    const appels = await base(p, { avis: () => [avis('1', 2, 'prestataire', 'En retard.', { fiche_id: 'f2' })], reponses: () => [] });
-    await p.goto(`${U}/fiche/f2`);
-    await p.getByRole('button', { name: "Options de l'avis de test_1" }).click();
-    await p.getByText('Publier sa réponse').click();
-    await p.getByLabel('Réponse', { exact: true }).fill('J\'étais coincé dans la neige.');
-    await bouton(p, 'Publier la réponse').click();
-    await voir(p, 'admin : réponse publiée', 'Réponse publiée.');
-    verifier('admin : réponse envoyée', compte(1, appels, 'POST', 'reponses'), JSON.stringify(appels));
+    let droit = false;
+    const appels = await base(p, {
+      avis: () => [avis('1', 2, 'prestataire', 'En retard.', { fiche_id: 'f1', reponse: { texte: 'Tu mens.' } })],
+      signalements: () => [], reponses: () => (droit ? [{ avis_id: '1' }] : []),
+    });
+    await p.goto(`${U}/fiche/f1`);
+    const options = () => p.getByRole('button', { name: "Options de l'avis de test_1" }).click();
+    await options(); await p.getByText('Signaler la réponse').click();
+    await p.getByLabel('Ce qui ne va pas').fill('Elle me traite de menteur.');
+    await photo(p, 'signaler-reponse');
+    await bouton(p, 'Envoyer le signalement').dblclick();
+    await voir(p, 'signaler une réponse', "Merci, c'est transmis.");
+    const [, , envoi] = appels.find((x) => x[1] === 'signalements') ?? [];
+    verifier('signaler une réponse : vise la fiche, une seule fois', compte(1, appels, 'POST', 'signalements') && envoi.fiche_id === 'f1' && !envoi.avis_id && envoi.detail.startsWith('[Réponse]'), JSON.stringify(appels));
+    await options(); await p.getByText('Retirer la réponse').click(); await p.waitForTimeout(400);
+    await bouton(p, 'Retirer la réponse').click();
+    await voir(p, 'retirer une réponse sans la migration : refus lisible', "Tu n'as pas le droit de faire ça.");
+    droit = true; await bouton(p, 'Retirer la réponse').click();
+    await voir(p, 'retirer une réponse', 'Réponse supprimée.');
+  },
+  async 'modération : réponse signalée, avis sans rôle'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    const appels = await base(p, {
+      signalements: (_c, _u, m) => (m === 'POST' ? [{ id: 'neuf' }] : [{ id: 's9', motif: 'autre', detail: "[Réponse] sous l'avis de lou : « Tu mens. » Raison : insulte", conteste: false, priorite: 0, motif_contestation: null, avis: null, reporter: { pseudo: 'lou' }, fiche: { id: 'f1', nom: 'Camille Exemple', insta: null } }]),
+      avis: () => [avis('7', 3, null, 'Vieil avis.', { relation: 'ami' })], traiter_signalement: () => null,
+    });
+    await p.goto(`${U}/admin`);
+    await voir(p, 'Modération : réponse signalée', 'Réponse signalée');
+    verifier('réponse signalée : pas de bouton Supprimer la fiche', !(await texte(p)).includes('Supprimer la fiche'), '');
+    await photo(p, 'moderation-reponse');
+    await bouton(p, 'Afficher').click(); await bouton(p, "Supprimer l'avis").click(); await p.waitForTimeout(400);
+    await bouton(p, "Supprimer l'avis").click(); await p.waitForTimeout(1200);
+    const t = appels.find((x) => x[1] === 'traiter_signalement');
+    verifier('avis sans rôle : retiré avec une copie, sans effacement direct', t?.[2].p_id === 'neuf' && t[2].p_supprimer === true && compte(0, appels, 'DELETE', 'avis'), JSON.stringify(appels));
   },
   async 'pannes : Fiche, Moi, Modération, Story'(b) {
     await Promise.all([['/fiche/f3', 'avis'], ['/moi', 'avis'], ['/admin', 'signalements'], ['/story?fiche=f3', 'fiches']].map(async ([chemin, table]) => {

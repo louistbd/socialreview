@@ -3,7 +3,7 @@ import { ReactNode, useCallback, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Etoiles } from '@/components/Etoiles';
 import { Action, Bouton, C, Carte, Ecran, Erreur, F, Feuille, Groupe, Section, SqueletteLigne, T, Vide } from '@/components/ui';
-import { archives, type Archive, type MotifContestation } from '@/lib/api';
+import { archives, MARQUE_REPONSE, type Archive, type MotifContestation } from '@/lib/api';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import { messageErreur } from '@/lib/erreurs';
 import { supabase } from '@/lib/supabase';
@@ -34,6 +34,7 @@ const MOTIF: Record<string, string> = {
 
 export default function Admin() {
   const { session, profil, loading } = useSession();
+  const uid = session?.user.id;
   const action = useAction();
   const [tous, setTous] = useState<Signalement[] | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
@@ -112,7 +113,16 @@ export default function Admin() {
       ))}
 
       <Section titre="Signalements" action={<Compte n={signalements?.length ?? 0} />} />
-      {signalements === null ? <Groupe><SqueletteLigne /></Groupe> : signalements.length === 0 ? <Rien /> : signalements.map((s) => (
+      {signalements === null ? <Groupe><SqueletteLigne /></Groupe> : signalements.length === 0 ? <Rien /> : signalements.map((s) => s.fiche && s.detail?.startsWith(MARQUE_REPONSE) ? (
+        // Une réponse signalée (voir signalerReponse) : on la retire depuis la fiche, jamais la fiche elle-même.
+        <Carte key={s.id}>
+          <Text style={T.label}>Réponse signalée</Text>
+          <Text style={T.doux}>Par {s.reporter?.pseudo ?? '?'}, {s.detail.slice(MARQUE_REPONSE.length).trim()}</Text>
+          <Action titre={`Voir la fiche de ${nomDe(s.fiche)}`} onPress={() => router.push(`/fiche/${s.fiche!.id}`)} />
+          <Text style={T.mention}>Pour la retirer : options de l'avis, puis « Retirer la réponse ».</Text>
+          <Boutons options={[{ titre: 'Classer', question: 'Le signalement sera clos. Si la réponse enfreint la charte, retire-la avant depuis la fiche.', faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: false })) }]} onChoix={setChoix} />
+        </Carte>
+      ) : (
         <Carte key={s.id} style={s.motif === 'danger' && { borderWidth: 1, borderColor: C.erreur }}>
           <Text style={[T.label, s.motif === 'danger' && { color: C.erreur }]}>{MOTIF[s.motif] ?? s.motif}</Text>
           <Text style={T.doux}>Par {s.reporter?.pseudo ?? '?'}{s.detail ? ` : « ${s.detail} »` : ''}</Text>
@@ -194,10 +204,11 @@ export default function Admin() {
             <Text style={T.label}>{a.auteur?.pseudo ?? 'Compte supprimé'}, relation « {a.relation} », le {new Date(a.created_at).toLocaleDateString('fr-CA')}</Text>
             <AvisCite note={a.note} texte={a.texte} fiche={a.fiche_id} masque={a.masque} />
             <Boutons onChoix={setChoix} options={[{
-              titre: "Supprimer l'avis", danger: true, question: "L'avis sera effacé pour de bon, sans copie dans l'archive.",
+              titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.",
               faire: () => agir(async () => {
-                const r = await supabase.from('avis').delete().eq('id', a.id).select('id');
-                return { error: r.error ?? (r.data?.length ? null : { message: "L'avis n'a pas pu être supprimé." }) };
+                // Par un signalement, comme les autres retraits : c'est ce chemin qui garde la copie d'un an.
+                const r = await supabase.from('signalements').insert({ avis_id: a.id, motif: 'autre', detail: 'Ancien avis sans rôle, retiré par la modération.', reporter_id: uid }).select('id').single();
+                return r.error ? r : supabase.rpc('traiter_signalement', { p_id: r.data.id, p_supprimer: true });
               }),
             }]} />
           </Carte>

@@ -5,6 +5,7 @@ import { Switch, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { Icone } from '@/components/Icone';
+import { SUR_TEINTE } from '@/components/couleurs';
 import { Logo } from '@/components/Logo';
 import {
   Action, Bouton, C, Ecran, Erreur, Feuille, Groupe, Info, Ligne, Monogramme, Section, SqueletteLigne, T, Vide, virgule,
@@ -15,7 +16,7 @@ import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
-import { nomDe, type Fiche } from '@/lib/types';
+import { nomDe, SELECT_FICHE, type Fiche } from '@/lib/types';
 import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 import { derniereVisite } from '@/lib/visites';
@@ -76,7 +77,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const charger = useCallback(async () => {
     const [a, f, c, b] = await Promise.all([
       supabase.from('avis').select(`${SELECT_AVIS_V3}, reponse:reponses(texte), fiche:fiches(id, nom, insta)`).eq('author_id', uid).order('created_at', { ascending: false }),
-      supabase.from('fiches').select('*, ville:villes(id, nom, region, pays)').eq('owner_id', uid).limit(1).maybeSingle(),
+      supabase.from('fiches').select(`${SELECT_FICHE}, dans_le_top`).eq('owner_id', uid).limit(1).maybeSingle(),
       supabase.from('claims').select('id, code, statut, fiche:fiches(id, nom, insta)').eq('user_id', uid).order('created_at', { ascending: false }),
       supabase.from('blocages').select('bloque_id, bloque:profiles!blocages_bloque_id_fkey(pseudo)'),
     ]);
@@ -88,7 +89,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     const lus = (a.data ?? []) as unknown as AvisAvecFiche[];
     setAvis(lus.filter((x) => x.role));
     setAnciens(lus.filter((x) => !x.role));
-    const maFiche = f.data as MaFiche | null;
+    const maFiche = f.data as unknown as MaFiche | null;
     setFiche(maFiche);
     setDansLeTop(maFiche?.dans_le_top ?? false);
     if (maFiche && !maFiche.dans_le_top) setQuestionTop(!(await AsyncStorage.getItem(`avise.question-top.${maFiche.id}`)));
@@ -168,7 +169,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
             <Ligne titre="Apparaître dans le top" detail="Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte."
               gauche={<Icone nom="trophee" couleur={C.accent} />}
               droite={<Switch value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
-                trackColor={{ true: C.accent, false: C.haute }} thumbColor={C.texte} {...({ activeThumbColor: C.texte } as object)} />} />
+                trackColor={{ true: C.ambre, false: C.bordChamp }} thumbColor={SUR_TEINTE} {...({ activeThumbColor: SUR_TEINTE } as object)} />} />
           </Groupe>
           {questionTop && !dansLeTop && (
             <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>

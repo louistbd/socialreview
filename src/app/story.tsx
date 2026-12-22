@@ -67,7 +67,7 @@ export default function Story() {
 
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <View accessible accessibilityLabel={fiche ? `${nomDe(fiche)}, ${noteLisible ? `${ROLES[stats.role].toLowerCase()}, ${virgule(stats.moyenne)} sur 5, ${stats.nb} avis` : 'pas encore de note'}` : 'Chargement'}
-          style={{ width: largeur, aspectRatio: 9 / 16, borderRadius: 28, backgroundColor: '#000', borderWidth: 1, borderColor: C.bord, padding: largeur * 0.08, justifyContent: 'space-between' }}>
+          style={{ width: largeur, aspectRatio: 9 / 16, borderRadius: 28, backgroundColor: C.fond, borderWidth: 1, borderColor: C.bord, padding: largeur * 0.08, justifyContent: 'space-between' }}>
           <Logo taille={largeur * 0.075} />
           {fiche ? (
             <View style={{ gap: largeur * 0.04 }}>
