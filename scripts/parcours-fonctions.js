@@ -15,19 +15,8 @@ const resultats = [];
 const verifier = (nom, ok, detail) => resultats.push([!!ok, nom, ok ? '' : detail]);
 const texte = async (p) => (await p.locator('body').innerText()).replace(/\s+/g, ' ');
 // waitFor plutôt qu'une pause fixe : le test va aussi vite que l'appli.
-const sonder = async (p, nom) => {
-  const etat = () => p.evaluate(() => ({ t: Math.round(performance.now()), pret: document.readyState, vu: document.visibilityState, racine: document.getElementById('root')?.innerHTML.length, texte: document.body.innerText.length,
-    scripts: [...document.scripts].map((s) => s.src.slice(-50)), polices: document.fonts.status,
-    res: performance.getEntriesByType('resource').map((r) => `${r.name.slice(-45)} ${Math.round(r.startTime)}>${Math.round(r.responseEnd)}`), html: document.getElementById('root')?.innerHTML.slice(0, 500) })).catch((e) => e.message);
-  const un = await etat(), quand = Date.now();
-  const servis = (global.SERVIS ?? []).filter((x) => x.d > quand - 40000 && (x.f === null || x.f > 1000));
-  const ram = require('os'); 
-  await p.waitForTimeout(10000);
-  console.log('SONDE', nom, p.url(), quand, JSON.stringify(un), '\nAPRÈS', JSON.stringify(await etat()), '\nRÉSEAU', p.reseau.slice(-40).join('\n   '), '\nSERVEUR lents ou ouverts', JSON.stringify(servis), 'charge', ram.loadavg(), 'mem', ram.freemem());
-};
 const voir = async (p, nom, t, ms = 6000) => {
   const ok = await p.getByText(t).filter({ visible: true }).first().waitFor({ timeout: ms }).then(() => true, () => false);
-  if (!ok && process.env.SONDE) await sonder(p, nom);
   verifier(nom, ok, ok ? '' : `« ${t} » absent. Écran : ${(await texte(p)).slice(-300)}`);
 };
 const photo = (p, nom) => captures && p.waitForTimeout(450).then(() => p.screenshot({ path: `${captures}/${nom}.png` }));
@@ -285,7 +274,8 @@ const PARCOURS = {
     await voir(p, 'action faite : la file se met à jour', '5 demandes à traiter');
     verifier('Modération, double touche : une seule action', compte(1, appels, 'POST', 'traiter_signalement'), JSON.stringify(appels));
     for (const [titre, nom] of [['Relier', 'valider_lien'], ['Valider', 'valider_claim'], ['Expulser test_1', 'expulser']]) {
-      await bouton(p, titre).click(); await p.waitForTimeout(400); await bouton(p, titre).click(); await p.waitForTimeout(700);
+      await bouton(p, titre).click(); await p.waitForTimeout(400); await bouton(p, titre).click(); await p.locator('[aria-modal="true"]').waitFor({ state: 'detached' }); // la feuille partie, sinon elle prend le toucher suivant
+     
       verifier(`Modération : ${titre}`, compte(1, appels, 'POST', nom), JSON.stringify(appels));
     }
     await bouton(p, 'Afficher').click();
@@ -477,8 +467,11 @@ const PARCOURS = {
     for (const [refus, reste] of [[true, true], [false, false]]) {
       const p = await ouvrir(b, { connecte: true });
       await base(p, { profiles: () => [], admin_moi: () => (refus ? { erreur: 'permission denied for function admin_moi', code: '42501' } : false) });
-      await p.goto(`${U}/moi`); await p.waitForTimeout(1500);
-      const garde = await p.evaluate(() => !!localStorage.getItem('sb-exemple-auth-token'));
+      await Promise.all([p.waitForResponse(/rpc\/admin_moi/), p.goto(`${U}/moi`)]);
+      const jeton = () => !!localStorage.getItem('sb-exemple-auth-token');
+      if (!reste) await p.waitForFunction(() => !localStorage.getItem('sb-exemple-auth-token'), null, { timeout: 8000 }).catch(() => {});
+      else await p.waitForTimeout(1500); // rester connecté : laisser le temps de se tromper
+      const garde = await p.evaluate(jeton);
       verifier(reste ? 'jeton non renouvelé : on reste connecté' : 'compte supprimé ailleurs : déconnecté', garde === reste, `session gardée : ${garde}`);
     }
   },
@@ -647,7 +640,6 @@ const PARCOURS = {
     const pages = [];
     await enCours.run(pages, () => x[1](b)).catch(async (e) => {
       const p = pages.at(-1);
-      if (p && process.env.SONDE) await sonder(p, x[0]);
       const ou = p ? `\n  écran : ${p.url()} ${(await texte(p).catch(() => '(illisible)')).slice(0, 300) || '(vide)'}\n  journal : ${p.journal.join(' | ').slice(0, 400) || 'vide'}` : '';
       verifier(x[0], false, e.message.slice(0, 400) + ou);
     });
