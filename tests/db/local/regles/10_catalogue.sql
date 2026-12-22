@@ -15,17 +15,17 @@ select t.vaut($$select string_agg(p.oid::regprocedure::text, ', ') from pg_proc 
 
 select t.vaut($$select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text) from pg_proc p
   where pronamespace = 'public'::regnamespace and prosecdef and has_function_privilege('anon', p.oid, 'execute')$$,
-  'compte_recent(avis), mon_utile(avis), nb_utiles(avis), top_du_mois(text,integer,date)',
+  'compte_recent(avis), demander_retrait(text,text,text,text,text,text), mon_utile(avis), nb_utiles(avis), top_du_mois(text,integer,date)',
   'fonctions à droits élevés ouvertes sans compte');
 
 select t.vaut($$select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text) from pg_proc p
   where pronamespace = 'public'::regnamespace and prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
     and not has_function_privilege('anon', p.oid, 'execute')$$,
   'a_surveiller(), contester(uuid,text), contester(uuid,text,text), demander_claim(uuid,text), exclure_du_top(uuid,boolean), '
-  || 'expulser(uuid), figer_palmares(date), noter(uuid,text,text,integer,boolean,numeric,text), '
+  || 'expulser(uuid), figer_palmares(date), mes_donnees(), noter(uuid,text,text,integer,boolean,numeric,text), '
   || 'noter(uuid,text,text,region,boolean,integer,text), noter_v3(uuid,text,text,integer,boolean,numeric,text,text,text[]), '
   || 'noter_v4(uuid,text,text,integer,boolean,numeric,text,text,text[]), purger(), regler_top(uuid,boolean), '
-  || 'supprimer_ma_fiche(uuid), supprimer_mon_compte(), traiter_signalement(uuid,boolean), utile(uuid,boolean), '
+  || 'supprimer_ma_fiche(uuid), supprimer_mon_compte(), traiter_demande_retrait(uuid,text), traiter_signalement(uuid,boolean), utile(uuid,boolean), '
   || 'valider_claim(uuid,boolean), valider_lien(uuid,boolean)',
   'fonctions à droits élevés ouvertes aux membres');
 
@@ -45,7 +45,8 @@ from (values ('signalements', 'INSERT', 'avis_id detail fiche_id id motif report
   ('reponses', 'INSERT', 'avis_id texte'), ('reponses', 'UPDATE', 'avis_id texte'),
   ('blocages', 'INSERT', 'bloque_id bloqueur_id'), ('blocages', 'UPDATE', null),
   ('avis', 'INSERT', null), ('avis', 'UPDATE', null), ('fiches', 'INSERT', null), ('fiches', 'UPDATE', null),
-  ('profiles', 'INSERT', null), ('profiles', 'UPDATE', null), ('claims', 'INSERT', null), ('claims', 'UPDATE', null)) x(tab, priv, cols);
+  ('profiles', 'INSERT', null), ('profiles', 'UPDATE', null), ('claims', 'INSERT', null), ('claims', 'UPDATE', null),
+  ('demandes_retrait', 'INSERT', null), ('demandes_retrait', 'UPDATE', null)) x(tab, priv, cols);
 -- Tables qu'aucun compte ne lit, ou que l'API ne donne pas aux visiteurs.
 select t.vaut($$select string_agg(relname, ', ' order by relname) from pg_class where relnamespace = 'public'::regnamespace
   and relkind in ('r', 'v') and has_any_column_privilege('anon', oid, 'select')$$,
