@@ -80,17 +80,18 @@ export default function Connexion() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: C.fond }}>
-      <View style={{ paddingTop: top + 6, paddingHorizontal: 8, flexDirection: 'row' }}>
+      <View style={{ paddingTop: top + 6, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <BoutonIcone nom="fermer" label="Fermer" onPress={fermer} />
+        <Logo taille={24} />
+        <View style={{ width: 44 }} />
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: marge, paddingBottom: 32 + bottom, alignItems: 'center' }}>
         <View style={{ width: '100%', maxWidth: 440, gap: 20 }}>
-          <View style={{ gap: 10, paddingTop: 8 }}>
-            <View style={{ marginBottom: 14 }}><Logo taille={28} /></View>
+          <View style={{ gap: 8, paddingTop: 16 }}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>{inscription ? 'Crée ton compte' : 'Connecte-toi'}</Text>
             <Text style={[T.corps, { color: C.doux }]}>
               {pourNoter ? 'Sur Avisé, chaque avis est signé : il te faut un compte pour noter. ' : ''}
-              {inscription ? 'Ton pseudo est public, ton courriel reste privé.' : pourNoter ? '' : 'Pour noter, voir toutes les fiches et gérer la tienne.'}
+              {pourNoter ? '' : 'Pour noter, voir toutes les fiches et gérer la tienne.'}
             </Text>
           </View>
 
@@ -107,26 +108,28 @@ export default function Connexion() {
           </View>
 
           {AVIS_STOCKAGE && <Info texte={AVIS_STOCKAGE} />}
-          <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" onSubmitEditing={valider} />
+          {/* Le pseudo d'abord : c'est la seule chose qu'on choisit, le reste est de la plomberie. */}
+          {inscription && (
+            <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" autoCorrect={false} maxLength={20} grand onSubmitEditing={valider}
+              valide={pseudoOk} aide={pseudoOk ? `Tes avis seront signés ${pseudo.trim()}.` : 'Il signe tes avis, tout le monde le voit. Au moins 3 lettres ou chiffres.'}
+              erreur={pseudo.length >= 3 && !pseudoOk ? 'Sans espace ni accent : lettres, chiffres, points ou tirets bas.' : null} />
+          )}
+          <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" onSubmitEditing={valider}
+            aide={inscription ? 'Il reste privé.' : undefined} />
           <Champ label="Mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete={inscription ? 'new-password' : 'current-password'}
             onSubmitEditing={valider} aide={inscription ? `${MDP_MIN} caractères au minimum.` : undefined} />
           {!inscription && <Action titre="Mot de passe oublié ?" onPress={oublie} />}
           {inscription && (
             <>
-              <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" autoCorrect={false} maxLength={20}
-                valide={pseudoOk} aide="Visible sur tes avis. De 3 à 20 lettres, chiffres, points ou tirets bas."
-                erreur={pseudo.length >= 3 && !pseudoOk ? 'Sans espace ni accent : lettres, chiffres, points ou tirets bas.' : null} />
               <View>
                 <Case coche={majeur} onChange={setMajeur} label="J'ai 18 ans ou plus" />
                 {/* Une seule case pour les deux textes ; la clé `charte: true` du contrat vaut pour les deux. */}
                 <Case coche={charte} onChange={setCharte} label="J'ai lu et j'accepte la charte et les conditions d'utilisation" />
                 {/* Hors de la case : un lien dans une case à cocher est invisible pour un lecteur d'écran. */}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, paddingLeft: 38 }}>
-                  <Action titre="Lire la charte" onPress={() => router.push('/charte')} />
-                  <Action titre="Lire les conditions" onPress={() => router.push('/conditions')} />
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, paddingLeft: 38, marginTop: -6 }}>
+                  <Lien titre="Lire la charte" vers="/charte" />
+                  <Lien titre="Lire les conditions" vers="/conditions" />
                 </View>
-                <Text style={T.mention}>Tes données servent à faire marcher Avisé et à le modérer. Elles sont hébergées aux États-Unis. Tu peux les consulter, les corriger ou supprimer ton compte.</Text>
-                <Action titre="Lire la politique de confidentialité" onPress={() => router.push('/legal')} />
               </View>
             </>
           )}
@@ -135,17 +138,31 @@ export default function Connexion() {
           {manque.length > 0 && !chargement && (commence || essaye) && (
             <Text accessibilityLiveRegion="polite" style={[T.mention, { textAlign: 'center' }]}>Il manque {manque.join(', ')}.</Text>
           )}
+          {/* Loi 25 : l'essentiel se lit avant de donner ses informations, donc au-dessus du bouton (texte du pôle Juridique). */}
+          {inscription && (
+            <View>
+              <Text style={T.mention}>Tes données servent à faire marcher Avisé et à le modérer. Elles sont hébergées aux États-Unis. Tu peux les consulter, les corriger ou supprimer ton compte.</Text>
+              <Lien titre="Lire la politique de confidentialité" vers="/legal" />
+            </View>
+          )}
           {/* Formulaire vide : le bouton reste vif, et y toucher dit ce qu'il faut remplir. */}
           <Bouton titre={inscription ? 'Créer mon compte' : 'Se connecter'} onPress={valider} chargement={chargement}
             titreChargement={inscription ? 'Création…' : 'Connexion…'} desactive={manque.length > 0 && commence} />
-          <Pressable accessibilityRole="link" onPress={() => router.push('/retrait')} style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text style={[T.mention, { textAlign: 'center', textDecorationLine: 'underline' }]}>Une fiche parle de toi ? Demande son retrait</Text>
-          </Pressable>
-          <Pressable accessibilityRole="link" onPress={() => router.push('/legal')} style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text style={[T.mention, { textAlign: 'center', textDecorationLine: 'underline' }]}>Confidentialité et mentions légales</Text>
-          </Pressable>
+          {!inscription && (
+            <View style={{ alignItems: 'center' }}>
+              <Lien titre="Une fiche parle de toi ? Demande son retrait" vers="/retrait" />
+              <Lien titre="Confidentialité et mentions légales" vers="/legal" />
+            </View>
+          )}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
+
+// Un lien discret : souligné, gris, 44 px à toucher. L'ambre reste au bouton qui crée le compte.
+const Lien = ({ titre, vers }: { titre: string; vers: Href }) => (
+  <Pressable accessibilityRole="link" onPress={() => router.push(vers)} style={{ minHeight: 44, justifyContent: 'center' }}>
+    <Text style={[T.mention, { textDecorationLine: 'underline' }]}>{titre}</Text>
+  </Pressable>
+);

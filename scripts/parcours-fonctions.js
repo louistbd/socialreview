@@ -449,6 +449,26 @@ const PARCOURS = {
       await q.goto(`${U}/fiche/f3`); await voir(q, `${quand} v6, sans compte : fiche récupérée lisible`, /Fiche récupérée|Alex/);
     }
   },
+  async 'modération : flot de demandes, réponse archivée'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    const d = (i, motif) => ({ id: `d${i}`, nom: `Demande ${i}`, insta: null, lien: null, courriel: 'x@example.com', motif, message: null, statut: 'en_attente', created_at: jour(50 - i / 10), traite_le: null });
+    p.base.tables.demandes_retrait.push(...Array.from({ length: 130 }, (_, i) => d(i, 'faux')), d(131, 'danger'));
+    p.base.tables.archives.push({ id: 'r1', type: 'reponse', objet_id: 'x', contenu: { texte: 'Réponse déplacée.', fiche_nom: 'Sacha Fictif', fiche_insta: null }, signalement: null, retire_par: MOI, retire_le: jour(1) });
+    await p.goto(`${U}/admin`);
+    await voir(p, 'flot de demandes : le danger récent est montré', /Demande 131/);
+    await voir(p, 'flot de demandes : le vrai total', /101 sur 131/);
+    await bouton(p, 'Afficher').click();
+    await voir(p, 'archive : une réponse retirée est nommée', /Réponse retirée/); await voir(p, 'archive : sur quelle fiche', 'Sur la fiche de Sacha Fictif');
+  },
+  async 'profil vide sans jeton : pas de déconnexion'(b) {
+    for (const [refus, reste] of [[true, true], [false, false]]) {
+      const p = await ouvrir(b, { connecte: true });
+      await base(p, { profiles: () => [], admin_moi: () => (refus ? { erreur: 'permission denied for function admin_moi', code: '42501' } : false) });
+      await p.goto(`${U}/moi`); await p.waitForTimeout(1500);
+      const garde = await p.evaluate(() => !!localStorage.getItem('sb-exemple-auth-token'));
+      verifier(reste ? 'jeton non renouvelé : on reste connecté' : 'compte supprimé ailleurs : déconnecté', garde === reste, `session gardée : ${garde}`);
+    }
+  },
   async 'avis retenu par la modération'(b) {
     const p = await ouvrir(b, { connecte: true });
     await p.goto(`${U}/fiche/f1?publie=relecture`);

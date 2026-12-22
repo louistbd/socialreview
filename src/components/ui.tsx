@@ -262,7 +262,7 @@ export function Puce({ titre, choisie, onPress, seule, aide, style, desactive }:
       ) : (
         <>
           {choisie && <Icone nom="coche" taille={16} couleur={couleur} />}
-          <Text style={[T.label, { color: couleur }]}>{titre}</Text>
+          <Text style={[T.label, { color: couleur, flexShrink: 1 }]}>{titre}</Text>
         </>
       )}
     </Pressable>

@@ -212,7 +212,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
             <Ligne titre="Carte story" detail="Ta note en image, à partager en story." gauche={<Icone nom="partager" couleur={C.accent} />}
               onPress={() => router.push(`/story?fiche=${fiche.id}`)} />
             {bilan && bilan.nb >= MIN_BILAN && (
-              <Ligne titre={`Ton année ${bilan.annee}`} detail={`${bilan.nb} avis reçus. Ta carte de l'année, à garder ou à partager.`} gauche={<Icone nom="trophee" couleur={C.accent} />}
+              <Ligne titre={`Ton année ${bilan.annee}`} detail={`${bilan.nb} avis reçus. Ta carte, à garder ou à partager.`} gauche={<Icone nom="utile" couleur={C.accent} />}
                 onPress={() => router.push(`/story?fiche=${fiche.id}&annee=${bilan.annee}`)} />
             )}
             <Ligne titre="Apparaître dans le top" 
@@ -302,11 +302,11 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
         <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
         {!CONTACT.startsWith('[') && <Ligne titre="Nous écrire" detail={CONTACT} chevron={false} />}
-        <Ligne titre="Se déconnecter" onPress={deconnexion} chevron={false} />
       </Groupe>
       <Groupe>
         <Ligne titre="Télécharger mes données" detail={donnees.enCours ? 'Préparation…' : 'Ton compte, tes avis et le reste, dans un fichier.'}
           onPress={telecharger} chevron={false} />
+        <Ligne titre="Se déconnecter" onPress={deconnexion} chevron={false} />
       </Groupe>
       <Erreur texte={donnees.erreur} />
       <Info texte={suiteDonnees} />
