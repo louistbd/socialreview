@@ -8,8 +8,9 @@
 >   (« Loi 25 », c. P-39.1) ;
 > - presse et fiches App Store, citées à chaque fois.
 >
-> Ce sont des estimations de juriste non avocat, pas un avis juridique. L'avocat reste obligatoire
-> (`liste-publication.md`, C6).
+> **Brouillon de travail, pas un avis d'avocat** : ce sont des estimations. L'avocat reste obligatoire
+> (`dossier-avocat.md`). Les demandes de la section 7 sont faites, sauf la 6 (comptes de démo) et la 9, devenue
+> sans objet : les avis sans rôle ont été supprimés (voir `liste-publication.md`).
 
 ## 1. En bref
 
@@ -58,8 +59,8 @@ qui change, c'est la défense possible :
 - les applis d'évaluation dans un rôle existent sur l'App Store (section 3) : la règle n'est donc pas
   appliquée à la lettre à toute évaluation d'une personne réelle ;
 - mais ces applis évaluent surtout des personnes dans un rôle **professionnel ou commercial**
-  (professeurs, propriétaires souvent constitués en société). Les rôles coloc, acheteur·se et
-  coéquipier·ère visent de purs particuliers : c'est là qu'un examinateur peut encore bloquer.
+  (professeurs, propriétaires souvent constitués en société). Les rôles coloc, acheteur(se) et
+  coéquipier(ère) visent de purs particuliers : c'est là qu'un examinateur peut encore bloquer.
 
 **5.1.2 (i) (utiliser les données d'autrui).** La règle réserve le cas « otherwise permitted by law ».
 Si l'avocat confirme que la Loi 25 permet ces avis (section 5), on peut le dire en réponse à un refus.
@@ -70,7 +71,7 @@ Sans cet avis écrit, on ne peut rien affirmer.
 - **Version complète v4 : refus 45 à 60 %** à la première soumission. Le concept passe le premier coup
   d'œil, mais la question « la personne notée a-t-elle consenti ? » a toujours la même réponse. Ce
   chiffre baisse si on soumet avec un historique de modération réel (web et Android) et des comptes de
-  démo qui montrent surtout les rôles proprio, vendeur·se et prestataire.
+  démo qui montrent surtout les rôles proprio, vendeur(se) et prestataire.
 - **Version « avec accord » v4 : refus 15 à 25 %.** Le seul risque restant est 1.2, couvert par la
   modération.
 - **Retrait après publication : moyen.** Tea a été retirée en octobre 2025 pour 1.2, 5.1.2 et 5.6,
@@ -117,7 +118,7 @@ renseignements ».
 - **v3** : l'intérêt sérieux et légitime était difficile à énoncer pour un avis sur un ami ou un ex.
 - **v4** : il s'énonce en une phrase pour chaque rôle (savoir à qui on confie son loyer, son argent ou
   son projet). Il reste à remplir l'une des deux conditions, ce qui n'est pas évident : c'est la
-  question 2 pour l'avocat. **Risque moyen**.
+  question 5 pour l'avocat. **Risque moyen**.
 
 **Exclusion de l'art. 1, 5e alinéa.** Les sections II et III de la loi, donc l'art. 6, « ne s'appliquent
 pas [...] aux renseignements personnels qui concernent l'exercice par la personne concernée d'une
@@ -126,12 +127,12 @@ fonction au sein d'une entreprise ». L'art. 1525 C.c.Q. définit l'exploitation
 consistant dans [...] l'administration [de biens] ou dans la prestation de services ».
 - **prestataire** (travailleur autonome) : très probablement une entreprise. **Risque faible à moyen.**
 - **proprio** : un gestionnaire, une société ou un propriétaire de plusieurs logements, probablement ; un
-  particulier qui loue un logement de son duplex, discutable. Question 3 pour l'avocat.
-- **vendeur·se, acheteur·se** occasionnels, **coloc**, **coéquipier·ère** : pas d'entreprise.
+  particulier qui loue un logement de son duplex, discutable. Question 6 pour l'avocat.
+- **vendeur(se), acheteur(se)** occasionnels, **coloc**, **coéquipier(ère)** : pas d'entreprise.
   L'art. 6 s'applique pleinement.
 
 L'Interface et la base doivent donc tenir les rôles **séparés** : c'est ce qui permettra, si l'avocat le
-conseille, de traiter un rôle autrement (par exemple réserver coloc et coéquipier·ère à la version « avec
+conseille, de traiter un rôle autrement (par exemple réserver coloc et coéquipier(ère) à la version « avec
 accord »).
 
 ### 5.2 C.c.Q. art. 35 à 37 : vie privée et dossier
@@ -183,7 +184,7 @@ argument d'intérêt légitime de toute l'appli.
 - **Adresse du logement** : interdite par la charte. Elle identifierait aussi le locataire auteur.
   À retirer en priorité.
 - **Dossier en cours au Tribunal administratif du logement** : un avis écrit pendant un litige risque
-  d'être une arme dans ce litige. Demander à l'avocat s'il faut l'interdire (question 4). En attendant,
+  d'être une arme dans ce litige. Demander à l'avocat s'il faut l'interdire (question 12). En attendant,
   le traiter comme un avis normal : les faits, pas la procédure.
 - **Représailles** : l'art. 1902 interdit au locateur de harceler un locataire « de manière à
   restreindre son droit à la jouissance paisible des lieux ou à obtenir qu'il quitte le logement ». Un
@@ -201,8 +202,8 @@ argument d'intérêt légitime de toute l'appli.
 | 3 | Aucun libellé de la vie privée à l'écran (date, ex, ami, famille, voisin, collègue) | Interface | **Oui, tous** |
 | 4 | Textes v4 régénérés dans `textes.ts` | Interface | **Oui, tous** |
 | 5 | Réglage « fiches récupérées seulement » pour iOS, prêt à activer | Fonctions + Interface | **Oui, iOS** (plan B) |
-| 6 | Comptes de démo avec des fiches fictives dans les rôles proprio, vendeur·se et prestataire | Louis | **Oui, stores** |
+| 6 | Comptes de démo avec des fiches fictives dans les rôles proprio, vendeur(se) et prestataire | Louis | **Oui, stores** |
 | 7 | Libellé du motif `prive` : « Info privée ou hors du rôle » | Interface | Non |
-| 8 | Avertissement (pas refus) quand l'avis contient un mot d'un sujet interdit, en **mots entiers** seulement (sinon « beau » attrape « beaucoup »). Liste de départ : physique (moche, gros·se, laid·e, sexy, beau, belle) ; santé (malade, dépression, bipolaire, cancer, enceinte) ; religion (musulman·e, juif·ve, chrétien·ne, voile, kippa) ; origines (arabe, noir·e, immigré·e) ; vie amoureuse (couché, baise, mon ex, son ex, copain, copine). Le message : « Ton avis semble parler d'un sujet interdit : il doit parler seulement du rôle. » | Fonctions | Non |
+| 8 | Avertissement (pas refus) quand l'avis contient un mot d'un sujet interdit, en **mots entiers** seulement (sinon « beau » attrape « beaucoup »). Liste de départ : physique (moche, gros(se), laid(e), sexy, beau, belle) ; santé (malade, dépression, bipolaire, cancer, enceinte) ; religion (musulman(e), juif(ve), chrétien(ne), voile, kippa) ; origines (arabe, noir(e), immigré(e)) ; vie amoureuse (couché, baise, mon ex, son ex, copain, copine). Le message : « Ton avis semble parler d'un sujet interdit : il doit parler seulement du rôle. » | Fonctions | Non |
 | 9 | Effacer les avis sans rôle 90 jours après la mise en ligne de la v4, si l'avocat est d'accord | Fonctions | Non |
 | 10 | Le top par rôle et par ville garde les règles actuelles : opt-in, fiches récupérées, désactivé par défaut | Fonctions | Déjà prévu |

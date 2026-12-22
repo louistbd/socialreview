@@ -30,12 +30,13 @@ const actif = (chemin: string, o: Onglet) => (o.chemin === '/' ? chemin === '/' 
 
 function Item({ o, chemin, lateral }: { o: Onglet; chemin: string; lateral?: boolean }) {
   const on = actif(chemin, o);
-  const couleur = on ? C.texte : C.faible;
+  const couleur = on ? C.texte : C.doux;
   return (
     <Pressable
       onPress={() => { if (!on) { haptique.choix(); router.navigate(o.chemin); } }}
-      accessibilityRole={lateral ? 'link' : 'tab'} accessibilityState={{ selected: on }} accessibilityLabel={o.titre}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [pressed && { opacity: 0.7 }, lateral ? s.itemLateral : s.item, lateral && (on || hovered) && { backgroundColor: on ? C.carte : C.barre }]}>
+      accessibilityRole={lateral ? 'link' : 'tab'} accessibilityState={{ selected: on }}
+      {...((lateral ? { 'aria-current': on ? 'page' : undefined } : { 'aria-selected': on }) as object)} accessibilityLabel={o.titre}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [pressed && { opacity: 0.7 }, lateral ? s.itemLateral : s.item, lateral && (on || hovered) && { backgroundColor: on ? C.haute : C.carte }]}>
       <Icone nom={o.icone} taille={lateral ? 22 : 25} couleur={couleur} plein={on} />
       <Text style={[lateral ? s.texteLateral : s.texte, { color: couleur, fontFamily: on ? F.demi : F.moyen }]}>{o.titre}</Text>
     </Pressable>

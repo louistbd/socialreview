@@ -1,6 +1,9 @@
-# Avisé — direction artistique (v3)
+# Avisé — direction artistique (v5)
 
-Mise à jour le 2026-12-18 pour la v3 (pôle Interface). La direction « Ambre nocturne », décidée le 2026-12-17, est
+**v5 (2026-12-22, pôle Design)** : mode clair, couleur portée par les gens, accueil qui montre un avis, Top en podium,
+accessibilité du web réparée. L'identité ne change pas. Ce qui suit est à jour ; l'historique de la v3 est dans git.
+
+Base posée le 2026-12-18 pour la v3. La direction « Ambre nocturne », décidée le 2026-12-17, est
 gardée. Ce qui change, c'est la forme : Avisé est maintenant une vraie appli mobile, avec des onglets, des titres
 larges, des feuilles qui montent du bas et un parcours Noter en quatre étapes. Sources :
 `docs/produit/v3-cahier-des-charges.md` et l'étude des applis de référence `docs/produit/recherche-v3.md`, dont les
@@ -18,31 +21,43 @@ des écrans pleins, une voix, et les conventions d'une appli de téléphone.
 - **L'ambre veut dire « tu agis ».** Les étoiles que tu donnes, le bouton qui publie, la puce choisie, le champ actif.
   Le reste est neutre. Sur un écran, un seul bouton ambre plein au maximum.
 - **Les étoiles sont la signature**, dessinées en vecteur : contour fin vide, ambre plein donné.
-- **Sombre uniquement** (`userInterfaceStyle: "dark"`).
+- **Sombre ou clair selon le téléphone** (voir « Deux modes »).
+- **La couleur vient des gens** : le décor reste neutre, les pastilles sont vives. Pas de couleur par rôle ni par section.
 - **Le logo est la demi-étoile** du pôle Identité (`<Logo />`, guide `docs/design/identite-v3.md`), en haut de l'accueil à 26 px, sans texte « Avisé » à côté. La voix et les micro-copies suivent ce guide (« courriel », « Publier mon avis », « C'est en ligne »).
-- **Des initiales, pas de photos.** Chaque personne a un monogramme sur une teinte sourde tirée de son nom
+- **Des initiales, pas de photos.** Chaque personne a un monogramme sur une teinte vive tirée de son nom
   (`Monogramme`). Pas de photo de profil : on ne rend personne plus identifiable que nécessaire.
 
 ## Couleurs (`C` dans `src/components/ui.tsx`)
 
-| Jeton | Valeur | Usage |
-|---|---|---|
-| `fond` | `#0E0E10` | Fond des écrans |
-| `barre` | `#141417` | Barre d'onglets, barre latérale, feuilles |
-| `carte` | `#1A1A1E` | Champs, groupes de lignes, cartes |
-| `haute` | `#24242A` | Surface pressée, barres vides de l'histogramme |
-| `bord` | `#2E2E34` | Filets (1 px) |
-| `texte` | `#F3F1EC` | Texte principal (17,1:1 sur fond) |
-| `doux` | `#A8A59E` | Texte secondaire (7,8:1) |
-| `faible` | `#8C8982` | Mentions (5,0:1 sur carte) |
-| `accent` | `#F5B53F` | Ton action (10,6:1 sur fond) |
-| `accentFond` | `#2A2213` | Fond des invitations et des avertissements doux |
-| `surAccent` | `#1B1405` | Texte sur l'ambre (10,1:1) |
-| `erreur` / `erreurFond` | `#FF7B6E` / `#2A1716` | Erreurs, actions destructrices, signalements graves |
-| `ok` | `#7FCF9C` | Validation, « Fiche récupérée » |
-| `voile` | `rgba(0,0,0,.6)` | Derrière une feuille ou la boîte Noter sur ordinateur |
+Les valeurs vivent dans `src/components/couleurs.ts`. Un écran ne lit que `C`, jamais un code couleur en dur.
 
-Tous les textes respectent WCAG 2.2 AA. Une information n'est jamais portée par la couleur seule.
+| Jeton | Sombre | Clair | Usage |
+|---|---|---|---|
+| `fond` | `#0E0E10` | `#F5F5F3` | Fond des écrans |
+| `barre` | `#151518` | `#FFFFFF` | Barre d'onglets, feuilles |
+| `carte` | `#1C1C21` | `#FFFFFF` | Cartes, groupes, champs |
+| `haute` | `#2A2A31` | `#E8E7E3` | Surface pressée, marches du podium, barres vides |
+| `bord` | `#36363E` | `#DAD8D2` | Filets |
+| `bordChamp` | `#75726B` | `#86837B` | Contour d'un champ (3:1 : on voit où écrire) |
+| `texte` / `doux` / `faible` | `#F3F1EC` / `#B3B0A8` / `#9C9992` | `#17161A` / `#504D47` / `#625F58` | Principal, secondaire, mentions |
+| `accent` | `#F5B53F` | `#7F5000` | **Texte et icônes** d'action : foncé en clair, sinon illisible |
+| `surAccent` | `#1B1405` | `#FFFFFF` | Texte sur un aplat `accent` |
+| `ambre` / `surAmbre` | `#F5B53F` / `#1B1405` | les mêmes | **Aplats** : bouton plein, puce choisie, logo, marche n° 1 |
+| `accentFond` | `#2E2512` | `#FFEFC9` | Invitations, avertissements doux |
+| `etoile` / `etoileTrait` | `#F5B53F` | `#F7B32B` / `#A86C00` | Étoile donnée ; en clair, un contour foncé la détache du blanc |
+| `erreur` / `erreurFond` / `ok` | `#FF7B6E` / `#2E1917` / `#7FCF9C` | `#B3261E` / `#FCE8E6` / `#1B7341` | États |
+
+Pastilles : 8 teintes (`TEINTES`), les mêmes dans les deux modes, initiales en blanc (5,2:1 au moins).
+
+## Deux modes
+
+- **Web** : `C.fond` vaut `var(--a-fond)`. Le navigateur change de palette en direct, sans perdre une saisie en cours.
+- **iOS et Android** : le mode est lu à l'ouverture et gardé jusqu'à la prochaine. Il reste sombre tant que `app.json` dit
+  `"userInterfaceStyle": "dark"` ; passer à `"automatic"` l'active (nouvelle version à construire, à essayer sur un vrai téléphone).
+- **La carte story reste sombre** : elle est dessinée sur du noir. Sur le web, `_layout.tsx` force le mode sombre sur cet
+  écran. **À régler dans `story.tsx` avant d'activer le mode clair sur téléphone** (fond `C.fond` au lieu de `#000`).
+
+Tous les textes respectent WCAG 2.2 AA dans les deux modes (4,5:1), les contours utiles et les étoiles 3:1. Une information n'est jamais portée par la couleur seule.
 
 ## Typographie (`F` et `T`)
 
@@ -78,14 +93,14 @@ Tous les textes respectent WCAG 2.2 AA. Une information n'est jamais portée par
 
 | Écran | Fichier | L'essentiel |
 |---|---|---|
-| Accueil | `(onglets)/index.tsx` | Accroche « Le bouche-à-oreille, signé. », fausse barre de recherche, bouton ambre Noter, le n° 1 du mois de la ville, les avis à la une, l'invitation « On parle peut-être de toi ». |
-| Top | `(onglets)/top.tsx` | Puce ville, compte à rebours jusqu'au palmarès du 1er. Le n° 1 en grande carte avec son meilleur avis, le podium 2-3, puis la liste. Jamais de classement des pires. |
-| Chercher | `(onglets)/chercher.tsx` | Un champ « Nom ou @ ». Sans compte, seulement les fiches récupérées. Pas de résultat : on propose de noter la personne. |
+| Accueil | `(onglets)/index.tsx` | Sans compte : « Coloc, proprio, vendeur : lis les avis avant de dire oui. », la recherche, le bouton ambre, puis **un exemple d'avis** (personne inventée, annoncée comme exemple). Avec un compte, le titre est court et l'exemple disparaît. Ensuite les n° 1 du mois et les avis récents ; s'il n'y a rien, les six rôles en tuiles, qui ouvrent Noter. À partir de 1200 px, l'exemple et « On parle de toi » passent dans une colonne à droite. |
+| Top | `(onglets)/top.tsx` | Une phrase qui dit la règle et les jours restants, le choix du rôle, puis **un vrai podium** (2, 1, 3 sur des marches). Vide, le podium reste dessiné : « Les trois places sont à prendre », et les trois étapes pour y entrer. Plein : l'avis sur le n° 1, la suite de la liste, puis les mêmes étapes. Jamais de classement des pires. |
+| Chercher | `(onglets)/chercher.tsx` | Un champ « Nom ou @ » et les trois façons de trouver quelqu'un. Sans compte, seulement les fiches récupérées, et on le dit sans ce mot. Pas de résultat : on propose de noter la personne. |
 | Moi | `(onglets)/moi.tsx` | Ma fiche, lien Note-moi, carte story, interrupteur « Apparaître dans le top » (coupé par défaut, une carte pose la question une fois), mes avis, comptes bloqués, réglages, déconnexion, suppression du compte. |
 | Fiche | `fiche/[id].tsx` | Monogramme, nom, badge « Fiche récupérée ». Note, histogramme des notes de ½ à 5 (façon Letterboxd), qualités les plus citées, badges du palmarès. Ligne de confiance discrète qui ouvre « Comment ça marche ». Avis en lignes denses séparées par des filets, triés par Utile ; un compte de moins de 7 jours porte la puce « Nouveau compte ». Les relations Date et Ex s'affichent « Relation perso ». Signaler et Bloquer sont dans des menus « ··· », jamais en bouton rouge. |
 | Noter | `noter.tsx` | Quatre étapes (voir plus bas). |
-| Connexion | `connexion.tsx` | Contrôle segmenté Se connecter / Créer un compte. À l'inscription, deux cases obligatoires : 18 ans ou plus, et « J'ai lu et j'accepte la charte et les conditions d'utilisation ». |
-| Mot de passe | `nouveau-mot-de-passe.tsx` | Ouvert par le lien « Mot de passe oublié ? » reçu par courriel. |
+| Connexion | `connexion.tsx` | Contrôle segmenté Se connecter / Créer un compte. Venu de Noter sans compte : on dit pourquoi il faut un compte et on ouvre sur l'inscription. À l'inscription, deux cases obligatoires : 18 ans ou plus, et « J'ai lu et j'accepte la charte et les conditions d'utilisation ». |
+| Mot de passe | `nouveau-mot-de-passe.tsx` | Ouvert par le lien « Mot de passe oublié ? » reçu par courriel. Dit quel compte va changer, demande 8 caractères, puis déconnecte les autres appareils ; si ça échoue, on dit que le mot de passe est bien changé et on propose de réessayer. |
 | Carte story | `story.tsx` | Une carte 9:16 à capturer et le bouton « Partager mon lien ». |
 | Modération | `admin.tsx` | Contestations en premier, puis signalements (danger en tête) avec « Expulser » l'auteur, liens proposés, récupérations. |
 | Charte, mentions, conditions | `charte.tsx`, `legal.tsx`, `conditions.tsx` | Les textes du pôle Juridique (`src/lib/textes.ts`), rendus par `Markdown`. Le courriel de contact est visible dans Moi. |
@@ -124,19 +139,28 @@ Aucun champ n'a de texte d'exemple : le v2 « ex. Camille Tremblay » est suppri
 - **Zones sûres** sur tous les écrans, **cibles de 44 px** au minimum, focus visible au clavier sur le web
   (`:focus-visible`).
 
+## Accessibilité
+
+- **Web : `accessibilityState` ne sort pas** (react-native-web l'ignore). Ajouter aussi `aria-checked`, `aria-selected`,
+  `aria-pressed` ou `aria-current`, comme dans `Puce`, `Case` et `Barres`.
+- **Titres** : le titre d'écran est de niveau 1 ; étaler `NIVEAU_2` sur un titre de section fait à la main.
+- **Rien de cliquable dans une case à cocher** ou un bouton : le lien va à côté.
+- **Grande taille de texte** : pas de hauteur fixe autour d'un texte ; `MAX_TITRE` limite seulement les grands titres.
+
 ## La voix
 
 Tutoiement, phrases courtes, verbes simples. Le vide est une invitation, pas une excuse : « Personne n'a encore parlé
-de Charles Bruneau. Tu connais Charles ? ». Les erreurs disent quoi faire. Les boutons disent ce qui va se passer, et le
+de Camille Exemple. Tu connais Camille ? ». Les erreurs disent quoi faire. Les boutons disent ce qui va se passer, et le
 même mot revient après : « Publier » donne « Publié ».
 
 ## Composants (`src/components/`)
 
+- `couleurs.ts` : les deux palettes. `Podium.tsx`, `Roles.tsx` (tuiles et icônes des six rôles).
 - `ui.tsx` : jetons ; `Ecran`, `Bouton` (plein, secondaire, discret, danger ; en cours, réussi), `BoutonIcone`, `Action`,
   `Champ`, `Case`, `Puce`, `Etiquette`, `Monogramme`, `Groupe` et `Ligne` (listes groupées façon réglages iOS),
   `Section`, `Squelette`, `Vide`, `Erreur`, `Info`, `Feuille`.
 - `Barres.tsx` : barre d'onglets web, barre latérale ordinateur, `useOuvrirNoter`.
-- `AvisCard.tsx` : un avis en carte ou en ligne (`plat`), avec relation, qualités, réponse, Utile et menu « ··· ».
+- `AvisCard.tsx` : un avis en carte ou en ligne (`plat`). Avec `fiche`, la personne notée est en tête et l'auteur signe en bas. Rôle, qualités, réponse, Utile et menu « ··· ».
 - `Etoiles.tsx`, `Signaler.tsx` (motifs et numéros d'aide), `ChoixVille.tsx` (puce ville et feuille de recherche),
   `Markdown.tsx`, `Icone.tsx`, `Logo.tsx` (pôle Identité).
 

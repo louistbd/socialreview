@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Action, Champ, Ecran, Erreur, Groupe, Ligne, Monogramme, SqueletteLigne, T, Vide } from '@/components/ui';
+import { Icone } from '@/components/Icone';
+import { Action, Bouton, C, Champ, Ecran, Erreur, Groupe, Ligne, Monogramme, NIVEAU_2, Section, SqueletteLigne, T, Vide } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
@@ -63,18 +64,18 @@ export default function Chercher() {
     <Ecran plein titre="Chercher">
       <Champ label="Nom ou @" value={q} onChangeText={setQ} autoCapitalize="none" autoCorrect={false} spellCheck={false}
         returnKeyType="search" inputMode="search" chargement={cherche} grand />
-      {!connecte && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 4 }}>
-          <Text style={T.doux}>Sans compte, tu ne vois que les fiches récupérées.</Text>
-          <Action titre="Se connecter" onPress={() => router.push('/connexion')} />
-        </View>
-      )}
       <Erreur texte={erreur} />
 
       {resultats === null ? (
         cherche ? <Groupe>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</Groupe> : (
-          <Vide icone="chercher" titre="Cherche quelqu'un"
-            texte="Cherche une personne par son nom ou son @Instagram. Tu peux aussi coller le lien de son profil." />
+          <>
+            <Section titre="Trois façons de trouver quelqu'un" />
+            <Groupe>
+              <Ligne titre="Son nom" detail="Trois lettres suffisent pour commencer." gauche={<Icone nom="moi" couleur={C.accent} />} />
+              <Ligne titre="Son @ Instagram" detail="Le plus sûr quand plusieurs personnes ont le même nom." gauche={<Icone nom="chercher" couleur={C.accent} />} />
+              <Ligne titre="Le lien de son profil" detail="Copie-le dans Instagram et colle-le ici." gauche={<Icone nom="lien" couleur={C.accent} />} />
+            </Groupe>
+          </>
         )
       ) : resultats.length === 0 ? (
         <Vide icone="plus" titre="Personne à ce nom pour l'instant"
@@ -82,7 +83,7 @@ export default function Chercher() {
           action={recupereesSeulement ? undefined : connecte ? `Noter « ${tape} »` : 'Se connecter'} onAction={creer} />
       ) : (
         <>
-          <Text style={T.mention}>{resultats.length} {resultats.length > 1 ? 'fiches' : 'fiche'}</Text>
+          <Text accessibilityLiveRegion="polite" style={T.mention}>{resultats.length} {resultats.length > 1 ? 'fiches' : 'fiche'}</Text>
           <Groupe>
             {resultats.map((f) => (
               <Ligne key={f.id} titre={nomDe(f)} onPress={() => router.push(`/fiche/${f.id}`)}
@@ -94,6 +95,16 @@ export default function Chercher() {
           </Groupe>
           {connecte && !recupereesSeulement && <Action titre="Ce n'est personne de cette liste ? Créer sa fiche" onPress={creer} />}
         </>
+      )}
+
+      {/* Règle de visibilité : dite en clair, sans le mot « récupérée » qu'on ne connaît pas à la première visite. */}
+      {!connecte && !(resultats && !resultats.length) && (
+        <View style={{ marginTop: 16, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
+          <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Cherche parmi tout le monde</Text>
+          <Text style={[T.doux, { color: C.texte }]}>Sans compte, tu ne vois que les personnes qui gèrent elles-mêmes leur fiche.</Text>
+          <Bouton titre="Créer mon compte" variante="secondaire" onPress={() => router.push('/connexion?mode=inscription')} />
+          <Action titre="J'ai déjà un compte" onPress={() => router.push('/connexion')} />
+        </View>
       )}
     </Ecran>
   );

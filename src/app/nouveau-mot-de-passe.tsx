@@ -2,11 +2,22 @@ import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Text } from 'react-native';
-import { Bouton, Champ, Ecran, Erreur, T, Vide } from '@/components/ui';
+import { Bouton, Champ, Ecran, Erreur, F, MAX_TITRE, T, Vide } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { lireLien } from '@/lib/recuperation';
 import { supabase } from '@/lib/supabase';
+
+const MDP_MIN = 8; // même valeur à l'inscription (connexion.tsx)
+
+// Le courriel écrit dans le jeton du lien : juste pour l'afficher, c'est Supabase qui vérifie le jeton.
+function courrielDuLien(jeton: string): string | null {
+  try {
+    const octets = atob(jeton.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const { email } = JSON.parse(decodeURIComponent([...octets].map((c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join('')));
+    return typeof email === 'string' && email ? email : null;
+  } catch { return null; }
+}
 
 // Ouvert par le lien « Mot de passe oublié ». La session du lien n'est prise qu'au moment d'enregistrer :
 // ouvrir le lien ne change donc rien au compte connecté.
@@ -16,6 +27,8 @@ export default function NouveauMotDePasse() {
   const [mdp, setMdp] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
+  // Le mot de passe est changé, mais les autres appareils n'ont pas pu être déconnectés.
+  const [resteAilleurs, setResteAilleurs] = useState(false);
 
   if (!lien) {
     return (
@@ -26,23 +39,46 @@ export default function NouveauMotDePasse() {
     );
   }
 
-  const enregistrer = async () => {
-    setErreur(null); setChargement(true);
-    const s = await supabase.auth.setSession(lien);
-    const error = s.error ?? (await supabase.auth.updateUser({ password: mdp })).error;
+  // Quelqu'un d'autre était peut-être connecté : le nouveau mot de passe ne suffit pas à le faire sortir.
+  const deconnecterAilleurs = async () => {
+    const { error } = await supabase.auth.signOut({ scope: 'others' }).catch((e: Error) => ({ error: e }));
     setChargement(false);
-    if (error) { haptique.erreur(); return setErreur(messageErreur(error)); }
+    if (error) { haptique.erreur(); return setResteAilleurs(true); }
     haptique.succes();
     router.replace('/moi');
   };
 
+  const enregistrer = async () => {
+    setErreur(null); setChargement(true);
+    if (resteAilleurs) return deconnecterAilleurs();
+    const s = await supabase.auth.setSession(lien);
+    const error = s.error ?? (await supabase.auth.updateUser({ password: mdp })).error;
+    if (error) { setChargement(false); haptique.erreur(); return setErreur(messageErreur(error)); }
+    await deconnecterAilleurs();
+  };
+
+  if (resteAilleurs) {
+    return (
+      <Ecran>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>Mot de passe changé</Text>
+        <Text accessibilityLiveRegion="polite" style={T.corps}>
+          Par contre, on n&apos;a pas pu déconnecter tes autres appareils. Ils sont peut-être encore ouverts sur ton compte.
+        </Text>
+        <Bouton titre="Déconnecter mes autres appareils" onPress={enregistrer} chargement={chargement} titreChargement="Déconnexion…" />
+        <Bouton titre="Continuer sans le faire" variante="secondaire" onPress={() => router.replace('/moi')} desactive={chargement} />
+      </Ecran>
+    );
+  }
+
+  const courriel = courrielDuLien(lien.access_token);
   return (
     <Ecran>
-      <Text accessibilityRole="header" style={T.grand}>Choisis un nouveau mot de passe</Text>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>Choisis un nouveau mot de passe</Text>
+      {courriel && <Text style={T.corps}>Pour le compte <Text style={{ fontFamily: F.demi }}>{courriel}</Text>. Ce n&apos;est pas le tien ? Ferme cette page.</Text>}
       <Champ label="Nouveau mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete="new-password"
-        textContentType="newPassword" aide="6 caractères au minimum." />
+        textContentType="newPassword" aide={`${MDP_MIN} caractères au minimum. Tes autres appareils seront déconnectés.`} />
       <Erreur texte={erreur} />
-      <Bouton titre="Enregistrer" onPress={enregistrer} chargement={chargement} titreChargement="Enregistrement…" desactive={mdp.length < 6} />
+      <Bouton titre="Enregistrer" onPress={enregistrer} chargement={chargement} titreChargement="Enregistrement…" desactive={mdp.length < MDP_MIN} />
     </Ecran>
   );
 }
