@@ -77,7 +77,9 @@ export function Ecran({ children, titre, droite, plein, onRefresh, large, sousTi
   const tirer = onRefresh && (async () => { setRafraichit(true); await onRefresh(); setRafraichit(false); });
   return (
     <ScrollView
-      style={{ backgroundColor: C.fond }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+      style={{ backgroundColor: C.fond }} keyboardShouldPersistTaps="handled"
+      // Sur le web, « on-drag » enlève le champ des mains à tout défilement, même quand le navigateur défile pour le montrer.
+      keyboardDismissMode={web ? 'none' : 'on-drag'}
       automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic"
       refreshControl={tirer && natif ? <RefreshControl refreshing={rafraichit} onRefresh={tirer} tintColor={C.accent} colors={[C.accent]} progressBackgroundColor={C.carte} /> : undefined}
       contentContainerStyle={{

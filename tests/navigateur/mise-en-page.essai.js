@@ -61,7 +61,7 @@ const PUBLICS = [
 ];
 const TEXTES = [
   ['/connexion?mode=inscription', 'Crée ton compte'], ['/nouveau-mot-de-passe', 'Ce lien ne marche plus'], ['/charte', /respect|charte/i],
-  ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite'],
+  ['/retrait', 'Pas besoin de compte.'], ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite'],
 ];
 const CONNECTE = [
   ['/', 'Les n° 1 du mois'], ['/top', 'Noa Inventé'], ['/top?role=equipe', 'Les trois places sont à prendre'], ['/chercher', 'Trois façons de trouver quelqu\'un'], ['/moi', 'Mes avis'],
@@ -100,6 +100,8 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
     await regarder(page, 'recherche');
     await bouton(page, /Créer la fiche/).click();
     await regarder(page, 'nouvelle fiche');
+    // « cam » tout seul désigne trop de monde : il faut un nom complet.
+    await champ(page, 'Nom').fill('Cam Nouvelle');
     await page.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
     await avancer(page);
     await voir(page, 'À quel titre ?');

@@ -27,6 +27,7 @@ const COLONNES = {
   palmares: ['mois', 'ville_id', 'rang', 'fiche_id', 'moyenne', 'nb', 'score', 'created_at', 'role'],
   expulsions: ['user_id', 'par', 'created_at', 'pseudo'],
   archives: ['id', 'type', 'objet_id', 'contenu', 'signalement', 'retire_par', 'retire_le'],
+  demandes_retrait: ['id', 'nom', 'insta', 'lien', 'courriel', 'motif', 'message', 'statut', 'created_at', 'traite_le'],
   fiche_stats: ['fiche_id', 'moyenne', 'nb', 'nb_total'],
 };
 // Calculées par une fonction : lues seulement si on les demande, jamais avec « * ».
@@ -139,7 +140,7 @@ function donnees(vide) {
     villes, profiles,
     fiches: [fiche('f1', 'Camille Exemple', 'camille.exemple', 'x', true)],
     avis: [], reponses: [], utiles: [], signalements: [], claims: [], liens: [], blocages: [], palmares: [], expulsions: [], archives: [],
-    instas_bloques: [], emails_bannis: [], exclusions_top: [], actions: [],
+    instas_bloques: [], emails_bannis: [], exclusions_top: [], actions: [], demandes_retrait: [],
     comptes: profiles.map((p) => ({ id: p.id, email: p.id === UID ? 'demo@example.com' : `${p.pseudo}@example.com`, mot_de_passe: MOT_DE_PASSE })),
   };
   if (vide) return tables;
@@ -249,6 +250,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     palmares: (p, uid) => { const f = trouver('fiches', p.fiche_id); return !!f && VOIT.fiches(f, uid) && !!f.owner_id && f.dans_le_top; },
     expulsions: (_, uid) => estAdmin(uid),
     archives: (_, uid) => estAdmin(uid),
+    demandes_retrait: (_, uid) => estAdmin(uid),
     fiche_stats: () => true,
   };
   const SANS_COMPTE = ['villes', 'profiles', 'fiches', 'avis', 'reponses', 'palmares', 'fiche_stats'];
@@ -510,8 +512,31 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
 
   // ——— Les fonctions appelables par l'appli ———
   // Sans compte : seulement celles-ci. Les autres répondent « permission denied ».
-  const RPC_SANS_COMPTE = ['chercher_villes', 'a_la_une', 'top_du_mois', 'stats_par_role', 'qualites_de', 'repartition_de'];
+  const RPC_SANS_COMPTE = ['chercher_villes', 'a_la_une', 'top_du_mois', 'stats_par_role', 'qualites_de', 'repartition_de', 'demander_retrait'];
   const RPC = {
+    // v6_droits_personnes. La réponse est la même que la fiche existe ou non.
+    demander_retrait: ({ p_nom, p_insta, p_lien, p_courriel, p_motif, p_message }) => {
+      const net = (x) => x?.trim() || null;
+      const d = { nom: net(p_nom), insta: instaPropre(p_insta), lien: net(p_lien), courriel: (p_courriel ?? '').trim().toLowerCase(), motif: p_motif, message: net(p_message) };
+      if (!d.nom && !d.insta && !d.lien) refuser('personne_requise');
+      if (!['pas_moi_accord', 'faux', 'info_privee', 'danger', 'autre'].includes(p_motif)) refuser('motif_invalide');
+      if (!/^[^\s@<>"(),:;\\]{1,64}@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(d.courriel)) refuser('courriel_invalide');
+      if (/^[a-z][a-z0-9+.-]*:/i.test(d.lien) && !/^(https?|appliavis):\/\//i.test(d.lien)) refuser('lien_invalide');
+      // La même demande renvoyée ne compte qu'une fois.
+      if (t.demandes_retrait.some((x) => x.statut === 'en_attente' && Object.keys(d).every((c) => x[c] === d[c]))) return;
+      t.demandes_retrait.push({ id: nouvelId(), ...d, statut: 'en_attente', created_at: maintenant(), traite_le: null });
+    },
+    traiter_demande_retrait: ({ p_id, p_statut }, { uid }) => {
+      if (!estAdmin(uid)) refuser('interdit');
+      if (!['traitee', 'refusee'].includes(p_statut)) refuser('statut_invalide');
+      const d = trouver('demandes_retrait', p_id);
+      if (d?.statut !== 'en_attente') refuser('introuvable');
+      Object.assign(d, { statut: p_statut, traite_le: maintenant() });
+    },
+    mes_donnees: (_, { uid }) => ({
+      compte: { courriel: trouver('comptes', uid).email, ...trouver('profiles', uid) },
+      avis: t.avis.filter((a) => a.author_id === uid), fiches: t.fiches.filter((f) => f.owner_id === uid),
+    }),
     chercher_villes: ({ p_texte }) => {
       const m = sansAccents(p_texte.trim());
       const debut = (v) => sansAccents(v.nom).startsWith(m);

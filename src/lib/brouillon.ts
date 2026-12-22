@@ -8,7 +8,7 @@ import type { Fiche } from './types';
 // uniquement au compte qui l'a écrit.
 export type Brouillon = {
   uid: string; chemin: string; // l'adresse de Noter, avec sa fiche et son rôle
-  fiche: Fiche | null; nouvelle: boolean; retrouvee: boolean; nom: string; insta: string; ville: VilleCourte | null; adulte: boolean;
+  fiche: Fiche | null; nouvelle: boolean; retrouvee: boolean; nom: string; insta: string; ville: VilleCourte | null; adulte: boolean; commerce: boolean;
   note: number; role: Role | null; qualites: Qualite[]; texte: string; chargeDe: Role | null; i: number;
 };
 const CLE = 'avise.brouillon';

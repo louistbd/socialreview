@@ -8,6 +8,7 @@ import { Bouton, BoutonIcone, C, F, Info, Squelette, T, Vide, virgule } from '@/
 import { messageErreur } from '@/lib/erreurs';
 import { QUALITES, qualitesDe, ROLES, statsParRole, type Qualite } from '@/lib/api';
 import type { StatRole } from '@/lib/roles';
+import { bilanDeLAnnee, type Bilan } from '@/lib/bilan';
 import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
@@ -15,14 +16,18 @@ import { nomDe, type Fiche } from '@/lib/types';
 // Carte story : « Coloc, 4,6 ★, 12 avis, propre, fiable » (le rôle le plus noté : pas de moyenne globale), au format 9:16, faite pour une capture d'écran.
 // ponytail: capture d'écran manuelle ; une image générée demande react-native-view-shot + expo-sharing.
 export default function Story() {
-  const { fiche: id } = useLocalSearchParams<{ fiche: string }>();
+  const { fiche: id, annee: a } = useLocalSearchParams<{ fiche: string; annee?: string }>();
+  // « Ton année » : la même carte, sur les avis reçus dans l'année.
+  const annee = /^20\d\d$/.test(a ?? '') ? Number(a) : null;
+  const [bilan, setBilan] = useState<Bilan | null>(null);
   const { top, bottom } = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [fiche, setFiche] = useState<Fiche | null>(null);
   const [stats, setStats] = useState<StatRole | null>(null);
   // Guide de marque : avec moins de 3 avis, on n'affiche pas la note.
   const noteLisible = !!stats && stats.nb >= 3;
-  const [qualites, setQualites] = useState<Qualite[]>([]);
+  const [qualitesDuRole, setQualites] = useState<Qualite[]>([]);
+  const qualites = bilan?.qualites ?? qualitesDuRole;
   const [info, setInfo] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -32,17 +37,20 @@ export default function Story() {
     if (!id) return;
     Promise.all([
       supabase.from('fiches').select('id, nom, insta, region, owner_id').eq('id', id).maybeSingle(),
-      statsParRole(id).catch((x: Error) => x),
+      annee
+        ? bilanDeLAnnee(id, annee).then((b) => { setBilan(b); return b ? [{ role: b.role, moyenne: b.moyenne, nb: b.nbDansLeRole }] : []; }).catch((x: Error) => x)
+        : statsParRole(id).catch((x: Error) => x),
     ]).then(async ([f, s]) => {
-      const e = f.error ?? (s instanceof Error ? s : null);
+      // Une erreur de Supabase n'est pas toujours une Error.
+      const e = f.error ?? (Array.isArray(s) ? null : s);
       if (e) setErreur(messageErreur(e));
       else if (!f.data) setErreur('Cette fiche est introuvable.');
       setFiche(f.data as unknown as Fiche | null);
-      const premier = s instanceof Error ? null : s[0] ?? null;
+      const premier = Array.isArray(s) ? s[0] ?? null : null;
       setStats(premier);
-      if (premier) setQualites((await qualitesDe(id, premier.role).catch(() => [])).slice(0, 3).map((x) => x.qualite));
+      if (premier && !annee) setQualites((await qualitesDe(id, premier.role).catch(() => [])).slice(0, 3).map((x) => x.qualite));
     });
-  }, [id, essai]);
+  }, [id, annee, essai]);
 
   const lien = lienNoteMoi(id);
   const largeur = Math.min(width - 48, (height - top - bottom - 220) * 9 / 16, 380);
@@ -61,7 +69,7 @@ export default function Story() {
     <View style={{ flex: 1, backgroundColor: C.fond, paddingTop: top + 8, paddingBottom: bottom + 16, alignItems: 'center' }}>
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12 }}>
         <BoutonIcone nom="fermer" label="Fermer" onPress={fermer} />
-        <Text accessibilityRole="header" style={[T.label, { fontFamily: F.demi }]}>Carte story</Text>
+        <Text accessibilityRole="header" style={[T.label, { fontFamily: F.demi }]}>{annee ? `Ton année ${annee}` : 'Carte story'}</Text>
         <View style={{ width: 44 }} />
       </View>
 
@@ -72,6 +80,7 @@ export default function Story() {
           {fiche ? (
             <View style={{ gap: largeur * 0.04 }}>
               <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.085, lineHeight: largeur * 0.1, color: C.texte, letterSpacing: -0.5 }} numberOfLines={2}>{nomDe(fiche)}</Text>
+              {annee && <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.06, color: C.accent }}>Mon année {annee}</Text>}
               {noteLisible ? (
                 <>
                   <Text style={{ fontFamily: F.moyen, fontSize: largeur * 0.05, color: C.doux }}>Comme {ROLES[stats.role].toLowerCase()}</Text>

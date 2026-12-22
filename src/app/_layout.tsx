@@ -38,7 +38,7 @@ function ModeStory() {
 const TITRES: Record<string, string> = {
   '/top': 'Top du mois', '/chercher': 'Chercher', '/moi': 'Moi', '/noter': "Noter quelqu'un", '/connexion': 'Connexion',
   '/nouveau-mot-de-passe': 'Nouveau mot de passe', '/story': 'Carte story', '/admin': 'Modération', '/legal': 'Mentions légales',
-  '/charte': 'Charte', '/conditions': 'Conditions', '/supprimer-compte': 'Supprimer ton compte',
+  '/charte': 'Charte', '/conditions': 'Conditions', '/supprimer-compte': 'Supprimer ton compte', '/retrait': 'Une fiche parle de moi',
 };
 function Titres() {
   const chemin = usePathname();
@@ -102,6 +102,7 @@ export default function Layout() {
       <Stack.Screen name="legal" options={{ title: 'Mentions légales', headerTitle: rien }} />
       <Stack.Screen name="charte" options={{ title: 'Charte', headerTitle: rien }} />
       <Stack.Screen name="conditions" options={{ title: 'Conditions', headerTitle: rien }} />
+      <Stack.Screen name="retrait" options={{ title: 'Une fiche parle de moi', headerTitle: rien }} />
       <Stack.Screen name="supprimer-compte" options={{ title: 'Supprimer ton compte Avisé', headerTitle: rien }} />
     </Stack>
   );

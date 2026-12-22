@@ -8,7 +8,7 @@ import { Icone } from '@/components/Icone';
 import { Signaler } from '@/components/Signaler';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import {
-  Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
+  Action, Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
   T, Vide, virgule,
   NIVEAU_2, Puce, useMarge,
 } from '@/components/ui';
@@ -28,7 +28,6 @@ import { useSession } from '@/lib/useSession';
 import { derniereVisite, estNouveau, marquerVisite } from '@/lib/visites';
 import { lieu } from '@/lib/villes';
 import { recupereesSeulement } from '@/lib/reglages';
-import { CONTACT } from '@/lib/textes';
 
 type Panneau =
   | { type: 'options'; avis: AvisV3 } | { type: 'signaler'; cible: { fiche_id: string } | { avis_id: string }; motif?: 'cest_moi' }
@@ -126,6 +125,9 @@ export default function FichePage() {
         <Vide icone="bouclier" titre="Connecte-toi pour voir cette fiche"
           texte="La personne ne l'a pas récupérée : sa fiche n'est visible que des membres connectés."
           action="Se connecter" onAction={() => router.push('/connexion')} />
+        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+          <Action titre="Elle parle de toi ? Demande son retrait" onPress={() => router.push(`/retrait?fiche=${id}`)} />
+        </View>
       </Ecran>
     );
   }
@@ -156,6 +158,7 @@ export default function FichePage() {
   const badgesVus = roleVu ? badges.filter((b) => b.role === roleVu) : badges;
   const sousTitre = [fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ');
   const fermer = () => { setPanneau(null); action.oublier(); };
+  const cestMoi = () => { fermer(); router.push(`/retrait?fiche=${fiche.id}`); };
   const finPublie = () => setMerci((m) => ({ ...m, quoi: undefined }));
   const envoyerLien = async (message: string, url: string, copie?: string) => {
     setInfo(suitePartage(await partager(message, url), url, copie));
@@ -344,6 +347,7 @@ export default function FichePage() {
           {!proprietaire && session && <Ligne titre="Signaler cette fiche" detail="Fausse fiche, mineur, harcèlement…" gauche={<Icone nom="drapeau" />}
             onPress={() => setPanneau({ type: 'signaler', cible: { fiche_id: fiche.id } })} />}
           {!session && <Ligne titre="Se connecter pour signaler" gauche={<Icone nom="drapeau" />} onPress={() => { fermer(); router.push('/connexion'); }} />}
+          {!proprietaire && <Ligne titre="Cette fiche parle de moi" detail="Demander son retrait ou une correction." gauche={<Icone nom="moi" />} onPress={cestMoi} />}
           <Ligne titre="Comment ça marche" gauche={<Icone nom="bouclier" />} onPress={() => setPanneau({ type: 'confiance' })} />
         </Groupe>
       </Feuille>
@@ -399,7 +403,7 @@ export default function FichePage() {
 
       <Feuille visible={panneau?.type === 'recuperer'} onClose={fermer} titre="Récupérer ta fiche">
         {panneau?.type === 'recuperer' && (
-          <Recuperer fiche={fiche} onRetrait={() => setPanneau({ type: 'signaler', cible: { fiche_id: fiche.id }, motif: 'cest_moi' })} />
+          <Recuperer fiche={fiche} onRetrait={() => setPanneau({ type: 'signaler', cible: { fiche_id: fiche.id }, motif: 'cest_moi' })} onSansInsta={cestMoi} />
         )}
       </Feuille>
 
@@ -502,7 +506,7 @@ function Contester({ avis, onFait }: { avis: AvisV3; onFait: () => void }) {
 }
 
 // La preuve se fait par un code à mettre dans la bio Instagram.
-function Recuperer({ fiche, onRetrait }: { fiche: Fiche; onRetrait: () => void }) {
+function Recuperer({ fiche, onRetrait, onSansInsta }: { fiche: Fiche; onRetrait: () => void; onSansInsta: () => void }) {
   const [insta, setInsta] = useState('');
   const [code, setCode] = useState<string | null>(null);
   const { enCours, erreur, lancer } = useAction();
@@ -532,17 +536,16 @@ function Recuperer({ fiche, onRetrait }: { fiche: Fiche; onRetrait: () => void }
           ? `On te donne un code à mettre dans la bio de @${fiche.insta}. C'est la preuve que ce compte est le tien.`
           : "Cette fiche n'a pas d'Instagram. Donne le tien : tu y mettras un code pour prouver que c'est toi, et ta fiche y sera reliée."}
       </Text>
-      <Text style={T.mention} selectable>
-        Pas d'Instagram ? Écris à {CONTACT} depuis l'adresse de ton choix.
-      </Text>
       {!fiche.insta && (
         <Champ label="Ton Instagram" prefixe="@" value={insta} onChangeText={(v) => setInsta(v.replace(/^@+/, ''))}
           autoCapitalize="none" autoCorrect={false} spellCheck={false} valide={!!instaNorm}
           erreur={insta.trim() && !instaNorm ? 'Lettres, chiffres, points et _ seulement (30 au maximum).' : null} />
       )}
+      <Text style={T.doux}>En récupérant ta fiche, tu acceptes que tout le monde puisse la lire avec ses avis, même sans compte. Tu pourras la supprimer quand tu veux.</Text>
       <Erreur texte={erreur} />
       <Bouton titre="Recevoir mon code" onPress={demander} desactive={!instaNorm} chargement={enCours} />
       <Bouton titre="Demander son retrait" variante="secondaire" onPress={onRetrait} />
+      <Action titre="Pas d'Instagram ? Fais ta demande par courriel" onPress={onSansInsta} />
     </>
   );
 }

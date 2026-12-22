@@ -9,10 +9,12 @@ import { Logo } from '@/components/Logo';
 import {
   Action, Bouton, C, Ecran, Erreur, Feuille, Groupe, Info, Ligne, Monogramme, Section, SqueletteLigne, T, Vide, virgule,
 } from '@/components/ui';
-import { reglerTop, ROLES, SELECT_AVIS_V3, statsParRole, type AvisV3 } from '@/lib/api';
+import { mesDonnees, pasEncoreEnBase, reglerTop, ROLES, SELECT_AVIS_V3, statsParRole, type AvisV3 } from '@/lib/api';
+import { anneeDuBilan, MIN_BILAN, nbAvisDeLAnnee } from '@/lib/bilan';
 import type { StatRole } from '@/lib/roles';
 import { garderBrouillon } from '@/lib/brouillon';
 import { messageErreur } from '@/lib/erreurs';
+import { enregistrerFichier } from '@/lib/fichier';
 import { haptique } from '@/lib/haptique';
 import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { AVIS_STOCKAGE, stockage } from '@/lib/stockage';
@@ -26,6 +28,8 @@ import { CONTACT } from '@/lib/textes';
 type MaFiche = Fiche & { dans_le_top?: boolean };
 type Claim = { id: string; code: string; statut: 'en_attente' | 'valide' | 'rejete'; fiche: { id: string; nom: string | null; insta: string | null } | null };
 type Bloque = { bloque_id: string; bloque: { pseudo: string } | null };
+const DONNEES_PAS_ENCORE = CONTACT.startsWith('[') ? "Le téléchargement n'est pas encore ouvert. Réessaie dans quelques jours."
+  : `Le téléchargement n'est pas encore ouvert. Écris-nous à ${CONTACT} : on t'envoie tes données dans les 30 jours.`;
 type AvisAvecFiche = AvisV3 & { fiche: Pick<Fiche, 'id' | 'nom' | 'insta'> | null };
 
 export default function Moi() {
@@ -59,6 +63,7 @@ function MoiSansCompte() {
       <Bouton titre="Se connecter" variante="secondaire" onPress={() => router.push('/connexion')} />
       <Section titre="À propos" />
       <Groupe>
+        <Ligne titre="Une fiche parle de moi" detail="Demander son retrait ou une correction, sans compte." onPress={() => router.push('/retrait')} />
         <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
         <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
         <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
@@ -76,6 +81,10 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const [fiche, setFiche] = useState<MaFiche | null>(null);
   const [stats, setStats] = useState<StatRole[]>([]);
   const [nbNouveaux, setNbNouveaux] = useState(0);
+  // Le bilan de l'année, en décembre et en janvier, dès qu'il y a de quoi le remplir.
+  const [bilan, setBilan] = useState<{ annee: number; nb: number } | null>(null);
+  const donnees = useAction();
+  const [suiteDonnees, setSuiteDonnees] = useState<string | null>(null);
   const action = useAction();
   const [claims, setClaims] = useState<Claim[]>([]);
   const [bloques, setBloques] = useState<Bloque[]>([]);
@@ -113,6 +122,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       const visite = await derniereVisite(maFiche.id);
       if (visite) q = q.gt('visible_le', visite);
       setNbNouveaux((await q).count ?? 0);
+      const annee = anneeDuBilan(new Date());
+      setBilan(annee ? { annee, nb: await nbAvisDeLAnnee(maFiche.id, annee) } : null);
     }
     setClaims((c.data as unknown as Claim[]) ?? []);
     setBloques((b.data as unknown as Bloque[]) ?? []);
@@ -134,6 +145,19 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, 'Lien copié. Colle-le dans ta bio, en story ou dans un message.'));
   };
   const fermer = () => { setPanneau(null); action.oublier(); };
+  const telecharger = () => {
+    setSuiteDonnees(null);
+    return donnees.lancer(async () => {
+      try {
+        const contenu = JSON.stringify(await mesDonnees(), null, 2);
+        const r = await enregistrerFichier(`mes-donnees-avise-${new Date().toISOString().slice(0, 10)}.json`, contenu);
+        if (r === 'telecharge') setSuiteDonnees('Fichier enregistré : garde-le pour toi. À la fin, « non_inclus » nomme ce qu\'il ne contient pas.');
+      } catch (e) {
+        if (!pasEncoreEnBase(e)) throw e;
+        setSuiteDonnees(DONNEES_PAS_ENCORE);
+      }
+    });
+  };
   const supprimerAvis = async (id: string) => {
     const fait = await action.lancer(async () => {
       // Sans droit de lecture, la base ne supprime rien et ne dit rien : on vérifie qu'une ligne est partie.
@@ -156,6 +180,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   };
   const demandes = claims.filter((c) => c.statut === 'en_attente' || (c.statut === 'rejete' && !fiche));
   const echec = avis === null && !!erreur;
+  const nbUtiles = (avis ?? []).reduce((n, a) => n + a.nb_utiles, 0);
 
   return (
     <Ecran plein titre={pseudo || 'Moi'} onRefresh={charger}
@@ -180,6 +205,10 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
             <Ligne titre="Lien « Note-moi »" detail="Il ouvre directement l'écran pour te noter." gauche={<Icone nom="lien" couleur={C.accent} />} onPress={partagerLien} />
             <Ligne titre="Carte story" detail="Ta note en image, à partager en story." gauche={<Icone nom="partager" couleur={C.accent} />}
               onPress={() => router.push(`/story?fiche=${fiche.id}`)} />
+            {bilan && bilan.nb >= MIN_BILAN && (
+              <Ligne titre={`Ton année ${bilan.annee}`} detail={`${bilan.nb} avis reçus. Ta carte de l'année, à garder ou à partager.`} gauche={<Icone nom="trophee" couleur={C.accent} />}
+                onPress={() => router.push(`/story?fiche=${fiche.id}&annee=${bilan.annee}`)} />
+            )}
             <Ligne titre="Apparaître dans le top" 
               detail={<Text style={T.mention}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte.</Text>}
               gauche={<Icone nom="trophee" couleur={C.accent} />}
@@ -218,7 +247,11 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       {avis === null ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : avis.length === 0 ? (
         <Vide icone="plus" titre="Tu n'as encore noté personne" texte="Un coloc, ton proprio, quelqu'un à qui tu as acheté ou vendu, un prestataire : ton avis aide les autres avant de signer, d'acheter ou d'engager."
           action="Noter quelqu'un" onAction={() => noter()} />
-      ) : avis.map((a) => (
+      ) : (<>
+      {nbUtiles > 0 && (
+        <Text style={[T.doux, { marginTop: -8 }]}>{nbUtiles === 1 ? 'Une personne a trouvé un de tes avis utile.' : `Tes avis ont été trouvés utiles ${nbUtiles} fois.`}</Text>
+      )}
+      {avis.map((a) => (
         <AvisCard key={a.id} avis={a} fiche={a.fiche} moi={uid} pied={
           <View style={{ flexDirection: 'row', gap: 20, marginBottom: -8 }}>
             <Action titre="Modifier" onPress={() => noter(a.fiche_id, a.role ?? undefined)} />
@@ -226,6 +259,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
           </View>
         } />
       ))}
+      </>)}
 
       {anciens.length > 0 && (
         <>
@@ -265,6 +299,12 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         <Ligne titre="Se déconnecter" onPress={deconnexion} chevron={false} />
       </Groupe>
       <Groupe>
+        <Ligne titre="Télécharger mes données" detail={donnees.enCours ? 'Préparation…' : 'Ton compte, tes avis et le reste, dans un fichier.'}
+          onPress={telecharger} chevron={false} />
+      </Groupe>
+      <Erreur texte={donnees.erreur} />
+      <Info texte={suiteDonnees} />
+      <Groupe>
         <Ligne titre="Supprimer mon compte" danger onPress={() => setPanneau({ type: 'quitter' })} chevron={false} />
       </Groupe>
 
@@ -276,6 +316,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       </Feuille>
       <Feuille visible={panneau?.type === 'quitter'} onClose={fermer} titre="Supprimer ton compte ?">
         <Text style={T.corps}>Ton compte, tes avis et ta fiche seront supprimés pour de bon. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.</Text>
+        <Text style={T.doux}>Quelques traces restent un temps limité, ou plus longtemps après une expulsion.</Text>
+        <Action titre="Vois lesquelles" onPress={() => { fermer(); router.push('/supprimer-compte'); }} />
         <Erreur texte={action.erreur} />
         <Bouton titre="Supprimer mon compte" variante="danger" chargement={action.enCours} titreChargement="Suppression…" onPress={supprimerCompte} />
         <Bouton titre="Annuler" variante="discret" onPress={fermer} />

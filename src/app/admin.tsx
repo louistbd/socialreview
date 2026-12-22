@@ -3,11 +3,13 @@ import { ReactNode, useCallback, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Etoiles } from '@/components/Etoiles';
 import { Action, Bouton, C, Carte, Ecran, Erreur, F, Feuille, Groupe, Section, SqueletteLigne, T, Vide } from '@/components/ui';
-import { archives, MARQUE_REPONSE, type Archive, type MotifContestation } from '@/lib/api';
+import { archives, demandesRetrait, MARQUE_REPONSE, MOTIFS_RETRAIT, type Archive, type DemandeRetrait, type MotifContestation } from '@/lib/api';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import { messageErreur } from '@/lib/erreurs';
+import { escapeLike } from '@/lib/recherche';
+import { lieu } from '@/lib/villes';
 import { supabase } from '@/lib/supabase';
-import { nomDe, SELECT_AVIS, type Avis } from '@/lib/types';
+import { nomDe, SELECT_AVIS, SELECT_FICHE, type Avis, type Fiche } from '@/lib/types';
 import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 
@@ -51,6 +53,7 @@ export default function Admin() {
   const [tous, setTous] = useState<Signalement[] | null>(null);
   // La base garde-t-elle la copie des avis signalés ? Rejeter n'a pas le même effet avant et après cette migration.
   const [copies, setCopies] = useState(false);
+  const [retraits, setRetraits] = useState<DemandeRetrait[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [liens, setLiens] = useState<Lien[]>([]);
   const [choix, setChoix] = useState<Choix | null>(null);
@@ -66,7 +69,7 @@ export default function Admin() {
 
   const charger = useCallback(async () => {
     if (!admin) return;
-    const [s, c, l, v, m, x] = await Promise.all([
+    const [s, c, l, v, m, x, d] = await Promise.all([
       // 42703 : la colonne n'existe pas encore, on relit sans elle.
       lireFile(`${CHAMPS}, avis_signale`).then(async (r) => (r.error?.code === '42703' ? { ...await lireFile(CHAMPS), copies: false } : { ...r, copies: true })),
       supabase.from('claims').select('id, code, insta, fiche:fiches(id, nom, insta), user:profiles(pseudo)')
@@ -76,8 +79,9 @@ export default function Admin() {
       supabase.from('avis').select(`${SELECT_AVIS}, relation`).is('role', null).order('created_at', { ascending: false }),
       supabase.from('avis').select(SELECT_AVIS).eq('masque', true).not('role', 'is', null).order('created_at', { ascending: false }),
       supabase.from('expulsions').select('user_id'),
+      demandesRetrait(),
     ]);
-    const e = s.error ?? c.error ?? l.error ?? v.error ?? m.error ?? x.error;
+    const e = s.error ?? c.error ?? l.error ?? v.error ?? m.error ?? x.error ?? d.error;
     setErreur(e ? messageErreur(e) : null);
     if (e) return; // ne jamais afficher « Tout est traité » quand la base n'a pas répondu
     // Triés par la base : priorite 2 (info privée, danger), 1 (contestation), 0 (signalement).
@@ -92,6 +96,8 @@ export default function Admin() {
     const enAttente = new Set(file.map((y) => y.avis?.id));
     const expulses = new Set((x.data ?? []).map((y) => y.user_id));
     setMasques(((m.data ?? []) as unknown as Avis[]).filter((a) => !enAttente.has(a.id)).map((a) => ({ ...a, expulse: expulses.has(a.author_id) })));
+    // Un danger d'abord, puis les plus anciennes.
+    setRetraits(((d.data ?? []) as DemandeRetrait[]).sort((a, b) => Number(b.motif === 'danger') - Number(a.motif === 'danger')));
     setClaims((c.data as unknown as Claim[]) ?? []);
     setSansRole((v.data as unknown as (Avis & { relation: string })[]) ?? []);
     setLiens((l.data as unknown as Lien[]) ?? []);
@@ -111,12 +117,13 @@ export default function Admin() {
     if (await action.lancer(() => sansErreur(appel()))) setChoix(null);
     await charger(); // même après un refus : la file a pu changer
   };
-  const rpc = (nom: 'traiter_signalement' | 'valider_claim' | 'valider_lien' | 'expulser', args: Record<string, unknown>) => () => supabase.rpc(nom, args);
+  const rpc = (nom: 'traiter_signalement' | 'valider_claim' | 'valider_lien' | 'expulser' | 'traiter_demande_retrait', args: Record<string, unknown>) => () => supabase.rpc(nom, args);
   // Décider d'un avis que personne ne signale (plus) : par un signalement, comme le reste. C'est ce chemin qui garde la
   // copie d'un an quand on retire, et qui démasque quand on rejette.
-  const trancher = (avisId: string, supprimer: boolean, detail: string) => agir(async () => {
+  const trancher = (avisId: string, supprimer: boolean, detail: string) => decider({ avis_id: avisId, motif: 'autre', detail }, supprimer);
+  const decider = (cible: { avis_id: string; motif: 'autre'; detail: string } | { fiche_id: string; motif: 'cest_moi'; detail: string }, supprimer: boolean) => agir(async () => {
     // Pas de ligne en retour : ce signalement est déjà dans la file, après un premier essai à moitié fait.
-    const r = await supabase.from('signalements').insert({ avis_id: avisId, motif: 'autre', detail, reporter_id: uid }).select('id').maybeSingle();
+    const r = await supabase.from('signalements').insert({ ...cible, reporter_id: uid }).select('id').maybeSingle();
     if (r.error) return r;
     const fin = r.data && await supabase.rpc('traiter_signalement', { p_id: r.data.id, p_supprimer: supprimer });
     return !fin || fin.error ? { error: { message: 'decision_a_finir' } } : fin;
@@ -129,12 +136,25 @@ export default function Admin() {
     : 'Toutes les demandes en attente sur cet avis sont closes aussi, même un « Danger réel ».';
   const contestations = tous?.filter((x) => x.conteste) ?? [];
   const signalements = tous && tous.filter((x) => !x.conteste);
-  const total = contestations.length + (signalements?.length ?? 0) + claims.length + liens.length;
+  const total = retraits.length + contestations.length + (signalements?.length ?? 0) + claims.length + liens.length;
 
   return (
     <Ecran titre="Modération" onRefresh={charger}
       sousTitre={<Text style={T.doux}>{tous === null ? 'Chargement…' : total ? `${total} ${total > 1 ? 'demandes' : 'demande'} à traiter` : masques.some((a) => !a.expulse) ? 'Aucune demande, mais des avis masqués attendent ta décision.' : 'Tout est traité.'}</Text>}>
       <Erreur texte={erreur} />
+
+      {/* En tête, et seulement s'il y en a. */}
+      {retraits.length > 0 && (
+        <>
+          <Section titre="Demandes de retrait" action={<Compte n={retraits.length} />} />
+          <Text style={[T.mention, { marginTop: -8 }]}>Envoyées sans compte. Vise 7 jours ; la réponse par courriel est promise dans les 30 jours.</Text>
+          {retraits.map((d) => (
+            <Retrait key={d.id} d={d} onChoix={setChoix}
+              traiter={(statut) => agir(rpc('traiter_demande_retrait', { p_id: d.id, p_statut: statut }))}
+              supprimer={(f) => decider({ fiche_id: f.id, motif: 'cest_moi', detail: 'Retrait demandé par courriel.' }, true)} />
+          ))}
+        </>
+      )}
 
       <Section titre="Contestations" action={<Compte n={contestations.length} />} />
       <Text style={[T.mention, { marginTop: -8 }]}>Demandées par la personne notée. L'avis reste visible en attendant : à traiter en premier.</Text>
@@ -303,6 +323,54 @@ const Compte = ({ n }: { n: number }) => (n ? (
     <Text style={{ fontFamily: F.demi, fontSize: 14, color: C.surAccent }}>{n}</Text>
   </View>
 ) : null);
+
+// Une demande de retrait. La base ne dit pas si la fiche existe : on la cherche ici, avec ce que la personne a donné.
+function Retrait({ d, onChoix, traiter, supprimer }: {
+  d: DemandeRetrait; onChoix: (c: Choix) => void; traiter: (statut: 'traitee' | 'refusee') => void; supprimer: (f: Fiche) => void;
+}) {
+  const [fiches, setFiches] = useState<Fiche[] | null>(null);
+  const recherche = useAction();
+  const danger = d.motif === 'danger';
+  const chercher = () => recherche.lancer(async () => {
+    const id = d.lien?.match(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i)?.[0];
+    const q = () => supabase.from('fiches').select(SELECT_FICHE).limit(10);
+    const r = await Promise.all([
+      ...(id ? [q().eq('id', id)] : []), ...(d.insta ? [q().ilike('insta', escapeLike(d.insta.replace(/^@/, '')))] : []),
+      ...(d.nom ? [q().ilike('nom', `%${escapeLike(d.nom)}%`)] : []),
+    ]);
+    const e = r.find((x) => x.error)?.error;
+    if (e) throw e;
+    const toutes = r.flatMap((x) => (x.data ?? []) as unknown as Fiche[]);
+    setFiches(toutes.filter((f, i) => toutes.findIndex((g) => g.id === f.id) === i));
+  });
+  const reponse = ` Réponds d'abord à ${d.courriel} : l'appli n'envoie pas de courriel.`;
+  return (
+    <Carte style={danger && { borderWidth: 1, borderColor: C.erreur }}>
+      <Text style={[T.label, danger && { color: C.erreur }]}>{MOTIFS_RETRAIT[d.motif] ?? d.motif}</Text>
+      <Text style={T.doux}>{[d.nom, d.insta && `@${d.insta.replace(/^@/, '')}`].filter(Boolean).join(', ') || 'Un lien seulement'}, reçue le {new Date(d.created_at).toLocaleDateString('fr-CA')}</Text>
+      {/* Texte seulement : ce lien vient d'un inconnu. */}
+      {d.lien && <Text style={T.mention} selectable>{d.lien}</Text>}
+      {d.message && <Text style={T.corps}>« {d.message} »</Text>}
+      <Text style={[T.doux, { wordBreak: 'break-word' } as object]} selectable>{d.courriel}</Text>
+      <Action titre="Répondre par courriel" onPress={() => Linking.openURL(`mailto:${encodeURIComponent(d.courriel)}?subject=${encodeURIComponent('Ta demande sur Avisé')}`)} />
+      {fiches === null ? <Action titre={recherche.enCours ? 'Recherche…' : 'Chercher la fiche'} onPress={chercher} />
+        : fiches.length === 0 ? <Text style={T.mention}>Aucune fiche ne correspond. Demande une précision par courriel.</Text>
+        : fiches.map((f) => (
+          <View key={f.id} style={{ borderLeftWidth: 2, borderLeftColor: C.bord, paddingLeft: 12, gap: 6 }}>
+            <Action titre={`Voir la fiche de ${nomDe(f)}`} onPress={() => router.push(`/fiche/${f.id}`)} />
+            <Text style={T.mention}>{[f.nom && f.insta && `@${f.insta}`, lieu(f), f.owner_id && 'déjà récupérée'].filter(Boolean).join(', ')}</Text>
+            <Boutons onChoix={onChoix} options={[{ titre: 'Supprimer cette fiche', danger: true, faire: () => supprimer(f),
+              question: `La fiche de ${nomDe(f)} et tous ses avis seront supprimés${f.insta ? `, et @${f.insta} bloqué pour toujours` : ''}. Vérifie d'abord que la demande vient bien de cette personne.${f.owner_id ? ' Attention : quelqu\'un a déjà prouvé que cette fiche est la sienne.' : ''} La demande restera ici jusqu'à ce que tu la marques traitée.` }]} />
+          </View>
+        ))}
+      <Erreur texte={recherche.erreur} />
+      <Boutons onChoix={onChoix} options={[
+        { titre: 'Marquer traitée', question: `La demande quittera la file.${reponse}`, faire: () => traiter('traitee') },
+        { titre: 'Refuser', question: `La demande quittera la file, et la fiche reste en ligne.${reponse}`, faire: () => traiter('refusee') },
+      ]} />
+    </Carte>
+  );
+}
 
 function Vieux({ s }: { s: Signalement }) {
   if (!s.vieux) return null;

@@ -23,11 +23,10 @@ const AIDE: [string, string, string][] = [
   ['1 800 363-9010', 'SOS violence conjugale, 24 h/24', 'tel:18003639010'],
 ];
 
-function AideDanger() {
+export function NumerosAide() {
   return (
     <View style={{ gap: 12 }}>
-      <Info texte="Merci, c'est transmis. On vérifie chaque signalement." />
-      <Text style={T.corps}>Si quelqu’un est en danger maintenant, appelle :</Text>
+      <Text style={T.corps}>Si quelqu’un est en danger maintenant, appelle{'\u00a0'}:</Text>
       <Groupe>
         {AIDE.map(([num, quoi, tel]) => (
           <Pressable key={num} accessibilityRole="link" accessibilityLabel={`Appeler le ${num}, ${quoi}`} onPress={() => Linking.openURL(tel)}
@@ -52,7 +51,12 @@ export function Signaler({ cible, onFini, motif: motifInitial }: {
   const [erreur, setErreur] = useState<string | null>(null);
 
   if (etat === 'merci') {
-    return motif === 'danger' ? <AideDanger /> : (
+    return motif === 'danger' ? (
+      <View style={{ gap: 12 }}>
+        <Info texte="Merci, c'est transmis. On vérifie chaque signalement." />
+        <NumerosAide />
+      </View>
+    ) : (
       <View style={{ gap: 16 }}>
         <Info texte="Merci, c'est transmis. On vérifie chaque signalement. La personne signalée ne saura pas que c'est toi." />
         <Bouton titre="Fermer" variante="secondaire" onPress={onFini} />
