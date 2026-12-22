@@ -274,8 +274,8 @@ const PARCOURS = {
     await voir(p, 'action faite : la file se met à jour', '5 demandes à traiter');
     verifier('Modération, double touche : une seule action', compte(1, appels, 'POST', 'traiter_signalement'), JSON.stringify(appels));
     for (const [titre, nom] of [['Relier', 'valider_lien'], ['Valider', 'valider_claim'], ['Expulser test_1', 'expulser']]) {
-      await bouton(p, titre).click(); await p.waitForTimeout(400); await bouton(p, titre).click(); await p.locator('[aria-modal="true"]').waitFor({ state: 'detached' }); // la feuille partie, sinon elle prend le toucher suivant
-     
+      await bouton(p, titre).click(); await p.waitForTimeout(400); await bouton(p, titre).click();
+      await p.locator('[aria-modal="true"]').waitFor({ state: 'detached' }); // la feuille partie, sinon elle prend le toucher suivant
       verifier(`Modération : ${titre}`, compte(1, appels, 'POST', nom), JSON.stringify(appels));
     }
     await bouton(p, 'Afficher').click();
