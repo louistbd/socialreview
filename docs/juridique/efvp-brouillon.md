@@ -62,7 +62,7 @@ personnels (Loi 25, art. 3.3), et ces renseignements sont hébergés hors du Qu�
 | Blocages, votes « Utile » | Membre | Moyenne : révèle des relations | tables `blocages`, `utiles` |
 | Archive des retraits, comptes expulsés, courriels bannis | Administration | **Élevée** | tables `archives`, `expulsions`, `emails_bannis` |
 | Qui a créé une fiche ; nombre d'actions récentes | Automatique | Moyenne | `20261222100000_v5_droits.sql`, `20261222100002_v5_limites.sql` |
-| Connexion, ville d'accueil, dernière visite de sa fiche | Automatique | Faible : gardé sur l'appareil seulement | `src/lib/stockage.ts`, `visites.ts` |
+| Avis en cours d'écriture (effacé à l'envoi, à l'abandon ou à la fermeture), connexion, ville d'accueil, dernière visite de sa fiche | Automatique | Faible : gardé sur l'appareil seulement | `src/lib/stockage.ts`, `visites.ts` |
 | Adresse IP, date, appareil | Automatique | Moyenne | Journaux des hébergeurs |
 
 **Pas recueilli** : photo, position, contacts, téléphone, date de naissance, statistiques d'usage. Il n'y a aucun

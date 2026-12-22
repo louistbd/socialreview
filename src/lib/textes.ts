@@ -128,7 +128,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Tes signalements et contestations (motif, détail), avec une copie de l'avis visé tel qu'il était à ce moment | La modération | L'administration seulement. La personne signalée ne sait pas qui l'a signalée. |
 | Ta demande de récupération de fiche (code, ton @Instagram) | Vérifier que la fiche est bien la tienne | Toi et l'administration |
 | Les liens que tu proposes entre un nom et un @Instagram | Vérification avant de relier une fiche | L'administration seulement |
-| Ton réglage « Apparaître dans le top » | Respecter ton choix | Toi et l'administration ; ta présence dans le top est publique |
+| Ton réglage « Apparaître dans le top » | Respecter ton choix | Ce n'est pas secret : ta présence dans le top est publique, et un membre peut savoir si le réglage est activé |
 | Le nombre de tes actions récentes (avis, signalements, votes…) | Limiter les abus | L'administration, au besoin |
 | Journaux techniques de nos hébergeurs (adresse IP, date, type d'appareil) | Sécurité et bon fonctionnement | Nos hébergeurs, et l'administration au besoin |
 
@@ -136,8 +136,9 @@ On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de t�
 si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit rien sur toi.
 
 **Sur ton appareil seulement**, l'appli garde ta connexion, la ville choisie pour l'accueil, ta dernière visite sur ta
-fiche et ton « Pas maintenant » au sujet du top. Rien de cela ne sert à la publicité. Te déconnecter efface la
-connexion ; désinstaller l'appli ou effacer les données du site efface tout.
+fiche et ton « Pas maintenant » au sujet du top. L'avis que tu es en train d'écrire y reste aussi, pour ne pas le perdre :
+il s'efface quand tu l'envoies, quand tu l'abandonnes, ou quand tu fermes l'onglet ou l'appli. Rien de cela ne sert à la
+publicité. Te déconnecter efface la connexion et l'avis en cours ; désinstaller l'appli ou effacer les données du site efface tout.
 
 ## 3. Ce qu'on recueille sur une personne notée
 
