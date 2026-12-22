@@ -119,6 +119,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Mot de passe (stocké chiffré, jamais lisible) | Te connecter | Personne |
 | Pseudo | Signer tes avis | Tout le monde |
 | Ta déclaration « J'ai 18 ans ou plus » et ton accord à la charte et aux conditions | Respecter l'âge minimum et les règles | L'administration |
+| La date de création de ton compte | Repérer les comptes récents | Pendant 7 jours, tes avis portent la mention « Nouveau compte » |
 | Tes avis : rôle, note, texte, qualités, dates | Le service lui-même | Voir section 4 |
 | Tes réponses aux avis sur ta fiche | Ton droit de réponse | Comme les avis |
 | Les fiches que tu crées (nom, @Instagram, ville de la personne notée) | Le service lui-même | Voir section 4. Seule l'administration peut savoir qui a créé une fiche. |
@@ -132,7 +133,11 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Journaux techniques de nos hébergeurs (adresse IP, date, type d'appareil) | Sécurité et bon fonctionnement | Nos hébergeurs, et l'administration au besoin |
 
 On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de téléphone ni ton vrai nom (sauf
-si tu le mets dans ton pseudo). On ne fait aucun profilage.
+si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit rien sur toi.
+
+**Sur ton appareil seulement**, l'appli garde ta connexion, la ville choisie pour l'accueil, ta dernière visite sur ta
+fiche et ton « Pas maintenant » au sujet du top. Rien de cela ne sert à la publicité. Te déconnecter efface la
+connexion ; désinstaller l'appli ou effacer les données du site efface tout.
 
 ## 3. Ce qu'on recueille sur une personne notée
 
@@ -197,9 +202,13 @@ Seulement pour :
 On ne vend, ne loue ni n'échange aucun renseignement. On ne les utilise à aucune autre fin sans te
 demander ton accord.
 
-**Ce qui est automatique.** Un filtre refuse certains mots, les numéros de téléphone et les adresses. Un
-avis signalé par 3 personnes est masqué, puis une personne de la modération le relit et décide. Si tu
-penses qu'une de ces mesures est une erreur, écris-nous : une personne te répond.
+**Ce qui est automatique.**
+- Un filtre refuse certains mots, les numéros de téléphone et les adresses.
+- Un avis signalé par 3 personnes est masqué, puis une personne de la modération le relit et décide.
+- Chaque compte a un nombre maximum d'actions par 24 heures.
+- L'appli calcule la moyenne de chaque rôle et le classement du top à partir des avis des membres.
+
+Si tu penses qu'une de ces mesures est une erreur, écris-nous : une personne te répond.
 
 ## 7. Ton consentement
 
@@ -263,7 +272,7 @@ dans les 30 jours**.
 **Tu n'as pas d'Instagram, ou tu ne veux pas créer de compte ?**
 Écris à **[À REMPLIR PAR LOUIS : courriel de contact]** avec le nom ou le lien de la fiche et ta demande :
 retrait de la fiche, retrait d'un avis ou réponse à publier. On vérifie que la fiche te concerne, sans te
-demander de pièce d'identité officielle, et on te répond dans les **7 jours**.
+demander de pièce d'identité officielle, et on te répond **par écrit dans les 30 jours**.
 Avec un compte, tu peux aussi signaler la fiche avec le motif « C'est moi, je veux la supprimer ».
 
 **Contester un avis** (fiche récupérée) : ouvre les options de l'avis, touche « Contester cet avis » et
@@ -316,7 +325,7 @@ renseignements. Si tu n'es pas d'accord, ne crée pas de compte.
 
 ## 3. Âge et compte
 
-- Tu dois avoir **18 ans ou plus**. Si tu mens sur ton âge, ton compte est supprimé.
+- Tu dois avoir **18 ans ou plus**. Si tu mens sur ton âge, ton compte est fermé.
 - Un compte par personne. Garde ton mot de passe secret : tu es responsable de ce qui est publié avec ton
   compte.
 - Ton pseudo ne doit contenir aucune insulte ni usurper l'identité de quelqu'un.
@@ -362,6 +371,8 @@ Avisé ne tolère **aucun contenu abusif** ni **aucun utilisateur abusif**. Sont
 - toute fiche ou tout avis sur une personne de moins de 18 ans ;
 - les faux avis, les faux comptes, les notes truquées ou échangées ;
 - l'usurpation d'identité ;
+- toute forme d'exploitation ou d'abus sexuel d'enfants. On retire le contenu, on expulse l'auteur et on le
+  signale aux autorités ;
 - les robots, l'extraction automatique des fiches ou des avis, la copie d'Avisé ailleurs.
 
 ## 7. Modération
@@ -429,8 +440,9 @@ villes : GeoNames, licence CC BY 4.0.
 
 ## 15. Modifications
 
-Si on modifie ces conditions, on t'écrit par courriel au moins 30 jours avant, avec la nouvelle version et
-ce qui change. Si tu la refuses, tu peux supprimer ton compte sans frais.
+Si on modifie ces conditions, on t'écrit par courriel au moins 30 jours avant. Le message donne chaque article
+modifié, son ancienne version et la date où le changement s'applique. Si tu le refuses, tu peux supprimer ton
+compte sans frais avant cette date.
 
 ## 16. Loi applicable
 

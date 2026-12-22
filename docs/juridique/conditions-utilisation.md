@@ -28,7 +28,7 @@ renseignements. Si tu n'es pas d'accord, ne crée pas de compte.
 
 ## 3. Âge et compte
 
-- Tu dois avoir **18 ans ou plus**. Si tu mens sur ton âge, ton compte est supprimé.
+- Tu dois avoir **18 ans ou plus**. Si tu mens sur ton âge, ton compte est fermé.
 - Un compte par personne. Garde ton mot de passe secret : tu es responsable de ce qui est publié avec ton
   compte.
 - Ton pseudo ne doit contenir aucune insulte ni usurper l'identité de quelqu'un.
@@ -74,6 +74,8 @@ Avisé ne tolère **aucun contenu abusif** ni **aucun utilisateur abusif**. Sont
 - toute fiche ou tout avis sur une personne de moins de 18 ans ;
 - les faux avis, les faux comptes, les notes truquées ou échangées ;
 - l'usurpation d'identité ;
+- toute forme d'exploitation ou d'abus sexuel d'enfants. On retire le contenu, on expulse l'auteur et on le
+  signale aux autorités ;
 - les robots, l'extraction automatique des fiches ou des avis, la copie d'Avisé ailleurs.
 
 ## 7. Modération
@@ -141,8 +143,9 @@ villes : GeoNames, licence CC BY 4.0.
 
 ## 15. Modifications
 
-Si on modifie ces conditions, on t'écrit par courriel au moins 30 jours avant, avec la nouvelle version et
-ce qui change. Si tu la refuses, tu peux supprimer ton compte sans frais.
+Si on modifie ces conditions, on t'écrit par courriel au moins 30 jours avant. Le message donne chaque article
+modifié, son ancienne version et la date où le changement s'applique. Si tu le refuses, tu peux supprimer ton
+compte sans frais avant cette date.
 
 ## 16. Loi applicable
 

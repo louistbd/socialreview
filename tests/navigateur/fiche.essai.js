@@ -96,8 +96,10 @@ essai('récupérer sa fiche : le code apparaît, puis reste dans Moi', { connect
   await bouton(page, /^Fiche créée par un membre/).click();
   await champ(page, 'Ton Instagram').fill('sacha.fictif');
   await bouton(page, 'Recevoir mon code').click();
-  await voir(page, 'EF34AB');
+  await voir(page, /^[A-Z0-9]{6,}$/);
+  const { code } = page.base.tables.claims.at(-1);
+  await voir(page, code);
   await page.goto('/moi');
   await voir(page, 'Demande pour Sacha Fictif');
-  await voir(page, /EF34AB/);
+  await voir(page, new RegExp(code));
 });
