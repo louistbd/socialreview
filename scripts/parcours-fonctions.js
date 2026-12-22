@@ -651,6 +651,8 @@ const PARCOURS = {
       const ou = p ? `\n  écran : ${p.url()} ${(await texte(p).catch(() => '(illisible)')).slice(0, 300) || '(vide)'}\n  journal : ${p.journal.join(' | ').slice(0, 400) || 'vide'}` : '';
       verifier(x[0], false, e.message.slice(0, 400) + ou);
     });
+    // Fermées au fur et à mesure : accumulées, elles étouffent la machine (WebKit mettait plus de 30 s à montrer /legal).
+    for (const p of pages) await p.context().close().catch(() => {});
   } };
   await Promise.all([1, 2, 3, 4].map(travailler)); // quatre parcours à la fois
   await b.close(); srv.close();

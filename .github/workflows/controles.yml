@@ -136,4 +136,5 @@ jobs:
       - run: npx expo export -p web
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps ${{ matrix.navigateur }}
+      - run: node scripts/sonde-legal.js
       - run: for i in 1 2 3 4 5 6; do echo "PASSAGE $i"; SONDE=1 node scripts/parcours-fonctions.js | grep -v '^ok' || true; done
