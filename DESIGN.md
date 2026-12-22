@@ -127,7 +127,7 @@ Aucun champ n'a de texte d'exemple : le v2 « ex. Camille Tremblay » est suppri
 ## La voix
 
 Tutoiement, phrases courtes, verbes simples. Le vide est une invitation, pas une excuse : « Personne n'a encore parlé
-de Charles Bruneau. Tu connais Charles ? ». Les erreurs disent quoi faire. Les boutons disent ce qui va se passer, et le
+de Camille Exemple. Tu connais Camille ? ». Les erreurs disent quoi faire. Les boutons disent ce qui va se passer, et le
 même mot revient après : « Publier » donne « Publié ».
 
 ## Composants (`src/components/`)
