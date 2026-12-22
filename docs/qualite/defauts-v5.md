@@ -1,6 +1,9 @@
 # Défauts trouvés (Qualité, 2026-12-22)
 
-Trouvés sur la fausse base. Pas corrigés ici : la colonne « Pôle » dit chez qui. Pour reproduire : `npm run verifier` une fois, puis
+**État après assemblage (Pilotage) : tout est corrigé, sauf le n° 11 (léger).** Le n° 1 attend que la migration
+`20261222110000_v5_filtre_mots.sql` soit appliquée à la vraie base. Les descriptions ci-dessous datent d'avant les corrections.
+
+Trouvés sur la fausse base. Pour reproduire : `npm run verifier` une fois, puis
 un script avec `ouvrir(b, { connecte: true })` (voir `scripts/fausse-base.js`), ou l'appli lancée normalement pour les n° 1 et 4 à 6.
 
 ## Graves

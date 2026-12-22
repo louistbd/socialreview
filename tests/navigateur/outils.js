@@ -57,4 +57,7 @@ async function donnerNote(page, note) {
   for (let n = 5; n > note; n -= 0.5) await etoiles.press('ArrowLeft');
 }
 
-module.exports = { assert, preparer, bouton, champ, voir, nePasVoir, chemin, allerA, donnerNote };
+// Noter ignore exprès une touche moins de 500 ms après un changement d'étape (double touche) : on attend, comme une personne.
+const avancer = async (page, nom = 'Continuer') => { await page.waitForTimeout(550); await bouton(page, nom).click(); };
+
+module.exports = { avancer, assert, preparer, bouton, champ, voir, nePasVoir, chemin, allerA, donnerNote };

@@ -27,7 +27,7 @@ const CONNUES: Record<string, string> = {
 };
 
 const MOTIFS: [RegExp, string][] = [
-  [/Database error saving new user/i, 'Pseudo invalide, interdit ou déjà pris (3 à 20 caractères : lettres, chiffres, _ et .).'],
+  [/Database error saving new user/i, "Ce compte n'a pas pu être créé. Le plus souvent, le pseudo est déjà pris ou refusé : essaies-en un autre."],
   [/already registered/i, 'Un compte existe déjà avec ce courriel.'],
   [/Invalid login credentials/i, 'Courriel ou mot de passe incorrect.'],
   [/Email not confirmed/i, "Confirme d'abord ton courriel (regarde ta boîte de réception)."],

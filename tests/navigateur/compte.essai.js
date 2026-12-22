@@ -21,7 +21,7 @@ essai('créer un compte, puis retrouver son pseudo dans Moi', {}, async (page) =
   await page.goto('/moi');
   await bouton(page, 'Créer un compte').click();
   await allerA(page, '/connexion');
-  await remplir(page, { courriel: 'nouvelle@example.com', mdp: 'secret1', pseudo: 'nouvelle_test' });
+  await remplir(page, { courriel: 'nouvelle@example.com', mdp: 'secret12', pseudo: 'nouvelle_test' });
   await bouton(page, 'Créer mon compte').click();
   await allerA(page, '/moi');
   await voir(page, 'nouvelle_test');
@@ -31,24 +31,24 @@ essai('créer un compte, puis retrouver son pseudo dans Moi', {}, async (page) =
 
 essai('créer un compte : les deux cases sont obligatoires', {}, async (page) => {
   await page.goto('/connexion?mode=inscription');
-  await remplir(page, { courriel: 'nouvelle@example.com', mdp: 'secret1', pseudo: 'nouvelle_test', cases: false });
+  await remplir(page, { courriel: 'nouvelle@example.com', mdp: 'secret12', pseudo: 'nouvelle_test', cases: false });
   await voir(page, "Il manque la confirmation de tes 18 ans, l'accord avec la charte et les conditions.");
   assert.ok(await bouton(page, 'Créer mon compte').isDisabled());
 });
 
 essai('créer un compte : courriel ou pseudo déjà pris', {}, async (page) => {
   await page.goto('/connexion?mode=inscription');
-  await remplir(page, { courriel: 'demo@example.com', mdp: 'secret1', pseudo: 'MARIE_TEST' });
+  await remplir(page, { courriel: 'demo@example.com', mdp: 'secret12', pseudo: 'MARIE_TEST' });
   await bouton(page, 'Créer mon compte').click();
   await voir(page, 'Un compte existe déjà avec ce courriel.');
   await champ(page, 'Courriel').fill('autre@example.com');
   await bouton(page, 'Créer mon compte').click();
-  await voir(page, /Pseudo invalide, interdit ou déjà pris/);
+  await voir(page, /le pseudo est déjà pris ou refusé/);
 });
 
 essai('créer un compte quand le courriel doit être confirmé', { confirmerCourriel: true }, async (page) => {
   await page.goto('/connexion?mode=inscription');
-  await remplir(page, { courriel: 'nouvelle@example.com', mdp: 'secret1', pseudo: 'nouvelle_test' });
+  await remplir(page, { courriel: 'nouvelle@example.com', mdp: 'secret12', pseudo: 'nouvelle_test' });
   await bouton(page, 'Créer mon compte').click();
   await voir(page, 'Compte créé. Ouvre le lien reçu par courriel, puis connecte-toi.');
 });
@@ -74,6 +74,7 @@ essai('toucher « Noter » sans compte : on reprend la note après la connexion'
   await page.goto('/fiche/f1');
   await bouton(page, 'Noter Camille').click();
   await allerA(page, '/connexion');
+  await page.getByRole('tab', { name: 'Se connecter' }).click();
   await seConnecter(page, 'demo@example.com', 'motdepasse');
   await allerA(page, /^\/noter\?fiche=f1/);
   await voir(page, 'À quel titre ?');

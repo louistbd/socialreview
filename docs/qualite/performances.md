@@ -14,7 +14,7 @@ Sur une connexion rapide, l'accueil s'affiche en 0,5 s. La première visite tél
   (environ 230 Ko) ; le code d'Avisé pèse peu ;
 - 145 Ko de polices, 4 graisses d'environ 36 Ko.
 
-## Gains simples, dans l'ordre
+## Gains simples, dans l'ordre (les trois sont faits ; effet du n° 3 à confirmer sur le site en ligne)
 
 1. **Ne plus attendre les polices sur le web** (Design, `src/app/_layout.tsx`) : `if (!pret && !erreur && Platform.OS !== 'web') return null;`.
    Gain mesuré avec le point 2 : 0,8 s. Contrepartie : le texte change de police une fois, à la première visite.

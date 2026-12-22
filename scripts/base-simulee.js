@@ -72,20 +72,25 @@ const doublon = (nom) => { throw new ErreurBase(409, '23505', `duplicate key val
 
 // ——— Filtres de texte ————————————————————————————————————————————————————————————————————————————————————————
 const sansAccents = (t) => (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-// La liste des mots interdits est lue dans la migration : une seule liste à tenir à jour.
+// La liste des mots interdits est lue dans les migrations (la v5 en retire et en ajoute) : une seule liste à tenir à jour.
 const MOTS_INTERDITS = (() => {
-  const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261217100002_coeur_v2.sql'), 'utf8');
-  const liste = sql.split('insert into private.mots_interdits (mot) values')[1].split(';')[0];
-  return new RegExp(`\\b(${[...liste.matchAll(/\('([^']+)'\)/g)].map((m) => m[1]).join('|')})s?\\b`);
+  const lire = (f) => fs.readFileSync(path.join(__dirname, '../supabase/migrations', f), 'utf8');
+  const mots = (sql) => [...sql.split('insert into private.mots_interdits (mot) values')[1].split(';')[0].matchAll(/\('([^']+)'\)/g)].map((m) => m[1]);
+  const v5 = lire('20261222110000_v5_filtre_mots.sql');
+  const retires = [...v5.match(/where mot in \(([^)]+)\)/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const liste = [...mots(lire('20261217100002_coeur_v2.sql')).filter((m) => !retires.includes(m)), ...mots(v5)];
+  return new RegExp(`\\b(${liste.join('|')})s?\\b`);
 })();
 const INFO_PRIVEE = new RegExp(
   '(^|[^0-9])(\\+?1[\\s.-]?)?\\(?[2-9][0-9]{2}\\)?[\\s.-]?[0-9]{3}[\\s.-]?[0-9]{4}([^0-9]|$)'
   + '|(^|[^0-9])(\\+33[\\s.-]?|0033[\\s.-]?|0)[1-9]([\\s.-]?[0-9]{2}){4}([^0-9]|$)'
   + '|\\b[0-9]{1,5}(\\s?(bis|ter))?,?\\s+(rue|avenue|ave|av|boulevard|boul|bd|chemin|rang|route|impasse|allee'
-  + '|place|quai|montee|cote|croissant|terrasse|promenade|street|road)\\b');
+  + '|quai|montee|croissant|terrasse|promenade|street|road'
+  + '|place(?=\\s+[a-z])(?!\\s+(de\\s+(parking|stationnement|garage)|pour|libre|dans|en|au|sur|et|a)\\b)'
+  + '|cote(?=\\s+[a-z])(?!\\s+(cour|rue|jardin|nord|sud|est|ouest)\\b))\\b');
 const filtrerTexte = (t) => {
   if (MOTS_INTERDITS.test(sansAccents(t).replace(/[_.]/g, ' '))) refuser('texte_interdit');
-  if (INFO_PRIVEE.test(sansAccents(t))) refuser('info_privee');
+  if (INFO_PRIVEE.test(sansAccents((t ?? '').replace(/côté/gi, '-')))) refuser('info_privee');
 };
 
 const arrondi = (n, chiffres = 1) => Number(n.toFixed(chiffres));

@@ -1,6 +1,6 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { Etoiles } from '@/components/Etoiles';
@@ -41,6 +41,7 @@ const rang = (n: number) => (n === 1 ? '1re place' : `${n}e place`);
 export default function FichePage() {
   const { id, publie } = useLocalSearchParams<{ id: string; publie?: string }>();
   const { session, profil, loading } = useSession();
+  const largeur = useWindowDimensions().width;
   const noter = useOuvrirNoter();
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
   // v4 : une note par rôle, jamais de moyenne globale (une note de coloc ne dit rien d'une vendeuse).
@@ -159,7 +160,7 @@ export default function FichePage() {
   };
   const bloquer = async (auteur: string) => {
     if (await action.lancer(() => sansErreur(supabase.from('blocages').insert({ bloqueur_id: uid, bloque_id: auteur })))) {
-      fermer(); setInfo('Compte bloqué. Tu ne verras plus ses avis.'); charger();
+      fermer(); setInfo(profil?.is_admin ? 'Compte bloqué. Comme admin, tu vois encore ses avis pour la modération.' : 'Compte bloqué. Tu ne verras plus ses avis.'); charger();
     }
   };
   const supprimerReponse = async (avisId: string) => {
@@ -225,7 +226,7 @@ export default function FichePage() {
                   i > 0 && { borderTopWidth: 1, borderTopColor: C.bord }, pressed && { opacity: 0.7 }]}>
                 <Text style={[T.label, { fontFamily: F.demi, flex: 1 }]}>{ROLES[x.role]}</Text>
                 <Text style={[T.label, { fontFamily: F.demi, fontVariant: ['tabular-nums'] }]}>{virgule(x.moyenne)}</Text>
-                <Etoiles valeur={x.moyenne} taille={13} />
+                {largeur >= 360 && <Etoiles valeur={x.moyenne} taille={13} />}
                 <Text style={[T.mention, { minWidth: 48, textAlign: 'right' }]}>{x.nb} avis</Text>
                 <Icone nom="chevron" taille={16} couleur={C.faible} />
               </Pressable>

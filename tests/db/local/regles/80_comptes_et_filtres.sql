@@ -1,4 +1,9 @@
 -- Inscription, suppression de compte, contraintes et filtres.
+select t.vaut(format('select private.texte_interdit(%1$L) or private.info_privee(%1$L)', x), attendu, 'filtre : ' || x) from (values
+  ('Le loyer arrivait en retard', 'false'), ('Il sortait les ordures', 'false'), ('Il y a 1 place de parking', 'false'),
+  ('Le 12 côté cour est calme', 'false'), ('2 places libres, 1 place.', 'false'),
+  ('C''est une ordure', 'true'), ('so retarded', 'true'), ('Il vit au 12 place de la Gare', 'true'),
+  ('Au 8 côte du Palais', 'true'), ('12, rue des Lilas', 'true')) f(x, attendu);
 select t.refuse(format('insert into auth.users (email, raw_user_meta_data) values (%L, %L)', e, m), msg, quoi) from (values
   ('a@example.com', '{"pseudo": "abc", "charte": true}', 'majeur_requis', 'inscription : 18 ans'),
   ('a@example.com', '{"pseudo": "abc", "majeur": true}', 'charte_requise', 'inscription : charte'),
