@@ -90,6 +90,7 @@ Les migrations sont dans `supabase/migrations/`, les écrans dans `src/app/`.
 | Expulser, sans retour possible avec le même courriel | `20261218160000_v3_relecture.sql`, `admin.tsx` |
 | File admin triée, danger et info privée en premier, confirmation avant chaque action | `admin.tsx` |
 | Archive d'un an, signalements effacés après 12 mois, chaque jour | `20261218140000_v3_moderation.sql` |
+| Copie de l'avis signalé affichée s'il a changé ou disparu ; « Danger » sans avis : « Classer », jamais « Supprimer la fiche » ; avertissement après 11 mois | `src/app/admin.tsx` (branche d'assemblage, commit ecde15a) |
 | Durées des textes comparées à la migration, ligne par ligne : copie vidée après 90 jours, signalement jamais traité effacé après 12 mois, identifiant de l'auteur retiré avec son compte (pas encore appliquée, voir B2) | `20261222112000_v5_durees.sql`, `tests/db/local/regles/86_durees.sql` |
 | Supprimer son compte dans l'appli, et page publique pour Google | `(onglets)/moi.tsx`, `supprimer-compte.tsx` |
 | Mot de passe oublié | `connexion.tsx`, `nouveau-mot-de-passe.tsx` |
@@ -110,7 +111,6 @@ Les migrations sont dans `supabase/migrations/`, les écrans dans `src/app/`.
 | B1 | Mettre le vrai courriel de contact et les autres crochets : modifier les sources, puis lancer `generer-textes.mjs` | Juridique, dès que Louis les donne | **[B tous]** |
 | B2 | Appliquer `20261222111000_v5_file_moderation.sql`, puis `20261222112000_v5_durees.sql` : la politique de confidentialité les décrit déjà. Les autres sont notées comme appliquées par le Pilotage, à vérifier avant d'ouvrir. | Louis, avec le Pilotage | **[B tous]** |
 | B3 | Essayer sur un vrai téléphone : noter, contester, signaler, supprimer son compte, file admin | Louis | **[B tous]** |
-| B9 | Afficher la copie de l'avis signalé dans l'écran Modération, et ne plus y proposer « Supprimer la fiche » en premier pour un « Danger » dont l'avis a disparu | Fonctions | **[B tous]** |
 | B4 | Garder la version et la date des conditions acceptées. Aujourd'hui, on garde seulement « charte : oui ». | Fonctions, Sécurité | Non, utile en cas de litige |
 | B5 | Publier la réponse d'une personne sans compte. Aujourd'hui, à la main dans Supabase (`moderation.md`, 4.3). | Fonctions | Non |
 | B6 | Refuser une fiche avec un seul prénom et sans @ (risque d'erreur de personne) | Fonctions | Non |

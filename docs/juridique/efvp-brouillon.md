@@ -150,14 +150,13 @@ Gravité et probabilité vont de 1 (faible) à 3 (élevée). Ce sont **nos propo
   renseignement quand son but est atteint : tant que le danger n'a pas été examiné, il ne l'est pas.
 - **Contre** : sans limite, un « Danger » jamais traité resterait pour toujours. Et une fois le danger examiné, garder 12 mois le texte
   de quelqu'un qui est parti est difficile à justifier.
-- **Point faible aujourd'hui** : l'écran Modération n'affiche pas la copie. Garder un texte que la modération ne voit
-  pas affaiblit l'argument de la sécurité : l'écran doit la montrer.
+- **Utilisée pour ce but** : l'écran Modération montre la copie quand l'avis a changé ou disparu.
 - **Décidé le 2026-12-22** (migration `20261222112000_v5_durees.sql`, pas encore appliquée) : la copie de l'avis est effacée
   90 jours après le traitement, et la ligne du signalement après 12 mois ; un signalement jamais traité est effacé
   12 mois après son envoi ; l'identifiant de l'auteur est retiré de la copie quand son compte est supprimé. Ces durées
   sont notre choix, aucune loi ne les fixe à notre connaissance.
 - **Risque qui reste** : un « Danger » oublié serait effacé sans avoir été lu. Le guide de modération demande de le
-  traiter en 24 h ; une alerte à l'administration avant l'effacement serait une protection de plus.
+  traiter en 24 h ; l'écran Modération avertit après 11 mois, mais seulement si on l'ouvre.
 
 ### Le risque 13 en détail : les identifiants dans l'archive
 
