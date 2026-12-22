@@ -10,6 +10,9 @@ import { haptique } from '@/lib/haptique';
 import { suiteSure } from '@/lib/recuperation';
 import { supabase } from '@/lib/supabase';
 
+// À l'inscription seulement : d'anciens comptes ont un mot de passe plus court. Même valeur dans nouveau-mot-de-passe.tsx.
+const MDP_MIN = 8;
+
 export default function Connexion() {
   const params = useLocalSearchParams<{ mode?: string; suite?: string }>();
   const { top, bottom } = useSafeAreaInsets();
@@ -57,7 +60,7 @@ export default function Connexion() {
   };
 
   const manque = inscription
-    ? [!emailOk && 'un courriel valide', mdp.length < 6 && 'un mot de passe de 6 caractères ou plus', !pseudoOk && (pseudo ? 'un pseudo valide' : 'un pseudo'),
+    ? [!emailOk && 'un courriel valide', mdp.length < MDP_MIN && `un mot de passe de ${MDP_MIN} caractères ou plus`, !pseudoOk && (pseudo ? 'un pseudo valide' : 'un pseudo'),
       !majeur && 'la confirmation de tes 18 ans', !charte && "l'accord avec la charte et les conditions"].filter(Boolean)
     : [!email.trim() && 'ton courriel', !mdp && 'ton mot de passe'].filter(Boolean);
 
@@ -91,7 +94,7 @@ export default function Connexion() {
 
           <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
           <Champ label="Mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete={inscription ? 'new-password' : 'current-password'}
-            aide={inscription ? '6 caractères au minimum.' : undefined} />
+            aide={inscription ? `${MDP_MIN} caractères au minimum.` : undefined} />
           {!inscription && <Action titre="Mot de passe oublié ?" onPress={oublie} />}
           {inscription && (
             <>
