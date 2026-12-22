@@ -81,7 +81,7 @@ export function PuceVille({ ville, onChoix }: { ville: VilleCourte | null | unde
   return (
     <>
       <Pressable onPress={() => setOuvert(true)} accessibilityRole="button" accessibilityLabel={`Ville : ${ville?.nom ?? 'partout'}. Changer de ville`}
-        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.carte, alignSelf: 'flex-start' }, pressed && { backgroundColor: C.haute }]}>
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.carte, borderWidth: 1, borderColor: C.bord, alignSelf: 'flex-start' }, pressed && { backgroundColor: C.haute }]}>
         <Icone nom="lieu" taille={17} couleur={C.accent} />
         <Text style={T.label}>{ville === undefined ? '…' : ville?.nom ?? 'Partout'}</Text>
         <Icone nom="bas" taille={16} couleur={C.doux} />

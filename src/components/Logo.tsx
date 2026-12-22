@@ -16,7 +16,7 @@ const LARGEUR_COMPLET = 338.06; // pour une hauteur de 75 (viewBox du logo compl
 export function Logo({ variante = 'complet', taille = 32, couleur }: {
   variante?: 'symbole' | 'complet'; taille?: number; couleur?: string;
 }) {
-  const ambre = couleur ?? C.accent, clair = couleur ?? C.texte, opacite = couleur ? 0.4 : 1;
+  const ambre = couleur ?? C.ambre, clair = couleur ?? C.texte, opacite = couleur ? 0.4 : 1;
   const etoile = (
     <>
       <Path d={GAUCHE} fill={ambre} />

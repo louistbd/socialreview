@@ -4,23 +4,20 @@ import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/6
 import { InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans/700Bold';
 import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, ActivityIndicator, Animated, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text,
+  AccessibilityInfo, ActivityIndicator, Animated, Appearance, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text,
   TextInput, TextInputProps, useWindowDimensions, View, type StyleProp, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CSS_COULEURS, PALETTES, SUR_TEINTE, TEINTES, VARIABLES, type Couleur } from './couleurs';
 import { Icone, type NomIcone } from './Icone';
 
-// Identité « Ambre nocturne » (voir DESIGN.md) : sombre uniquement, un seul accent, l'ambre = ce que tu donnes.
-export const C = {
-  fond: '#0E0E10', carte: '#1A1A1E', haute: '#24242A', bord: '#2E2E34', barre: '#141417',
-  texte: '#F3F1EC', doux: '#A8A59E', faible: '#8C8982',
-  accent: '#F5B53F', accentSurvol: '#F8C25E', accentPresse: '#DDA136', surAccent: '#1B1405', accentFond: '#2A2213',
-  etoile: '#F5B53F', etoileVide: '#6F6C66', erreur: '#FF7B6E', erreurFond: '#2A1716', ok: '#7FCF9C',
-  voile: 'rgba(0,0,0,0.6)',
-};
-
-// Pastilles des personnes : pas de photo, une initiale sur une teinte sourde, toujours la même pour un nom.
-const TEINTES = ['#3B3346', '#2E3E47', '#46392D', '#2F4537', '#47303A', '#3E3F2D', '#2D3A4D', '#45332F'];
+// Les couleurs, sombres ou claires selon le téléphone (couleurs.ts, DESIGN.md). Toujours passer par C, jamais par un code.
+// Web : des variables CSS, qui changent en direct. iOS et Android : le mode est lu à l'ouverture de l'appli et gardé
+// jusqu'à la prochaine, sinon la moitié des écrans (déjà dessinés) resterait dans l'autre mode.
+export const CLAIR = Platform.OS !== 'web' && Appearance.getColorScheme() === 'light';
+export const C: Record<Couleur, string> = Platform.OS === 'web' ? VARIABLES : CLAIR ? PALETTES.clair : PALETTES.sombre;
+if (Platform.OS !== 'web') Appearance.setColorScheme(CLAIR ? 'light' : 'dark');
+else if (typeof document !== 'undefined') document.head.appendChild(document.createElement('style')).textContent = CSS_COULEURS;
 
 // Une police par graisse : sur Android, fontWeight ne choisit pas la graisse d'une police chargée.
 export const F = {
@@ -56,6 +53,11 @@ export function useMoinsDeMouvement() {
   return moins;
 }
 
+// Web : tous les titres sont des <h1> sans niveau ; à étaler sur les titres de section.
+export const NIVEAU_2 = (web ? { 'aria-level': 2 } : {}) as object;
+// Très gros texte (réglage du téléphone) : les grands titres grandissent moins, le corps grandit sans limite.
+export const MAX_TITRE = 1.6;
+
 // Marge d'écran : 20 px sur les petits téléphones, 24 px au-delà.
 export const useMarge = () => (useWindowDimensions().width < 375 ? 20 : 24);
 // Ordinateur : barre latérale au lieu des onglets du bas.
@@ -89,7 +91,7 @@ export function Ecran({ children, titre, droite, plein, onRefresh, large, sousTi
         {titre && (
           <View style={{ gap: 6, marginBottom: 8 }}>
             <View style={s.titreLigne}>
-              <Text accessibilityRole="header" style={[T.grand, { flex: 1 }]}>{titre}</Text>
+              <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={[T.grand, { flex: 1 }]}>{titre}</Text>
               {droite}
             </View>
             {sousTitre}
@@ -109,11 +111,11 @@ export function Bouton({ titre, onPress, secondaire, variante, desactive, charge
   const v: Variante = variante ?? (secondaire ? 'secondaire' : 'plein');
   const off = desactive || chargement || !!fait;
   const plein = v === 'plein' && !desactive;
-  const couleur = plein ? C.surAccent : desactive ? C.faible : v === 'danger' ? C.erreur : v === 'discret' ? C.accent : C.texte;
+  const couleur = plein ? C.surAmbre : desactive ? C.faible : v === 'danger' ? C.erreur : v === 'discret' ? C.accent : C.texte;
   return (
     <Pressable
       accessibilityRole="button" onPress={onPress} disabled={off} accessibilityLabel={label}
-      accessibilityState={{ disabled: off, busy: chargement }}
+      accessibilityState={{ disabled: off, busy: chargement }} aria-busy={chargement}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         s.bouton, petit && s.boutonPetit, !plein && (v === 'discret' ? s.boutonDiscret : s.boutonSec),
         v === 'danger' && !desactive && { backgroundColor: C.erreurFond },
@@ -169,7 +171,7 @@ export function Champ({
     setHauteur(zone.scrollHeight);
   }, [multiline, props.value]);
   const longueur = typeof props.value === 'string' ? props.value.length : 0;
-  const bordure = erreur ? C.erreur : focus ? C.accent : C.bord;
+  const bordure = erreur ? C.erreur : focus ? C.accent : C.bordChamp;
   const taille = grand ? 20 : 16;
   return (
     <View style={{ gap: 8, opacity: editable ? 1 : 0.5 }}>
@@ -217,10 +219,10 @@ export function Case({ coche, onChange, label, aide, children }: { coche: boolea
     Animated.spring(echelle, { toValue: 1, speed: 28, bounciness: 9, useNativeDriver: natif }).start();
   };
   return (
-    <Pressable onPress={basculer} accessibilityRole="checkbox" accessibilityState={{ checked: coche }} accessibilityLabel={label}
-      accessibilityHint={aide} style={({ pressed }) => [s.case, pressed && { opacity: 0.8 }]}>
+    <Pressable onPress={basculer} accessibilityRole="checkbox" accessibilityState={{ checked: coche }} aria-checked={coche}
+      accessibilityLabel={web && aide ? `${label}. ${aide}` : label} accessibilityHint={aide} style={({ pressed }) => [s.case, pressed && { opacity: 0.8 }]}>
       <Animated.View style={[s.boite, coche && s.boiteCochee, { transform: [{ scale: echelle }] }]}>
-        {coche && <Icone nom="coche" taille={16} couleur={C.surAccent} />}
+        {coche && <Icone nom="coche" taille={16} couleur={C.surAmbre} />}
       </Animated.View>
       <View style={{ flex: 1, gap: 4 }}>
         {children ?? <Text style={T.corps}>{label}</Text>}
@@ -234,10 +236,10 @@ export function Case({ coche, onChange, label, aide, children }: { coche: boolea
 export function Puce({ titre, choisie, onPress, seule, aide, style, desactive }: {
   titre: string; choisie: boolean; onPress: () => void; seule?: boolean; aide?: string; style?: StyleProp<ViewStyle>; desactive?: boolean;
 }) {
-  const couleur = choisie ? C.surAccent : C.texte;
+  const couleur = choisie ? C.surAmbre : C.texte;
   return (
     <Pressable onPress={onPress} disabled={desactive} accessibilityRole={seule ? 'radio' : 'checkbox'}
-      accessibilityState={seule ? { selected: choisie, disabled: desactive } : { checked: choisie, disabled: desactive }} accessibilityLabel={aide ? `${titre}. ${aide}` : titre}
+      accessibilityState={seule ? { selected: choisie, disabled: desactive } : { checked: choisie, disabled: desactive }} aria-checked={choisie} accessibilityLabel={aide ? `${titre}. ${aide}` : titre}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         s.puce, aide && s.puceAide, choisie && s.puceChoisie, !choisie && (pressed || hovered) && { backgroundColor: C.haute },
         pressed && { transform: [{ scale: 0.97 }] }, desactive && { opacity: 0.4 }, style,
@@ -248,7 +250,7 @@ export function Puce({ titre, choisie, onPress, seule, aide, style, desactive }:
             {choisie && <Icone nom="coche" taille={16} couleur={couleur} />}
             <Text style={[T.label, { color: couleur, fontFamily: F.demi }]}>{titre}</Text>
           </View>
-          <Text style={[T.mention, { color: choisie ? C.surAccent : C.doux }]}>{aide}</Text>
+          <Text style={[T.mention, { color: choisie ? C.surAmbre : C.doux }]}>{aide}</Text>
         </>
       ) : (
         <>
@@ -275,9 +277,9 @@ export function Monogramme({ nom, taille = 44 }: { nom: string; taille?: number 
   for (const c of propre) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const lettres = propre.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((m) => m[0]?.toUpperCase()).join('') || '?';
   return (
-    <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+    <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden
       style={{ width: taille, height: taille, borderRadius: taille / 2, backgroundColor: TEINTES[h % TEINTES.length], alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: F.demi, fontSize: taille * 0.38, color: C.texte, letterSpacing: -0.3 }}>{lettres}</Text>
+      <Text allowFontScaling={false} style={{ fontFamily: F.demi, fontSize: taille * 0.38, color: SUR_TEINTE, letterSpacing: -0.3 }}>{lettres}</Text>
     </View>
   );
 }
@@ -297,12 +299,13 @@ export function Groupe({ children, style }: { children: ReactNode; style?: Style
 export function Ligne({ titre, detail, gauche, droite, onPress, label, danger, chevron = !!onPress }: {
   titre: string; detail?: ReactNode; gauche?: ReactNode; droite?: ReactNode; onPress?: () => void; label?: string; danger?: boolean; chevron?: boolean;
 }) {
+  const grosTexte = useWindowDimensions().fontScale > 1.3;
   const contenu = (
     <>
       {gauche}
       <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-        <Text style={[T.corps, danger && { color: C.erreur }]} numberOfLines={1}>{titre}</Text>
-        {typeof detail === 'string' ? <Text style={T.mention} numberOfLines={2}>{detail}</Text> : detail}
+        <Text style={[T.corps, danger && { color: C.erreur }]} numberOfLines={grosTexte ? undefined : 1}>{titre}</Text>
+        {typeof detail === 'string' ? <Text style={T.mention} numberOfLines={grosTexte ? undefined : 2}>{detail}</Text> : detail}
       </View>
       {droite}
       {chevron && <Icone nom="chevron" taille={18} couleur={C.faible} />}
@@ -320,7 +323,7 @@ export function Ligne({ titre, detail, gauche, droite, onPress, label, danger, c
 // Titre de section, avec une action à droite si besoin.
 export const Section = ({ titre, action }: { titre: string; action?: ReactNode }) => (
   <View style={[s.titreLigne, { marginTop: 24 }]}>
-    <Text accessibilityRole="header" style={[T.section, { flex: 1 }]}>{titre}</Text>
+    <Text accessibilityRole="header" {...NIVEAU_2} style={[T.section, { flex: 1 }]}>{titre}</Text>
     {action}
   </View>
 );
@@ -343,7 +346,7 @@ export function Squelette({ h = 16, l = '100%', rond = 8 }: { h?: number; l?: nu
 
 // Squelette d'une ligne de liste (pastille + deux lignes de texte).
 export const SqueletteLigne = () => (
-  <View accessibilityLabel="Chargement" style={[s.ligne, { gap: 14 }]}>
+  <View accessible accessibilityRole="progressbar" accessibilityLabel="Chargement" style={[s.ligne, { gap: 14 }]}>
     <Squelette h={44} l={44} rond={22} />
     <View style={{ flex: 1, gap: 8 }}><Squelette h={14} l="55%" /><Squelette h={12} l="35%" /></View>
   </View>
@@ -354,7 +357,7 @@ export function Vide({ icone, titre, texte, action, onAction }: { icone: NomIcon
   return (
     <View style={s.vide}>
       <View style={s.videIcone}><Icone nom={icone} taille={26} couleur={C.accent} /></View>
-      <Text style={[T.section, { textAlign: 'center' }]}>{titre}</Text>
+      <Text accessibilityRole="header" {...NIVEAU_2} style={[T.section, { textAlign: 'center' }]}>{titre}</Text>
       {texte && <Text style={[T.doux, { textAlign: 'center', maxWidth: 340 }]}>{texte}</Text>}
       {action && onAction && <View style={{ marginTop: 8, alignSelf: 'stretch' }}><Bouton titre={action} onPress={onAction} /></View>}
     </View>
@@ -373,7 +376,7 @@ export function Feuille({ visible, onClose, titre, children }: { visible: boolea
         <View accessibilityViewIsModal style={[s.feuille, { paddingBottom: 20 + bottom }, ordi && { borderRadius: 20, width: 460, maxWidth: '92%' }]}>
           {!ordi && <View style={s.poignee} />}
           <View style={[s.titreLigne, { marginBottom: 4 }]}>
-            <Text accessibilityRole="header" style={[T.section, { flex: 1 }]}>{titre}</Text>
+            <Text accessibilityRole="header" {...NIVEAU_2} style={[T.section, { flex: 1 }]}>{titre}</Text>
             <BoutonIcone nom="fermer" label="Fermer" onPress={onClose} couleur={C.doux} />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 560 }} contentContainerStyle={{ gap: 14 }}>{children}</ScrollView>
@@ -410,11 +413,11 @@ const s = StyleSheet.create({
   colonne: { width: '100%', maxWidth: 600, gap: 16 },
   titreLigne: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rangee: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  bouton: { backgroundColor: C.accent, paddingHorizontal: 20, borderRadius: 14, alignItems: 'center', justifyContent: 'center', minHeight: 54 },
+  bouton: { backgroundColor: C.ambre, paddingHorizontal: 20, paddingVertical: 8, borderRadius: 14, alignItems: 'center', justifyContent: 'center', minHeight: 54 },
   boutonPetit: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12 },
   boutonSec: { backgroundColor: C.carte },
   boutonDiscret: { backgroundColor: 'transparent' },
-  boutonTxt: { fontFamily: F.demi, fontSize: 17, lineHeight: 22, letterSpacing: -0.1 },
+  boutonTxt: { flexShrink: 1, textAlign: 'center', fontFamily: F.demi, fontSize: 17, lineHeight: 22, letterSpacing: -0.1 },
   boutonIcone: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   action: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   champ: { flexDirection: 'row', alignItems: 'center', minHeight: 52, backgroundColor: C.carte, borderRadius: 14, borderWidth: 1 },
@@ -428,14 +431,14 @@ const s = StyleSheet.create({
   compteur: { position: 'absolute', right: 14, bottom: 10 },
   case: { flexDirection: 'row', gap: 14, alignItems: 'flex-start', minHeight: 44, paddingVertical: 10 },
   boite: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: C.doux, alignItems: 'center', justifyContent: 'center', marginTop: -1 },
-  boiteCochee: { backgroundColor: C.accent, borderColor: C.accent },
+  boiteCochee: { backgroundColor: C.ambre, borderColor: C.etoileTrait },
   carte: { backgroundColor: C.carte, borderRadius: 18, padding: 16, gap: 10 },
   puce: {
     flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 999,
     backgroundColor: C.carte, borderWidth: 1, borderColor: C.bord,
   },
   puceAide: { flexDirection: 'column', alignItems: 'flex-start', gap: 4, borderRadius: 16, paddingVertical: 12, minHeight: 72 },
-  puceChoisie: { backgroundColor: C.accent, borderColor: C.accent },
+  puceChoisie: { backgroundColor: C.ambre, borderColor: C.ambre },
   etiquette: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.haute },
   groupe: { backgroundColor: C.carte, borderRadius: 18, overflow: 'hidden' },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10 },
