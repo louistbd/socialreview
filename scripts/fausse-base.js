@@ -30,6 +30,9 @@ const CORS = {
   'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*',
 };
 
+// Les en-têtes que Vercel met sur chaque page, dont la politique de sécurité : un parcours échoue si elle bloque l'appli.
+const POUR_TOUT = require('../vercel.json').headers.find((h) => h.source === '/(.*)').headers;
+
 const journal = [];
 
 // Sert dist/ comme Vercel : une adresse qui n'est pas un fichier ouvre l'appli.
@@ -37,6 +40,7 @@ const servir = (port = 8099) => new Promise((resolve, reject) => {
   const serveur = http.createServer((requete, reponse) => {
     let fichier = path.join(DIST, decodeURIComponent(requete.url.split('?')[0]));
     if (!fs.existsSync(fichier) || fs.statSync(fichier).isDirectory()) fichier = path.join(DIST, 'index.html');
+    for (const { key, value } of POUR_TOUT) reponse.setHeader(key, value);
     reponse.setHeader('content-type', TYPES[path.extname(fichier)] ?? 'application/octet-stream');
     fs.createReadStream(fichier).pipe(reponse);
   });

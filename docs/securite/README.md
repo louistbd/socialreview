@@ -32,13 +32,18 @@ de bord, les tâches planifiées (seule leur inscription est vérifiée) et Post
 | Identités | E-mails, votes, signalements et créateurs de fiches ne sont jamais donnés aux membres (l’admin voit les signalements) | 30, 60 |
 | Sans compte | Seul le pseudo des auteurs d'avis visibles se lit | 30 |
 | Écriture | Un membre n'écrit que ce que l'appli prévoit, et en son nom | 10, 30 |
-| Masquage | 3 signaleurs distincts ; une décision de l'admin tient tant que l'avis ne change pas | 40 |
+| Masquage | 3 signaleurs distincts, dont le compte avait au moins 3 jours en signalant ; une décision de l'admin tient tant que l'avis ne change pas. Un avis republié sur la même fiche dans les 30 jours après un masquage ou un retrait attend l'admin | 40, 46, 47 |
 | File de modération | Garde le texte signalé même si l'avis change ; un « danger » en attente y reste, même si l'avis disparaît ou si un autre signalement est rejeté | 45 |
 | Expulsion | Plus aucune action, sauf supprimer son compte ou sa fiche ; e-mail refusé à l'inscription | 40 |
 | Récupération | Validée par l'admin, pour l'@ vérifié et lui seul | 50 |
 | Admin | Chaque action vérifie elle-même le rôle | 60 |
-| Conservation | Signalements : 12 mois après leur traitement, ou après leur envoi s'ils n'ont jamais été traités. Copie de l'avis signalé : 90 jours après le traitement, sans identifiant si le compte est supprimé. Archive : 1 an. Compteur d'actions : 2 jours | 85, 86 |
+| Conservation | Signalements : 12 mois après leur traitement, ou après leur envoi s'ils n'ont jamais été traités. Copie de l'avis signalé : 90 jours après le traitement, sans identifiant si le compte est supprimé. Archive : 1 an, sans l'identifiant du signaleur s'il a supprimé son compte. Demandes de retrait : 12 mois après traitement, 24 si jamais traitées. Compteur d'actions : 2 jours (30 pour le retrait d'un avis masqué) | 85, 86, 87 |
 | Purge et visibilité | La purge ne masque ni ne démasque aucun avis ; un avis masqué attend une décision de l'admin | 86 |
+| Demandes de retrait | Ouvertes à tous, même réponse que la fiche existe ou non ; lues par l'admin seulement. L'origine d'un envoi sans compte est une empreinte salée, effacée en 24 h, jamais l'adresse | 87 |
+| Mes données | Chacun lit ce que la base garde sur lui, sans rien apprendre de plus sur les autres | 88 |
+| Textes | Un nom se voit ; ni caractère qui renverse l'affichage, ni pile d'accents ; les pseudos de l'équipe (avise, admin, moderation, support…) sont réservés | 89 |
+| Accès | Chaque rôle face à chaque table et à chaque fonction d'admin ; compte supprimé : identifiant effacé partout, sauf archive et expulsion | 97 |
+| Accord | La version des textes acceptée est gardée, avec la date ; illisible, elle ne bloque pas l'inscription | 88 |
 
 ## Limites par compte et par 24 h
 
@@ -51,6 +56,7 @@ de bord, les tâches planifiées (seule leur inscription est vérifiée) et Post
 | Liens nom / @Instagram proposés | 5 |
 | Blocages | 50 |
 | Votes « utile » | 200 |
+| Demandes de retrait | 5 (sans compte : 5 par origine, 100 par heure en tout) |
 
 Ce qui est supprimé compte quand même. Les maximums se changent dans `20261222100002_v5_limites.sql` (par une nouvelle
 migration). La création de comptes se limite dans Supabase Auth, pas ici.
