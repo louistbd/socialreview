@@ -1,6 +1,3 @@
-import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/400Regular';
-import { InstrumentSans_500Medium } from '@expo-google-fonts/instrument-sans/500Medium';
-import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/600SemiBold';
 import React, { createContext, ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo, ActivityIndicator, Animated, Appearance, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text,
@@ -22,9 +19,6 @@ else if (typeof document !== 'undefined') document.head.appendChild(document.cre
 export const F = {
   normal: 'InstrumentSans_400Regular', moyen: 'InstrumentSans_500Medium',
   demi: 'InstrumentSans_600SemiBold',
-};
-export const POLICES = {
-  InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold,
 };
 
 // Échelle typographique (DESIGN.md).
@@ -163,10 +157,12 @@ export function BoutonIcone({ nom, onPress, label, couleur = C.texte, fond }: { 
 
 // Champ de saisie : label toujours visible, et les états focus, valide, invalide, désactivé et chargement.
 export function Champ({
-  label, optionnel, icone, prefixe, aide, erreur, valide, chargement, max, style, multiline, editable = true, onFocus, onBlur, grand, ...props
+  label, optionnel, icone, prefixe, aide, erreur, valide, chargement, max, style, multiline, editable = true, onFocus, onBlur, grand, viser, ...props
 }: TextInputProps & {
   label: string; optionnel?: boolean; icone?: NomIcone; prefixe?: string; aide?: ReactNode; erreur?: string | null;
   valide?: boolean; chargement?: boolean; max?: number; grand?: boolean;
+  // Passe à vrai : le curseur va dans le champ.
+  viser?: boolean;
 }) {
   const [focus, setFocus] = useState(false);
   const [hauteur, setHauteur] = useState(0);
@@ -178,6 +174,7 @@ export function Champ({
     zone.style.height = 'auto';
     setHauteur(zone.scrollHeight);
   }, [multiline, props.value]);
+  useEffect(() => { if (viser) ref.current?.focus(); }, [viser]);
   const longueur = typeof props.value === 'string' ? props.value.length : 0;
   const bordure = erreur ? C.erreur : focus ? C.accent : C.bordChamp;
   const taille = grand ? 20 : 16;
@@ -307,7 +304,8 @@ export function Groupe({ children, style }: { children: ReactNode; style?: Style
 export function Ligne({ titre, detail, gauche, droite, onPress, label, danger, chevron = !!onPress }: {
   titre: string; detail?: ReactNode; gauche?: ReactNode; droite?: ReactNode; onPress?: () => void; label?: string; danger?: boolean; chevron?: boolean;
 }) {
-  const grosTexte = useWindowDimensions().fontScale > 1.3;
+  const { fontScale, width } = useWindowDimensions();
+  const grosTexte = fontScale > 1.3 || width < 300; // Web : le zoom à 200 % rétrécit la fenêtre.
   const contenu = (
     <>
       {gauche}
@@ -327,6 +325,21 @@ export function Ligne({ titre, detail, gauche, droite, onPress, label, danger, c
     </Pressable>
   );
 }
+
+// Trois ou quatre choses à savoir : rien à toucher, donc pas de carte, sinon on les prend pour des boutons.
+export const Points = ({ points }: { points: [NomIcone, string, string][] }) => (
+  <View style={{ gap: 18 }}>
+    {points.map(([icone, titre, detail]) => (
+      <View key={titre} style={{ flexDirection: 'row', gap: 14 }}>
+        <View style={s.pointIcone}><Icone nom={icone} taille={20} couleur={C.accent} /></View>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text style={[T.corps, { fontFamily: F.demi }]}>{titre}</Text>
+          <Text style={T.doux}>{detail}</Text>
+        </View>
+      </View>
+    ))}
+  </View>
+);
 
 // Titre de section, avec une action à droite si besoin.
 export const Section = ({ titre, action }: { titre: string; action?: ReactNode }) => (
@@ -454,6 +467,7 @@ const s = StyleSheet.create({
   groupe: { backgroundColor: C.carte, borderRadius: 18, overflow: 'hidden' },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10 },
   vide: { alignItems: 'center', gap: 10, paddingVertical: 28, paddingHorizontal: 8 },
+  pointIcone: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.accentFond, alignItems: 'center', justifyContent: 'center' },
   videIcone: { width: 60, height: 60, borderRadius: 30, backgroundColor: C.accentFond, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   feuilleFond: { flex: 1, backgroundColor: C.voile, justifyContent: 'flex-end' },
   feuille: { backgroundColor: C.barre, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingTop: 8, gap: 8 },

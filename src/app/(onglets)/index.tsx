@@ -8,7 +8,7 @@ import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { Logo } from '@/components/Logo';
 import { ICONE_ROLE, TuilesRoles } from '@/components/Roles';
-import { Action, Bouton, C, Ecran, Erreur, F, Groupe, Ligne, MAX_TITRE, Monogramme, NIVEAU_2, Section, Squelette, T, useMarge, useOrdi, Vide, virgule } from '@/components/ui';
+import { Action, Bouton, C, Ecran, Erreur, F, Groupe, Ligne, MAX_TITRE, Monogramme, NIVEAU_2, Points, Section, Squelette, T, useMarge, useOrdi, Vide, virgule } from '@/components/ui';
 import { aLaUne, ROLES, topDuMois, type AvisALaUne, type AvisV3, type LigneTop, type Role } from '@/lib/api';
 import { ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
@@ -43,6 +43,7 @@ export default function Accueil() {
   // Le n° 1 de chaque rôle, s'il y en a un.
   const [premiers, setPremiers] = useState<{ role: Role; l: LigneTop | null }[] | null>(null);
   const [une, setUne] = useState<AvisALaUne[] | null>(null);
+  const [tout, setTout] = useState(false);
   const [aSaFiche, setASaFiche] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
   const uid = session?.user.id;
@@ -72,7 +73,18 @@ export default function Accueil() {
   const exemple = visite && (
     <View style={{ gap: 10, marginTop: deuxColonnes ? 0 : 16 }}>
       <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Un exemple d'avis</Text>
-      <AvisCard apercu avis={EXEMPLE} fiche={{ id: '', nom: 'Camille Exemple', insta: null }} />
+      <AvisCard apercu exemple avis={EXEMPLE} fiche={{ id: '', nom: 'Camille Exemple', insta: null }} />
+    </View>
+  );
+  // Ce qui rassure la personne qui lit, et celle dont on parle. Seulement des règles que l'appli applique vraiment.
+  const juste = visite && (
+    <View style={{ gap: 18, marginTop: 24 }}>
+      <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Fait pour être juste</Text>
+      <Points points={[
+        ['balance', 'On note un rôle, pas une personne', 'Coloc, proprio, vendeur… Jamais la vie privée.'],
+        ['repondre', 'La personne a son mot à dire', 'Elle peut répondre, contester un avis ou faire retirer sa fiche.'],
+        ['trophee', 'Pas de classement des pires', "Le top ne montre que des gens qui l'ont accepté."],
+      ]} />
     </View>
   );
   const taFiche = !aSaFiche && !loading && (
@@ -99,7 +111,7 @@ export default function Accueil() {
   const principal = (
     <>
       {!ordi && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
           <Logo taille={26} />
           {visite && <Action titre="Se connecter" onPress={() => router.push('/connexion')} />}
         </View>
@@ -111,10 +123,10 @@ export default function Accueil() {
           style={[visite ? T.grand : T.titre, width < 360 && { fontSize: 27, lineHeight: 33, letterSpacing: -0.6 }]}>
           {visite ? 'Coloc, proprio, vendeur\u00a0: lis les avis avant de dire oui.' : 'Avec qui vas-tu faire affaire\u00a0?'}
         </Text>
-        {visite && <Text style={[T.corps, { color: C.doux }]}>Sur Avisé, on note les gens avec qui on a vécu, acheté ou travaillé. Chaque avis est signé.</Text>}
+        {visite && <Text style={[T.corps, { color: C.doux }]}>Ici, on raconte comment ça s'est passé avec quelqu'un. Chaque avis est signé, et la personne peut répondre.</Text>}
       </View>
 
-      <Pressable onPress={() => router.navigate('/chercher')} accessibilityRole="link" accessibilityLabel="Chercher un nom ou un @"
+      <Pressable onPress={() => router.navigate('/chercher?saisir=1')} accessibilityRole="link" accessibilityLabel="Chercher un nom ou un @"
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
           { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 18, borderRadius: 16, backgroundColor: C.carte, borderWidth: 1, borderColor: C.bordChamp },
           (pressed || hovered) && { backgroundColor: C.haute },
@@ -127,6 +139,7 @@ export default function Accueil() {
 
       <Erreur texte={erreur} />
       {!deuxColonnes && exemple}
+      {!deuxColonnes && juste}
 
       {desert ? (
         <>
@@ -163,7 +176,8 @@ export default function Accueil() {
           <Vide icone="utile" titre="Pas encore d'avis à montrer ici" texte="On affiche les bons avis des personnes qui ont choisi d'apparaître dans le top." />
         ) : (
           <>
-            {une.map((a) => <AvisCard key={a.id} avis={versAvis(a)} fiche={{ id: a.fiche_id, nom: a.nom, insta: a.insta }} />)}
+            {(tout ? une : une.slice(0, 4)).map((a) => <AvisCard key={a.id} avis={versAvis(a)} fiche={{ id: a.fiche_id, nom: a.nom, insta: a.insta }} />)}
+            {!tout && une.length > 4 && <Bouton titre="Voir plus d'avis" variante="secondaire" onPress={() => setTout(true)} />}
             <Text style={T.mention}>De bons avis, sur des personnes qui ont choisi d'apparaître dans le top.</Text>
           </>
         )}
@@ -176,7 +190,7 @@ export default function Accueil() {
       {deuxColonnes ? (
         <View style={{ flexDirection: 'row', gap: 48, alignItems: 'flex-start' }}>
           <View style={{ flex: 1, minWidth: 0, gap: 16 }}>{principal}</View>
-          <View style={{ width: 340, gap: 16 }}>{exemple}{taFiche}{contact}</View>
+          <View style={{ width: 340, gap: 16 }}>{exemple}{juste}{taFiche}{contact}</View>
         </View>
       ) : <>{principal}{taFiche}{contact}</>}
     </Ecran>

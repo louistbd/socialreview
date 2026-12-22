@@ -5,7 +5,7 @@ import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { Podium } from '@/components/Podium';
-import { Bouton, BoutonIcone, C, Ecran, Erreur, F, Groupe, Monogramme, NIVEAU_2, Puce, Section, Squelette, T, useMarge, useOrdi, virgule } from '@/components/ui';
+import { Bouton, C, Ecran, Erreur, F, Groupe, Monogramme, NIVEAU_2, Puce, Section, Squelette, T, useMarge, useOrdi, virgule } from '@/components/ui';
 import { QUALITES, ROLES, topDuMois, type LigneTop, type Role } from '@/lib/api';
 import { estRole, ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
@@ -51,7 +51,6 @@ export default function Top() {
 
   return (
     <Ecran plein titre="Top du mois" onRefresh={charger}
-      droite={<BoutonIcone nom="plus" label="Noter quelqu'un" onPress={() => noter()} fond />}
       sousTitre={
         <View style={{ gap: 12 }}>
           <Text style={[T.corps, { color: C.doux }]}>
@@ -100,13 +99,14 @@ export default function Top() {
             <Pressable onPress={ouvrir(podium[0])} accessibilityRole="link" accessibilityLabel={`Avis sur ${nomDe(podium[0])} : ${meilleur.texte}. Signé ${meilleur.pseudo}`}
               style={({ pressed }) => [{ backgroundColor: C.accentFond, borderRadius: 20, padding: 18, gap: 8 }, pressed && { opacity: 0.7 }]}>
               <Text style={[T.label, { fontFamily: F.demi }]}>Ce qu'on dit de {nomDe(podium[0])}</Text>
-              <Text style={T.corps} numberOfLines={4}>« {meilleur.texte} »</Text>
+              <Text style={T.corps} numberOfLines={4}>«&nbsp;{meilleur.texte}&nbsp;»</Text>
               <Text style={[T.doux, { color: C.texte }]}>Signé {meilleur.pseudo}</Text>
             </Pressable>
           )}
           {reste.length > 0 && <Groupe>{reste.map((l) => <Rang key={l.fiche_id} l={l} />)}</Groupe>}
           <Section titre="Pour y entrer" />
           <Entrer role={role} />
+          {!ordi && <Bouton titre="Noter quelqu'un" icone="plus" onPress={() => noter(undefined, role)} />}
         </>
       )}
     </Ecran>
@@ -117,7 +117,7 @@ export default function Top() {
 function Entrer({ role }: { role: Role }) {
   const etapes: [string, string][] = [
     ['Récupère ta fiche', 'Cherche ton nom, puis touche «\u00a0C\'est toi\u00a0?\u00a0».'],
-    ['Accepte d\'apparaître', 'Dans Moi, active « Apparaître dans le top ». Sans ton accord, tu n\'es jamais classé·e.'],
+    ['Accepte d\'apparaître', 'Dans Moi, active «\u00a0Apparaître dans le top\u00a0». Sans ton accord, tu n\'es jamais classé·e.'],
     ['Reçois 5 avis dans le mois', `De 5 personnes différentes, comme ${ROLES[role].toLowerCase()}. Les comptes de moins de 7 jours ne comptent pas.`],
   ];
   return (

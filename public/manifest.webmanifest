@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Avisé",
+  "short_name": "Avisé",
+  "description": "Lis et écris des avis signés sur un coloc, un proprio, un vendeur ou un prestataire.",
+  "lang": "fr-CA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0E0E10",
+  "theme_color": "#0E0E10",
+  "icons": [
+    { "src": "/icones/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icones/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icones/masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Chercher quelqu'un", "short_name": "Chercher", "url": "/chercher", "icons": [{ "src": "/icones/192.png", "sizes": "192x192" }] },
+    { "name": "Noter quelqu'un", "short_name": "Noter", "url": "/noter", "icons": [{ "src": "/icones/192.png", "sizes": "192x192" }] }
+  ]
+}
