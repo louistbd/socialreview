@@ -48,7 +48,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest"
+    "test": "jest",
+    "verifier": "node scripts/verifier.js"
   },
   "private": true,
   "jest": {

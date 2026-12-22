@@ -1,56 +1,85 @@
-# Welcome to your Expo app 👋
+# Avisé
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+L'appli pour noter ses colocs, son proprio, un vendeur ou un prestataire.
+Cette page explique comment la lancer sur ton ordinateur Windows.
 
-## Get started
+## La première fois
 
-1. Install dependencies
+1. Installe **Node.js** (version « LTS ») depuis [nodejs.org](https://nodejs.org) et **Git** depuis [git-scm.com](https://git-scm.com).
+   Garde les choix proposés.
+2. Ouvre **PowerShell** : touche Windows, tape `powershell`, puis Entrée.
+3. Copie ces lignes une par une, avec Entrée après chacune :
 
-   ```bash
-   npm install
+   ```powershell
+   cd $HOME\Documents
+   git clone https://github.com/louistbd/socialreview.git
+   cd socialreview
+   npm.cmd install
+   copy .env.example .env
+   notepad .env
    ```
 
-2. Start the app
+   `npm.cmd install` prend quelques minutes. Les lignes « warn » ne sont pas graves.
+4. Le Bloc-notes s'ouvre sur le fichier `.env`. Remplace les deux premières valeurs, `EXPO_PUBLIC_SUPABASE_URL` et
+   `EXPO_PUBLIC_SUPABASE_KEY`, par celles de ton projet Supabase (Project Settings, puis API Keys). Enregistre et ferme.
+   Ce fichier reste sur ton ordinateur : ne l'envoie à personne.
 
-   ```bash
-   npx expo start
-   ```
+## Lancer Avisé
 
-In the output, you'll find options to open the app in a
+Dans PowerShell :
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+cd $HOME\Documents\socialreview
+npx.cmd expo start --web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Avisé s'ouvre dans ton navigateur. Laisse PowerShell ouvert pendant que tu l'utilises.
+Pour arrêter : clique dans PowerShell, puis **Ctrl + C**.
 
-### Other setup steps
+Si ton dossier est ailleurs, remplace `$HOME\Documents\socialreview` par son adresse.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you would like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more n more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+**Attention :** c'est la vraie base. Un avis publié ici est un vrai avis.
 
-## Learn more
+## Récupérer les derniers changements
 
-To learn more about developing your project with Expo, look at the following resources:
+Arrête Avisé (Ctrl + C), puis :
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```powershell
+git pull
+npm.cmd install
+npx.cmd expo start --web
+```
 
-## Join the community
+## Savoir si tout marche
 
-Join our community of developers creating universal apps.
+```powershell
+npm.cmd run verifier
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Cette commande essaie Avisé toute seule, avec des personnes inventées. Elle ne touche pas à la vraie base.
+À la fin, elle écrit **« Avisé marche. »** ou les lignes **ÉCHEC** à copier dans Claude.
+
+Si elle dit que Playwright manque, installe-le, puis relance-la :
+
+```powershell
+npm.cmd install --no-save playwright
+npx.cmd playwright install chromium
+```
+
+## Problèmes fréquents
+
+| Ce que tu vois | Quoi faire |
+|---|---|
+| « l'exécution de scripts est désactivée sur ce système » | Écris `npm.cmd` et `npx.cmd`, pas `npm` ni `npx`. |
+| « npm.cmd n'est pas reconnu » ou « git n'est pas reconnu » | Ferme PowerShell et rouvre-le. Si ça continue, réinstalle Node.js ou Git. |
+| « Could not read package.json » ou « not a git repository » | Tu n'es pas dans le bon dossier : `cd $HOME\Documents\socialreview`. |
+| Une page toute noire ou vide | Le fichier `.env` manque ou est vide : reprends l'étape 4, puis relance. |
+| « Port 8081 is being used » | Avisé tourne déjà dans une autre fenêtre. Ferme-la, ou réponds `y`. |
+| Les changements n'apparaissent pas | Ctrl + C, puis `npx.cmd expo start --web --clear`. |
+| `git pull` dit « Your local changes… would be overwritten » | Tape `git stash`, puis `git pull`. Tes modifications sont mises de côté, pas perdues. |
+
+Rien ne marche ? Copie tout le message de PowerShell dans Claude, **sans** le contenu de `.env`.
+
+## Pour les pôles
+
+Règles : `AGENTS.md` et `docs/pilotage/`. Contrôles et défauts connus : `docs/qualite/`.

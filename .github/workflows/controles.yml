@@ -1,0 +1,36 @@
+# Contrôles automatiques à chaque envoi. Aucune clé : la base est fausse.
+# Les tests de tests/db demandent la vraie base : ils ne tournent pas ici.
+name: Contrôles
+on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: controles-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  controles:
+    name: Types, lint, tests, export web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_SUPABASE_URL: https://exemple.supabase.co
+      EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npx tsc --noEmit
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npx expo lint
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: npx jest --selectProjects app
+      - name: Export web
+        if: ${{ !cancelled() }}
+        run: npx expo export -p web
