@@ -62,6 +62,7 @@ personnels (Loi 25, art. 3.3), et ces renseignements sont hébergés hors du Qu�
 | Blocages, votes « Utile » | Membre | Moyenne : révèle des relations | tables `blocages`, `utiles` |
 | Archive des retraits, comptes expulsés, courriels bannis | Administration | **Élevée** | tables `archives`, `expulsions`, `emails_bannis` |
 | Qui a créé une fiche ; nombre d'actions récentes | Automatique | Moyenne | `20261222100000_v5_droits.sql`, `20261222100002_v5_limites.sql` |
+| Connexion, ville d'accueil, dernière visite de sa fiche | Automatique | Faible : gardé sur l'appareil seulement | `src/lib/stockage.ts`, `visites.ts` |
 | Adresse IP, date, appareil | Automatique | Moyenne | Journaux des hébergeurs |
 
 **Pas recueilli** : photo, position, contacts, téléphone, date de naissance, statistiques d'usage. Il n'y a aucun
@@ -140,7 +141,7 @@ Gravité et probabilité vont de 1 (faible) à 3 (élevée). Ce sont **nos propo
 | 11 | Données gardées sans fin : courriel et pseudo d'un compte expulsé, @ d'une fiche retirée | 2 | 2 | Accès réservé à l'administration, dit dans la politique | Demander à l'avocat si « sans limite » est acceptable | [À REMPLIR] |
 | 12 | Le texte d'un auteur qui a supprimé son avis ou son compte reste dans un signalement « Danger » | 2 | 2 | Seulement si le « Danger » n'est pas encore traité ; lisible par l'administration seule ; dit dans la politique | Appliquer les durées décidées (`20261222112000_v5_durees.sql`, voir plus bas) | [À REMPLIR] |
 | 13 | L'archive garde 1 an l'identifiant des auteurs et des personnes qui ont signalé, même après la suppression de leur compte | 2 | 1 | Administration seulement ; effacement automatique ; dit dans la politique et sur « Supprimer ton compte » | Retirer l'identifiant de la personne qui a signalé quand elle supprime son compte (voir plus bas) | [À REMPLIR] |
-| 14 | Une demande par courriel reste sans réponse | 3 | 2 | Délais écrits : 7 jours pour un retrait, 30 jours pour un accès | Créer la boîte, la lire chaque jour, prévoir un remplaçant | [À REMPLIR] |
+| 14 | Une demande par courriel reste sans réponse | 3 | 2 | Délais écrits : 30 jours, par écrit | Créer la boîte, la lire chaque jour, prévoir un remplaçant | [À REMPLIR] |
 
 ### Le risque 12 en détail : effacement ou sécurité ?
 
@@ -151,7 +152,7 @@ Gravité et probabilité vont de 1 (faible) à 3 (élevée). Ce sont **nos propo
 - **Contre** : sans limite, un « Danger » jamais traité resterait pour toujours. Et une fois le danger examiné, garder 12 mois le texte
   de quelqu'un qui est parti est difficile à justifier.
 - **Utilisée pour ce but** : l'écran Modération montre la copie quand l'avis a changé ou disparu.
-- **Décidé le 2026-12-22** (migration `20261222112000_v5_durees.sql`, pas encore appliquée) : la copie de l'avis est effacée
+- **Décidé le 2026-12-22** (migration `20261222112000_v5_durees.sql`, appliquée le 2026-12-22 selon Louis, non contrôlé) : la copie de l'avis est effacée
   90 jours après le traitement, et la ligne du signalement après 12 mois ; un signalement jamais traité est effacé
   12 mois après son envoi ; l'identifiant de l'auteur est retiré de la copie quand son compte est supprimé. Ces durées
   sont notre choix, aucune loi ne les fixe à notre connaissance.
@@ -179,8 +180,8 @@ faire confirmer par l'avocat.
 | Compte et avis | Jusqu'à la suppression du compte | Oui, à la demande |
 | Retraits de la modération et avis d'un compte expulsé, avec les identifiants des auteurs et des personnes qui ont signalé | 1 an, même si leur compte est supprimé | Oui, chaque jour |
 | Signalements traités | 12 mois après le traitement | Oui, chaque jour |
-| Copie de l'avis signalé | 90 jours après le traitement (1 an dans l'archive si l'avis est retiré) | Oui, dès que `20261222112000_v5_durees.sql` est appliquée |
-| Signalements jamais traités, « Danger » compris | 12 mois après l'envoi | Oui, dès que `20261222112000_v5_durees.sql` est appliquée |
+| Copie de l'avis signalé | 90 jours après le traitement (1 an dans l'archive si l'avis est retiré) | Oui, chaque jour |
+| Signalements jamais traités, « Danger » compris | 12 mois après l'envoi | Oui, chaque jour |
 | Nombre d'actions récentes | Environ 2 jours | Oui, chaque jour |
 | Demandes de récupération et liens proposés | Tant que le compte et la fiche existent | Avec eux |
 | Courriel banni, pseudo d'un compte expulsé, @ d'une fiche retirée | Sans limite | **Non** |
@@ -211,7 +212,7 @@ du Québec », mais réglerait la question du droit américain en partie seuleme
 |-------|---------|---------------|
 | Accès et copie | Courriel ; export à la main depuis Supabase (`moderation.md`, 4.4) | 30 jours |
 | Correction | Ses avis dans l'appli ; le reste par courriel | 30 jours |
-| Retrait d'une fiche | Dans l'appli une fois récupérée, ou par courriel sans compte | 7 jours |
+| Retrait d'une fiche | Dans l'appli une fois récupérée, ou par courriel sans compte | 30 jours au plus, 7 visés |
 | Retrait du consentement | Supprimer son compte | Immédiat |
 | Contestation d'un avis | Dans l'appli | 72 h en général |
 | Plainte | Courriel, puis Commission d'accès à l'information | 30 jours |

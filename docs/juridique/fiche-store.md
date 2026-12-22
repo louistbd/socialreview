@@ -149,6 +149,10 @@ Réponses à donner, dans l'esprit des réponses Apple :
 - Section **Public cible et contenu** : cocher seulement **18 ans et plus**. L'appli n'attire pas les
   enfants.
 
+- **Abus d'enfants** : Google exige des normes publiées des applis « Social », de rencontre et de clavardage
+  anonyme (vu en extrait de recherche le 2026-12-22). « Style de vie » n'y est a priori pas soumis. Si la console
+  les demande, donne l'adresse du site suivie de `/conditions` : l'article 6 en parle.
+
 Google rappelle : « Misrepresentation of your app's content may result in removal or suspension. »
 Refaire le questionnaire à chaque nouvelle fonction qui change une réponse.
 

@@ -66,7 +66,8 @@ Si le temps manque, repars au moins avec ces réponses.
    cas d'un proprio de duplex, d'un gestionnaire salarié, d'un travailleur autonome, de quelqu'un qui vend souvent en ligne ?
 7. L'exception du « matériel journalistique » (art. 1) peut-elle s'appliquer à des avis de membres ?
 8. Le masquage automatique à 3 signalements et le filtre de mots sont-ils des « décisions automatisées » (art. 12.1, à
-   vérifier) ? Le texte de la politique, section 6, suffit-il ?
+   vérifier) ? Le texte de la politique, section 6, suffit-il ? Et calculer une note sur le comportement
+   d'une personne, est-ce du « profilage » (art. 8.1) ?
 9. Peut-on garder sans limite le courriel et le pseudo d'un compte expulsé, et le @ d'une fiche retirée ?
 10. Un signalement « Danger » non traité garde une copie de l'avis, même si l'auteur supprime son avis ou son compte. Est-ce
     compatible avec ses droits (Loi 25, art. 23 et 28), et pendant combien de temps ? Nous avons choisi : copie
@@ -98,6 +99,7 @@ Si le temps manque, repars au moins avec ces réponses.
 - [ ] `efvp-brouillon.md`, complété
 - [ ] Les textes de l'appli : `charte-v3.md`, `conditions-utilisation.md`, `mentions-legales-v3.md`
 - [ ] `risques-v4.md`, l'analyse détaillée, avec les articles cités
+- [ ] `audit-loi.md`, la relecture de l'appli contre la loi
 - [ ] `moderation.md`, le guide de modération
 - [ ] Le DPA de Supabase
 - [ ] Deux ou trois captures : une fiche, « Noter », « Signaler », avec des personnes **inventées**
