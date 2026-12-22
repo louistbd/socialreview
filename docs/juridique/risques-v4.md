@@ -184,7 +184,7 @@ argument d'intérêt légitime de toute l'appli.
 - **Adresse du logement** : interdite par la charte. Elle identifierait aussi le locataire auteur.
   À retirer en priorité.
 - **Dossier en cours au Tribunal administratif du logement** : un avis écrit pendant un litige risque
-  d'être une arme dans ce litige. Demander à l'avocat s'il faut l'interdire (question 13). En attendant,
+  d'être une arme dans ce litige. Demander à l'avocat s'il faut l'interdire (question 14). En attendant,
   le traiter comme un avis normal : les faits, pas la procédure.
 - **Représailles** : l'art. 1902 interdit au locateur de harceler un locataire « de manière à
   restreindre son droit à la jouissance paisible des lieux ou à obtenir qu'il quitte le logement ». Un

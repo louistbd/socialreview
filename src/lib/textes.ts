@@ -225,10 +225,11 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 |---------------|-------|
 | Ton compte, tes avis, tes réponses, tes votes, tes blocages | Tant que ton compte existe. Effacés dès que tu le supprimes. |
 | Un avis que tu modifies ou supprimes | L'ancien texte est effacé tout de suite, sauf s'il avait été signalé (lignes suivantes). |
-| Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie, avec le signalement en cause, est gardée **1 an** dans une archive que seule l'administration peut lire, au cas où il y aurait une action en justice, puis effacée automatiquement. C'est vrai même si l'auteur supprime son compte entre-temps. |
+| Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie est gardée **1 an** dans une archive que seule l'administration peut lire, au cas où il y aurait une action en justice, puis effacée automatiquement. Elle contient l'avis, ou la fiche avec tous ses avis, et leurs signalements. |
+| Les identifiants de compte dans cette archive | **1 an**, comme l'archive : celui de l'auteur de chaque avis et celui de chaque personne qui a signalé. **Ils restent même si ces personnes suppriment leur compte.** Un identifiant est un code interne. Une fois le compte supprimé, il ne mène plus à un pseudo ni à un courriel dans l'appli, sauf au pseudo d'un compte expulsé. |
 | Tes signalements et contestations | Au plus tard **12 mois** après leur traitement, ou 12 mois après leur envoi s'ils n'ont jamais été traités. Effacés plus tôt si tu supprimes ton compte, ou si l'avis ou la fiche disparaît, sauf la copie archivée ci-dessus et le cas « Danger » ci-dessous. |
-| La copie de l'avis visé par un signalement | Effacée **90 jours** après le traitement du signalement, ou avec lui s'il disparaît avant. |
-| Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si l'auteur supprime cet avis ou son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Si l'auteur supprime son compte, son identifiant est retiré de la copie. Les durées des deux lignes précédentes s'appliquent, et tout est effacé plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
+| La copie de l'avis visé par un signalement | Effacée **90 jours** après le traitement du signalement, ou avec lui s'il disparaît avant. Si l'avis est retiré par la modération, elle reste dans l'archive ci-dessus. |
+| Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si cet avis est supprimé ou si son auteur supprime son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Si l'auteur supprime son compte, son identifiant est retiré de la copie. Les durées des deux lignes précédentes s'appliquent, et tout est effacé plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
 | Le nombre de tes actions récentes | Environ 2 jours. |
 | Tes demandes de récupération et les liens que tu proposes | Tant que ton compte et la fiche existent. |
 | Un compte expulsé | Désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Une copie de ses avis est gardée **1 an** dans l'archive. Son courriel et son pseudo sont gardés sans limite de durée, même après la suppression du compte, pour empêcher une réinscription et garder la trace de l'expulsion. |
@@ -450,8 +451,10 @@ export const SUPPRIMER_COMPTE = `Dans l'appli Avisé ou sur le site, ouvre **Moi
 
 - les fiches que tu as créées sur d'autres personnes, sans tes avis ;
 - l'@Instagram de ta fiche retirée, seul, pour empêcher qu'on la recrée ;
-- si la modération avait retiré un de tes avis, une copie pendant 1 an, dans une archive que seule
-  l'administration peut lire ;
+- si la modération avait retiré un de tes avis, ou une fiche où tu avais écrit, une copie de ton avis
+  pendant 1 an, **avec l'identifiant de ton compte** ;
+- si tu avais signalé un contenu que la modération a retiré, une copie de ton signalement pendant 1 an,
+  **avec l'identifiant de ton compte** ;
 - si un de tes avis avait été signalé pour un **danger** et que la modération ne l'a pas encore traité, ce
   signalement et une copie de l'avis, sans ton identifiant. La copie est effacée 90 jours après le traitement, le
   signalement après 12 mois. S'il n'est jamais traité, tout est effacé 12 mois après son envoi. Seule
@@ -460,6 +463,10 @@ export const SUPPRIMER_COMPTE = `Dans l'appli Avisé ou sur le site, ouvre **Moi
   limite de durée, pour empêcher une réinscription et garder la trace de l'expulsion ;
 - les copies de sauvegarde de notre hébergeur, pendant un temps limité (voir la politique de
   confidentialité, section 9).
+
+Les copies de 1 an sont dans une archive que seule l'administration peut lire, au cas où il y aurait une action en
+justice. L'identifiant est un code interne : une fois ton compte supprimé, il ne mène plus à ton pseudo ni à ton
+courriel dans l'appli, sauf à ton pseudo si ton compte avait été expulsé.
 
 ## Tu n'as plus accès à l'appli ?
 

@@ -15,7 +15,8 @@
 - **Chaque jour** : lire la boîte courriel de contact.
 - **Tenir un journal** (un tableau suffit) : date, fiche, motif, décision, raison. La base garde 1 an une
   copie de chaque avis ou fiche retirés (table `archives`, v3), mais pas la raison de ta décision ni les
-  signalements rejetés : le journal la complète. Garde-le 1 an (délai pour agir en diffamation, C.c.Q.
+  signalements rejetés : le journal la complète. L'archive contient aussi l'identifiant des auteurs et des personnes
+  qui ont signalé, même si leur compte est supprimé : ne l'utilise que pour une action en justice. Garde-le 1 an (délai pour agir en diffamation, C.c.Q.
   art. 2929), puis efface-le.
 - Avant de supprimer, **lis la fiche entière** : un avis isolé peut être limite, une série d'avis du même
   auteur ou postés le même jour peut révéler une campagne.
@@ -67,7 +68,9 @@ signalement, le « Danger » reste dans la file, rattaché à la fiche.
 
 **N'attends jamais la limite.** Un signalement jamais traité est effacé 12 mois après son envoi, même un « Danger ».
 Cette limite protège les données de l'auteur ; ce n'est pas un délai pour toi. Un « Danger » se traite sans tarder, en
-24 h : effacé sans avoir été lu, il laisserait quelqu'un sans aide. Ouvre la file chaque jour.
+24 h : effacé sans avoir été lu, il laisserait quelqu'un sans aide. Ouvre la file chaque jour. Autre effet : un avis
+masqué par 3 signalements oubliés reste masqué quand ils s'effacent, et il n'est plus dans la file. Seul un nouveau
+signalement l'y ramène.
 
 (Ces règles valent dès que les migrations `20261222111000_v5_file_moderation.sql` et
 `20261222112000_v5_durees.sql` sont appliquées.)
