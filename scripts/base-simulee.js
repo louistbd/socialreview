@@ -20,7 +20,7 @@ const COLONNES = {
     'role', 'qualites_v3', 'nb_utiles', 'mon_utile', 'compte_recent'],
   reponses: ['avis_id', 'texte', 'created_at'],
   signalements: ['id', 'fiche_id', 'avis_id', 'motif', 'detail', 'reporter_id', 'statut', 'created_at', 'conteste',
-    'motif_contestation', 'traite_le', 'priorite'],
+    'motif_contestation', 'traite_le', 'priorite', 'avis_signale'],
   claims: ['id', 'fiche_id', 'user_id', 'code', 'statut', 'created_at', 'insta'],
   liens: ['id', 'fiche_id', 'insta', 'propose_par', 'statut', 'created_at'],
   blocages: ['bloqueur_id', 'bloque_id', 'created_at'],
@@ -172,7 +172,7 @@ function donnees(vide) {
   // La file de la modération.
   const signalement = (id, o) => ({
     id, fiche_id: null, avis_id: null, motif: 'autre', detail: null, statut: 'en_attente', created_at: ilYa(1), conteste: false,
-    motif_contestation: null, traite_le: null, ...o,
+    motif_contestation: null, traite_le: null, avis_signale: null, ...o, // null : reçus avant la migration v5_file_moderation
   });
   tables.signalements.push(
     signalement('s1', { avis_id: '2', reporter_id: 'x', conteste: true, motif_contestation: 'faux', detail: 'Je travaille le vendredi soir.' }),
@@ -340,16 +340,25 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
 
   // ——— Effacer en cascade ———
   const effacerAvis = (id) => {
+    const avis = trouver('avis', id);
     retirer('avis', (a) => a.id !== id);
+    // Un « danger » en attente survit à l'avis : il se rattache à la fiche (private.garder_dangers).
+    if (avis && trouver('fiches', avis.fiche_id)) {
+      t.signalements.filter((s) => s.avis_id === id && s.motif === 'danger' && !s.conteste && s.statut === 'en_attente' && trouver('profiles', s.reporter_id))
+        .forEach((s) => Object.assign(s, { fiche_id: avis.fiche_id, avis_id: null }));
+    }
     for (const table of ['reponses', 'utiles', 'signalements']) retirer(table, (x) => x.avis_id !== id);
   };
   const effacerFiche = (id) => {
-    t.avis.filter((a) => a.fiche_id === id).forEach((a) => effacerAvis(a.id));
+    const siens = t.avis.filter((a) => a.fiche_id === id);
+    retirer('fiches', (f) => f.id !== id); // d'abord : aucun danger ne se rattache à une fiche qui part
+    siens.forEach((a) => effacerAvis(a.id));
     for (const table of ['signalements', 'claims', 'liens', 'palmares']) retirer(table, (x) => x.fiche_id !== id);
-    retirer('fiches', (f) => f.id !== id);
   };
   const effacerCompte = (uid) => {
-    t.avis.filter((a) => a.author_id === uid).forEach((a) => effacerAvis(a.id));
+    const siens = t.avis.filter((a) => a.author_id === uid);
+    retirer('profiles', (x) => x.id !== uid);
+    siens.forEach((a) => effacerAvis(a.id));
     retirer('utiles', (x) => x.user_id !== uid);
     const signales = t.signalements.filter((x) => x.reporter_id === uid).map((x) => x.avis_id);
     retirer('signalements', (x) => x.reporter_id !== uid);
@@ -450,9 +459,15 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     effacerFiche(f.id);
     return autre.id;
   }
+  // private.signalement_copie : l'avis tel qu'il est au moment du signalement.
+  const copie = (avisId) => {
+    const a = trouver('avis', avisId);
+    return a ? { note: a.note, texte: a.texte, role: a.role, author_id: a.author_id, updated_at: a.updated_at } : null;
+  };
   const archiver = (type, objet, signalement, uid) => {
-    const contenu = type === 'avis' ? { ...objet, reponse: t.reponses.find((r) => r.avis_id === objet.id) ?? null }
-      : { ...objet, avis: t.avis.filter((a) => a.fiche_id === objet.id) };
+    const avis = type === 'avis' ? [objet] : t.avis.filter((a) => a.fiche_id === objet.id);
+    const signalements = t.signalements.filter((s) => (type === 'fiche' && s.fiche_id === objet.id) || avis.some((a) => a.id === s.avis_id)).map((s) => ({ ...s }));
+    const contenu = type === 'avis' ? { ...objet, reponse: t.reponses.find((r) => r.avis_id === objet.id) ?? null, signalements } : { ...objet, avis, signalements };
     t.archives.push({ id: nouvelId(), type, objet_id: objet.id, contenu, signalement, retire_par: uid, retire_le: maintenant() });
   };
   const admin = (uid) => { if (!estAdmin(uid)) refuser('interdit'); };
@@ -526,7 +541,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       if (deja) return void Object.assign(deja, { detail, motif_contestation: p_motif });
       limiter(uid, 'contestation', 20);
       t.signalements.push({ id: nouvelId(), fiche_id: null, avis_id: p_avis_id, motif: 'autre', detail, reporter_id: uid, statut: 'en_attente',
-        created_at: maintenant(), conteste: true, motif_contestation: p_motif, traite_le: null });
+        created_at: maintenant(), conteste: true, motif_contestation: p_motif, traite_le: null, avis_signale: copie(p_avis_id) });
     },
     demander_claim: ({ p_fiche_id, p_insta }, { uid }) => {
       if (expulse(uid)) refuser('expulse');
@@ -565,11 +580,12 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
       admin(uid);
       const s = t.signalements.find((x) => x.id === p_id && x.statut === 'en_attente') ?? refuser('introuvable');
       if (!p_supprimer) {
-        t.signalements.filter((x) => x.id === p_id || (x.statut === 'en_attente' && s.avis_id && x.avis_id === s.avis_id))
+        t.signalements.filter((x) => x.id === p_id || (x.statut === 'en_attente' && s.avis_id && x.avis_id === s.avis_id && x.motif !== 'danger' && (s.conteste || !x.conteste)))
           .forEach((x) => Object.assign(x, { statut: 'rejete', traite_le: maintenant() }));
         majMasque(s.avis_id);
       } else if (s.avis_id) {
-        archiver('avis', trouver('avis', s.avis_id), s, uid);
+        archiver('avis', trouver('avis', s.avis_id), { ...s }, uid);
+        s.statut = 'supprime'; // celui-ci est traité ; un autre danger reste dans la file
         effacerAvis(s.avis_id);
       } else {
         const f = trouver('fiches', s.fiche_id);
@@ -649,7 +665,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
         if (!['harcelement', 'faux', 'mineur', 'cest_moi', 'autre', 'danger'].includes(x.motif)) {
           throw new ErreurBase(400, '22P02', `invalid input value for enum motif_signalement: "${x.motif}"`);
         }
-        Object.assign(x, { id: nouvelId(), fiche_id: x.fiche_id ?? null, avis_id: x.avis_id ?? null, statut: 'en_attente', conteste: false, motif_contestation: null, traite_le: null });
+        Object.assign(x, { id: nouvelId(), fiche_id: x.fiche_id ?? null, avis_id: x.avis_id ?? null, statut: 'en_attente', conteste: false, motif_contestation: null, traite_le: null, avis_signale: copie(x.avis_id) });
         // Le même envoi répété est ignoré.
         if (t.signalements.some((s) => s.statut === 'en_attente' && !s.conteste && ['reporter_id', 'motif', 'avis_id', 'fiche_id'].every((c) => s[c] === x[c])
           && (s.detail ?? null) === (x.detail ?? null))) { ignores.add(x); continue; }
