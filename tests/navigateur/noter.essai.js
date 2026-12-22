@@ -82,7 +82,7 @@ essai('2 rôles au plus par personne', { connecte: true }, async (page) => {
   const r = page.base.repondre({
     methode: 'POST', url: 'https://exemple.supabase.co/rest/v1/rpc/noter_v4',
     entetes: { authorization: `Bearer ${page.base.session('00000000-0000-4000-8000-000000000001').access_token}` },
-    corps: { p_fiche_id: 'f2', p_note: 4, p_role: 'vendeur', p_qualites: [] },
+    corps: { p_fiche_id: 'f2', p_nom: null, p_insta: null, p_ville_id: null, p_adulte: null, p_note: 4, p_texte: null, p_role: 'vendeur', p_qualites: [] },
   });
   assert.equal(r.corps.message, 'trop_de_roles');
 });
