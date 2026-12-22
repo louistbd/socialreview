@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Switch, Text, View } from 'react-native';
@@ -15,6 +14,7 @@ import type { StatRole } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
+import { AVIS_STOCKAGE, stockage } from '@/lib/stockage';
 import { supabase } from '@/lib/supabase';
 import { nomDe, SELECT_FICHE, type Fiche } from '@/lib/types';
 import { sansErreur, useAction } from '@/lib/useAction';
@@ -34,6 +34,16 @@ export default function Moi() {
   return <MoiConnecte uid={session.user.id} pseudo={profil?.pseudo ?? ''} admin={!!profil?.is_admin} />;
 }
 
+function SansStockage() {
+  if (!AVIS_STOCKAGE) return null;
+  return (
+    <View style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.accentFond }}>
+      <Icone nom="alerte" taille={18} couleur={C.accent} />
+      <Text style={[T.doux, { color: C.texte, flex: 1 }]}>{AVIS_STOCKAGE}</Text>
+    </View>
+  );
+}
+
 function MoiSansCompte() {
   return (
     <Ecran plein titre="Moi">
@@ -43,6 +53,7 @@ function MoiSansCompte() {
           Avec un compte, tu notes tes colocs, ton proprio, les gens à qui tu as acheté, vendu ou payé un service, tu vois toutes les fiches et tu peux récupérer la tienne.
         </Text>
       </View>
+      <SansStockage />
       <Bouton titre="Créer un compte" onPress={() => router.push('/connexion?mode=inscription')} />
       <Bouton titre="Se connecter" variante="secondaire" onPress={() => router.push('/connexion')} />
       <Section titre="À propos" />
@@ -92,7 +103,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     const maFiche = f.data as unknown as MaFiche | null;
     setFiche(maFiche);
     setDansLeTop(maFiche?.dans_le_top ?? false);
-    if (maFiche && !maFiche.dans_le_top) setQuestionTop(!(await AsyncStorage.getItem(`avise.question-top.${maFiche.id}`)));
+    if (maFiche && !maFiche.dans_le_top) setQuestionTop(!(await stockage.getItem(`avise.question-top.${maFiche.id}`)));
     if (maFiche) {
       try { setStats(await statsParRole(maFiche.id)); } catch (x) { setErreur(messageErreur(x as Error)); }
       // Ce qui est arrivé depuis ma dernière visite de ma fiche.
@@ -147,6 +158,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   return (
     <Ecran plein titre={pseudo || 'Moi'} onRefresh={charger}
       droite={<Monogramme nom={pseudo || '?'} taille={48} />}>
+      <SansStockage />
       <Info texte={info} />
       {!echec && <Erreur texte={erreur} />}
 
@@ -178,7 +190,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
               <Text style={[T.doux, { color: C.texte }]}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte. Tu peux changer d'avis à tout moment.</Text>
               <Bouton titre="Oui, m'y faire apparaître" onPress={() => { setQuestionTop(false); basculerTop(true); }} />
               <Bouton titre="Pas maintenant" variante="discret" onPress={() => {
-                setQuestionTop(false); if (fiche) AsyncStorage.setItem(`avise.question-top.${fiche.id}`, 'non');
+                setQuestionTop(false); if (fiche) stockage.setItem(`avise.question-top.${fiche.id}`, 'non');
               }} />
             </View>
           )}

@@ -23,7 +23,7 @@ essai('noter une nouvelle personne', { connecte: true }, async (page) => {
   await page.getByRole('checkbox', { name: 'Répare vite' }).click();
   await champ(page, 'Un mot').fill('Chauffage réparé le jour même.');
   await publier(page);
-  await allerA(page, /^\/fiche\/.+publie=oui/);
+  await allerA(page, /^\/fiche\//);
   await voir(page, 'Merci, ton avis est publié');
   await voir(page, 'Dominique Imaginaire');
   await voir(page, 'Montréal, Québec, Canada');
@@ -40,7 +40,7 @@ essai('noter une fiche existante, trouvée par la recherche', { connecte: true }
   await donnerNote(page, 4);
   await avancer(page);
   await publier(page);
-  await allerA(page, /^\/fiche\/f1\?publie=oui/);
+  await allerA(page, /^\/fiche\/f1/);
   await voir(page, 'Merci, ton avis est publié');
   assert.equal(mesAvis(page, 'f1').length, 1);
   assert.equal(page.base.tables.fiches.length, 6, 'aucune fiche en double');
@@ -94,7 +94,7 @@ essai('un avis à 2 étoiles ou moins attend 24 h, sauf pour son auteur', { conn
   await voir(page, "Un avis à 2 étoiles ou moins est publié 24 h plus tard. D'ici là, tu peux encore le modifier.");
   await champ(page, 'Un mot').fill('Vélo avec un pneu crevé.');
   await publier(page);
-  await allerA(page, /publie=attente/);
+  await allerA(page, /^\/fiche\/f1/);
   await voir(page, 'Ton avis est enregistré');
   await voir(page, 'Vélo avec un pneu crevé.');
   await voir(page, /Publié demain à/);
@@ -119,7 +119,7 @@ essai('un mot interdit ou un téléphone est refusé avec la raison', { connecte
   assert.equal(mesAvis(page, 'f1').length, 0);
   await champ(page, 'Un mot').fill('Paie toujours à temps.');
   await publier(page);
-  await allerA(page, /^\/fiche\/f1\?publie=oui/);
+  await allerA(page, /^\/fiche\/f1/);
 });
 
 // Anciens défauts 1 à 3 (docs/qualite/defauts-v5.md), corrigés.
@@ -130,7 +130,7 @@ essai('écrire « en retard » ou « les ordures » dans un avis de coloc', { co
   await avancer(page);
   await champ(page, 'Un mot').fill('Le loyer arrivait en retard et il ne sortait jamais les ordures.');
   await publier(page);
-  await allerA(page, /^\/fiche\/f1\?publie=oui/);
+  await allerA(page, /^\/fiche\/f1/);
 });
 
 essai('créer une fiche avec un @ déjà noté ne remplace pas son avis sans prévenir', { connecte: true, attente: 3000 }, async (page) => {

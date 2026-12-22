@@ -14,8 +14,8 @@ export const lienFiche = (ficheId: string) => adresse(`/fiche/${ficheId}`);
 export const MESSAGE_NOTE_MOI = 'Coloc, vente, service : on a eu affaire ensemble ? Note-moi sur Avisé. Ça prend trente secondes.';
 
 // L'adresse de l'accueil, pour inviter quelqu'un. null dans l'appli native tant que le site n'a pas d'adresse.
-export const lienSite = () => process.env.EXPO_PUBLIC_SITE_URL
-  ?? (Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : null);
+export const lienSite = () => process.env.EXPO_PUBLIC_SITE_URL // vide dans .env : comme absente
+  || (Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : null);
 
 // Partage natif ; sur ordinateur, copie dans le presse-papiers. Renvoie ce qui s'est passé.
 // 'echec' : rien n'a pu être copié (site ouvert sans https, permission refusée) : montrer le lien à l'écran.

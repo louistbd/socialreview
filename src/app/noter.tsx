@@ -1,5 +1,5 @@
-import { type Href, Link, router, useLocalSearchParams } from 'expo-router';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { type Href, Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvisCard } from '@/components/AvisCard';
@@ -19,6 +19,7 @@ import { recupereesSeulement } from '@/lib/reglages';
 import { sujetInterdit } from '@/lib/sujets';
 import { AIDE_ROLE, estRole, MAX_ROLES, ORDRE_ROLES, qualitesDuRole } from '@/lib/roles';
 import { escapeLike } from '@/lib/recherche';
+import { AVIS_STOCKAGE } from '@/lib/stockage';
 import { supabase } from '@/lib/supabase';
 import { type Fiche, nomDe, SELECT_FICHE } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
@@ -335,7 +336,7 @@ export default function Noter() {
               <Text style={[T.corps, { fontSize: 18 }]}>{LIBELLES[Math.ceil(note) - 1]}</Text>
             </>
           ) : (
-            <Text style={[T.doux, { textAlign: 'center' }]}>Touche une étoile ou fais glisser ton doigt.{'\n'}Les demi-étoiles comptent.</Text>
+            <Text style={[T.doux, { textAlign: 'center' }]}>{ordi ? 'Clique sur une étoile.' : 'Touche une étoile ou fais glisser ton doigt.'}{'\n'}Les demi-étoiles comptent.</Text>
           )}
         </View>
       </View>
@@ -421,7 +422,8 @@ export default function Noter() {
   const contenu: Record<Etape, ReactNode> = { qui, role: leTitre, note: laNote, mot: leMot };
   const dernier = etape === 'mot';
   const progres = (i + 1) / etapes.length;
-  const quiSansBouton = etape === 'qui' && !fiche && !nouvelle; // on choisit dans la liste
+  // On choisit dans la liste ou parmi les rôles, et ça avance tout seul : un « Continuer » grisé ferait croire à un oubli.
+  const sansBouton = (etape === 'qui' && !fiche && !nouvelle) || (etape === 'role' && !role && !erreur);
 
   return (
     <Boite ordi={ordi} onFermer={fermer}>
@@ -446,7 +448,7 @@ export default function Noter() {
         </ScrollView>
 
         {/* Le bouton reste en bas, au-dessus du clavier. */}
-        {!quiSansBouton && (
+        {!sansBouton && (
           <View style={{ paddingHorizontal: marge, paddingTop: 12, paddingBottom: ordi ? 20 : Math.max(bottom, 16), borderTopWidth: 1, borderTopColor: C.bord, alignItems: 'center' }}>
             <View style={{ width: '100%', maxWidth: 520, gap: 10 }}>
               <Erreur texte={erreur} />
@@ -471,6 +473,14 @@ export default function Noter() {
 
 // Sur ordinateur, la feuille est une boîte au centre, sur un voile (le web n'a pas de vraie feuille).
 function Boite({ ordi, children, onFermer }: { ordi: boolean; children: ReactNode; onFermer: () => void }) {
+  // La touche Échap ferme la boîte, sauf si une feuille est ouverte par-dessus (elle se ferme alors toute seule).
+  // En capture : un champ de texte ne laisse pas remonter ses touches.
+  useFocusEffect(useCallback(() => {
+    if (!ordi) return;
+    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) onFermer(); };
+    document.addEventListener('keyup', touche, true);
+    return () => document.removeEventListener('keyup', touche, true);
+  }, [ordi, onFermer]));
   if (!ordi) return <View style={{ flex: 1, backgroundColor: C.fond }}>{children}</View>;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: C.voile, alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
@@ -503,6 +513,12 @@ function SansCompte({ fiche, suite }: { fiche: Fiche | null; suite: string }) {
         <Point>Ton avis est signé de ton pseudo, jamais de ton courriel.</Point>
         <Point>Tu peux le modifier ou le supprimer à tout moment.</Point>
       </View>
+      {AVIS_STOCKAGE && (
+        <View style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.accentFond }}>
+          <Icone nom="alerte" taille={18} couleur={C.accent} />
+          <Text style={[T.doux, { color: C.texte, flex: 1 }]}>{AVIS_STOCKAGE}</Text>
+        </View>
+      )}
       <View style={{ gap: 10 }}>
         <Bouton titre="Créer mon compte" onPress={() => versConnexion('mode=inscription&')} />
         <Bouton titre="J'ai déjà un compte" variante="secondaire" onPress={() => versConnexion('mode=connexion&')} />

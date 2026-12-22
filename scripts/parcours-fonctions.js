@@ -96,6 +96,55 @@ const PARCOURS = {
     await bouton(p, 'Publier mon avis').dblclick();
     await voir(p, 'publier : 0,5 étoile annonce le délai', 'Ton avis est enregistré');
     verifier('double touche sur Publier : un seul envoi', compte(1, appels, 'POST', 'noter_v4'), JSON.stringify(appels));
+    await p.waitForTimeout(500);
+    verifier('après publication : la confirmation est en haut de l\'écran', await p.getByText('Ton avis est enregistré').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight / 2; }), 'hors du haut de l\'écran');
+    verifier('après publication : l\'adresse ne garde pas publie', !p.url().includes('publie='), p.url());
+    await p.reload(); await voir(p, 'après rechargement : la fiche', /^Noter Camille/);
+    verifier('après rechargement : la confirmation ne revient pas', !(await texte(p)).includes('Ton avis est enregistré'), '');
+  },
+  async 'noter depuis une fiche déjà ouverte'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    await p.goto(`${U}/fiche/f1`);
+    for (const fois of ['1re', '2e']) {
+      await bouton(p, /^Noter Camille|^Modifier mon avis/).click();
+      await p.getByRole('radio', { name: /^Coloc\./ }).click();
+      await p.getByRole('slider').press('End'); await p.waitForTimeout(550);
+      await bouton(p, 'Continuer').click(); await p.waitForTimeout(550);
+      await bouton(p, /^(Publier|Mettre à jour) mon avis$/).click();
+      await voir(p, `fiche déjà ouverte, ${fois} publication : confirmée`, 'Merci, ton avis est publié');
+      await p.waitForTimeout(500);
+      verifier(`fiche déjà ouverte, ${fois} publication : visible sans défiler`, await p.getByText('Merci, ton avis est publié').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight / 2; }), '');
+      await bouton(p, 'Fermer').click();
+    }
+  },
+  async 'stockage interdit'(b) {
+    const p = await ouvrir(b);
+    await p.addInitScript(() => { for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); } }); });
+    await p.goto(`${U}/fiche/f1`); await voir(p, 'stockage interdit : la fiche s\'affiche', 'Camille Exemple');
+    await p.goto(`${U}/noter?fiche=f1`);
+    await voir(p, 'stockage interdit : /noter s\'affiche', 'Tu as eu affaire à Camille Exemple ?');
+    await voir(p, 'stockage interdit : /noter le dit', 'Ton navigateur empêche Avisé de garder ta connexion.');
+    await photo(p, 'stockage-interdit');
+    await bouton(p, "J'ai déjà un compte").click();
+    await p.getByLabel('Courriel').fill('demo@example.com');
+    await p.getByLabel('Mot de passe', { exact: true }).fill('motdepasse');
+    await bouton(p, 'Se connecter').click();
+    await voir(p, 'stockage interdit : on peut se connecter et noter', 'À quel titre ?');
+    verifier('stockage interdit : rien dans la console', !p.journal.length, p.journal.join(' | ').slice(0, 300));
+    await p.goto(`${U}/moi`); await voir(p, 'stockage interdit : Moi le dit', 'Ton navigateur empêche Avisé de garder ta connexion.');
+  },
+  async 'ordinateur : Échap'(b) {
+    const p = await ouvrir(b, { connecte: true, largeur: 1280 });
+    await p.goto(`${U}/fiche/f1`); await bouton(p, 'Noter Camille').click();
+    await p.getByRole('radio', { name: /^Coloc\./ }).click(); await voir(p, 'ordinateur : parle de cliquer', 'Clique sur une étoile.');
+    await p.getByRole('slider').press('End'); await p.waitForTimeout(550); await bouton(p, 'Continuer').click();
+    await p.locator('textarea').fill('Répond vite.');
+    await p.keyboard.press('Escape'); await voir(p, 'Échap avec un texte : on demande', 'Quitter sans publier ?');
+    await p.waitForTimeout(400); await p.keyboard.press('Escape'); await p.getByText('Quitter sans publier ?').waitFor({ state: 'hidden' });
+    verifier('Échap sur la question : l\'avis reste ouvert', p.url().includes('/noter') && await p.locator('textarea').inputValue() === 'Répond vite.', p.url());
+    await p.locator('textarea').fill(''); await p.keyboard.press('Escape');
+    await p.waitForURL('**/fiche/f1', { timeout: 4000 }).catch(() => {});
+    verifier('Échap sans texte : retour à la fiche', p.url().endsWith('/fiche/f1'), p.url());
   },
   async 'noter : réseau coupé'(b) {
     const p = await ouvrir(b, { connecte: true });

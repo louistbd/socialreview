@@ -59,6 +59,13 @@ export default function FichePage() {
   const visite = useRef<string | null | undefined>(undefined);
   const action = useAction();
   const uid = session?.user.id ?? null;
+  // « Merci, ton avis est publié » : gardé ici et retiré de l'adresse, sinon il revient à chaque rechargement.
+  // `tour` remonte l'écran en haut quand on revient sur une fiche déjà ouverte.
+  const [merci, setMerci] = useState({ lu: publie, quoi: publie, tour: 0 });
+  if (publie !== merci.lu) setMerci({ lu: publie, quoi: publie ?? merci.quoi, tour: merci.tour + (publie ? 1 : 0) });
+  // Une fois la fiche lue : à l'ouverture directe, la navigation n'est pas encore prête.
+  const lue = fiche !== undefined;
+  useEffect(() => { if (publie && lue) router.setParams({ publie: undefined }); }, [publie, lue]);
 
   const charger = useCallback(async () => {
     const [f, s, a, b] = await Promise.all([
@@ -146,7 +153,7 @@ export default function FichePage() {
   const badgesVus = roleVu ? badges.filter((b) => b.role === roleVu) : badges;
   const sousTitre = [fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ');
   const fermer = () => { setPanneau(null); action.oublier(); };
-  const finPublie = () => router.setParams({ publie: undefined });
+  const finPublie = () => setMerci((m) => ({ ...m, quoi: undefined }));
   const envoyerLien = async (message: string, url: string, copie?: string) => {
     setInfo(suitePartage(await partager(message, url), url, copie));
   };
@@ -181,13 +188,27 @@ export default function FichePage() {
   );
 
   return (
-    <Ecran onRefresh={charger}>
+    <Ecran key={merci.tour} onRefresh={charger}>
       <Stack.Screen options={{
         title: '', headerTitleStyle: { fontFamily: F.demi, fontSize: 17, color: C.texte },
         headerRight: () => (
           <BoutonIcone nom="plusOptions" label="Options de la fiche" couleur={C.texte} onPress={() => setPanneau({ type: 'fiche' })} />
         ),
       }} />
+
+      {/* En premier : plus bas, il faudrait défiler pour savoir que l'avis est parti. */}
+      {!!merci.quoi && !!uid && (
+        <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
+          <Text accessibilityRole="header" style={T.section}>{merci.quoi === 'attente' ? 'Ton avis est enregistré' : 'Merci, ton avis est publié'}</Text>
+          <Text style={[T.doux, { color: C.texte }]}>
+            {merci.quoi === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier." : 'Il aidera la prochaine personne. Tu as croisé quelqu\'un d\'autre ?'}
+          </Text>
+          <Bouton titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
+          {lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
+          <Info texte={info} />
+          <Bouton titre="Fermer" variante="discret" onPress={finPublie} />
+        </View>
+      )}
 
       <View style={{ alignItems: 'center', gap: 10, paddingTop: 4 }}>
         <Monogramme nom={nom} taille={84} />
@@ -266,24 +287,12 @@ export default function FichePage() {
         <Text style={[T.mention, { textDecorationLine: 'underline' }]}>Avis modérés, droit de réponse</Text>
       </Pressable>
 
-      <Info texte={info} />
+      {!(merci.quoi && uid) && <Info texte={info} />}
       <Erreur texte={erreur} />
-
-      {!!publie && !!uid && (
-        <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
-          <Text accessibilityRole="header" style={T.section}>{publie === 'attente' ? 'Ton avis est enregistré' : 'Merci, ton avis est publié'}</Text>
-          <Text style={[T.doux, { color: C.texte }]}>
-            {publie === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier." : 'Il aidera la prochaine personne. Tu as croisé quelqu\'un d\'autre ?'}
-          </Text>
-          <Bouton titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
-          {lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
-          <Bouton titre="Fermer" variante="discret" onPress={finPublie} />
-        </View>
-      )}
 
       {proprietaire ? (
         <Bouton titre="Demander un avis" icone="partager" onPress={demanderAvis} />
-      ) : (
+      ) : merci.quoi && uid ? null : (
         <Bouton titre={monAvis ? `Modifier mon avis de ${comme}` : comme ? `Noter ${prenom} comme ${comme}` : `Noter ${prenom}`}
           onPress={() => noter(fiche.id, roleVu ?? undefined)} />
       )}
