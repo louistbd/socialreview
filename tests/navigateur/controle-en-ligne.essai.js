@@ -9,7 +9,7 @@ const { controler } = require('../../scripts/controle-en-ligne');
 
 const DIST = path.join(__dirname, '../../dist');
 const VERCEL = JSON.parse(fs.readFileSync(path.join(__dirname, '../../vercel.json'), 'utf8'));
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2' };
 const jwt = (role) => ['eyJhbGciOiJIUzI1NiJ9', Buffer.from(JSON.stringify({ role })).toString('base64url'), 'c2ln'].join('.');
 
 // `abimer(chemin, reponse)` change { statut, entetes, corps } avant l'envoi.
@@ -44,7 +44,7 @@ const ajouter = (texte) => (c, r) => { if (entree(c)) r.corps = `${r.corps}\n;/*
 test('un site en bon état : aucun problème', async () => {
   const { problemes, reussis } = await essayer();
   assert.deepEqual(problemes, []);
-  assert.equal(reussis.length, 10);
+  assert.equal(reussis.length, 11);
 });
 test('une clé « anon » est publique : pas d’alerte', async () => {
   assert.deepEqual((await essayer(ajouter(jwt('anon')), [])).problemes, []);
@@ -56,6 +56,9 @@ const RATES = [
   ['référencé par Google', (_, r) => { delete r.entetes['x-robots-tag']; }, /peut être référencée/],
   ['le code n’est pas gardé en cache', (c, r) => { if (entree(c)) r.entetes['cache-control'] = 'no-store'; }, /Cache-Control devrait être .*reçu « no-store » \(.*entry-/],
   ['la page est gardée trop longtemps', (c, r) => { if (c === '/') r.entetes['cache-control'] = 'public, max-age=86400'; }, /gardée en mémoire/],
+  ['réglages d’installation absents', (c, r) => { if (c === '/manifest.webmanifest') r.corps = '<!doctype html>'; }, /manifest\.webmanifest manque/],
+  ['réglages d’installation mal envoyés', (c, r) => { if (c === '/manifest.webmanifest') r.entetes['content-type'] = 'text/html'; }, /pas comme du JSON/],
+  ['une icône manque', (c, r) => { if (c === '/icones/512.png') Object.assign(r, { corps: '<!doctype html>', entetes: { ...r.entetes, 'content-type': 'text/html' } }); }, /icône \/icones\/512\.png manque/],
   ['clé secrète', ajouter(`sb_secret_${'x'.repeat(20)}`), /sb_secret_\)\. Tout le monde/],
   ['clé service_role', ajouter(jwt('service_role')), /service_role/],
   ['adresse de la base', ajouter('postgresql://postgres:mdp@db.exemple.test:5432/postgres'), /postgres:\/\//],
