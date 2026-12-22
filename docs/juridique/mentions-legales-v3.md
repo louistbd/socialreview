@@ -13,6 +13,8 @@
 > - ce qui reste après une expulsion (pseudo, copie d'un an de tous les avis) ;
 > - la durée des demandes de récupération et des liens proposés ;
 > - le préavis par courriel, car l'appli n'a pas d'écran d'annonce ;
+> - la copie de l'avis gardée avec un signalement, et le « Danger » qui survit à l'avis (migration
+>   `20261222111000_v5_file_moderation.sql`, pas encore appliquée le 2026-12-22) ;
 > - le passage sur les avis d'avant la v4 est retiré : `docs/pilotage/retour-louis.md` dit qu'ils ont tous
 >   été supprimés, et la base n'accepte plus d'avis sans rôle.
 >
@@ -50,13 +52,14 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Ta déclaration « J'ai 18 ans ou plus » et ton accord à la charte et aux conditions | Respecter l'âge minimum et les règles | L'administration |
 | Tes avis : rôle, note, texte, qualités, dates | Le service lui-même | Voir section 4 |
 | Tes réponses aux avis sur ta fiche | Ton droit de réponse | Comme les avis |
-| Les fiches que tu crées (nom, @Instagram, ville de la personne notée) | Le service lui-même | Voir section 4 |
+| Les fiches que tu crées (nom, @Instagram, ville de la personne notée) | Le service lui-même | Voir section 4. Seule l'administration peut savoir qui a créé une fiche. |
 | Tes votes « Utile » | Faire remonter les avis utiles | Seul le nombre total est affiché |
 | Tes blocages | Te cacher les avis d'un auteur et l'empêcher de noter ta fiche | Toi, et l'administration au besoin |
-| Tes signalements et contestations (motif, détail) | La modération | L'administration seulement. La personne signalée ne sait pas qui l'a signalée. |
+| Tes signalements et contestations (motif, détail), avec une copie de l'avis visé tel qu'il était à ce moment | La modération | L'administration seulement. La personne signalée ne sait pas qui l'a signalée. |
 | Ta demande de récupération de fiche (code, ton @Instagram) | Vérifier que la fiche est bien la tienne | Toi et l'administration |
 | Les liens que tu proposes entre un nom et un @Instagram | Vérification avant de relier une fiche | L'administration seulement |
 | Ton réglage « Apparaître dans le top » | Respecter ton choix | Toi et l'administration ; ta présence dans le top est publique |
+| Le nombre de tes actions récentes (avis, signalements, votes…) | Limiter les abus | L'administration, au besoin |
 | Journaux techniques de nos hébergeurs (adresse IP, date, type d'appareil) | Sécurité et bon fonctionnement | Nos hébergeurs, et l'administration au besoin |
 
 On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de téléphone ni ton vrai nom (sauf
@@ -152,9 +155,11 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 | Renseignement | Durée |
 |---------------|-------|
 | Ton compte, tes avis, tes réponses, tes votes, tes blocages | Tant que ton compte existe. Effacés dès que tu le supprimes. |
-| Un avis que tu supprimes | Effacé tout de suite. |
+| Un avis que tu modifies ou supprimes | L'ancien texte est effacé tout de suite, sauf s'il avait été signalé (lignes suivantes). |
 | Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie, avec le signalement en cause, est gardée **1 an** dans une archive que seule l'administration peut lire, au cas où il y aurait une action en justice, puis effacée automatiquement. C'est vrai même si l'auteur supprime son compte entre-temps. |
-| Tes signalements et contestations | Effacés avec ton compte ou avec le contenu signalé (sauf la copie archivée ci-dessus), et au plus tard **12 mois** après leur traitement. |
+| Tes signalements et contestations, avec la copie de l'avis visé | Au plus tard **12 mois** après leur traitement. Effacés plus tôt si tu supprimes ton compte, ou si l'avis ou la fiche disparaît, sauf la copie archivée ci-dessus et le cas « Danger » ci-dessous. |
+| Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si l'auteur supprime cet avis ou son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Il est effacé au plus tard 12 mois après son traitement, ou plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
+| Le nombre de tes actions récentes | Environ 2 jours. |
 | Tes demandes de récupération et les liens que tu proposes | Tant que ton compte et la fiche existent. |
 | Un compte expulsé | Désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Une copie de ses avis est gardée **1 an** dans l'archive. Son courriel et son pseudo sont gardés sans limite de durée, même après la suppression du compte, pour empêcher une réinscription et garder la trace de l'expulsion. |
 | Une fiche créée par un membre qui supprime son compte | Elle reste, sans les avis de ce membre. |

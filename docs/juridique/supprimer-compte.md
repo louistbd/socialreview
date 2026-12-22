@@ -21,6 +21,9 @@ Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Supprimer mon compte**
 - l'@Instagram de ta fiche retirée, seul, pour empêcher qu'on la recrée ;
 - si la modération avait retiré un de tes avis, une copie pendant 1 an, dans une archive que seule
   l'administration peut lire ;
+- si un de tes avis avait été signalé pour un **danger** et que la modération ne l'a pas encore traité, ce
+  signalement et une copie de l'avis, jusqu'à 12 mois au plus après son traitement. Seule l'administration peut
+  les lire ;
 - si ton compte avait été expulsé, une copie de tes avis pendant 1 an, et ton courriel et ton pseudo sans
   limite de durée, pour empêcher une réinscription et garder la trace de l'expulsion ;
 - les copies de sauvegarde de notre hébergeur, pendant un temps limité (voir la politique de
