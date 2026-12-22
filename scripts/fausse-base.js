@@ -38,6 +38,7 @@ const journal = [];
 // Sert dist/ comme Vercel : une adresse qui n'est pas un fichier ouvre l'appli.
 const servir = (port = 8099) => new Promise((resolve, reject) => {
   const serveur = http.createServer((requete, reponse) => {
+    if (process.env.SONDE) { const e = { u: requete.url, d: Date.now(), s: requete.socket.remotePort, f: null, r: requete.headers.referer }; (global.SERVIS ??= []).push(e); reponse.on('finish', () => { e.f = Date.now() - e.d; }); reponse.on('close', () => { e.c = Date.now() - e.d; }); }
     let fichier = path.join(DIST, decodeURIComponent(requete.url.split('?')[0]));
     if (!fs.existsSync(fichier) || fs.statSync(fichier).isDirectory()) fichier = path.join(DIST, 'index.html');
     for (const { key, value } of POUR_TOUT) reponse.setHeader(key, value);
@@ -113,6 +114,10 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
   if (!base && b.fermer) c.on('close', () => b.fermer());
 
   const page = await c.newPage();
+  if (process.env.SONDE) {
+    page.reseau = [];
+    for (const n of ['request', 'requestfinished', 'requestfailed']) page.on(n, (q) => page.reseau.push(`${Date.now()} ${n} ${q.url().slice(0, 110)} ${q.failure()?.errorText ?? ''}`));
+  }
   page.base = b;
   page.journal = aMoi;
   page.on('pageerror', (e) => {
