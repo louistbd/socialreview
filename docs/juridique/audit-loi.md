@@ -42,9 +42,9 @@
 
 ## Ce que la v6 règle
 
-Comparé ligne par ligne à `20261223100000_v6_droits_personnes.sql` (commit d0117e6, **pas encore appliquée**) : copie
+Comparé ligne par ligne à `20261223100000_v6_droits_personnes.sql` et à `20261223100001_v6_relecture.sql` (commit 36d1d6b, **pas encore appliquées**) : copie
 de ses données, demande de retrait sans compte, version des textes acceptés, départ d'un signaleur, comptes de 3 jours,
-durées de 12 et 24 mois. L'empreinte de l'adresse IP est effacée par une purge quotidienne : 2 jours au plus.
+durées de 12 et 24 mois, avis republié qui attend 30 jours. L'empreinte de l'adresse IP est effacée par une purge quotidienne : 2 jours au plus.
 
 À savoir : une demande de retrait n'est pas liée à un compte et reste donc si la personne le supprime. C'est écrit.
 

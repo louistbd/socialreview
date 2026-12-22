@@ -72,6 +72,10 @@ Cette limite protège les données de l'auteur ; ce n'est pas un délai pour toi
 masqué par 3 signalements oubliés reste masqué quand ils s'effacent, et il n'est plus dans la file. Tu le retrouves
 dans la liste des avis masqués sans signalement, plus bas dans l'écran Modération.
 
+**Avis republié.** Si quelqu'un supprime son avis masqué, ou si tu retires un avis, son prochain avis sur la même
+fiche dans les 30 jours naît masqué. Tu le trouves dans les avis masqués sans signalement : relis-le et décide. L'auteur
+le voit, mais les autres non.
+
 **Comptes récents.** Le signalement d'un compte de moins de 3 jours arrive dans la file, mais il ne compte pas pour le
 masquage automatique. Lis-le comme les autres.
 
@@ -162,7 +166,8 @@ retrait de la fiche, ou de l'avis s'il enfreint la charte.
 
 Réponds par écrit **dans les 30 jours** (Loi 25, art. 32 : sans réponse dans ce délai, la demande est
 réputée refusée). Avec un compte, la personne peut toucher « Télécharger mes données » dans Moi.
-Le fichier ne contient pas les signalements reçus ni les demandes de retrait : si elle les demande, ne donne jamais
+Le fichier ne contient pas les signalements reçus, l'exclusion du top, les demandes de retrait, les journaux, la copie
+des avis qu'elle a signalés, ni ses signalements gardés dans l'archive. **Dis-le dans ta réponse.** Si elle les demande, ne donne jamais
 l'identité de la personne qui a signalé, et parles-en à l'avocat. Sinon, une copie à la main = export de ses lignes `profiles`, `avis`, `reponses`,
 `signalements`, `claims`, `blocages` depuis le tableau de bord Supabase, en CSV.
 

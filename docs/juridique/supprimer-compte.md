@@ -21,8 +21,8 @@ Tu veux garder une copie ? Touche d'abord **Télécharger mes données**, dans *
 
 - les fiches que tu as créées sur d'autres personnes, sans tes avis ;
 - l'@Instagram de ta fiche retirée, seul, pour empêcher qu'on la recrée ;
-- si la modération avait retiré un de tes avis, ou une fiche où tu avais écrit, une copie de ton avis
-  pendant 1 an, **avec l'identifiant de ton compte** ;
+- si la modération avait retiré ta fiche, un de tes avis, ou une fiche où tu avais écrit, une copie pendant
+  1 an, **avec l'identifiant de ton compte** ;
 - si tu avais signalé un contenu que la modération a retiré, une copie de ce que tu as écrit pendant 1 an,
   **sans** l'identifiant de ton compte ;
 - si tu avais demandé le retrait d'une fiche, cette demande avec le courriel que tu y as mis, 12 mois après son

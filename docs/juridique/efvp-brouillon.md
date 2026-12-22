@@ -181,11 +181,12 @@ faire confirmer par l'avocat.
 | Renseignement | Durée | Automatique ? |
 |---------------|-------|:-------------:|
 | Compte et avis | Jusqu'à la suppression du compte | Oui, à la demande |
-| Retraits de la modération et avis d'un compte expulsé, avec l'identifiant des auteurs | 1 an, même si leur compte est supprimé | Oui, chaque jour |
+| Retraits de la modération et avis d'un compte expulsé, avec l'identifiant des auteurs et du titulaire de la fiche | 1 an, même si leur compte est supprimé | Oui, chaque jour |
 | Signalements traités | 12 mois après le traitement | Oui, chaque jour |
 | Copie de l'avis signalé | 90 jours après le traitement (1 an dans l'archive si l'avis est retiré) | Oui, chaque jour |
 | Signalements jamais traités, « Danger » compris | 12 mois après l'envoi | Oui, chaque jour |
 | Nombre d'actions récentes | Environ 2 jours | Oui, chaque jour |
+| Trace d'un avis masqué que son auteur supprime (compte et fiche) | 30 jours, ou jusqu'à la suppression du compte | Oui, chaque jour |
 | Demandes de retrait | 12 mois après le traitement, 24 mois après l'envoi si jamais traitées | Oui, chaque jour |
 | Empreinte de l'adresse IP d'une demande | 2 jours au plus | Oui, chaque jour |
 | Demandes de récupération et liens proposés | Tant que le compte et la fiche existent | Avec eux |
