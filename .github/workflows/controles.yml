@@ -49,11 +49,17 @@ jobs:
         if: ${{ hashFiles('tests/db/local/lancer.sh') != '' }}
         run: bash tests/db/local/lancer.sh
 
+  # Chromium (Chrome, Android), WebKit (Safari, iPhone) et Firefox jouent les mêmes parcours.
   navigateur:
-    name: Parcours dans un navigateur
+    name: Parcours dans ${{ matrix.navigateur }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [chromium, webkit, firefox]
     env:
+      NAVIGATEUR: ${{ matrix.navigateur }}
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_SUPABASE_URL: https://exemple.supabase.co
       EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_test
@@ -67,7 +73,7 @@ jobs:
       - run: npx expo export -p web
       # Playwright ne sert qu'aux essais : il n'est pas dans package.json.
       - run: npm install --no-save playwright@1.63.0
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.navigateur }}
       - name: Parcours et mise en page
         run: node --test --test-reporter=spec tests/navigateur/*.essai.js
       - name: Parcours Fonctions

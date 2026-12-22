@@ -48,7 +48,11 @@ const servir = (port = 8099) => new Promise((resolve, reject) => {
 const anormale = (r) => r.status >= 300 && /^(PGRST(?!116)|42703$|FAUSSE_BASE$)/.test(r.corps?.error_code ?? r.corps?.code ?? '');
 
 // Un navigateur qui ne connaît que localhost : même une requête partie pendant la fermeture d'une page ne sort pas.
-const lancerNavigateur = () => require('playwright').chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'] });
+// NAVIGATEUR=webkit (Safari) ou firefox : les mêmes parcours ailleurs que dans Chromium. Eux passent par un relais qui n'existe pas.
+const MOTEUR = process.env.NAVIGATEUR || 'chromium';
+const lancerNavigateur = () => require('playwright')[MOTEUR].launch(MOTEUR === 'chromium'
+  ? { args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'] }
+  : { proxy: { server: 'http://127.0.0.1:9', bypass: 'localhost' } });
 
 // Une page au format téléphone, dans un contexte neuf.
 // - connecte : true (alex_demo, admin, propriétaire de f3) ou l'id d'un autre compte ('a1' : marie_test, 'x' : propriétaire de f1…)
@@ -62,7 +66,9 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
   const taille = largeur && (largeur < 900
     ? { viewport: { width: largeur, height: largeur < 375 ? 568 : 844 } }
     : { viewport: { width: largeur, height: 800 }, isMobile: false, hasTouch: false, userAgent: undefined, deviceScaleFactor: 1 });
-  const c = await navigateur.newContext({ ...telephone, locale: 'fr-CA', timezoneId: 'America/Montreal', ...taille, ...contexte });
+  const reglages = { ...telephone, locale: 'fr-CA', timezoneId: 'America/Montreal', ...taille, ...contexte };
+  if (MOTEUR === 'firefox') delete reglages.isMobile; // Playwright ne sait pas le faire avec Firefox : même largeur, sans zoom de téléphone
+  const c = await navigateur.newContext(reglages);
   const b = base ?? creerBase({ vide, rpc, confirmerCourriel });
   const aMoi = []; // les erreurs de cette page seulement
   const noter = (ligne) => { journal.push(ligne); aMoi.push(ligne); };
