@@ -32,6 +32,10 @@ const CONNUES: Record<string, string> = {
   email_banni: 'Ce courriel ne peut plus servir à créer un compte sur Avisé.',
 };
 
+// Pas de réponse : on ne sait pas si la base a reçu l'envoi. « abort » : notre délai maximum (supabase.ts).
+const COUPURE = /Network request failed|Failed to fetch|Load failed|NetworkError|timed? ?out|abort/i;
+export const estCoupure = (e: { message: string }) => COUPURE.test(e.message);
+
 const MOTIFS: [RegExp, string][] = [
   [/Database error saving new user/i, "Ce compte n'a pas pu être créé. Le plus souvent, le pseudo est déjà pris ou refusé : essaies-en un autre."],
   [/already registered/i, 'Un compte existe déjà avec ce courriel.'],
@@ -48,8 +52,14 @@ const MOTIFS: [RegExp, string][] = [
   [/not authorized|Error sending confirmation email/i, "Le courriel de confirmation n'a pas pu être envoyé. Réessaie plus tard."],
   [/JWT expired/i, 'Ta session a expiré. Reconnecte-toi, puis réessaie.'],
   [/row-level security|permission denied/i, "Tu n'as pas le droit de faire ça."],
+  // Supprimé ailleurs pendant qu'on écrivait : la fiche, ou son propre compte (sa session vit encore un peu).
+  [/violates foreign key.*(actions_user_id|fiches_created_by|author_id|reporter_id|bloqueur_id|propose_par|claims_user_id|utiles_user_id)_fkey/i,
+    "Ton compte n'existe plus. Ferme cette page, puis crée un nouveau compte pour continuer."],
+  [/violates foreign key.*fiche_id_fkey/i, "Cette fiche vient d'être supprimée."],
+  [/violates foreign key.*avis_id_fkey/i, "Cet avis vient d'être supprimé."],
+  [/violates foreign key/i, "Ce que tu regardes vient d'être supprimé. Recharge la page."],
   // Chrome, iPhone (Safari : « Load failed »), Firefox et l'appli native ne disent pas la même chose.
-  [/Network request failed|Failed to fetch|Load failed|NetworkError|timed? ?out/i, 'Impossible de joindre Avisé. Vérifie ta connexion, puis réessaie.'],
+  [COUPURE, 'Impossible de joindre Avisé. Vérifie ta connexion, puis réessaie.'],
   [/fiches_insta_check/i, '@Insta invalide.'],
   [/fiches_nom_check/i, 'Le nom doit faire entre 1 et 60 caractères.'],
   [/fiches_adulte_check/i, 'Coche « Cette personne a 18 ans ou plus ».'],

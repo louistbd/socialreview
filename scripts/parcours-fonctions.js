@@ -47,7 +47,7 @@ const PARCOURS = {
   async 'lien Note-moi sans compte'(b) {
     const p = await ouvrir(b);
     await base(p, {
-      token: () => ({ access_token: 'e30.e30.x', refresh_token: 'r', token_type: 'bearer', expires_in: 99999, expires_at: Math.floor(Date.now() / 1000) + 99999, user: { id: MOI, email: 'demo@example.com' } }),
+      token: () => p.base.session(MOI),
     });
     await p.goto(`${U}/noter?fiche=f1`);
     await voir(p, 'Note-moi sans compte : la personne est nommée', 'Tu as eu affaire à Camille Exemple ?');
@@ -436,7 +436,7 @@ const PARCOURS = {
       const p = await ouvrir(b, { connecte: true, avant }), quand = avant ? 'avant' : 'après';
       const lus = []; p.on('request', (q) => { if (/owner_id|is_admin|created_by/.test(q.url())) lus.push(q.url()); });
       await p.goto(`${U}/moi`);
-      await voir(p, `${quand} v6 : Moi montre ma fiche`, 'Voir ma fiche'); await voir(p, `${quand} v6 : l'admin voit Modération`, 'Modération');
+      await voir(p, `${quand} v6 : Moi montre ma fiche`, 'Carte story'); await voir(p, `${quand} v6 : l'admin voit Modération`, 'Modération');
       await p.goto(`${U}/fiche/f3`); await voir(p, `${quand} v6 : ma fiche est la mienne`, 'Demander un avis');
       await p.goto(`${U}/noter?fiche=f3`); await voir(p, `${quand} v6 : je ne me note pas`, "C'est ta fiche");
       await p.goto(`${U}/chercher`); await p.getByLabel(/nom/i).first().fill('Camille'); await voir(p, `${quand} v6 : la recherche répond`, 'Camille Exemple');

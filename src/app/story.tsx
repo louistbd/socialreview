@@ -91,7 +91,10 @@ export default function Story() {
                 </>
               ) : (
                 // Pas encore de note : la carte devient une invitation, pas un zéro.
-                <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.1, lineHeight: largeur * 0.12, color: C.accent, letterSpacing: -0.5 }}>Note-moi.</Text>
+                <>
+                  <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.185, lineHeight: largeur * 0.21, color: C.accent, letterSpacing: -largeur * 0.007 }}>Note-moi.</Text>
+                  <Etoiles valeur={0} taille={largeur * 0.13} />
+                </>
               )}
               <Text style={{ fontFamily: F.moyen, fontSize: largeur * 0.05, color: C.texte }}>
                 {[noteLisible && `${stats.nb} avis`, ...qualites.map((q) => QUALITES[q].toLowerCase())].filter(Boolean).join(', ')

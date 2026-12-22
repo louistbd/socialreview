@@ -1,30 +1,24 @@
 import { useFonts } from 'expo-font';
-import { Stack, usePathname } from 'expo-router';
+import { router, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { BarreLaterale } from '@/components/Barres';
-import { PALETTES } from '@/components/couleurs';
-import { C, CLAIR, F, POLICES, T, useMoinsDeMouvement, useOrdi } from '@/components/ui';
+import { POLICES } from '@/components/polices';
+import { poserTitre } from '@/components/useTitre';
+import { BoutonIcone, C, CLAIR, F, T, useMoinsDeMouvement, useOrdi } from '@/components/ui';
 import { CONFIGUREE } from '@/lib/supabase';
 import { SessionProvider } from '@/lib/useSession';
 
 SplashScreen.preventAutoHideAsync();
 
-// Web : la langue pour les lecteurs d'écran, la couleur de la barre du téléphone dans les deux modes, l'anneau de focus
-// au clavier, pas de flash au toucher. Les couleurs elles-mêmes sont posées par ui.tsx.
+// Web : l'anneau de focus au clavier, pas de flash au toucher, pas de mot seul en fin de texte. Les couleurs sont posées par
+// ui.tsx ; la langue, le manifeste, les icônes et la couleur de la barre du téléphone sont dans public/index.html.
 if (typeof document !== 'undefined') {
-  document.documentElement.lang = 'fr-CA';
   document.documentElement.style.backgroundColor = C.fond;
-  for (const [mode, p] of [['dark', PALETTES.sombre], ['light', PALETTES.clair]] as const) {
-    const m = document.head.appendChild(document.createElement('meta'));
-    m.name = 'theme-color';
-    m.media = `(prefers-color-scheme: ${mode})`;
-    m.content = p.fond;
-  }
   const style = document.head.appendChild(document.createElement('style'));
-  style.textContent = 'body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+  style.textContent = '#root [dir=auto]{text-wrap:pretty}body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     `[tabindex]:not([role=slider]):focus-visible,a:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}` +
     '@media (prefers-reduced-motion: reduce){*{animation-duration:0s!important;transition-duration:0s!important}}';
 }
@@ -37,6 +31,18 @@ function ModeStory() {
     if (story) document.documentElement.dataset.mode = 'sombre';
     else delete document.documentElement.dataset.mode;
   }, [story]);
+  return null;
+}
+
+// Un titre par écran : l'historique et les lecteurs d'écran s'y retrouvent. Une fiche pose le sien (useTitre).
+const TITRES: Record<string, string> = {
+  '/top': 'Top du mois', '/chercher': 'Chercher', '/moi': 'Moi', '/noter': "Noter quelqu'un", '/connexion': 'Connexion',
+  '/nouveau-mot-de-passe': 'Nouveau mot de passe', '/story': 'Carte story', '/admin': 'Modération', '/legal': 'Mentions légales',
+  '/charte': 'Charte', '/conditions': 'Conditions', '/supprimer-compte': 'Supprimer ton compte', '/retrait': 'Demander un retrait',
+};
+function Titres() {
+  const chemin = usePathname();
+  useEffect(() => { if (!chemin.startsWith('/fiche/')) poserTitre(chemin === '/' ? undefined : TITRES[chemin] ?? 'Page introuvable'); }, [chemin]);
   return null;
 }
 
@@ -55,6 +61,9 @@ function Indexation() {
 // Un lien ouvert directement (/fiche/…, carte story, « Note-moi ») garde l'Accueil sous lui :
 // la flèche de retour y mène, au lieu de laisser l'écran sans retour ni onglets.
 export const unstable_settings = { anchor: '(onglets)' };
+
+// Ces écrans ont déjà leur grand titre : le répéter dans l'en-tête fait doublon, à l'œil comme au lecteur d'écran.
+const rien = () => null;
 
 export default function Layout() {
   const [pret, erreur] = useFonts(POLICES);
@@ -77,20 +86,24 @@ export default function Layout() {
       headerStyle: { backgroundColor: C.fond }, headerTintColor: C.texte, headerShadowVisible: false,
       headerTitleStyle: { fontFamily: F.demi, fontSize: 17 }, headerTitleAlign: 'center', headerBackButtonDisplayMode: 'minimal',
       contentStyle: { backgroundColor: C.fond },
+      // Web : le bouton d'expo-router s'annonce « Avisé, back » et ne fait que 30 px de haut.
+      ...(Platform.OS === 'web' && { headerLeft: () => (
+        <BoutonIcone nom="retour" label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      ) }),
     }}>
       <Stack.Screen name="(onglets)" options={{ headerShown: false, title: 'Avisé' }} />
-      <Stack.Screen name="fiche/[id]" options={{ title: '' }} />
+      <Stack.Screen name="fiche/[id]" options={{ title: '', headerTitle: rien }} />
       {/* Noter : une feuille qui monte du bas, avec ses propres en-tête et barre de progression. */}
       <Stack.Screen name="noter" options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'modal', animation: monter, headerShown: false, title: 'Noter' }} />
       <Stack.Screen name="connexion" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Connexion' }} />
       <Stack.Screen name="nouveau-mot-de-passe" options={{ title: 'Mot de passe' }} />
       <Stack.Screen name="story" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Carte story' }} />
-      <Stack.Screen name="admin" options={{ title: 'Modération' }} />
-      <Stack.Screen name="legal" options={{ title: 'Mentions légales' }} />
-      <Stack.Screen name="charte" options={{ title: 'Charte' }} />
-      <Stack.Screen name="conditions" options={{ title: 'Conditions' }} />
-      <Stack.Screen name="retrait" options={{ title: 'Demander un retrait' }} />
-      <Stack.Screen name="supprimer-compte" options={{ title: 'Supprimer ton compte Avisé' }} />
+      <Stack.Screen name="admin" options={{ title: 'Modération', headerTitle: rien }} />
+      <Stack.Screen name="legal" options={{ title: 'Mentions légales', headerTitle: rien }} />
+      <Stack.Screen name="charte" options={{ title: 'Charte', headerTitle: rien }} />
+      <Stack.Screen name="conditions" options={{ title: 'Conditions', headerTitle: rien }} />
+      <Stack.Screen name="retrait" options={{ title: 'Demander un retrait', headerTitle: rien }} />
+      <Stack.Screen name="supprimer-compte" options={{ title: 'Supprimer ton compte Avisé', headerTitle: rien }} />
     </Stack>
   );
 
@@ -99,6 +112,7 @@ export default function Layout() {
       <StatusBar style={CLAIR ? 'dark' : 'light'} />
       <ModeStory />
       <Indexation />
+      <Titres />
       {ordi ? (
         <View style={{ flex: 1, flexDirection: 'row', backgroundColor: C.fond }}>
           <BarreLaterale />

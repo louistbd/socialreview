@@ -125,3 +125,14 @@ essai('mot de passe oublié : un lien expiré le dit et ramène à la connexion'
   await allerA(page, '/connexion');
   assert.equal(chemin(page), '/connexion');
 });
+
+essai('mot de passe oublié : le compte ouvert doit être celui affiché', {}, async (page) => {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const faux = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'x', email: 'toi@example.com', exp: 1 })}.c2lnbmF0dXJl`;
+  await page.goto(`/nouveau-mot-de-passe#access_token=${faux}&refresh_token=r-a1&type=recovery`);
+  await voir(page, 'toi@example.com');
+  await champ(page, 'Nouveau mot de passe').fill('motdepasse-neuf');
+  await bouton(page, 'Enregistrer').click();
+  await voir(page, 'Ce lien ne marche plus');
+  assert.equal(await page.evaluate(() => localStorage.getItem('sb-exemple-auth-token')), null, 'personne n\'est connecté');
+});

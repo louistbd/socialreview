@@ -12,6 +12,7 @@ import {
 import { mesDonnees, pasEncoreEnBase, reglerTop, ROLES, SELECT_AVIS_V3, statsParRole, type AvisV3 } from '@/lib/api';
 import { anneeDuBilan, MIN_BILAN, nbAvisDeLAnnee } from '@/lib/bilan';
 import type { StatRole } from '@/lib/roles';
+import { garderBrouillon } from '@/lib/brouillon';
 import { messageErreur } from '@/lib/erreurs';
 import { enregistrerFichier } from '@/lib/fichier';
 import { haptique } from '@/lib/haptique';
@@ -72,7 +73,7 @@ function MoiSansCompte() {
         <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
         <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
         <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
-        <Ligne titre="Nous écrire" detail={CONTACT} chevron={false} />
+        {!CONTACT.startsWith('[') && <Ligne titre="Nous écrire" detail={CONTACT} chevron={false} />}
       </Groupe>
     </Ecran>
   );
@@ -176,9 +177,10 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
     const { error } = await supabase.from('blocages').delete().eq('bloque_id', id);
     if (error) setErreur(messageErreur(error)); else charger();
   };
-  const deconnexion = async () => { await supabase.auth.signOut({ scope: 'local' }); router.replace('/'); };
+  const deconnexion = async () => { garderBrouillon(null); await supabase.auth.signOut({ scope: 'local' }); router.replace('/'); };
   const supprimerCompte = async () => {
     if (!await action.lancer(() => sansErreur(supabase.rpc('supprimer_mon_compte')))) return;
+    garderBrouillon(null);
     await supabase.auth.signOut({ scope: 'local' });
     router.replace('/');
   };
@@ -233,7 +235,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       ) : (
         <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
           <Text style={T.section}>Tu as peut-être déjà une fiche</Text>
-          <Text style={[T.doux, { color: C.texte }]}>Cherche ton nom ou ton @, puis touche « C'est toi ? ». Tu pourras répondre aux avis et partager ton lien.</Text>
+          <Text style={[T.doux, { color: C.texte }]}>Cherche ton nom ou ton @, puis touche «&nbsp;C'est toi&nbsp;?&nbsp;». Tu pourras répondre aux avis et partager ton lien.</Text>
           <Bouton titre="Chercher ma fiche" variante="secondaire" onPress={() => router.navigate('/chercher')} />
         </View>
       )}
@@ -299,7 +301,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
         <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
         <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
-        <Ligne titre="Nous écrire" detail={CONTACT} chevron={false} />
+        {!CONTACT.startsWith('[') && <Ligne titre="Nous écrire" detail={CONTACT} chevron={false} />}
         <Ligne titre="Se déconnecter" onPress={deconnexion} chevron={false} />
       </Groupe>
       <Groupe>

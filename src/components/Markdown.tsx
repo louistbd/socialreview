@@ -1,10 +1,11 @@
 import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { C, F, T } from './ui';
+import { C, F, NIVEAU_2, T, web } from './ui';
 import { blocsMarkdown, itemsListe } from '@/lib/markdown';
 
 // Le peu de Markdown des textes juridiques : titres ##/###, paragraphes, listes, **gras**, tableaux.
 // ponytail: pas de liens, un seul niveau de sous-liste ; passer à une bibliothèque si les textes en ont besoin.
+const NIVEAU_3 = (web ? { 'aria-level': 3 } : {}) as object;
 const gras = (s: string): ReactNode[] =>
   s.split(/(\*\*[^*]+\*\*)/).map((p, i) => (p.startsWith('**') ? <Text key={i} style={{ fontFamily: F.demi }}>{p.slice(2, -2)}</Text> : p));
 
@@ -13,8 +14,8 @@ export function Markdown({ texte }: { texte: string }) {
   return (
     <View style={{ gap: 14 }}>
       {blocs.map((b, i) => {
-        if (b.startsWith('### ')) return <Text key={i} accessibilityRole="header" style={[T.label, { fontFamily: F.demi, marginTop: 8 }]}>{b.slice(4)}</Text>;
-        if (b.startsWith('## ')) return <Text key={i} accessibilityRole="header" style={[T.section, { marginTop: 20 }]}>{b.slice(3)}</Text>;
+        if (b.startsWith('### ')) return <Text key={i} accessibilityRole="header" {...NIVEAU_3} style={[T.label, { fontFamily: F.demi, marginTop: 8 }]}>{b.slice(4)}</Text>;
+        if (b.startsWith('## ')) return <Text key={i} accessibilityRole="header" {...NIVEAU_2} style={[T.section, { marginTop: 20 }]}>{b.slice(3)}</Text>;
         if (b.startsWith('|')) return <Tableau key={i} lignes={b.split('\n')} />;
         if (/^(- |\d+\. )/.test(b)) {
           return (

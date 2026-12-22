@@ -19,10 +19,10 @@ export function quandPublie(visibleLe: string, maintenant = new Date()) {
   return `Publié ${jour} à ${heure}`;
 }
 
-// `plat` : une ligne séparée par un filet (fiche, accueil), sinon une carte (aperçu, Moi).
-export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
+// `exemple` : l'avis inventé de l'accueil, sans date. `plat` : une ligne séparée par un filet (fiche, accueil), sinon une carte (aperçu, Moi).
+export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat, exemple }: {
   avis: AvisV3; fiche?: Pick<Fiche, 'id' | 'nom' | 'insta'> | null; moi?: string | null; onOptions?: () => void; apercu?: boolean; pied?: ReactNode;
-  plat?: boolean;
+  plat?: boolean; exemple?: boolean;
 }) {
   const [vote, setVote] = useState({ oui: avis.mon_utile, nb: avis.nb_utiles });
   const enAttente = new Date(avis.visible_le) > new Date();
@@ -45,13 +45,18 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
           <Monogramme nom={nomDe(fiche)} taille={48} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[T.label, { fontFamily: F.demi, fontSize: 17 }]} numberOfLines={1}>{nomDe(fiche)}</Text>
-            <Text style={T.mention} numberOfLines={1}>{[avis.role && `Comme ${ROLES[avis.role].toLowerCase()}`, fiche.nom && fiche.insta && `@${fiche.insta}`].filter(Boolean).join(', ')}</Text>
+            {!!fiche.nom && !!fiche.insta && <Text style={T.mention} numberOfLines={1}>@{fiche.insta}</Text>}
           </View>
           {!apercu && <Icone nom="chevron" taille={18} couleur={C.faible} />}
         </Pressable>
       )}
       {/* Avec la personne notée en tête, la note la suit et l'auteur signe en bas : on ne confond pas les deux noms. */}
-      {fiche ? <Etoiles valeur={avis.note} taille={20} /> : (
+      {fiche ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 4 }}>
+          <Etoiles valeur={avis.note} taille={20} />
+          {avis.role && <Text style={T.doux}>Comme {ROLES[avis.role].toLowerCase()}</Text>}
+        </View>
+      ) : (
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -78,7 +83,7 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat }: {
       {fiche && (
         <Text style={T.mention}>
           Signé <Text style={{ fontFamily: F.demi, color: C.doux }}>{avis.auteur?.pseudo ?? 'compte supprimé'}</Text>
-          {avis.compte_recent && !mien ? ' (nouveau compte)' : ''}, {apercu ? "à l'instant" : ilYa(avis.created_at)}
+          {avis.compte_recent && !mien ? ' (nouveau compte)' : ''}{exemple ? '' : `, ${apercu ? "à l'instant" : ilYa(avis.created_at)}`}
         </Text>
       )}
       {avis.reponse && (

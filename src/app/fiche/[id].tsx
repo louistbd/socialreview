@@ -10,8 +10,9 @@ import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import {
   Action, Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
   T, Vide, virgule,
-  Puce,
+  NIVEAU_2, Puce, useMarge,
 } from '@/components/ui';
+import { useTitre } from '@/components/useTitre';
 import {
   contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, ROLES, SELECT_AVIS_V3, signalerReponse, statsParRole,
   type AvisV3, type Badge, type Qualite, type Role,
@@ -42,6 +43,7 @@ export default function FichePage() {
   const { id, publie } = useLocalSearchParams<{ id: string; publie?: string }>();
   const { session, profil, loading } = useSession();
   const largeur = useWindowDimensions().width;
+  const marge = useMarge();
   const noter = useOuvrirNoter();
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
   // v4 : une note par rôle, jamais de moyenne globale (une note de coloc ne dit rien d'une vendeuse).
@@ -59,6 +61,7 @@ export default function FichePage() {
   const [nouveaux, setNouveaux] = useState<string[]>([]);
   const visite = useRef<string | null | undefined>(undefined);
   const action = useAction();
+  useTitre(fiche ? nomDe(fiche) : 'Fiche');
   const uid = session?.user.id ?? null;
   // « Merci, ton avis est publié » : gardé ici et retiré de l'adresse, sinon il revient à chaque rechargement.
   // `tour` remonte l'écran en haut quand on revient sur une fiche déjà ouverte.
@@ -207,7 +210,7 @@ export default function FichePage() {
       {/* En premier : plus bas, il faudrait défiler pour savoir que l'avis est parti. */}
       {!!merci.quoi && !!uid && (
         <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
-          <Text accessibilityRole="header" style={T.section}>{merci.quoi === 'oui' ? 'Merci, ton avis est publié' : 'Ton avis est enregistré'}</Text>
+          <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>{merci.quoi === 'oui' ? 'Merci, ton avis est publié' : 'Ton avis est enregistré'}</Text>
           <Text style={[T.doux, { color: C.texte }]}>
             {merci.quoi === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier."
               : merci.quoi === 'relecture' ? 'Une personne de la modération le relit avant que les autres le voient.' : 'Il aidera la prochaine personne. Tu as croisé quelqu\'un d\'autre ?'}
@@ -233,7 +236,7 @@ export default function FichePage() {
 
       {stats.length >= 2 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="Voir les avis d'un rôle"
-          style={{ marginHorizontal: -4, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 4 }}>
+          style={{ marginHorizontal: -marge, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: marge }}>
           <Puce titre="Tous les rôles" seule choisie={!filtre} onPress={() => setFiltre(null)} />
           {stats.map((x) => <Puce key={x.role} titre={ROLES[x.role]} seule choisie={filtre === x.role} onPress={() => setFiltre(x.role)} />)}
         </ScrollView>
@@ -243,21 +246,25 @@ export default function FichePage() {
         {stats.length === 0 ? (
           proprietaire ? (
             <Text style={[T.doux, { textAlign: 'center' }]}>Pas encore d'avis sur toi. Envoie ton lien à un ancien coloc, à un client ou à quelqu'un à qui tu as vendu : il ouvre directement le bon écran.</Text>
-          ) : <Text style={[T.doux, { textAlign: 'center' }]}>
-            Personne n'a encore donné d'avis sur {nom}. Tu as eu affaire à {prenom} comme coloc, proprio, vendeur(se) ou prestataire ?
-          </Text>
+          ) : (
+            <View style={{ alignItems: 'center', gap: 10, paddingVertical: 8 }}>
+              <View aria-hidden><Etoiles valeur={0} taille={26} /></View>
+              <Text style={[T.label, { fontFamily: F.demi, textAlign: 'center', fontSize: 17, lineHeight: 23 }]}>Personne n'a encore donné d'avis sur {prenom}</Text>
+              <Text style={[T.doux, { textAlign: 'center' }]}>Tu as été en coloc, loué, acheté ou travaillé avec {prenom} ? Raconte comment ça s'est passé.</Text>
+            </View>
+          )
         ) : !statVue ? (
           // Plusieurs rôles : une ligne par rôle, à toucher pour le détail.
           <View style={{ alignSelf: 'stretch' }}>
             {stats.map((x, i) => (
               <Pressable key={x.role} onPress={() => setFiltre(x.role)} accessibilityRole="button"
                 accessibilityLabel={`${ROLES[x.role]} : ${virgule(x.moyenne)} sur 5, ${x.nb} avis. Voir le détail`}
-                style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingVertical: 8 },
+                style={({ pressed }) => [{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, minHeight: 52, paddingVertical: 8 },
                   i > 0 && { borderTopWidth: 1, borderTopColor: C.bord }, pressed && { opacity: 0.7 }]}>
-                <Text style={[T.label, { fontFamily: F.demi, flex: 1 }]}>{ROLES[x.role]}</Text>
-                <Text style={[T.label, { fontFamily: F.demi, fontVariant: ['tabular-nums'] }]}>{virgule(x.moyenne)}</Text>
-                {largeur >= 360 && <Etoiles valeur={x.moyenne} taille={13} />}
-                <Text style={[T.mention, { minWidth: 48, textAlign: 'right' }]}>{x.nb} avis</Text>
+                <Text style={[T.label, { fontFamily: F.demi, flexGrow: 1 }]}>{ROLES[x.role]}</Text>
+                <Text style={[T.label, { fontFamily: F.demi, fontVariant: ['tabular-nums'], minWidth: 24, textAlign: 'right' }]}>{virgule(x.moyenne)}</Text>
+                <Etoiles valeur={x.moyenne} taille={13} seule={largeur < 400} />
+                <Text style={[T.mention, { minWidth: 52, textAlign: 'right', fontVariant: ['tabular-nums'] }]}>{x.nb} avis</Text>
                 <Icone nom="chevron" taille={16} couleur={C.faible} />
               </Pressable>
             ))}
@@ -438,7 +445,7 @@ function Histogramme({ repartition }: { repartition: { note: number; nb: number 
 function Avis({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <View>
-      <Text accessibilityRole="header" style={[T.section, { marginTop: 16, marginBottom: 4 }]}>{titre}</Text>
+      <Text accessibilityRole="header" {...NIVEAU_2} style={[T.section, { marginTop: 16, marginBottom: 4 }]}>{titre}</Text>
       {children}
     </View>
   );

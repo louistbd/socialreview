@@ -34,12 +34,15 @@ export default function Connexion() {
   const [info, setInfo] = useState<string | null>(() => (ancre?.includes('access_token=') ? 'Courriel confirmé. Connecte-toi pour continuer.' : null));
   useEffect(() => { if (Platform.OS === 'web' && ancre) navigation.setParams({ '#': undefined }); }, [ancre, navigation]);
   const [chargement, setChargement] = useState(false);
+  const [essaye, setEssaye] = useState(false);
 
   const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const pseudoOk = /^[A-Za-z0-9_.]{3,20}$/.test(pseudo.trim());
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   const valider = async () => {
+    if (chargement) return;
+    if (manque.length) { haptique.erreur(); return setEssaye(true); }
     setErreur(null); setInfo(null); setChargement(true);
     // S'il faut confirmer son courriel, le lien reçu ramène ici, et « Note-moi » n'est pas perdu.
     const reprise = suiteSure(params.suite);
@@ -58,7 +61,7 @@ export default function Connexion() {
 
   const oublie = async () => {
     setErreur(null); setInfo(null);
-    if (!emailOk) return setErreur('Écris ton courriel au-dessus, puis touche « Mot de passe oublié ».');
+    if (!emailOk) return setErreur('Écris ton courriel au-dessus, puis touche «\u00a0Mot de passe oublié\u00a0».');
     if (chargement) return;
     setChargement(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: Linking.createURL('/nouveau-mot-de-passe') });
@@ -72,6 +75,8 @@ export default function Connexion() {
     ? [!emailOk && 'un courriel valide', mdp.length < MDP_MIN && `un mot de passe de ${MDP_MIN} caractères ou plus`, !pseudoOk && (pseudo ? 'un pseudo valide' : 'un pseudo'),
       !majeur && 'la confirmation de tes 18 ans', !charte && "l'accord avec la charte et les conditions"].filter(Boolean)
     : [!email.trim() && 'ton courriel', !mdp && 'ton mot de passe'].filter(Boolean);
+
+  const commence = !!(email || mdp || pseudo);
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: C.fond }}>
@@ -102,9 +107,9 @@ export default function Connexion() {
           </View>
 
           {AVIS_STOCKAGE && <Info texte={AVIS_STOCKAGE} />}
-          <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
+          <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" onSubmitEditing={valider} />
           <Champ label="Mot de passe" value={mdp} onChangeText={setMdp} secureTextEntry autoComplete={inscription ? 'new-password' : 'current-password'}
-            aide={inscription ? `${MDP_MIN} caractères au minimum.` : undefined} />
+            onSubmitEditing={valider} aide={inscription ? `${MDP_MIN} caractères au minimum.` : undefined} />
           {!inscription && <Action titre="Mot de passe oublié ?" onPress={oublie} />}
           {inscription && (
             <>
@@ -127,11 +132,12 @@ export default function Connexion() {
           )}
           <Erreur texte={erreur} />
           <Info texte={info} />
-          {manque.length > 0 && !chargement && !!(email || mdp) && (
-            <Text style={[T.mention, { textAlign: 'center' }]}>Il manque {manque.join(', ')}.</Text>
+          {manque.length > 0 && !chargement && (commence || essaye) && (
+            <Text accessibilityLiveRegion="polite" style={[T.mention, { textAlign: 'center' }]}>Il manque {manque.join(', ')}.</Text>
           )}
+          {/* Formulaire vide : le bouton reste vif, et y toucher dit ce qu'il faut remplir. */}
           <Bouton titre={inscription ? 'Créer mon compte' : 'Se connecter'} onPress={valider} chargement={chargement}
-            titreChargement={inscription ? 'Création…' : 'Connexion…'} desactive={manque.length > 0} />
+            titreChargement={inscription ? 'Création…' : 'Connexion…'} desactive={manque.length > 0 && commence} />
           <Pressable accessibilityRole="link" onPress={() => router.push('/retrait')} style={{ minHeight: 44, justifyContent: 'center' }}>
             <Text style={[T.mention, { textAlign: 'center', textDecorationLine: 'underline' }]}>Une fiche parle de toi ? Demande son retrait</Text>
           </Pressable>

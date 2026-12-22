@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 
 const MDP_MIN = 8; // même valeur à l'inscription (connexion.tsx)
 
-// Le courriel écrit dans le jeton du lien : juste pour l'afficher, c'est Supabase qui vérifie le jeton.
+// Le courriel écrit dans le jeton du lien, pas encore vérifié : `enregistrer` le compare au compte réellement ouvert.
 function courrielDuLien(jeton: string): string | null {
   try {
     const octets = atob(jeton.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
@@ -29,7 +29,7 @@ const prendreLien = () => {
 // Ouvert par le lien « Mot de passe oublié ». La session du lien n'est prise qu'au moment d'enregistrer :
 // ouvrir le lien ne change donc rien au compte connecté.
 export default function NouveauMotDePasse() {
-  const [lien] = useState(prendreLien);
+  const [lien, setLien] = useState(prendreLien);
   // Web : une fois lus, les jetons quittent l'adresse, donc l'historique du navigateur. Par le routeur, pour qui ce qui suit
   // le « # » est un paramètre de l'écran : après un history.replaceState fait à la main, il remet l'adresse complète.
   // Et pas router.setParams, qui viserait la route racine.
@@ -64,6 +64,13 @@ export default function NouveauMotDePasse() {
     setErreur(null); setChargement(true);
     if (resteAilleurs) return deconnecterAilleurs();
     const s = await supabase.auth.setSession(lien);
+    // Le compte ouvert doit être celui affiché ; sinon, on ressort aussitôt.
+    if (!s.error && s.data.user?.email !== courrielDuLien(lien.access_token)) {
+      lienLu = null;
+      await supabase.auth.signOut({ scope: 'local' });
+      setChargement(false); haptique.erreur();
+      return setLien(null);
+    }
     const error = s.error ?? (await supabase.auth.updateUser({ password: mdp })).error;
     if (error) { setChargement(false); haptique.erreur(); return setErreur(messageErreur(error)); }
     lienLu = null; // Il a servi.
