@@ -27,6 +27,42 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
+## v6 prête sur la branche (2026-12-22) : à faire, dans l'ordre
+
+**L'ordre compte** : l'appli d'abord, la base ensuite. L'ancienne appli ne marche plus avec la base v6. La nouvelle marche avec les deux.
+
+1. **Dis « fusionne la v6 dans main » au Pilotage.** Vercel met en ligne ce qui est dans `main`.
+2. **Mets le site en ligne avec Vercel** (les noms des boutons peuvent changer un peu) :
+   - va sur vercel.com/new et connecte-toi avec GitHub ;
+   - trouve `socialreview`, puis « Import » ;
+   - ne change ni « Build Command » ni « Output Directory » : `vercel.json` s'en occupe ;
+   - ouvre « Environment Variables » et recopie les 2 lignes de ton fichier `.env` : `EXPO_PUBLIC_SUPABASE_URL` et
+     `EXPO_PUBLIC_SUPABASE_KEY`. **Jamais une clé qui commence par `sb_secret_`** ;
+   - clique sur « Deploy », attends 2 à 3 minutes, puis donne l'adresse au Pilotage, qui la contrôle.
+3. **Colle `supabase/a-coller/v6.sql` dans Supabase** (SQL Editor, puis Run), une fois le site en ligne. Tu dois lire « C'est bon : la v6 est dans la base. »
+   Les pages déjà ouvertes devront être rechargées.
+4. **Dans Supabase, Authentication** : 8 caractères au minimum pour les mots de passe, et l'adresse du site dans « Site URL » et
+   « Redirect URLs » (sinon le lien « mot de passe oublié » ne revient pas sur l'appli).
+5. **Ne partage pas encore l'adresse** : la suite est dans `docs/juridique/liste-publication.md`, « Ta liste, dans l'ordre ».
+
+**Si Vercel bloque**
+
+| Ce que tu vois | Quoi faire |
+|----------------|------------|
+| `socialreview` n'est pas dans la liste | Clique sur le lien qui règle l'accès à GitHub (« Adjust GitHub App Permissions » ou « Install ») et coche ce dépôt |
+| « Deploy » échoue avec du rouge | Copie les dernières lignes du journal au Pilotage |
+| « Il manque le fichier .env » sur le site | Les 2 variables manquent : Settings, Environment Variables, puis redéploie |
+| Le site demande de se connecter à Vercel | Settings, Deployment Protection : prends l'adresse de production, ou retire la protection |
+
+**Ce que la v6 apporte**
+- Demander le retrait d'une fiche sans compte, et télécharger ses données.
+- L'avis en cours d'écriture n'est plus perdu, et l'envoi ne tourne plus sans fin.
+- L'accueil et l'inscription sont plus clairs, et le site s'installe sur un téléphone.
+- L'appli et la base ne montrent que ce qu'il faut sur les comptes, et la modération est plus solide.
+
+**Vérifié** : tous les parcours sur un vrai PostgreSQL local, avant et après la v6, et le texte à coller, essayé deux fois de suite.
+**Pas vérifié** : ta vraie base, un vrai téléphone, un vrai courriel, le site chez Vercel.
+
 ## v4 fusionnée dans `main` (2026-12-19) : on note un rôle, pas une personne
 
 **Ta décision** : la piste 3. On note quelqu'un comme coloc, proprio, vendeur·se, acheteur·se, prestataire ou
