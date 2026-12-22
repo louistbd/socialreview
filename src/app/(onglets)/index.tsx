@@ -65,8 +65,9 @@ export default function Accueil() {
   // Seulement les rôles qui ont un n° 1 : pas de cadre vide. Rien du tout dans cette ville : les rôles à noter.
   const numeros1 = (premiers ?? []).filter((p): p is { role: Role; l: LigneTop } => !!p.l);
   const desert = !!premiers && !!une && !une.length && !numeros1.length;
-  const deuxColonnes = ordi && width >= 1200;
   const visite = !loading && !session;
+  // La colonne de droite n'existe que si elle a quelque chose à dire.
+  const deuxColonnes = ordi && width >= 1200 && (visite || !aSaFiche);
 
   const exemple = visite && (
     <View style={{ gap: 10, marginTop: deuxColonnes ? 0 : 16 }}>
