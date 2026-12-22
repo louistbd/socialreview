@@ -7,9 +7,8 @@ select t.noter('nouvelle', null, 1.5) as nouvelle \gset
 
 select t.membre(:'auteur');
 select t.vaut(format('select count(*) from public.fiches where id = %L', :'nouvelle'), '1', 'une fiche neuve est visible des membres');
-select t.vaut(format('select created_by from public.fiches where id = %L', :'nouvelle'), null, 'on ne sait pas qui a créé une fiche');
-select t.vaut(format('select count(*) from public.fiches where created_by = %L', :'discret'), '0', 'on ne retrouve pas les fiches créées par quelqu''un');
-select t.passe($$select * from public.fiches limit 1$$, 'lire toutes les colonnes d''une fiche marche toujours');
+select t.refuse(format('select created_by from public.fiches where id = %L', :'nouvelle'), 'permission denied%', 'on ne sait pas qui a créé une fiche');
+select t.refuse(format('select count(*) from public.fiches where created_by = %L', :'discret'), 'permission denied%', 'on ne retrouve pas les fiches créées par quelqu''un');
 select t.refuse('select * from private.fiches_createurs', 'permission denied%', 'la table des créateurs est fermée');
 select t.base();
 select t.vaut(format('select user_id from private.fiches_createurs where fiche_id = %L', :'nouvelle'), :'discret', 'la base garde qui a créé la fiche');

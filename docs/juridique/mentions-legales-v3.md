@@ -18,6 +18,8 @@
 >   appliquées le 2026-12-22 selon Louis, non contrôlé ;
 > - relecture de toute l'appli (voir `audit-loi.md`) : ce qui est gardé sur l'appareil, la mention « Nouveau
 >   compte », les moyennes, les limites automatiques, et 30 jours au lieu de 7 pour une demande sans compte ;
+> - v6 : copie de ses données, demande de retrait sans compte, version des textes acceptée, archive sans
+>   l'identifiant du signaleur parti, comptes de 3 jours (migration `20261223100000_v6_droits_personnes.sql`) ;
 > - le passage sur les avis d'avant la v4 est retiré : `docs/pilotage/retour-louis.md` dit qu'ils ont tous
 >   été supprimés, et la base n'accepte plus d'avis sans rôle.
 >
@@ -52,7 +54,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Courriel | Te connecter, confirmer ton compte, te joindre au sujet de la modération ou de ces textes | Toi et l'administration |
 | Mot de passe (stocké chiffré, jamais lisible) | Te connecter | Personne |
 | Pseudo | Signer tes avis | Tout le monde |
-| Ta déclaration « J'ai 18 ans ou plus » et ton accord à la charte et aux conditions | Respecter l'âge minimum et les règles | L'administration |
+| Ta déclaration « J'ai 18 ans ou plus » et ton accord à la charte et aux conditions, avec la version des textes et la date | Respecter l'âge minimum et les règles | Toi, dans la copie de tes données, et l'administration |
 | La date de création de ton compte | Repérer les comptes récents | Pendant 7 jours, tes avis portent la mention « Nouveau compte » |
 | Tes avis : rôle, note, texte, qualités, dates | Le service lui-même | Voir section 4 |
 | Tes réponses aux avis sur ta fiche | Ton droit de réponse | Comme les avis |
@@ -62,7 +64,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Tes signalements et contestations (motif, détail), avec une copie de l'avis visé tel qu'il était à ce moment | La modération | L'administration seulement. La personne signalée ne sait pas qui l'a signalée. |
 | Ta demande de récupération de fiche (code, ton @Instagram) | Vérifier que la fiche est bien la tienne | Toi et l'administration |
 | Les liens que tu proposes entre un nom et un @Instagram | Vérification avant de relier une fiche | L'administration seulement |
-| Ton réglage « Apparaître dans le top » | Respecter ton choix | Toi et l'administration ; ta présence dans le top est publique |
+| Ton réglage « Apparaître dans le top » | Respecter ton choix | Ce n'est pas secret : ta présence dans le top est publique, et un membre peut savoir si le réglage est activé |
 | Le nombre de tes actions récentes (avis, signalements, votes…) | Limiter les abus | L'administration, au besoin |
 | Journaux techniques de nos hébergeurs (adresse IP, date, type d'appareil) | Sécurité et bon fonctionnement | Nos hébergeurs, et l'administration au besoin |
 
@@ -70,8 +72,14 @@ On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de t�
 si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit rien sur toi.
 
 **Sur ton appareil seulement**, l'appli garde ta connexion, la ville choisie pour l'accueil, ta dernière visite sur ta
-fiche et ton « Pas maintenant » au sujet du top. Rien de cela ne sert à la publicité. Te déconnecter efface la
-connexion ; désinstaller l'appli ou effacer les données du site efface tout.
+fiche et ton « Pas maintenant » au sujet du top. L'avis que tu es en train d'écrire y reste aussi, pour ne pas le perdre :
+il s'efface quand tu l'envoies, quand tu l'abandonnes, ou quand tu fermes l'onglet ou l'appli. Rien de cela ne sert à la
+publicité. Te déconnecter efface la connexion et l'avis en cours ; désinstaller l'appli ou effacer les données du site efface tout.
+
+**Si tu demandes le retrait d'une fiche**, avec ou sans compte, on garde ce que tu écris dans le formulaire : ton
+courriel, le nom, le @Instagram ou le lien de la fiche, le motif et ton message. Seule l'administration le lit, pour
+traiter ta demande et te répondre. Sans compte, une empreinte calculée à partir de ton adresse IP sert à limiter les
+envois répétés. L'adresse elle-même n'est pas gardée avec ta demande.
 
 ## 3. Ce qu'on recueille sur une personne notée
 
@@ -138,7 +146,9 @@ demander ton accord.
 
 **Ce qui est automatique.**
 - Un filtre refuse certains mots, les numéros de téléphone et les adresses.
-- Un avis signalé par 3 personnes est masqué, puis une personne de la modération le relit et décide.
+- Un avis signalé par 3 personnes, dont le compte avait alors au moins 3 jours, est masqué, puis une personne de la modération le relit et décide.
+- Un avis masqué puis supprimé, ou retiré par la modération : si son auteur en écrit un autre sur la même fiche dans
+  les 30 jours, le nouveau reste masqué jusqu'à la décision de la modération.
 - Chaque compte a un nombre maximum d'actions par 24 heures.
 - L'appli calcule la moyenne de chaque rôle et le classement du top à partir des avis des membres.
 
@@ -169,11 +179,14 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 | Ton compte, tes avis, tes réponses, tes votes, tes blocages | Tant que ton compte existe. Effacés dès que tu le supprimes. |
 | Un avis que tu modifies ou supprimes | L'ancien texte est effacé tout de suite, sauf s'il avait été signalé (lignes suivantes). |
 | Un avis ou une fiche retirés par la modération | Retirés de l'appli tout de suite. Une copie est gardée **1 an** dans une archive que seule l'administration peut lire, au cas où il y aurait une action en justice, puis effacée automatiquement. Elle contient l'avis, ou la fiche avec tous ses avis, et leurs signalements. |
-| Les identifiants de compte dans cette archive | **1 an**, comme l'archive : celui de l'auteur de chaque avis et celui de chaque personne qui a signalé. **Ils restent même si ces personnes suppriment leur compte.** Un identifiant est un code interne. Une fois le compte supprimé, il ne mène plus à un pseudo ni à un courriel dans l'appli, sauf au pseudo d'un compte expulsé. |
+| Les identifiants de compte dans cette archive | Ceux de l'auteur de chaque avis et du titulaire d'une fiche retirée : **1 an**, comme l'archive, **même s'ils suppriment leur compte**. Celui d'une personne qui a signalé : retiré dès qu'elle supprime son compte ; ce qu'elle a écrit reste. Un identifiant est un code interne. Une fois le compte supprimé, il ne mène plus à un pseudo ni à un courriel dans l'appli, sauf au pseudo d'un compte expulsé. |
 | Tes signalements et contestations | Au plus tard **12 mois** après leur traitement, ou 12 mois après leur envoi s'ils n'ont jamais été traités. Effacés plus tôt si tu supprimes ton compte, ou si l'avis ou la fiche disparaît, sauf la copie archivée ci-dessus et le cas « Danger » ci-dessous. |
 | La copie de l'avis visé par un signalement | Effacée **90 jours** après le traitement du signalement, ou avec lui s'il disparaît avant. Si l'avis est retiré par la modération, elle reste dans l'archive ci-dessus. |
 | Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si cet avis est supprimé ou si son auteur supprime son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Si l'auteur supprime son compte, son identifiant est retiré de la copie. Les durées des deux lignes précédentes s'appliquent, et tout est effacé plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
-| Le nombre de tes actions récentes | Environ 2 jours. |
+| Le nombre de tes actions récentes | Environ 2 jours, sauf la trace de la ligne suivante. |
+| La trace d'un avis masqué que tu supprimes (ton compte et la fiche, sans le texte) | 30 jours, ou jusqu'à la suppression de ton compte. |
+| Une demande de retrait | **12 mois** après son traitement, ou **24 mois** après son envoi si elle n'a jamais été traitée. Elle n'est pas liée à ton compte : elle reste si tu le supprimes. |
+| L'empreinte technique d'une demande sans compte | 2 jours au plus. |
 | Tes demandes de récupération et les liens que tu proposes | Tant que ton compte et la fiche existent. |
 | Un compte expulsé | Désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Une copie de ses avis est gardée **1 an** dans l'archive. Son courriel et son pseudo sont gardés sans limite de durée, même après la suppression du compte, pour empêcher une réinscription et garder la trace de l'expulsion. |
 | Une fiche créée par un membre qui supprime son compte | Elle reste, sans les avis de ce membre. |
@@ -191,6 +204,10 @@ Que tu aies un compte ou qu'une fiche parle de toi, tu peux :
 - demander qu'on **cesse de diffuser** un renseignement sur toi ;
 - savoir **d'où vient** un renseignement sur toi.
 
+**Avec un compte**, touche « Télécharger mes données » dans Moi : tu reçois un fichier avec ce qu'on garde sur toi. Il
+ne contient pas les signalements reçus, une exclusion du top, les demandes de retrait, les journaux de connexion, la
+copie des avis que tu as signalés, ni tes signalements gardés dans l'archive : demande-les-nous, on te dira ce qu'on peut te donner sans nuire à quelqu'un d'autre.
+
 Beaucoup se fait directement dans l'appli. Pour le reste, écris à **[À REMPLIR PAR LOUIS : courriel de
 contact]** en précisant ta demande. On peut te demander de prouver ton identité. On te répond **par écrit
 dans les 30 jours**.
@@ -204,8 +221,8 @@ dans les 30 jours**.
    effacés. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 **Tu n'as pas d'Instagram, ou tu ne veux pas créer de compte ?**
-Écris à **[À REMPLIR PAR LOUIS : courriel de contact]** avec le nom ou le lien de la fiche et ta demande :
-retrait de la fiche, retrait d'un avis ou réponse à publier. On vérifie que la fiche te concerne, sans te
+Remplis le formulaire **Une fiche parle de moi** (`/retrait` sur le site), sans compte. Tu peux aussi écrire à
+**[À REMPLIR PAR LOUIS : courriel de contact]**, surtout pour faire publier une réponse à un avis. On vérifie que la fiche te concerne, sans te
 demander de pièce d'identité officielle, et on te répond **par écrit dans les 30 jours**.
 Avec un compte, tu peux aussi signaler la fiche avec le motif « C'est moi, je veux la supprimer ».
 

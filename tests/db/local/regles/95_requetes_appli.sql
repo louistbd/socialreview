@@ -5,7 +5,7 @@ select t.avis(:'f', :'auteur') as a \gset
 create temp table requetes (qui text, quoi text, q text);
 grant select on requetes to public;
 insert into requetes values
-  ('tous', 'fiches', 'select f.id, f.nom, f.insta, f.region, f.owner_id, v.id, v.nom, v.region, v.pays from public.fiches f left join public.villes v on v.id = f.ville_id where owner_id is not null'),
+  ('tous', 'fiches', 'select f.id, f.nom, f.insta, f.region, f.recuperee, v.id, v.nom, v.region, v.pays from public.fiches f left join public.villes v on v.id = f.ville_id where f.recuperee'),
   ('tous', 'avis d''une fiche', 'select a.id, a.note, a.texte, a.created_at, a.author_id, a.fiche_id, a.masque, p.pseudo, a.role, a.relation, a.qualites, a.visible_le, nb_utiles(a), mon_utile(a), compte_recent(a), r.texte from public.avis a join public.profiles p on p.id = a.author_id left join public.reponses r on r.avis_id = a.id'),
   ('tous', 'statistiques', 'select * from public.fiche_stats'),
   ('tous', 'palmarès', 'select mois, rang, role from public.palmares'),
@@ -13,8 +13,8 @@ insert into requetes values
   ('tous', 'top', 'select * from public.top_du_mois(''coloc'')'),
   ('tous', 'villes', 'select * from public.chercher_villes(''Mont'')'),
   ('tous', 'qualités', format('select * from public.qualites_de(%L)', :'f')),
-  ('membre', 'ma fiche', 'select * from public.fiches'),
-  ('membre', 'mon profil', 'select id, pseudo, is_admin from public.profiles'),
+  ('membre', 'ma fiche', 'select id, nom, insta, region, recuperee, dans_le_top from public.fiches where id in (select public.mes_fiches())'),
+  ('membre', 'mon profil', 'select id, pseudo, public.admin_moi() from public.profiles'),
   ('membre', 'mes demandes', 'select id, code, statut, fiche_id from public.claims'),
   ('membre', 'mes blocages', 'select b.bloque_id, p.pseudo from public.blocages b join public.profiles p on p.id = b.bloque_id'),
   ('admin', 'signalements', 'select s.id, s.motif, s.detail, s.conteste, s.priorite, s.motif_contestation, s.statut, p.pseudo from public.signalements s join public.profiles p on p.id = s.reporter_id'),

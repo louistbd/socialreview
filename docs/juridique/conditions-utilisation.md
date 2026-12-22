@@ -31,7 +31,8 @@ renseignements. Si tu n'es pas d'accord, ne crée pas de compte.
 - Tu dois avoir **18 ans ou plus**. Si tu mens sur ton âge, ton compte est fermé.
 - Un compte par personne. Garde ton mot de passe secret : tu es responsable de ce qui est publié avec ton
   compte.
-- Ton pseudo ne doit contenir aucune insulte ni usurper l'identité de quelqu'un.
+- Ton pseudo ne doit contenir aucune insulte ni usurper l'identité de quelqu'un. Les pseudos qui font croire
+  à l'équipe d'Avisé sont refusés.
 
 ## 4. Ce qu'Avisé permet
 
@@ -82,8 +83,11 @@ Avisé ne tolère **aucun contenu abusif** ni **aucun utilisateur abusif**. Sont
 
 - Un filtre refuse certains mots, les numéros de téléphone et les adresses avant la publication. Il ne voit
   pas tout.
-- Tout membre peut signaler un contenu avec **⚑ Signaler**. Un avis signalé par trois personnes est masqué
+- Tout membre peut signaler un contenu avec **⚑ Signaler**. Un avis signalé par trois personnes, dont le compte
+  avait alors au moins 3 jours, est masqué
   automatiquement jusqu'à ce que la modération le relise et décide.
+- Si ton avis a été masqué puis supprimé, ou retiré par la modération, un nouvel avis sur la même fiche dans
+  les 30 jours attend la décision de la modération.
 - La modération examine les signalements et les contestations, en priorité ceux qui touchent à la sécurité
   de quelqu'un, et supprime ce qui enfreint ces conditions ou la charte.
 - On ne vérifie pas chaque avis avant sa publication, et on ne garantit pas qu'il est vrai. Un avis est
@@ -108,8 +112,8 @@ personne réexamine la décision.
 Une personne peut avoir une fiche sans l'avoir demandé. Elle peut :
 - la **récupérer**, répondre aux avis et en **contester** un ;
 - choisir d'apparaître ou non dans le **top du mois** (désactivé par défaut) ;
-- la **faire retirer**, elle-même une fois récupérée, ou en écrivant à [À REMPLIR PAR LOUIS : courriel de
-  contact]. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
+- la **faire retirer**, elle-même une fois récupérée, ou sans compte avec le formulaire **Une fiche parle de
+  moi**. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 
 Les démarches sont dans la politique de confidentialité, section 11.
 

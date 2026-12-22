@@ -60,15 +60,14 @@ export default function Retrait() {
           Une personne lit chaque demande. On te répond par écrit, au courriel que tu as donné, au plus tard dans les 30 jours. On te demandera peut-être de montrer que la fiche te concerne, jamais une pièce d'identité officielle.
         </Text>
         <Text style={T.doux}>Ton courriel : {courriel.trim()}. Regarde aussi tes indésirables.</Text>
-        <Text style={T.corps}>Quelqu'un est en danger maintenant ? Appelle le 911.</Text>
-        {motif === 'danger' && <NumerosAide />}
+        {motif === 'danger' ? <NumerosAide /> : <Text style={T.corps}>Quelqu'un est en danger maintenant ? Appelle le 911.</Text>}
         <Bouton titre="Retour à l'accueil" variante="secondaire" onPress={() => router.replace('/')} />
       </Ecran>
     );
   }
 
   return (
-    <Ecran key="saisie" titre="Demander un retrait">
+    <Ecran key="saisie" titre="Une fiche parle de moi">
       <Text style={T.corps}>Une fiche parle de toi ? Demande son retrait ou une correction. Pas besoin de compte.</Text>
       {!CONTACT.startsWith('[') && <Text style={T.doux} selectable>Tu peux aussi écrire à {CONTACT}.</Text>}
 

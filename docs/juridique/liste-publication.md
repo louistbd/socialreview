@@ -117,6 +117,9 @@ Les migrations sont dans `supabase/migrations/`, les écrans dans `src/app/`.
 | Refuser une fiche avec un seul prénom et sans @ | Fonctions | Non |
 | Numéros d'aide d'autres pays | Juridique | Seulement avant d'ouvrir hors du Canada |
 
+Les migrations `20261223100000_v6_droits_personnes.sql` et `20261223100001_v6_relecture.sql` sont écrites, **pas
+appliquées** : les textes les décrivent déjà. Les appliquer avant leur mise en ligne, ou en même temps.
+
 Toutes les migrations v5 sont appliquées **selon Louis (2026-12-22), non contrôlé** : à vérifier avant d'ouvrir.
 
 **À tenir toi-même, sans date de fin :** le registre des incidents, même vide (`registre-incidents.md`, dans un fichier

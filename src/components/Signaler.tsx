@@ -75,7 +75,7 @@ export function Signaler({ cible, onFini, motif: motifInitial }: {
 
   return (
     <View style={{ gap: 16 }}>
-      <Text style={T.doux}>Seule la modération voit ton signalement. Un avis signalé par 3 personnes est masqué en attendant.</Text>
+      <Text style={T.doux}>Seule la modération voit ton signalement. Un avis signalé par 3 comptes d'au moins 3 jours est masqué en attendant.</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel="Motif" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {(Object.keys(MOTIFS) as Motif[]).map((m) => (
           <Puce key={m} titre={MOTIFS[m]} choisie={motif === m} onPress={() => setMotif(m)} seule />

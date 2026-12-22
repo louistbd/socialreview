@@ -40,7 +40,7 @@ prévenue**.
 | Vie privée, santé, religion, origines, physique interdits | Le texte est libre, on n'en relit pas chaque ligne avant publication |
 | Avis signé d'un pseudo, 24 h d'attente à 2 ★ ou moins | On ne vérifie pas que l'auteur a vraiment vécu la situation |
 | La personne peut répondre, contester, faire retirer sa fiche | Il faut d'abord qu'elle sache que la fiche existe |
-| Un avis signalé par 3 personnes est masqué | Une seule personne tient la modération : [À REMPLIR PAR LOUIS : confirmer] |
+| Un avis signalé par 3 comptes d'au moins 3 jours est masqué | Une seule personne tient la modération : [À REMPLIR PAR LOUIS : confirmer] |
 
 **Où en est le projet.** L'appli fonctionne, elle n'est pas ouverte au public. Éditeur : [À REMPLIR PAR LOUIS : toi ou une
 entreprise]. Revenus : aucun. Données : aux États-Unis, chez Supabase. Lancement voulu : [À REMPLIR PAR LOUIS].
@@ -72,9 +72,8 @@ Si le temps manque, repars au moins avec ces réponses.
 10. Un signalement « Danger » non traité garde une copie de l'avis, même si l'auteur supprime son avis ou son compte. Est-ce
     compatible avec ses droits (Loi 25, art. 23 et 28), et pendant combien de temps ? Nous avons choisi : copie
     effacée 90 jours après le traitement, et tout signalement jamais traité effacé 12 mois après son envoi.
-11. Après un retrait, une archive garde 1 an l'identifiant interne de l'auteur et celui des personnes qui ont signalé, même
-    si elles ont supprimé leur compte. Le but est une éventuelle action en justice. Est-ce justifié pour l'auteur ? Pour la
-    personne qui a signalé ? Pour l'auteur d'un avis correct, quand toute la fiche est retirée ?
+11. Après un retrait, une archive garde 1 an l'identifiant interne de l'auteur, même s'il a supprimé son compte. Le but est
+    une éventuelle action en justice. Est-ce justifié ? Et pour l'auteur d'un avis correct, quand toute la fiche est retirée ?
 12. L'EFVP en brouillon est-elle suffisante, surtout pour l'hébergement aux États-Unis ?
 
 **Réputation et responsabilité**

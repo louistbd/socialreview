@@ -20,6 +20,9 @@ const voir = async (p, nom, t, ms = 6000) => {
 const photo = (p, nom) => captures && p.waitForTimeout(450).then(() => p.screenshot({ path: `${captures}/${nom}.png` }));
 const bouton = (p, nom) => p.getByRole('button', { name: nom, exact: typeof nom === 'string' }).filter({ visible: true }).last();
 
+// La feuille est arrivée et la précédente est partie (0,25 s) : avant, l'ancienne garde le curseur et Échap ne fait rien.
+const posee = (p) => p.waitForFunction(() => { const m = document.querySelectorAll('[aria-modal="true"]'); return m.length === 1 && m[0].getAttribute('role') === 'dialog'; });
+
 // Remplace la réponse de la fausse base pour une table ou une fonction. reponse(corps, url, methode) : données, ou { erreur }, ou
 // 'panne' (réseau coupé), ou undefined (laisser la fausse base répondre). `appels` garde les écritures.
 async function base(p, regles, appels = []) {
@@ -140,7 +143,7 @@ const PARCOURS = {
     await p.getByRole('slider').press('End'); await p.waitForTimeout(550); await bouton(p, 'Continuer').click();
     await p.locator('textarea').fill('Répond vite.');
     await p.keyboard.press('Escape'); await voir(p, 'Échap avec un texte : on demande', 'Quitter sans publier ?');
-    await p.waitForTimeout(400); await p.keyboard.press('Escape'); await p.getByText('Quitter sans publier ?').waitFor({ state: 'hidden' });
+    await posee(p); await p.keyboard.press('Escape'); await p.getByText('Quitter sans publier ?').waitFor({ state: 'hidden' });
     verifier('Échap sur la question : l\'avis reste ouvert', p.url().includes('/noter') && await p.locator('textarea').inputValue() === 'Répond vite.', p.url());
     await p.locator('textarea').fill(''); await p.keyboard.press('Escape');
     await p.waitForURL('**/fiche/f1', { timeout: 4000 }).catch(() => {});
@@ -176,7 +179,7 @@ const PARCOURS = {
     await voir(p, 'ma fiche : section Nouveau', 'Nouveau depuis ta dernière visite');
     await photo(p, 'ma-fiche');
     const options = (n) => p.getByRole('button', { name: `Options de l'avis de test_${n}` });
-    await options(1).click(); await p.getByText('Répondre', { exact: true }).click();
+    await options(1).click(); await p.getByText('Répondre', { exact: true }).click(); await posee(p);
     await p.getByLabel('Réponse', { exact: true }).fill('Merci !');
     await bouton(p, 'Publier la réponse').click();
     await voir(p, 'répondre refusé : raison lisible dans la feuille', 'Ton texte contient un mot interdit');
@@ -285,7 +288,7 @@ const PARCOURS = {
     });
     await p.goto(`${U}/fiche/f1`);
     const options = () => p.getByRole('button', { name: "Options de l'avis de test_1" }).click();
-    await options(); await p.getByText('Signaler la réponse').click();
+    await options(); await p.getByText('Signaler la réponse').click(); await posee(p);
     await p.getByLabel('Ce qui ne va pas').fill('Elle me traite de menteur.');
     await photo(p, 'signaler-reponse');
     await bouton(p, 'Envoyer le signalement').dblclick();
