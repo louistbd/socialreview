@@ -4,11 +4,11 @@ import { Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Etoiles } from '@/components/Etoiles';
 import { Logo } from '@/components/Logo';
-import { Bouton, BoutonIcone, C, Erreur, F, Info, Squelette, T, virgule } from '@/components/ui';
+import { Bouton, BoutonIcone, C, F, Info, Squelette, T, Vide, virgule } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { QUALITES, qualitesDe, ROLES, statsParRole, type Qualite } from '@/lib/api';
 import type { StatRole } from '@/lib/roles';
-import { lienNoteMoi, partager } from '@/lib/lien';
+import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
 
@@ -26,7 +26,10 @@ export default function Story() {
   const [info, setInfo] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
+  const [essai, setEssai] = useState(0);
+
   useEffect(() => {
+    if (!id) return;
     Promise.all([
       supabase.from('fiches').select('id, nom, insta, region, owner_id').eq('id', id).maybeSingle(),
       statsParRole(id).catch((x: Error) => x),
@@ -39,11 +42,20 @@ export default function Story() {
       setStats(premier);
       if (premier) setQualites((await qualitesDe(id, premier.role).catch(() => [])).slice(0, 3).map((x) => x.qualite));
     });
-  }, [id]);
+  }, [id, essai]);
 
   const lien = lienNoteMoi(id);
   const largeur = Math.min(width - 48, (height - top - bottom - 220) * 9 / 16, 380);
   const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  if (!id || erreur) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.fond, paddingTop: top + 8, paddingHorizontal: 24 }}>
+        <View style={{ alignItems: 'flex-start', marginLeft: -12 }}><BoutonIcone nom="fermer" label="Fermer" onPress={fermer} /></View>
+        {id ? <Vide icone="alerte" titre="La carte n'a pas chargé" texte={erreur!} action="Réessayer" onAction={() => { setErreur(null); setEssai((n) => n + 1); }} />
+          : <Vide icone="alerte" titre="Aucune fiche choisie" texte="Ouvre ta carte story depuis Moi." action="Aller à Moi" onAction={() => router.replace('/moi')} />}
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: C.fond, paddingTop: top + 8, paddingBottom: bottom + 16, alignItems: 'center' }}>
@@ -55,7 +67,7 @@ export default function Story() {
 
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <View accessible accessibilityLabel={fiche ? `${nomDe(fiche)}, ${noteLisible ? `${ROLES[stats.role].toLowerCase()}, ${virgule(stats.moyenne)} sur 5, ${stats.nb} avis` : 'pas encore de note'}` : 'Chargement'}
-          style={{ width: largeur, aspectRatio: 9 / 16, borderRadius: 28, backgroundColor: '#000', borderWidth: 1, borderColor: C.bord, padding: largeur * 0.08, justifyContent: 'space-between' }}>
+          style={{ width: largeur, aspectRatio: 9 / 16, borderRadius: 28, backgroundColor: C.fond, borderWidth: 1, borderColor: C.bord, padding: largeur * 0.08, justifyContent: 'space-between' }}>
           <Logo taille={largeur * 0.075} />
           {fiche ? (
             <View style={{ gap: largeur * 0.04 }}>
@@ -84,11 +96,10 @@ export default function Story() {
       </View>
 
       <View style={{ width: '100%', maxWidth: 420, paddingHorizontal: 24, gap: 10 }}>
-        <Erreur texte={erreur} />
         <Info texte={info} />
         <Text style={[T.mention, { textAlign: 'center' }]}>Fais une capture d'écran de la carte, publie-la en story et ajoute ton lien.</Text>
         <Bouton titre="Partager mon lien" icone="partager" onPress={async () => {
-          if ((await partager('Coloc, vente, service : on a eu affaire ensemble ? Note-moi sur Avisé. Ça prend trente secondes.', lien)) === 'copie') setInfo('Lien copié.');
+          setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, lien), lien));
         }} />
       </View>
     </View>
