@@ -724,7 +724,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const expires_at = Math.floor(Date.now() / 1000) + 99999;
     return {
-      access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: uid, role: 'authenticated', exp: expires_at })}.c2lnbmF0dXJl`,
+      access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: uid, email: trouver('comptes', uid).email, role: 'authenticated', exp: expires_at })}.c2lnbmF0dXJl`,
       refresh_token: `r-${uid}`, token_type: 'bearer', expires_in: 99999, expires_at, user: utilisateur(trouver('comptes', uid)),
     };
   }
