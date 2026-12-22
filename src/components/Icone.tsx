@@ -16,7 +16,7 @@ export function Icone({ nom, taille = 20, couleur = C.doux, plein }: { nom: NomI
   const trait = { stroke: couleur, strokeWidth: 1.75, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   const rempli = plein ? { ...trait, fill: couleur } : trait;
   return (
-    <Svg width={taille} height={taille} viewBox="0 0 24 24" {...cache}>
+    <Svg width={taille} height={taille} viewBox="0 0 24 24" style={{ flexShrink: 0 }} {...cache}>
       {nom === 'retour' && <Path d="M15 18l-6-6 6-6" {...trait} strokeWidth={2.25} />}
       {nom === 'chevron' && <Path d="M9.5 6l6 6-6 6" {...trait} strokeWidth={2} />}
       {nom === 'bas' && <Path d="M6 9.5l6 6 6-6" {...trait} strokeWidth={2} />}
