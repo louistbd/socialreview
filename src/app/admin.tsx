@@ -2,6 +2,7 @@ import { Redirect, router, useFocusEffect } from 'expo-router';
 import { ReactNode, useCallback, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Etoiles } from '@/components/Etoiles';
+import { Icone } from '@/components/Icone';
 import { Action, Bouton, C, Carte, Ecran, Erreur, F, Feuille, Groupe, Section, SqueletteLigne, T, Vide } from '@/components/ui';
 import { archives, demandesRetrait, MARQUE_REPONSE, MOTIFS_RETRAIT, type Archive, type DemandeRetrait, type MotifContestation } from '@/lib/api';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
@@ -223,7 +224,7 @@ export default function Admin() {
           <Text style={[T.mention, { marginTop: -8 }]}>Plus aucune demande ne les vise, mais ils restent masqués tant que tu n'as pas tranché.</Text>
           {masques.map((a) => (
             <Carte key={a.id}>
-              <Text style={T.label}>{a.auteur?.pseudo ?? 'Compte supprimé'}{a.expulse ? ', compte expulsé' : ''}, le {new Date(a.created_at).toLocaleDateString('fr-CA')}</Text>
+              <Text style={T.label}>{a.auteur?.pseudo ?? 'Compte supprimé'}{a.expulse ? ', compte expulsé' : ''}, le {new Date(a.created_at).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
               <AvisCite note={a.note} texte={a.texte} fiche={a.fiche_id} />
               <Boutons onChoix={setChoix} options={[
                 { titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.", faire: () => trancher(a.id, true, 'Avis masqué, retiré par la modération.') },
@@ -274,12 +275,12 @@ export default function Admin() {
           setArchiveOuverte(!archiveOuverte);
           if (!archive) archives().then(setArchive, (e) => { setArchiveOuverte(false); setErreur(messageErreur(e)); });
         }} />} />
-      <Text style={[T.mention, { marginTop: -8 }]}>Avis et fiches retirés par la modération, gardés 1 an puis effacés.</Text>
+      <Text style={[T.mention, { marginTop: -8 }]}>Avis et fiches retirés par la modération, gardés 1&nbsp;an puis effacés.</Text>
       {archiveOuverte && (archive === null ? <Groupe><SqueletteLigne /></Groupe> : archive.length === 0 ? <Vide icone="coche" titre="Aucun retrait" /> : (
         <Groupe>
           {archive.map((a) => (
             <View key={a.id} style={{ padding: 16, gap: 4 }}>
-              <Text style={T.label}>{a.type === 'avis' ? 'Avis retiré' : 'Fiche retirée'}, le {new Date(a.retire_le).toLocaleDateString('fr-CA')}</Text>
+              <Text style={T.label}>{a.type === 'avis' ? 'Avis retiré' : 'Fiche retirée'}, le {new Date(a.retire_le).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
               {typeof a.contenu.texte === 'string' && <Text style={T.doux} numberOfLines={3}>« {a.contenu.texte} »</Text>}
               {a.type === 'fiche' && <Text style={T.doux}>{nomDe(a.contenu as { nom: string | null; insta: string | null })}</Text>}
             </View>
@@ -297,7 +298,7 @@ export default function Admin() {
       )}
       {sansRoleOuvert && sansRole.map((a) => (
           <Carte key={a.id}>
-            <Text style={T.label}>{a.auteur?.pseudo ?? 'Compte supprimé'}, relation « {a.relation} », le {new Date(a.created_at).toLocaleDateString('fr-CA')}</Text>
+            <Text style={T.label}>{a.auteur?.pseudo ?? 'Compte supprimé'}, relation « {a.relation} », le {new Date(a.created_at).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
             <AvisCite note={a.note} texte={a.texte} fiche={a.fiche_id} masque={a.masque} />
             <Boutons onChoix={setChoix} options={[{
               titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.",
@@ -317,7 +318,13 @@ export default function Admin() {
   );
 }
 
-const Rien = () => <Vide icone="coche" titre="Rien à traiter" />;
+// Une ligne, pas un grand bloc : une file vide ne repousse pas la suivante hors de l'écran.
+const Rien = () => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    <Icone nom="coche" taille={18} couleur={C.accent} />
+    <Text style={T.doux}>Rien à traiter</Text>
+  </View>
+);
 const Compte = ({ n }: { n: number }) => (n ? (
   <View style={{ minWidth: 28, height: 28, borderRadius: 14, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}>
     <Text style={{ fontFamily: F.demi, fontSize: 14, color: C.surAccent }}>{n}</Text>
@@ -347,10 +354,10 @@ function Retrait({ d, onChoix, traiter, supprimer }: {
   return (
     <Carte style={danger && { borderWidth: 1, borderColor: C.erreur }}>
       <Text style={[T.label, danger && { color: C.erreur }]}>{MOTIFS_RETRAIT[d.motif] ?? d.motif}</Text>
-      <Text style={T.doux}>{[d.nom, d.insta && `@${d.insta.replace(/^@/, '')}`].filter(Boolean).join(', ') || 'Un lien seulement'}, reçue le {new Date(d.created_at).toLocaleDateString('fr-CA')}</Text>
+      <Text style={T.doux}>{[d.nom, d.insta && `@${d.insta.replace(/^@/, '')}`].filter(Boolean).join(', ') || 'Un lien seulement'}, reçue le {new Date(d.created_at).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' })}</Text>
       {/* Texte seulement : ce lien vient d'un inconnu. */}
       {d.lien && <Text style={T.mention} selectable>{d.lien}</Text>}
-      {d.message && <Text style={T.corps}>« {d.message} »</Text>}
+      {d.message && <Text style={T.corps}>«&nbsp;{d.message}&nbsp;»</Text>}
       <Text style={[T.doux, { wordBreak: 'break-word' } as object]} selectable>{d.courriel}</Text>
       <Action titre="Répondre par courriel" onPress={() => Linking.openURL(`mailto:${encodeURIComponent(d.courriel)}?subject=${encodeURIComponent('Ta demande sur Avisé')}`)} />
       {fiches === null ? <Action titre={recherche.enCours ? 'Recherche…' : 'Chercher la fiche'} onPress={chercher} />
@@ -409,9 +416,9 @@ function BoutonExpulser({ avis, onChoix, agir }: { avis: { auteur: { pseudo: str
 
 function Boutons({ options, onChoix }: { options: Choix[]; onChoix: (c: Choix) => void }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
       {options.map((o) => (
-        <View key={o.titre} style={{ flex: 1 }}>
+        <View key={o.titre} style={{ flexGrow: 1, flexBasis: 'auto' }}>
           <Bouton titre={o.titre} petit variante={o.danger ? 'danger' : 'secondaire'} onPress={() => onChoix(o)} />
         </View>
       ))}
