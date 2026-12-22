@@ -97,7 +97,7 @@ Quatre pôles travaillent en parallèle d'après `docs/produit/v3-cahier-des-cha
 - **Ordre de lancement** : le web d'abord, puis Android, puis iOS. Pour iOS, il faudra sans doute une version qui ne montre que
   les fiches récupérées : la règle Apple 5.1.1 (viii) interdit de compiler des données sur des gens sans leur accord.
 
-**Ce que toi seul peux faire avant d'ouvrir** (le détail est dans `docs/juridique/liste-publication.md`, section C)
+**Ce que toi seul peux faire avant d'ouvrir** (le détail est dans `docs/juridique/liste-publication.md`, « Ta liste, dans l'ordre »)
 1. Décider du sort des 2 avis sur de vraies personnes (personne A et personne B). Le Juridique recommande de les supprimer.
 2. Créer un e-mail de contact et me le donner.
 3. Accepter le DPA de Supabase (supabase.com/legal/dpa) et faire l'**EFVP**.

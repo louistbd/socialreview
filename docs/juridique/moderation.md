@@ -69,11 +69,11 @@ signalement, le « Danger » reste dans la file, rattaché à la fiche.
 Cette limite protège les données de l'auteur ; ce n'est pas un délai pour toi. Un « Danger » se traite sans tarder, en
 24 h : effacé sans avoir été lu, il laisserait quelqu'un sans aide. Ouvre la file chaque jour. Après
 11 mois, un avertissement rouge s'affiche sur la carte. Autre effet : un avis
-masqué par 3 signalements oubliés reste masqué quand ils s'effacent, et il n'est plus dans la file. Seul un nouveau
-signalement l'y ramène.
+masqué par 3 signalements oubliés reste masqué quand ils s'effacent, et il n'est plus dans la file. Tu le retrouves
+dans la liste des avis masqués sans signalement, plus bas dans l'écran Modération.
 
-(Ces règles valent dès que les migrations `20261222111000_v5_file_moderation.sql` et
-`20261222112000_v5_durees.sql` sont appliquées.)
+(Ces règles viennent des migrations `20261222111000_v5_file_moderation.sql` et `20261222112000_v5_durees.sql`,
+appliquées le 2026-12-22 selon Louis, non contrôlé.)
 
 **Échelle des sanctions** (conditions, art. 8) :
 1. suppression du contenu ;
@@ -89,7 +89,7 @@ Un avis masqué par l'expulsion ne redevient pas visible si l'on rejette un sign
 
 **Modèle d'avertissement** :
 > Bonjour, ton avis sur [fiche] a été retiré parce qu'il [contenait une insulte / accusait d'un crime /
-> donnait une information privée]. C'est un avertissement : au prochain, ton compte sera supprimé. La
+> donnait une information privée]. C'est un avertissement : au prochain, ton compte sera expulsé. La
 > charte : [lien]. Si tu penses qu'on s'est trompés, réponds à ce message dans les 30 jours.
 > L'équipe Avisé
 
@@ -134,7 +134,8 @@ qui rend défendable un outil sans accord préalable (Loi 25, art. 28.1 ; C.c.Q.
 - Pour supprimer : signale toi-même la fiche dans l'appli avec le motif « C'est moi », puis supprime-la
   depuis Moi → Modération. Une fiche avec @Instagram ne pourra plus être recréée ; une fiche avec un nom
   seul peut l'être : surveille ce nom.
-- Réponds sous 7 jours.
+- Vise 7 jours. On a promis **30 jours au plus**, et par écrit. Si la fiche met quelqu'un en danger ou accuse d'un
+  crime, retire-la tout de suite : la loi demande d'agir promptement (`audit-loi.md`).
 
 ### 4.3 Droit de réponse d'une personne sans fiche récupérée
 
