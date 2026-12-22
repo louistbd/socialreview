@@ -14,9 +14,10 @@ import { useSession } from '@/lib/useSession';
 type Signalement = {
   id: string; motif: string; detail: string | null; conteste: boolean; priorite: number; motif_contestation: MotifContestation | null;
   fiche: { id: string; nom: string | null; insta: string | null } | null;
-  avis: { texte: string | null; note: number; fiche_id: string; masque: boolean; author_id: string; auteur: { pseudo: string } | null } | null;
+  avis: { id: string; texte: string | null; note: number; fiche_id: string; masque: boolean; author_id: string; auteur: { pseudo: string } | null } | null;
   reporter: { pseudo: string } | null; created_at: string;
   // Copie de l'avis au moment du signalement (migration v5_file_moderation) ; absente avant elle, null pour une fiche.
+  // Sans author_id si l'auteur a supprimé son compte.
   avis_signale?: { note: number; texte: string | null; author_id?: string } | null;
   // Ajoutés à la lecture : bientôt effacé sans avoir été traité ; l'auteur d'un avis disparu, null si son compte l'est aussi.
   vieux: boolean; auteurDisparu: { id: string; pseudo: string } | null;
@@ -36,7 +37,7 @@ const MOTIF: Record<string, string> = {
   cest_moi: "C'est moi, je veux la supprimer", autre: 'Autre', danger: 'Danger réel',
 };
 
-const CHAMPS = 'id, motif, detail, conteste, priorite, motif_contestation, created_at, fiche:fiches(id, nom, insta), avis:avis(texte, note, fiche_id, masque, author_id, auteur:profiles!avis_author_id_fkey(pseudo)), reporter:profiles(pseudo)';
+const CHAMPS = 'id, motif, detail, conteste, priorite, motif_contestation, created_at, fiche:fiches(id, nom, insta), avis:avis(id, texte, note, fiche_id, masque, author_id, auteur:profiles!avis_author_id_fkey(pseudo)), reporter:profiles(pseudo)';
 const lireFile = async (champs: string) => await supabase.from('signalements').select(champs)
   .eq('statut', 'en_attente').order('priorite', { ascending: false }).order('created_at');
 // Un « danger » dont l'avis a disparu : la base l'a rattaché à la fiche. Il vise l'auteur, pas la personne de la fiche.
@@ -58,12 +59,14 @@ export default function Admin() {
   const [archiveOuverte, setArchiveOuverte] = useState(false);
   // Avis d'avant la v4 sans rôle : lus par leur auteur et l'admin, gardés en attendant une décision de Louis.
   const [sansRole, setSansRole] = useState<(Avis & { relation: string })[]>([]);
+  // Masqués et sans demande en attente : la base les garde masqués jusqu'à une décision (migration v5_durees).
+  const [masques, setMasques] = useState<(Avis & { expulse: boolean })[]>([]);
   const [sansRoleOuvert, setSansRoleOuvert] = useState(false);
   const admin = !!profil?.is_admin;
 
   const charger = useCallback(async () => {
     if (!admin) return;
-    const [s, c, l, v] = await Promise.all([
+    const [s, c, l, v, m, x] = await Promise.all([
       // 42703 : la colonne n'existe pas encore, on relit sans elle.
       lireFile(`${CHAMPS}, avis_signale`).then(async (r) => (r.error?.code === '42703' ? { ...await lireFile(CHAMPS), copies: false } : { ...r, copies: true })),
       supabase.from('claims').select('id, code, insta, fiche:fiches(id, nom, insta), user:profiles(pseudo)')
@@ -71,19 +74,24 @@ export default function Admin() {
       supabase.from('liens').select('id, insta, fiche:fiches(id, nom, insta), par:profiles(pseudo)')
         .eq('statut', 'en_attente').order('created_at'),
       supabase.from('avis').select(`${SELECT_AVIS}, relation`).is('role', null).order('created_at', { ascending: false }),
+      supabase.from('avis').select(SELECT_AVIS).eq('masque', true).not('role', 'is', null).order('created_at', { ascending: false }),
+      supabase.from('expulsions').select('user_id'),
     ]);
-    const e = s.error ?? c.error ?? l.error ?? v.error;
+    const e = s.error ?? c.error ?? l.error ?? v.error ?? m.error ?? x.error;
     setErreur(e ? messageErreur(e) : null);
     if (e) return; // ne jamais afficher « Tout est traité » quand la base n'a pas répondu
     // Triés par la base : priorite 2 (info privée, danger), 1 (contestation), 0 (signalement).
     const file = (s.data as unknown as Signalement[]) ?? [];
-    const partis = file.filter(avisDisparu).flatMap((x) => x.avis_signale!.author_id ?? []); // retiré quand le compte est supprimé
+    const partis = file.filter(avisDisparu).flatMap((x) => x.avis_signale!.author_id ?? []);
     const auteurs = partis.length ? await supabase.from('profiles').select('id, pseudo').in('id', partis) : { data: [], error: null };
     if (auteurs.error) return setErreur(messageErreur(auteurs.error));
     const limite = ilYA11Mois();
     setCopies(s.copies);
     setTous(file.map((x) => ({ ...x, vieux: new Date(x.created_at) < limite,
       auteurDisparu: auteurs.data.find((p) => p.id === x.avis_signale?.author_id) ?? null })));
+    const enAttente = new Set(file.map((y) => y.avis?.id));
+    const expulses = new Set((x.data ?? []).map((y) => y.user_id));
+    setMasques(((m.data ?? []) as unknown as Avis[]).filter((a) => !enAttente.has(a.id)).map((a) => ({ ...a, expulse: expulses.has(a.author_id) })));
     setClaims((c.data as unknown as Claim[]) ?? []);
     setSansRole((v.data as unknown as (Avis & { relation: string })[]) ?? []);
     setLiens((l.data as unknown as Lien[]) ?? []);
@@ -104,6 +112,15 @@ export default function Admin() {
     await charger(); // même après un refus : la file a pu changer
   };
   const rpc = (nom: 'traiter_signalement' | 'valider_claim' | 'valider_lien' | 'expulser', args: Record<string, unknown>) => () => supabase.rpc(nom, args);
+  // Décider d'un avis que personne ne signale (plus) : par un signalement, comme le reste. C'est ce chemin qui garde la
+  // copie d'un an quand on retire, et qui démasque quand on rejette.
+  const trancher = (avisId: string, supprimer: boolean, detail: string) => agir(async () => {
+    // Pas de ligne en retour : ce signalement est déjà dans la file, après un premier essai à moitié fait.
+    const r = await supabase.from('signalements').insert({ avis_id: avisId, motif: 'autre', detail, reporter_id: uid }).select('id').maybeSingle();
+    if (r.error) return r;
+    const fin = r.data && await supabase.rpc('traiter_signalement', { p_id: r.data.id, p_supprimer: supprimer });
+    return !fin || fin.error ? { error: { message: 'decision_a_finir' } } : fin;
+  });
   const fermer = () => { if (!action.enCours) { setChoix(null); action.oublier(); } };
   // Ce que ferme un rejet : la base d'avant fermait tout ce qui visait l'avis.
   const suiteRejet = copies ? 'Ses autres signalements ordinaires sont clos aussi. Un autre « Danger réel » ou une contestation restent à traiter.'
@@ -116,7 +133,7 @@ export default function Admin() {
 
   return (
     <Ecran titre="Modération" onRefresh={charger}
-      sousTitre={<Text style={T.doux}>{tous === null ? 'Chargement…' : total ? `${total} ${total > 1 ? 'demandes' : 'demande'} à traiter` : 'Tout est traité.'}</Text>}>
+      sousTitre={<Text style={T.doux}>{tous === null ? 'Chargement…' : total ? `${total} ${total > 1 ? 'demandes' : 'demande'} à traiter` : masques.some((a) => !a.expulse) ? 'Aucune demande, mais des avis masqués attendent ta décision.' : 'Tout est traité.'}</Text>}>
       <Erreur texte={erreur} />
 
       <Section titre="Contestations" action={<Compte n={contestations.length} />} />
@@ -178,6 +195,25 @@ export default function Admin() {
           {s.avis && <BoutonExpulser avis={s.avis} onChoix={setChoix} agir={() => agir(rpc('expulser', { p_user_id: s.avis!.author_id }))} />}
         </Carte>
       ))}
+
+      {/* Seulement s'il y en a : sinon, rien. */}
+      {masques.length > 0 && (
+        <>
+          <Section titre="Avis masqués sans signalement" action={<Compte n={masques.length} />} />
+          <Text style={[T.mention, { marginTop: -8 }]}>Plus aucune demande ne les vise, mais ils restent masqués tant que tu n'as pas tranché.</Text>
+          {masques.map((a) => (
+            <Carte key={a.id}>
+              <Text style={T.label}>{a.auteur?.pseudo ?? 'Compte supprimé'}{a.expulse ? ', compte expulsé' : ''}, le {new Date(a.created_at).toLocaleDateString('fr-CA')}</Text>
+              <AvisCite note={a.note} texte={a.texte} fiche={a.fiche_id} />
+              <Boutons onChoix={setChoix} options={[
+                { titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.", faire: () => trancher(a.id, true, 'Avis masqué, retiré par la modération.') },
+                // Celui d'un compte expulsé reste masqué quoi qu'on décide.
+                ...(a.expulse ? [] : [{ titre: 'Démasquer', question: "L'avis redeviendra visible sur la fiche.", faire: () => trancher(a.id, false, 'Avis masqué, remis en ligne par la modération.') }]),
+              ]} />
+            </Carte>
+          ))}
+        </>
+      )}
 
       <Section titre="Liens proposés" action={<Compte n={liens.length} />} />
       <Text style={[T.mention, { marginTop: -8 }]}>Quelqu'un dit qu'une fiche « nom » correspond à un @. Rien n'est relié sans ta validation.</Text>
@@ -245,14 +281,7 @@ export default function Admin() {
             <AvisCite note={a.note} texte={a.texte} fiche={a.fiche_id} masque={a.masque} />
             <Boutons onChoix={setChoix} options={[{
               titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.",
-              faire: () => agir(async () => {
-                // Par un signalement, comme les autres retraits : c'est ce chemin qui garde la copie d'un an.
-                // Pas de ligne en retour : ce signalement est déjà dans la file, après un premier essai à moitié fait.
-                const r = await supabase.from('signalements').insert({ avis_id: a.id, motif: 'autre', detail: 'Ancien avis sans rôle, retiré par la modération.', reporter_id: uid }).select('id').maybeSingle();
-                if (r.error) return r;
-                const fin = r.data && await supabase.rpc('traiter_signalement', { p_id: r.data.id, p_supprimer: true });
-                return !fin || fin.error ? { error: { message: 'retrait_a_finir' } } : fin;
-              }),
+              faire: () => trancher(a.id, true, 'Ancien avis sans rôle, retiré par la modération.'),
             }]} />
           </Carte>
       ))}
