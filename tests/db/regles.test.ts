@@ -83,7 +83,7 @@ test('récupération de fiche puis suppression qui bloque le @Insta', async () =
   expect((await A.rpc('valider_claim', { p_claim_id: claim!.id, p_ok: true })).error?.message).toBe('interdit');
   expect((await ADM.rpc('valider_claim', { p_claim_id: claim!.id, p_ok: true })).error).toBeNull();
 
-  const { data: f } = await B.from('fiches').select('owner_id').eq('id', fiche).single();
+  const { data: f } = await adminClient().from('fiches').select('owner_id').eq('id', fiche).single();
   expect(f!.owner_id).toBe(B.uid);
   const { data: avisB } = await B.from('avis').select('id').eq('fiche_id', fiche).eq('author_id', B.uid);
   expect(avisB).toHaveLength(0);

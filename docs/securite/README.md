@@ -30,6 +30,7 @@ de bord, les tâches planifiées (seule leur inscription est vérifiée) et Post
 | Réponses | Masquées avec leur avis, et quand la personne qui répond est expulsée | 20, 40 |
 | Blocage par la personne notée | Les avis de l'auteur bloqué, anciens compris, disparaissent pour elle seule ; il n'écrit plus sur sa fiche | 20 |
 | Identités | E-mails, votes, signalements et créateurs de fiches ne sont jamais donnés aux membres (l’admin voit les signalements) | 30, 60 |
+| Fiche et compte | L'API dit si une fiche est récupérée et lesquelles sont à soi, pas à qui sont les autres ; d'un compte, elle ne donne que le pseudo. Colonnes ouvertes une à une | 31 |
 | Sans compte | Seul le pseudo des auteurs d'avis visibles se lit | 30 |
 | Écriture | Un membre n'écrit que ce que l'appli prévoit, et en son nom | 10, 30 |
 | Masquage | 3 signaleurs distincts, dont le compte avait au moins 3 jours en signalant ; une décision de l'admin tient tant que l'avis ne change pas. Un avis republié sur la même fiche dans les 30 jours après un masquage ou un retrait attend l'admin | 40, 46, 47 |
