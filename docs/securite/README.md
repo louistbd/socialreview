@@ -37,7 +37,8 @@ de bord, les tâches planifiées (seule leur inscription est vérifiée) et Post
 | Expulsion | Plus aucune action, sauf supprimer son compte ou sa fiche ; e-mail refusé à l'inscription | 40 |
 | Récupération | Validée par l'admin, pour l'@ vérifié et lui seul | 50 |
 | Admin | Chaque action vérifie elle-même le rôle | 60 |
-| Conservation | Signalements traités : 12 mois. Archive : 1 an. Compteur d'actions : 2 jours | 85 |
+| Conservation | Signalements : 12 mois après leur traitement, ou après leur envoi s'ils n'ont jamais été traités. Copie de l'avis signalé : 90 jours après le traitement, sans identifiant si le compte est supprimé. Archive : 1 an. Compteur d'actions : 2 jours | 85, 86 |
+| Purge et visibilité | La purge ne masque ni ne démasque aucun avis ; un avis masqué attend une décision de l'admin | 86 |
 
 ## Limites par compte et par 24 h
 
