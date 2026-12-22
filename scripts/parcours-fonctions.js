@@ -33,7 +33,7 @@ async function base(p, regles, appels = []) {
     if (d === 'panne') return r.abort();
     const lent = m !== 'GET' && m !== 'HEAD' ? 250 : 0; // laisse le temps à une double touche d'arriver
     if (lent) await new Promise((ok) => setTimeout(ok, lent));
-    if (d?.erreur) return r.fulfill({ status: 400, headers: H, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: d.erreur }) });
+    if (d?.erreur) return r.fulfill({ status: 400, headers: H, contentType: 'application/json', body: JSON.stringify({ code: d.code ?? 'P0001', message: d.erreur }) });
     const un = (q.headers().accept || '').includes('pgrst.object');
     return r.fulfill({ status: 200, headers: { ...H, 'content-range': `0-0/${d?.length ?? 0}` }, contentType: 'application/json', body: JSON.stringify(un ? d?.[0] ?? null : d) });
   });
@@ -313,6 +313,73 @@ const PARCOURS = {
     await bouton(p, "Supprimer l'avis").click(); await p.waitForTimeout(1200);
     const t = appels.find((x) => x[1] === 'traiter_signalement');
     verifier('avis sans rôle : retiré avec une copie, sans effacement direct', t?.[2].p_id === 'neuf' && t[2].p_supprimer === true && compte(0, appels, 'DELETE', 'avis'), JSON.stringify(appels));
+  },
+  async 'modération : avis modifié ou disparu depuis le signalement'(b) {
+    const p = await ouvrir(b, { connecte: true }), t = p.base.tables;
+    t.liens.length = 0; t.claims.length = 0; t.signalements.length = 0;
+    // Écrits par la fausse base comme par la vraie : c'est elle qui copie l'avis et garde les dangers.
+    const appel = (methode, chemin, corps, uid) => { const r = p.base.repondre({ methode, url: `https://exemple.supabase.co/rest/v1/${chemin}`, entetes: { authorization: `Bearer ${p.base.session(uid).access_token}` }, corps }); if (r.status >= 300) throw new Error(JSON.stringify(r.corps)); };
+    const signaler = (uid, avisId, motif, detail) => appel('POST', 'signalements', { avis_id: avisId, motif, detail, reporter_id: uid }, uid);
+    signaler('a2', '3', 'faux', 'Ce vélo est volé.'); signaler('a2', '3', 'danger', 'Il me suit.');
+    const vise = t.avis.find((a) => a.id === '3'), avant = vise.texte, auteur = t.profiles.find((x) => x.id === vise.author_id).pseudo;
+    vise.texte = 'Texte adouci.';
+    await p.goto(`${U}/admin`);
+    await voir(p, 'avis modifié : le dit', 'Modifié depuis le signalement');
+    const ecran = await texte(p);
+    verifier('avis modifié : les deux versions', ecran.includes(avant) && ecran.includes('Texte adouci.'), ecran.slice(0, 600));
+    await photo(p, 'moderation-modifie');
+    await bouton(p, 'Rejeter').click();
+    await voir(p, 'rejeter : dit ce qui reste', /Un autre « Danger réel » ou une contestation restent à traiter/);
+    await p.waitForTimeout(400); await bouton(p, 'Rejeter').click();
+    await voir(p, 'rejeter un signalement : le danger reste', '1 demande à traiter');
+    verifier('rejeter un signalement : c\'est bien le danger', (await texte(p)).includes('Il me suit.'), await texte(p));
+    appel('DELETE', 'avis?id=eq.3', null, vise.author_id);
+    await p.reload();
+    await voir(p, 'danger, avis disparu : le dit et nomme l\'auteur', `son auteur, ${auteur}, pas la personne de la fiche`);
+    const orphelin = await texte(p);
+    verifier('danger, avis disparu : l\'ancien texte, jamais « Supprimer la fiche »', orphelin.includes(avant) && !/Supprimer (la fiche|l'avis)/.test(orphelin), orphelin.slice(0, 600));
+    await photo(p, 'moderation-disparu');
+    appel('POST', 'rpc/supprimer_mon_compte', {}, vise.author_id);
+    await p.reload(); await voir(p, 'danger, compte disparu aussi', "son auteur, qui n'a plus de compte");
+    verifier('compte disparu : rien à expulser', !(await texte(p)).includes('Expulser'), '');
+    await bouton(p, 'Classer').click(); await p.waitForTimeout(400); await bouton(p, 'Classer').click();
+    await voir(p, 'danger classé', 'Tout est traité.');
+    verifier('danger classé : la fiche est toujours là', t.fiches.some((x) => x.id === vise.fiche_id), '');
+    verifier('modération : aucune erreur', !p.journal.length, p.journal.join(' | '));
+  },
+  async 'modération : cas limites, sans la migration'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    const ilYA = (mois, jours = 0) => { const d = new Date(); d.setMonth(d.getMonth() - mois); d.setDate(d.getDate() - jours); return d.toISOString(); };
+    const f = { id: 'f1', nom: 'Camille Exemple', insta: null }, a1 = { texte: 'Avis court.', note: 2, fiche_id: 'f1', masque: false, author_id: 'a1', auteur: { pseudo: 'test_1' } };
+    const s = (id, o) => ({ id, motif: 'autre', detail: null, conteste: false, priorite: 0, motif_contestation: null, fiche: null, avis: null, reporter: { pseudo: 'lou' }, created_at: ilYA(0, 1), ...o });
+    let lectures = 0, etape2 = true;
+    const appels = await base(p, {
+      signalements: (_c, u, m) => {
+        if (m === 'POST') return etape2 ? [{ id: 'neuf' }] : [];
+        lectures += 1;
+        if (u.searchParams.get('select').includes('avis_signale')) return { erreur: 'column signalements.avis_signale does not exist', code: '42703' };
+        return [s('1', { avis: a1, created_at: ilYA(11, 2) }), s('2', { fiche: f, motif: 'mineur', detail: "[Réponse] sous l'avis de x : « Tu mens. » Raison : insulte", created_at: ilYA(10, 25) })];
+      },
+      avis: () => [avis('7', 3, null, 'Vieil avis.', { relation: 'ami' })], traiter_signalement: () => ({ erreur: 'boum' }),
+      claims: () => [], liens: () => [],
+    });
+    await p.goto(`${U}/admin`);
+    await voir(p, 'sans la migration : la file se lit', '2 demandes à traiter');
+    const t = await texte(p);
+    verifier('plus de 11 mois : un seul avertissement', t.split('Reçu il y a plus de 11 mois').length === 2, t.slice(0, 600));
+    verifier('réponse signalée : motif et « selon le signaleur »', t.includes('Réponse signalée : Personne mineure') && t.includes('Selon le signaleur : sous l\'avis de x'), t.slice(0, 800));
+    await photo(p, 'moderation-limites');
+    await bouton(p, 'Rejeter').click(); await voir(p, 'sans la migration : rejeter ferme tout, et le dit', /même un « Danger réel » ou une contestation/);
+    await bouton(p, 'Annuler').click(); await p.waitForTimeout(400);
+    for (const fois of ['1er', '2e']) {
+      if (fois === '1er') await bouton(p, 'Afficher').click(); // le dernier « Afficher » : les avis sans rôle
+      await bouton(p, "Supprimer l'avis").click(); await p.waitForTimeout(400);
+      await bouton(p, "Supprimer l'avis").click();
+      await voir(p, `avis sans rôle, ${fois} échec : dit où le finir`, /il t'attend dans « Signalements »/);
+      await bouton(p, 'Annuler').click(); await p.waitForTimeout(400); etape2 = false;
+    }
+    verifier('avis sans rôle : la file est relue après l\'échec', lectures >= 6, `${lectures} lectures`);
+    verifier('avis sans rôle : pas d\'effacement direct', compte(0, appels, 'DELETE', 'avis'), '');
   },
   async 'pannes : Fiche, Moi, Modération, Story'(b) {
     await Promise.all([['/fiche/f3', 'avis'], ['/moi', 'avis'], ['/admin', 'signalements'], ['/story?fiche=f3', 'fiches']].map(async ([chemin, table]) => {

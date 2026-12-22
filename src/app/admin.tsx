@@ -15,7 +15,11 @@ type Signalement = {
   id: string; motif: string; detail: string | null; conteste: boolean; priorite: number; motif_contestation: MotifContestation | null;
   fiche: { id: string; nom: string | null; insta: string | null } | null;
   avis: { texte: string | null; note: number; fiche_id: string; masque: boolean; author_id: string; auteur: { pseudo: string } | null } | null;
-  reporter: { pseudo: string } | null;
+  reporter: { pseudo: string } | null; created_at: string;
+  // Copie de l'avis au moment du signalement (migration v5_file_moderation) ; absente avant elle, null pour une fiche.
+  avis_signale?: { note: number; texte: string | null; author_id: string } | null;
+  // Ajoutés à la lecture : bientôt effacé sans avoir été traité ; l'auteur d'un avis disparu, null si son compte l'est aussi.
+  vieux: boolean; auteurDisparu: { id: string; pseudo: string } | null;
 };
 type Claim = {
   id: string; code: string; insta: string | null;
@@ -32,11 +36,20 @@ const MOTIF: Record<string, string> = {
   cest_moi: "C'est moi, je veux la supprimer", autre: 'Autre', danger: 'Danger réel',
 };
 
+const CHAMPS = 'id, motif, detail, conteste, priorite, motif_contestation, created_at, fiche:fiches(id, nom, insta), avis:avis(texte, note, fiche_id, masque, author_id, auteur:profiles!avis_author_id_fkey(pseudo)), reporter:profiles(pseudo)';
+const lireFile = async (champs: string) => await supabase.from('signalements').select(champs)
+  .eq('statut', 'en_attente').order('priorite', { ascending: false }).order('created_at');
+// Un « danger » dont l'avis a disparu : la base l'a rattaché à la fiche. Il vise l'auteur, pas la personne de la fiche.
+const avisDisparu = (s: Signalement) => !s.avis && !!s.avis_signale;
+const ilYA11Mois = () => { const d = new Date(); d.setMonth(d.getMonth() - 11); return d; };
+
 export default function Admin() {
   const { session, profil, loading } = useSession();
   const uid = session?.user.id;
   const action = useAction();
   const [tous, setTous] = useState<Signalement[] | null>(null);
+  // La base garde-t-elle la copie des avis signalés ? Rejeter n'a pas le même effet avant et après cette migration.
+  const [copies, setCopies] = useState(false);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [liens, setLiens] = useState<Lien[]>([]);
   const [choix, setChoix] = useState<Choix | null>(null);
@@ -51,9 +64,8 @@ export default function Admin() {
   const charger = useCallback(async () => {
     if (!admin) return;
     const [s, c, l, v] = await Promise.all([
-      supabase.from('signalements')
-          .select('id, motif, detail, conteste, priorite, motif_contestation, fiche:fiches(id, nom, insta), avis:avis(texte, note, fiche_id, masque, author_id, auteur:profiles!avis_author_id_fkey(pseudo)), reporter:profiles(pseudo)')
-        .eq('statut', 'en_attente').order('priorite', { ascending: false }).order('created_at'),
+      // 42703 : la colonne n'existe pas encore, on relit sans elle.
+      lireFile(`${CHAMPS}, avis_signale`).then(async (r) => (r.error?.code === '42703' ? { ...await lireFile(CHAMPS), copies: false } : { ...r, copies: true })),
       supabase.from('claims').select('id, code, insta, fiche:fiches(id, nom, insta), user:profiles(pseudo)')
         .eq('statut', 'en_attente').order('created_at'),
       supabase.from('liens').select('id, insta, fiche:fiches(id, nom, insta), par:profiles(pseudo)')
@@ -64,7 +76,14 @@ export default function Admin() {
     setErreur(e ? messageErreur(e) : null);
     if (e) return; // ne jamais afficher « Tout est traité » quand la base n'a pas répondu
     // Triés par la base : priorite 2 (info privée, danger), 1 (contestation), 0 (signalement).
-    setTous((s.data as unknown as Signalement[]) ?? []);
+    const file = (s.data as unknown as Signalement[]) ?? [];
+    const partis = file.filter(avisDisparu).map((x) => x.avis_signale!.author_id);
+    const auteurs = partis.length ? await supabase.from('profiles').select('id, pseudo').in('id', partis) : { data: [], error: null };
+    if (auteurs.error) return setErreur(messageErreur(auteurs.error));
+    const limite = ilYA11Mois();
+    setCopies(s.copies);
+    setTous(file.map((x) => ({ ...x, vieux: new Date(x.created_at) < limite,
+      auteurDisparu: auteurs.data.find((p) => p.id === x.avis_signale?.author_id) ?? null })));
     setClaims((c.data as unknown as Claim[]) ?? []);
     setSansRole((v.data as unknown as (Avis & { relation: string })[]) ?? []);
     setLiens((l.data as unknown as Lien[]) ?? []);
@@ -81,10 +100,16 @@ export default function Admin() {
 
   const agir = async (appel: () => PromiseLike<{ error: { message: string } | null }>) => {
     // La feuille reste ouverte jusqu'à la réponse : une seule action à la fois, et l'erreur se lit là où on a touché.
-    if (await action.lancer(() => sansErreur(appel()))) { setChoix(null); await charger(); }
+    if (await action.lancer(() => sansErreur(appel()))) setChoix(null);
+    await charger(); // même après un refus : la file a pu changer
   };
   const rpc = (nom: 'traiter_signalement' | 'valider_claim' | 'valider_lien' | 'expulser', args: Record<string, unknown>) => () => supabase.rpc(nom, args);
   const fermer = () => { if (!action.enCours) { setChoix(null); action.oublier(); } };
+  // Ce que ferme un rejet : la base d'avant fermait tout ce qui visait l'avis.
+  const suiteRejet = copies ? 'Ses autres signalements ordinaires sont clos aussi. Un autre « Danger réel » ou une contestation restent à traiter.'
+    : 'Toutes les demandes en attente sur cet avis sont closes aussi, même un « Danger réel » ou une contestation.';
+  const suiteGarder = copies ? 'Ses signalements ordinaires sont clos aussi. Un « Danger réel » reste à traiter.'
+    : 'Toutes les demandes en attente sur cet avis sont closes aussi, même un « Danger réel ».';
   const contestations = tous?.filter((x) => x.conteste) ?? [];
   const signalements = tous && tous.filter((x) => !x.conteste);
   const total = contestations.length + (signalements?.length ?? 0) + claims.length + liens.length;
@@ -103,21 +128,35 @@ export default function Admin() {
           </Text>
           <Text style={T.mention}>{k.reporter?.pseudo ?? '?'} conteste un avis sur sa fiche</Text>
           {k.detail && <Text style={T.doux}>« {k.detail} »</Text>}
-          {k.avis ? <AvisCite note={k.avis.note} texte={k.avis.texte} fiche={k.avis.fiche_id} /> : <Text style={T.mention}>Avis déjà supprimé.</Text>}
+          <Vieux s={k} />
+          {k.avis ? <AvisVise s={k} avis={k.avis} /> : <Text style={T.mention}>Avis déjà supprimé.</Text>}
           <Boutons options={[
             { titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.", faire: () => agir(rpc('traiter_signalement', { p_id: k.id, p_supprimer: true })) },
-            { titre: "Garder l'avis", question: "L'avis reste en ligne et la contestation est close.", faire: () => agir(rpc('traiter_signalement', { p_id: k.id, p_supprimer: false })) },
+            { titre: "Garder l'avis", question: `L'avis reste en ligne et la contestation est close. ${suiteGarder}`, faire: () => agir(rpc('traiter_signalement', { p_id: k.id, p_supprimer: false })) },
           ]} onChoix={setChoix} />
           {k.avis && <BoutonExpulser avis={k.avis} onChoix={setChoix} agir={() => agir(rpc('expulser', { p_user_id: k.avis!.author_id }))} />}
         </Carte>
       ))}
 
       <Section titre="Signalements" action={<Compte n={signalements?.length ?? 0} />} />
-      {signalements === null ? <Groupe><SqueletteLigne /></Groupe> : signalements.length === 0 ? <Rien /> : signalements.map((s) => s.fiche && s.detail?.startsWith(MARQUE_REPONSE) ? (
+      {signalements === null ? <Groupe><SqueletteLigne /></Groupe> : signalements.length === 0 ? <Rien /> : signalements.map((s) => avisDisparu(s) ? (
+        <Carte key={s.id} style={{ borderWidth: 1, borderColor: C.erreur }}>
+          <Text style={[T.label, { color: C.erreur }]}>{MOTIF[s.motif] ?? s.motif}</Text>
+          <Text style={T.doux}>Par {s.reporter?.pseudo ?? '?'}{s.detail ? ` : « ${s.detail} »` : ''}</Text>
+          <Vieux s={s} />
+          <Text style={T.corps}>L'avis signalé a disparu depuis. Ce signalement vise {s.auteurDisparu ? `son auteur, ${s.auteurDisparu.pseudo}` : "son auteur, qui n'a plus de compte"}, pas la personne de la fiche.</Text>
+          <Text style={T.mention}>L'avis au moment du signalement :</Text>
+          <AvisCite note={s.avis_signale!.note} texte={s.avis_signale!.texte} fiche={s.fiche?.id} />
+          <Boutons options={[{ titre: 'Classer', question: "Le signalement sera clos. Fais d'abord le nécessaire pour la personne en danger.", faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: false })) }]} onChoix={setChoix} />
+          {s.auteurDisparu && <BoutonExpulser avis={{ auteur: s.auteurDisparu }} onChoix={setChoix} agir={() => agir(rpc('expulser', { p_user_id: s.auteurDisparu!.id }))} />}
+        </Carte>
+      ) : s.fiche && s.detail?.startsWith(MARQUE_REPONSE) ? (
         // Une réponse signalée (voir signalerReponse) : on la retire depuis la fiche, jamais la fiche elle-même.
-        <Carte key={s.id}>
-          <Text style={T.label}>Réponse signalée</Text>
-          <Text style={T.doux}>Par {s.reporter?.pseudo ?? '?'}, {s.detail.slice(MARQUE_REPONSE.length).trim()}</Text>
+        <Carte key={s.id} style={s.motif === 'danger' && { borderWidth: 1, borderColor: C.erreur }}>
+          <Text style={[T.label, s.motif === 'danger' && { color: C.erreur }]}>Réponse signalée{s.motif !== 'autre' && ` : ${MOTIF[s.motif] ?? s.motif}`}</Text>
+          {/* La citation est écrite par la personne qui signale : elle peut être fausse. */}
+          <Text style={T.doux}>Par {s.reporter?.pseudo ?? '?'}. Selon le signaleur : {s.detail.slice(MARQUE_REPONSE.length).trim()}</Text>
+          <Vieux s={s} />
           <Action titre={`Voir la fiche de ${nomDe(s.fiche)}`} onPress={() => router.push(`/fiche/${s.fiche!.id}`)} />
           <Text style={T.mention}>Pour la retirer : options de l'avis, puis « Retirer la réponse ».</Text>
           <Boutons options={[{ titre: 'Classer', question: 'Le signalement sera clos. Si la réponse enfreint la charte, retire-la avant depuis la fiche.', faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: false })) }]} onChoix={setChoix} />
@@ -126,14 +165,15 @@ export default function Admin() {
         <Carte key={s.id} style={s.motif === 'danger' && { borderWidth: 1, borderColor: C.erreur }}>
           <Text style={[T.label, s.motif === 'danger' && { color: C.erreur }]}>{MOTIF[s.motif] ?? s.motif}</Text>
           <Text style={T.doux}>Par {s.reporter?.pseudo ?? '?'}{s.detail ? ` : « ${s.detail} »` : ''}</Text>
+          <Vieux s={s} />
           {s.fiche ? <Action titre={`Voir la fiche de ${nomDe(s.fiche)}`} onPress={() => router.push(`/fiche/${s.fiche!.id}`)} />
-            : s.avis ? <AvisCite note={s.avis.note} texte={s.avis.texte} fiche={s.avis.fiche_id} masque={s.avis.masque} />
+            : s.avis ? <AvisVise s={s} avis={s.avis} />
             : <Text style={T.mention}>Contenu déjà supprimé.</Text>}
           <Boutons options={[
             s.fiche
               ? { titre: 'Supprimer la fiche', danger: true, question: 'La fiche et tous ses avis seront supprimés, et son @Insta bloqué pour toujours.', faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: true })) }
               : { titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.", faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: true })) },
-            { titre: 'Rejeter', question: 'Le signalement sera rejeté et le contenu restera en ligne.', faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: false })) },
+            { titre: 'Rejeter', question: s.fiche ? 'Le signalement sera rejeté et la fiche restera en ligne.' : `Le signalement sera rejeté et l'avis restera en ligne. ${suiteRejet}`, faire: () => agir(rpc('traiter_signalement', { p_id: s.id, p_supprimer: false })) },
           ]} onChoix={setChoix} />
           {s.avis && <BoutonExpulser avis={s.avis} onChoix={setChoix} agir={() => agir(rpc('expulser', { p_user_id: s.avis!.author_id }))} />}
         </Carte>
@@ -207,8 +247,11 @@ export default function Admin() {
               titre: "Supprimer l'avis", danger: true, question: "L'avis sera retiré de l'appli. Une copie reste 1 an dans l'archive, lisible par l'admin seulement.",
               faire: () => agir(async () => {
                 // Par un signalement, comme les autres retraits : c'est ce chemin qui garde la copie d'un an.
-                const r = await supabase.from('signalements').insert({ avis_id: a.id, motif: 'autre', detail: 'Ancien avis sans rôle, retiré par la modération.', reporter_id: uid }).select('id').single();
-                return r.error ? r : supabase.rpc('traiter_signalement', { p_id: r.data.id, p_supprimer: true });
+                // Pas de ligne en retour : ce signalement est déjà dans la file, après un premier essai à moitié fait.
+                const r = await supabase.from('signalements').insert({ avis_id: a.id, motif: 'autre', detail: 'Ancien avis sans rôle, retiré par la modération.', reporter_id: uid }).select('id').maybeSingle();
+                if (r.error) return r;
+                const fin = r.data && await supabase.rpc('traiter_signalement', { p_id: r.data.id, p_supprimer: true });
+                return !fin || fin.error ? { error: { message: 'retrait_a_finir' } } : fin;
               }),
             }]} />
           </Carte>
@@ -232,12 +275,33 @@ const Compte = ({ n }: { n: number }) => (n ? (
   </View>
 ) : null);
 
-function AvisCite({ note, texte, fiche, masque }: { note: number; texte: string | null; fiche: string; masque?: boolean }): ReactNode {
+function Vieux({ s }: { s: Signalement }) {
+  if (!s.vieux) return null;
+  return <Text style={[T.label, { color: C.erreur }]}>Reçu il y a plus de 11 mois. Traite-le vite : il sera effacé après 12 mois.</Text>;
+}
+
+// L'avis tel qu'il est, et tel qu'il était au moment du signalement s'il a changé : l'admin juge les deux.
+function AvisVise({ s, avis }: { s: Signalement; avis: NonNullable<Signalement['avis']> }) {
+  const avant = s.avis_signale;
+  const cite = <AvisCite note={avis.note} texte={avis.texte} fiche={avis.fiche_id} masque={avis.masque} />;
+  if (!avant || (avant.texte === avis.texte && Number(avant.note) === Number(avis.note))) return cite;
+  return (
+    <>
+      <Text style={[T.label, { color: C.accent }]}>Modifié depuis le signalement</Text>
+      <Text style={T.mention}>Au moment du signalement :</Text>
+      <AvisCite note={avant.note} texte={avant.texte} />
+      <Text style={T.mention}>Maintenant :</Text>
+      {cite}
+    </>
+  );
+}
+
+function AvisCite({ note, texte, fiche, masque }: { note: number; texte: string | null; fiche?: string; masque?: boolean }): ReactNode {
   return (
     <View style={{ borderLeftWidth: 2, borderLeftColor: C.bord, paddingLeft: 12, gap: 6 }}>
       <Etoiles valeur={note} taille={14} />
       <Text style={T.corps}>{masque ? '(masqué) ' : ''}{texte ?? 'Sans texte'}</Text>
-      <Action titre="Voir la fiche" onPress={() => router.push(`/fiche/${fiche}`)} />
+      {fiche && <Action titre="Voir la fiche" onPress={() => router.push(`/fiche/${fiche}`)} />}
     </View>
   );
 }
