@@ -69,7 +69,7 @@ export default function Retrait() {
 
   return (
     <Ecran key="saisie" titre="Une fiche parle de moi">
-      <Text style={T.corps}>Une fiche parle de toi ? Demande son retrait ou une correction. Pas besoin de compte.</Text>
+      <Text style={T.corps}>Demande son retrait ou une correction. Pas besoin de compte.</Text>
       {!CONTACT.startsWith('[') && <Text style={T.doux} selectable>Tu peux aussi écrire à {CONTACT}.</Text>}
 
       <Section titre="Pourquoi ?" />

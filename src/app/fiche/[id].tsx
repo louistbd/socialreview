@@ -395,7 +395,7 @@ export default function FichePage() {
         {panneau?.type === 'retirerReponse' && (
           <>
             <Text style={T.corps}>« {panneau.avis.reponse?.texte} »</Text>
-            <Text style={T.doux}>Elle sera effacée pour de bon. L'avis reste en ligne.</Text>
+            <Text style={T.doux}>Elle disparaît de la fiche. Une copie reste 1 an dans l'archive, lisible par l'admin seulement. L'avis reste en ligne.</Text>
             <Erreur texte={action.erreur} />
             <Bouton titre="Retirer la réponse" variante="danger" chargement={action.enCours} onPress={() => supprimerReponse(panneau.avis.id)} />
             <Bouton titre="Annuler" variante="discret" onPress={fermer} />

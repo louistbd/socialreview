@@ -56,6 +56,7 @@ export default function Admin() {
   // La base garde-t-elle la copie des avis signalés ? Rejeter n'a pas le même effet avant et après cette migration.
   const [copies, setCopies] = useState(false);
   const [retraits, setRetraits] = useState<DemandeRetrait[]>([]);
+  const [nbRetraits, setNbRetraits] = useState(0);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [liens, setLiens] = useState<Lien[]>([]);
   const [choix, setChoix] = useState<Choix | null>(null);
@@ -98,8 +99,8 @@ export default function Admin() {
     const enAttente = new Set(file.map((y) => y.avis?.id));
     const expulses = new Set((x.data ?? []).map((y) => y.user_id));
     setMasques(((m.data ?? []) as unknown as Avis[]).filter((a) => !enAttente.has(a.id)).map((a) => ({ ...a, expulse: expulses.has(a.author_id) })));
-    // Un danger d'abord, puis les plus anciennes.
-    setRetraits(((d.data ?? []) as DemandeRetrait[]).sort((a, b) => Number(b.motif === 'danger') - Number(a.motif === 'danger')));
+    setRetraits(d.data);
+    setNbRetraits(d.total);
     setClaims((c.data as unknown as Claim[]) ?? []);
     setSansRole((v.data as unknown as (Avis & { relation: string })[]) ?? []);
     setLiens((l.data as unknown as Lien[]) ?? []);
@@ -138,7 +139,7 @@ export default function Admin() {
     : 'Toutes les demandes en attente sur cet avis sont closes aussi, même un « Danger réel ».';
   const contestations = tous?.filter((x) => x.conteste) ?? [];
   const signalements = tous && tous.filter((x) => !x.conteste);
-  const total = retraits.length + contestations.length + (signalements?.length ?? 0) + claims.length + liens.length;
+  const total = nbRetraits + contestations.length + (signalements?.length ?? 0) + claims.length + liens.length;
 
   return (
     <Ecran titre="Modération" onRefresh={charger}
@@ -148,8 +149,8 @@ export default function Admin() {
       {/* En tête, et seulement s'il y en a. */}
       {retraits.length > 0 && (
         <>
-          <Section titre="Demandes de retrait" action={<Compte n={retraits.length} />} />
-          <Text style={[T.mention, { marginTop: -8 }]}>Envoyées sans compte. Vise 7 jours ; la réponse par courriel est promise dans les 30 jours.</Text>
+          <Section titre="Demandes de retrait" action={<Compte n={nbRetraits} />} />
+          <Text style={[T.mention, { marginTop: -8 }]}>Envoyées sans compte. Vise 7 jours ; la réponse par courriel est promise dans les 30 jours.{nbRetraits > retraits.length ? ` Ici, les dangers puis les plus anciennes : ${retraits.length} sur ${nbRetraits}.` : ''}</Text>
           {retraits.map((d) => (
             <Retrait key={d.id} d={d} onChoix={setChoix}
               traiter={(statut) => agir(rpc('traiter_demande_retrait', { p_id: d.id, p_statut: statut }))}
@@ -276,13 +277,14 @@ export default function Admin() {
           setArchiveOuverte(!archiveOuverte);
           if (!archive) archives().then(setArchive, (e) => { setArchiveOuverte(false); setErreur(messageErreur(e)); });
         }} />} />
-      <Text style={[T.mention, { marginTop: -8 }]}>Avis et fiches retirés par la modération, gardés 1&nbsp;an puis effacés.</Text>
+      <Text style={[T.mention, { marginTop: -8 }]}>Avis, réponses et fiches retirés par la modération, gardés 1&nbsp;an puis effacés.</Text>
       {archiveOuverte && (archive === null ? <Groupe><SqueletteLigne /></Groupe> : archive.length === 0 ? <Vide icone="coche" titre="Aucun retrait" /> : (
         <Groupe>
           {archive.map((a) => (
             <View key={a.id} style={{ padding: 16, gap: 4 }}>
-              <Text style={T.label}>{a.type === 'avis' ? 'Avis retiré' : 'Fiche retirée'}, le {new Date(a.retire_le).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
+              <Text style={T.label}>{ARCHIVES[a.type]}, le {new Date(a.retire_le).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
               {typeof a.contenu.texte === 'string' && <Text style={T.doux} numberOfLines={3}>« {a.contenu.texte} »</Text>}
+              {a.type === 'reponse' && <Text style={T.mention}>Sur la fiche de {nomDe({ nom: a.contenu.fiche_nom as string | null, insta: a.contenu.fiche_insta as string | null })}</Text>}
               {a.type === 'fiche' && <Text style={T.doux}>{nomDe(a.contenu as { nom: string | null; insta: string | null })}</Text>}
             </View>
           ))}
@@ -320,6 +322,7 @@ export default function Admin() {
 }
 
 // Une ligne, pas un grand bloc : une file vide ne repousse pas la suivante hors de l'écran.
+const ARCHIVES: Record<Archive['type'], string> = { avis: 'Avis retiré', fiche: 'Fiche retirée', reponse: 'Réponse retirée' };
 const Rien = () => (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
     <Icone nom="coche" taille={18} couleur={C.accent} />
