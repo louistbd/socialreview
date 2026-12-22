@@ -66,6 +66,16 @@ npm.cmd install --no-save playwright
 npx.cmd playwright install chromium
 ```
 
+## Vérifier le site en ligne
+
+Après chaque mise en ligne, avec l'adresse de ton site :
+
+```powershell
+node scripts/controle-en-ligne.js https://adresse-de-ton-site
+```
+
+Elle regarde seulement, elle ne change rien. À la fin : **« Le site en ligne marche. »** ou des lignes **PROBLÈME** qui disent quoi faire.
+
 ## Problèmes fréquents
 
 | Ce que tu vois | Quoi faire |
