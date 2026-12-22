@@ -25,11 +25,16 @@ const debordements = (page) => page.evaluate(() => {
     if ((r.right > innerWidth + 1 || r.left < -1) && !defile(e)) trouves.push(`« ${nom} » sort de l'écran (${Math.round(r.left)} à ${Math.round(r.right)} px)`);
     const b = feuille && e.closest('[role=button], [role=radio], [role=checkbox], [role=tab]');
     if (b) {
-      const texte = document.createRange();
-      texte.selectNodeContents(e);
-      const t = texte.getBoundingClientRect(), c = b.getBoundingClientRect();
+      // Mot par mot : l'espace en fin de ligne dépasse du cadre sans se voir.
+      const mots = [...e.childNodes].filter((n) => n.nodeType === 3).flatMap((n) => [...n.data.matchAll(/\S+/g)].map((m) => {
+        const mot = document.createRange();
+        mot.setStart(n, m.index);
+        mot.setEnd(n, m.index + m[0].length);
+        return mot.getBoundingClientRect();
+      }));
+      const c = b.getBoundingClientRect();
       const coupe = getComputedStyle(e).textOverflow === 'ellipsis'; // « … » est voulu
-      if (!coupe && (t.right > c.right + 1 || t.left < c.left - 1 || t.bottom > c.bottom + 2)) trouves.push(`« ${nom} » sort de son bouton`);
+      if (!coupe && mots.some((t) => t.right > c.right + 1 || t.left < c.left - 1 || t.bottom > c.bottom + 2)) trouves.push(`« ${nom} » sort de son bouton`);
     }
   }
   return [...new Set(trouves)];
@@ -37,6 +42,7 @@ const debordements = (page) => page.evaluate(() => {
 // On note tout ce qui déborde, écran par écran, et on juge à la fin : un défaut n'en cache pas un autre.
 const regarder = async (page, ecran) => {
   await page.waitForTimeout(250); // fin des transitions d'un écran à l'autre
+  await page.evaluate(() => document.fonts.ready.then(() => {})); // l'appli s'affiche avant ses polices
   (page.debords ??= []).push(...(await debordements(page)).map((d) => `${ecran} : ${d}`));
 };
 // Défauts connus (docs/qualite/defauts-v5.md), affichés sans bloquer. Corrigé ? Enlever la ligne.
