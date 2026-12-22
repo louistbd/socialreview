@@ -31,6 +31,45 @@ jobs:
       - name: Tests
         if: ${{ !cancelled() }}
         run: npx jest --selectProjects app
+      - name: Textes juridiques recopiés dans l'appli
+        if: ${{ !cancelled() }}
+        run: node docs/juridique/generer-textes.mjs --verifier
       - name: Export web
         if: ${{ !cancelled() }}
         run: npx expo export -p web
+
+  # Toutes les migrations, puis les règles, sur le PostgreSQL de la machine de GitHub, jeté à la fin.
+  base:
+    name: Règles de la base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrations et règles
+        if: ${{ hashFiles('tests/db/local/lancer.sh') != '' }}
+        run: bash tests/db/local/lancer.sh
+
+  navigateur:
+    name: Parcours dans un navigateur
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_SUPABASE_URL: https://exemple.supabase.co
+      EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo export -p web
+      # Playwright ne sert qu'aux essais : il n'est pas dans package.json.
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - name: Parcours et mise en page
+        run: node --test --test-reporter=spec tests/navigateur/*.essai.js
+      - name: Parcours Fonctions
+        if: ${{ !cancelled() }}
+        run: node scripts/parcours-fonctions.js
