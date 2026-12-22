@@ -13,7 +13,8 @@
 
 Un accès, une utilisation ou une communication d'un renseignement personnel que la loi ne permet pas, ou sa perte.
 Chez Avisé, par exemple :
-- quelqu'un lit des fiches non récupérées sans compte, ou des signalements ;
+- quelqu'un lit des fiches non récupérées sans compte, ou des signalements (ils contiennent une copie de l'avis,
+  parfois d'une personne qui a supprimé son compte) ;
 - un compte admin ou Supabase est utilisé par quelqu'un d'autre ;
 - une clé secrète est publiée dans le dépôt ;
 - une fiche est donnée à la mauvaise personne ;
@@ -38,7 +39,7 @@ gravité.**
 
 | Question | Plutôt faible | Plutôt sérieux |
 |----------|---------------|----------------|
-| Les renseignements sont-ils sensibles ? | Pseudo, ville | Signalement « Danger », identité d'un auteur, courriel et mot de passe |
+| Les renseignements sont-ils sensibles ? | Pseudo, ville | Signalement et copie de l'avis, surtout « Danger » ; identité d'un auteur ; courriel et mot de passe |
 | Que peut-on en faire ? | Rien de précis | Harcèlement, représailles, vol de compte, humiliation |
 | Est-ce probable ? | Une personne de confiance l'a vu et l'a effacé | Diffusé en ligne, ou pris exprès |
 

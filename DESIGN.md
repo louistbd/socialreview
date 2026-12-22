@@ -52,10 +52,13 @@ Pastilles : 8 teintes (`TEINTES`), les mêmes dans les deux modes, initiales en 
 ## Deux modes
 
 - **Web** : `C.fond` vaut `var(--a-fond)`. Le navigateur change de palette en direct, sans perdre une saisie en cours.
-- **iOS et Android** : le mode est lu à l'ouverture et gardé jusqu'à la prochaine. Il reste sombre tant que `app.json` dit
-  `"userInterfaceStyle": "dark"` ; passer à `"automatic"` l'active (nouvelle version à construire, à essayer sur un vrai téléphone).
-- **La carte story reste sombre** : elle est dessinée sur du noir. Sur le web, `_layout.tsx` force le mode sombre sur cet
-  écran. **À régler dans `story.tsx` avant d'activer le mode clair sur téléphone** (fond `C.fond` au lieu de `#000`).
+- **iOS et Android** : le mode est lu à l'ouverture et gardé tant que l'appli n'est pas relancée. Il reste sombre tant que
+  `app.json` dit `"userInterfaceStyle": "dark"`. Avant de passer à `"automatic"` :
+  1. donner un écran de démarrage clair à `expo-splash-screen` (fond et image ; l'actuel, noir, clignoterait avant une appli claire) ;
+  2. construire une version et l'essayer sur un iPhone et un Android : barre d'état, clavier, onglets, changement de mode en cours de route.
+  Lu dans le code installé et la configuration générée (`expo prebuild`) : rien ne s'y oppose. Jamais essayé sur un téléphone.
+- **Carte story** : sombre sur le web (forcé dans `_layout.tsx`), parce que la note y ressort bien mieux. Elle suivrait le mode clair
+  sur téléphone : lisible, mais la note devient brune.
 
 Tous les textes respectent WCAG 2.2 AA dans les deux modes (4,5:1), les contours utiles et les étoiles 3:1. Une information n'est jamais portée par la couleur seule.
 
@@ -138,6 +141,11 @@ Aucun champ n'a de texte d'exemple : le v2 « ex. Camille Tremblay » est suppri
   demande de réduire les animations (`useMoinsDeMouvement`, et `prefers-reduced-motion` sur le web).
 - **Zones sûres** sur tous les écrans, **cibles de 44 px** au minimum, focus visible au clavier sur le web
   (`:focus-visible`).
+
+## Boutons et pastille
+
+- **Un bouton secondaire se voit partout** : dans une `Carte` ou une `Feuille`, il passe tout seul à `haute`. Rien à faire dans l'écran.
+- **Nouveaux avis** : pastille ambre sur l'onglet Moi (`useNouveauxAvis`), « 9+ » au plus. Elle s'éteint quand on a vu sa fiche.
 
 ## Accessibilité
 

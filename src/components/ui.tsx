@@ -1,7 +1,7 @@
 import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/400Regular';
 import { InstrumentSans_500Medium } from '@expo-google-fonts/instrument-sans/500Medium';
 import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/600SemiBold';
-import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { createContext, ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo, ActivityIndicator, Animated, Appearance, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text,
   TextInput, TextInputProps, useWindowDimensions, View, type StyleProp, type ViewStyle,
@@ -75,6 +75,10 @@ export function Ecran({ children, titre, droite, plein, onRefresh, large, sousTi
   const marge = useMarge();
   const { top, bottom } = useSafeAreaInsets();
   const ordi = useOrdi();
+  const { width } = useWindowDimensions();
+  // Un long pseudo rétrécit pour tenir sur sa ligne, plutôt que d'être coupé au milieu ; un titre ordinaire reste à 34.
+  const mot = Math.max(1, ...(titre ?? '').split(/\s+/).map((m) => m.length));
+  const taille = Math.round(Math.min(34, Math.max(20, (Math.min(width - 2 * marge, 600) - (droite ? 60 : 0)) / (mot * 0.56))));
   const [rafraichit, setRafraichit] = useState(false);
   const tirer = onRefresh && (async () => { setRafraichit(true); await onRefresh(); setRafraichit(false); });
   return (
@@ -90,7 +94,7 @@ export function Ecran({ children, titre, droite, plein, onRefresh, large, sousTi
         {titre && (
           <View style={{ gap: 6, marginBottom: 8 }}>
             <View style={s.titreLigne}>
-              <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={[T.grand, { flex: 1, minWidth: 0 }, web && ({ overflowWrap: 'anywhere' } as object)]}>{titre}</Text>
+              <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={[T.grand, { flex: 1, minWidth: 0 }, taille < 34 && { fontSize: taille, lineHeight: taille + 6, letterSpacing: -0.5 }, web && ({ overflowWrap: 'anywhere' } as object)]}>{titre}</Text>
               {droite}
             </View>
             {sousTitre}
@@ -102,11 +106,16 @@ export function Ecran({ children, titre, droite, plein, onRefresh, large, sousTi
   );
 }
 
+// Vrai dans une Carte ou une Feuille : un bouton secondaire de la même couleur que son support ne se verrait pas.
+const SurCarte = createContext(false);
+
 type Variante = 'plein' | 'secondaire' | 'discret' | 'danger';
 export function Bouton({ titre, onPress, secondaire, variante, desactive, chargement, titreChargement, fait, icone, petit, label }: {
   titre: string; onPress: () => void; secondaire?: boolean; variante?: Variante; desactive?: boolean; chargement?: boolean;
   titreChargement?: string; fait?: string; icone?: NomIcone; petit?: boolean; label?: string;
 }) {
+  const surCarte = useContext(SurCarte);
+  const survol = surCarte ? C.bord : C.haute;
   const v: Variante = variante ?? (secondaire ? 'secondaire' : 'plein');
   const off = desactive || chargement || !!fait;
   const plein = v === 'plein' && !desactive;
@@ -116,10 +125,10 @@ export function Bouton({ titre, onPress, secondaire, variante, desactive, charge
       accessibilityRole="button" onPress={onPress} disabled={off} accessibilityLabel={label}
       accessibilityState={{ disabled: off, busy: chargement }} aria-busy={chargement}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-        s.bouton, petit && s.boutonPetit, !plein && (v === 'discret' ? s.boutonDiscret : s.boutonSec),
+        s.bouton, petit && s.boutonPetit, !plein && (v === 'discret' ? s.boutonDiscret : surCarte ? s.boutonSurCarte : s.boutonSec),
         v === 'danger' && !desactive && { backgroundColor: C.erreurFond },
-        hovered && !off && { backgroundColor: plein ? C.accentSurvol : C.haute },
-        pressed && { backgroundColor: plein ? C.accentPresse : C.haute, transform: [{ scale: 0.98 }] },
+        hovered && !off && { backgroundColor: plein ? C.accentSurvol : survol },
+        pressed && { backgroundColor: plein ? C.accentPresse : survol, transform: [{ scale: 0.98 }] },
       ]}>
       <View style={s.rangee}>
         {fait ? <Icone nom="coche" couleur={couleur} /> : chargement ? <ActivityIndicator color={couleur} /> : icone ? <Icone nom={icone} couleur={couleur} /> : null}
@@ -303,7 +312,7 @@ export function Ligne({ titre, detail, gauche, droite, onPress, label, danger, c
     <>
       {gauche}
       <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-        <Text style={[T.corps, danger && { color: C.erreur }]} numberOfLines={grosTexte ? undefined : 1}>{titre}</Text>
+        <Text style={[T.corps, danger && { color: C.erreur }]} numberOfLines={grosTexte ? undefined : 2}>{titre}</Text>
         {typeof detail === 'string' ? <Text style={T.mention} numberOfLines={grosTexte ? undefined : 2}>{detail}</Text> : detail}
       </View>
       {droite}
@@ -378,7 +387,7 @@ export function Feuille({ visible, onClose, titre, children }: { visible: boolea
             <Text accessibilityRole="header" {...NIVEAU_2} style={[T.section, { flex: 1 }]}>{titre}</Text>
             <BoutonIcone nom="fermer" label="Fermer" onPress={onClose} couleur={C.doux} />
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 560 }} contentContainerStyle={{ gap: 14 }}>{children}</ScrollView>
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 560 }} contentContainerStyle={{ gap: 14 }}><SurCarte.Provider value>{children}</SurCarte.Provider></ScrollView>
         </View>
       </View>
     </Modal>
@@ -404,7 +413,9 @@ export const Info = ({ texte }: { texte: string | null }) =>
 
 export const Titre = ({ children }: { children: ReactNode }) => <Text accessibilityRole="header" style={T.titre}>{children}</Text>;
 export const Doux = ({ children }: { children: ReactNode }) => <Text style={T.doux}>{children}</Text>;
-export const Carte = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[s.carte, style]}>{children}</View>;
+export const Carte = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
+  <SurCarte.Provider value><View style={[s.carte, style]}>{children}</View></SurCarte.Provider>
+);
 
 export const virgule = (n: number) => (Math.round(n * 10) / 10).toString().replace('.', ',');
 
@@ -415,6 +426,7 @@ const s = StyleSheet.create({
   bouton: { backgroundColor: C.ambre, paddingHorizontal: 20, paddingVertical: 8, borderRadius: 14, alignItems: 'center', justifyContent: 'center', minHeight: 54 },
   boutonPetit: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12 },
   boutonSec: { backgroundColor: C.carte },
+  boutonSurCarte: { backgroundColor: C.haute },
   boutonDiscret: { backgroundColor: 'transparent' },
   boutonTxt: { flexShrink: 1, textAlign: 'center', fontFamily: F.demi, fontSize: 17, lineHeight: 22, letterSpacing: -0.1 },
   boutonIcone: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
@@ -438,7 +450,7 @@ const s = StyleSheet.create({
   },
   puceAide: { flexDirection: 'column', alignItems: 'flex-start', gap: 4, borderRadius: 16, paddingVertical: 12, minHeight: 72 },
   puceChoisie: { backgroundColor: C.ambre, borderColor: C.ambre },
-  etiquette: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.haute },
+  etiquette: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16, backgroundColor: C.haute },
   groupe: { backgroundColor: C.carte, borderRadius: 18, overflow: 'hidden' },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10 },
   vide: { alignItems: 'center', gap: 10, paddingVertical: 28, paddingHorizontal: 8 },
