@@ -27,7 +27,9 @@ gravité.**
 ## Que faire, dans l'ordre
 
 1. **Arrêter** : changer les mots de passe et les clés, fermer l'accès. Noter l'heure.
-2. **Garder les traces** : captures, journaux Supabase. Ne rien effacer.
+2. **Garder les traces** : captures, journaux Supabase. Ne rien effacer. Attention, la base efface seule chaque jour :
+   la copie d'un avis signalé 90 jours après le traitement, un signalement 12 mois après son traitement (ou après
+   son envoi, s'il n'a jamais été traité). Note vite combien de personnes sont touchées.
 3. **Compter** : quels renseignements, combien de personnes, depuis quand.
 4. **Évaluer le risque de préjudice sérieux** (tableau plus bas).
 5. **Si le risque est sérieux** : prévenir avec diligence la Commission d'accès à l'information et les personnes
