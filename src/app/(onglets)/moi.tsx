@@ -314,6 +314,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       </Feuille>
       <Feuille visible={panneau?.type === 'quitter'} onClose={fermer} titre="Supprimer ton compte ?">
         <Text style={T.corps}>Ton compte, tes avis et ta fiche seront supprimés pour de bon. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.</Text>
+        <Text style={T.doux}>Quelques traces restent un temps limité, ou plus longtemps après une expulsion.</Text>
+        <Action titre="Vois lesquelles" onPress={() => { fermer(); router.push('/supprimer-compte'); }} />
         <Erreur texte={action.erreur} />
         <Bouton titre="Supprimer mon compte" variante="danger" chargement={action.enCours} titreChargement="Suppression…" onPress={supprimerCompte} />
         <Bouton titre="Annuler" variante="discret" onPress={fermer} />

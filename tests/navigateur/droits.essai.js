@@ -27,7 +27,7 @@ essai('envoyer une demande, la retrouver en tête de la Modération et la traite
   await voir(page, /SOS violence conjugale/);
   await champ(page, '@Instagram').fill('camille.exemple');
   await bouton(page, 'Envoyer ma demande').click(); // le courriel du compte est déjà rempli
-  await voir(page, /dans les 7 jours, à demo@example\.com/);
+  await voir(page, /dans les 30 jours, à demo@example\.com/);
   await page.goto('/admin');
   await voir(page, 'Demandes de retrait');
   await bouton(page, 'Chercher la fiche').click();

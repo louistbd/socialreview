@@ -534,6 +534,7 @@ function Recuperer({ fiche, onRetrait, onSansInsta }: { fiche: Fiche; onRetrait:
           autoCapitalize="none" autoCorrect={false} spellCheck={false} valide={!!instaNorm}
           erreur={insta.trim() && !instaNorm ? 'Lettres, chiffres, points et _ seulement (30 au maximum).' : null} />
       )}
+      <Text style={T.doux}>En récupérant ta fiche, tu acceptes que tout le monde puisse la lire avec ses avis, même sans compte. Tu pourras la supprimer quand tu veux.</Text>
       <Erreur texte={erreur} />
       <Bouton titre="Recevoir mon code" onPress={demander} desactive={!instaNorm} chargement={enCours} />
       <Bouton titre="Demander son retrait" variante="secondaire" onPress={onRetrait} />

@@ -120,6 +120,8 @@ export default function Connexion() {
                   <Action titre="Lire la charte" onPress={() => router.push('/charte')} />
                   <Action titre="Lire les conditions" onPress={() => router.push('/conditions')} />
                 </View>
+                <Text style={T.mention}>Tes données servent à faire marcher Avisé et à le modérer. Elles sont hébergées aux États-Unis. Tu peux les consulter, les corriger ou supprimer ton compte.</Text>
+                <Action titre="Lire la politique de confidentialité" onPress={() => router.push('/legal')} />
               </View>
             </>
           )}

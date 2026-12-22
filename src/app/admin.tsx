@@ -147,7 +147,7 @@ export default function Admin() {
       {retraits.length > 0 && (
         <>
           <Section titre="Demandes de retrait" action={<Compte n={retraits.length} />} />
-          <Text style={[T.mention, { marginTop: -8 }]}>Envoyées sans compte. Réponse promise par courriel dans les 7 jours.</Text>
+          <Text style={[T.mention, { marginTop: -8 }]}>Envoyées sans compte. Vise 7 jours ; la réponse par courriel est promise dans les 30 jours.</Text>
           {retraits.map((d) => (
             <Retrait key={d.id} d={d} onChoix={setChoix}
               traiter={(statut) => agir(rpc('traiter_demande_retrait', { p_id: d.id, p_statut: statut }))}

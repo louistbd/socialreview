@@ -57,7 +57,7 @@ export default function Retrait() {
     return (
       <Ecran key="fini" titre="Ta demande est enregistrée">
         <Text accessibilityLiveRegion="polite" style={T.corps}>
-          On la lit, puis on te répond par courriel dans les 7 jours, à {courriel.trim()}. On te posera peut-être une question pour vérifier que la fiche te concerne, sans jamais demander de pièce d'identité officielle.
+          On la lit, puis on te répond par courriel dans les 30 jours, à {courriel.trim()}. On te posera peut-être une question pour vérifier que la fiche te concerne, sans jamais demander de pièce d'identité officielle.
         </Text>
         <Text style={T.doux}>Rien n'est retiré automatiquement : une personne lit chaque demande. Regarde aussi tes courriels indésirables.</Text>
         {motif === 'danger' && <NumerosAide />}

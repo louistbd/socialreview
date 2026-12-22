@@ -418,7 +418,7 @@ const PARCOURS = {
     await p.getByLabel('Ton courriel').fill('sacha@example.com');
     await photo(p, 'retrait-danger');
     await bouton(p, 'Envoyer ma demande').click();
-    await voir(p, 'retrait : enregistrée, avec le délai des textes', /on te répond par courriel dans les 7 jours, à sacha@example\.com/);
+    await voir(p, 'retrait : enregistrée, avec le délai des textes', /on te répond par courriel dans les 30 jours, à sacha@example\.com/);
     await photo(p, 'retrait-fini');
     const d = p.base.tables.demandes_retrait;
     verifier('retrait : la demande est complète', d.length === 1 && d[0].motif === 'danger' && d[0].nom === 'Sacha Fictif' && d[0].insta === null, JSON.stringify(d));
@@ -428,9 +428,24 @@ const PARCOURS = {
     verifier('retrait : la fiche est déjà remplie', (await p.getByLabel('Lien de la fiche').inputValue()).endsWith('/fiche/f2'), '');
     for (const chemin of ['/connexion', '/legal']) {
       await p.goto(U + chemin);
-      await p.getByText(chemin === '/legal' ? 'Une fiche parle de moi' : 'Une fiche parle de toi ? Demande son retrait').last().click();
+      await p.getByText(chemin === '/legal' ? 'Une fiche parle de moi' : 'Une fiche parle de toi ? Demande son retrait').filter({ visible: true }).last().click();
       await voir(p, `retrait : atteint depuis ${chemin}`, 'Pas besoin de compte.');
     }
+  },
+  async 'les phrases demandées par Juridique'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    await p.goto(`${U}/fiche/f2`); await bouton(p, /^Fiche créée par un membre/).click();
+    await voir(p, 'récupérer : dit que la fiche se lira sans compte', /tout le monde puisse la lire avec ses avis, même sans compte/);
+    await photo(p, 'recuperer-accord');
+    await p.goto(`${U}/moi`); await p.getByText('Supprimer mon compte').first().click();
+    await voir(p, 'supprimer son compte : dit que des traces restent', /Quelques traces restent un temps limité/);
+    await p.waitForTimeout(400); await photo(p, 'supprimer-traces');
+    await bouton(p, 'Vois lesquelles').click();
+    await voir(p, 'supprimer son compte : mène au détail', 'Ce qui est effacé tout de suite');
+    const q = await ouvrir(b);
+    await q.goto(`${U}/connexion?mode=inscription`);
+    await voir(q, "inscription : l'essentiel sur les données", /Elles sont hébergées aux États-Unis/);
+    await photo(q, 'inscription-donnees');
   },
   async 'retrait : refus et fonction pas encore en base'(b) {
     const p = await ouvrir(b);
