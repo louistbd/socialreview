@@ -150,7 +150,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       try {
         const contenu = JSON.stringify(await mesDonnees(), null, 2);
         const r = await enregistrerFichier(`mes-donnees-avise-${new Date().toISOString().slice(0, 10)}.json`, contenu);
-        if (r === 'telecharge') setSuiteDonnees('Fichier enregistré. Il contient tout ce que ton compte a laissé sur Avisé : garde-le pour toi.');
+        if (r === 'telecharge') setSuiteDonnees('Fichier enregistré : garde-le pour toi. À la fin, « non_inclus » nomme ce qu\'il ne contient pas.');
       } catch (e) {
         if (!pasEncoreEnBase(e)) throw e;
         setSuiteDonnees(DONNEES_PAS_ENCORE);

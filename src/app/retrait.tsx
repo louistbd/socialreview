@@ -15,7 +15,6 @@ import { useSession } from '@/lib/useSession';
 const PAS_ENCORE = CONTACT.startsWith('[')
   ? "Ce formulaire n'est pas encore ouvert : ta demande n'est pas partie. Avec un compte, tu peux déjà signaler la fiche avec le motif « C'est moi, je veux la supprimer »."
   : `Ce formulaire n'est pas encore ouvert : ta demande n'est pas partie. Écris-nous à ${CONTACT}.`;
-const dire = (e: Error) => (/limite/.test(e.message) ? "On a déjà reçu beaucoup de demandes aujourd'hui. Réessaie demain." : messageErreur(e));
 
 // Page publique, sans compte : faire retirer sa fiche ou corriger ce qui y est dit (politique de confidentialité, section 11).
 // La base ne dit jamais si une fiche existe : cet écran non plus.
@@ -47,7 +46,7 @@ export default function Retrait() {
     const fait = await envoi.lancer(async () => {
       try { await demanderRetrait({ nom, insta: instaNorm, lien, courriel, motif, message }); } catch (e) {
         haptique.erreur();
-        setRefus(pasEncoreEnBase(e) ? PAS_ENCORE : dire(e as Error));
+        setRefus(pasEncoreEnBase(e) ? PAS_ENCORE : messageErreur(e as Error));
         throw e;
       }
     });

@@ -100,6 +100,8 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
     await regarder(page, 'recherche');
     await bouton(page, /Créer la fiche/).click();
     await regarder(page, 'nouvelle fiche');
+    // « cam » tout seul désigne trop de monde : il faut un nom complet.
+    await champ(page, 'Nom').fill('Cam Nouvelle');
     await page.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
     await avancer(page);
     await voir(page, 'À quel titre ?');

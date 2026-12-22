@@ -458,7 +458,7 @@ export default function Noter() {
           <BoutonIcone nom="fermer" label="Fermer sans publier" onPress={fermer} />
         </View>
 
-        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode={natif ? 'on-drag' : 'none'}
           contentContainerStyle={{ paddingHorizontal: marge, paddingTop: 20, paddingBottom: 24, alignItems: 'center', flexGrow: 1 }}>
           <Animated.View style={{ width: '100%', maxWidth: 520, flexGrow: 1, opacity: entree,
             transform: [{ translateX: entree.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }}>

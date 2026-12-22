@@ -27,7 +27,7 @@ const COLONNES = {
   palmares: ['mois', 'ville_id', 'rang', 'fiche_id', 'moyenne', 'nb', 'score', 'created_at', 'role'],
   expulsions: ['user_id', 'par', 'created_at', 'pseudo'],
   archives: ['id', 'type', 'objet_id', 'contenu', 'signalement', 'retire_par', 'retire_le'],
-  demandes_retrait: ['id', 'nom', 'insta', 'lien', 'courriel', 'motif', 'message', 'statut', 'created_at'],
+  demandes_retrait: ['id', 'nom', 'insta', 'lien', 'courriel', 'motif', 'message', 'statut', 'created_at', 'traite_le'],
   fiche_stats: ['fiche_id', 'moyenne', 'nb', 'nb_total'],
 };
 // Calculées par une fonction : lues seulement si on les demande, jamais avec « * ».
@@ -510,14 +510,22 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {} } = {}) {
   const RPC = {
     // v6_droits_personnes. La réponse est la même que la fiche existe ou non.
     demander_retrait: ({ p_nom, p_insta, p_lien, p_courriel, p_motif, p_message }) => {
-      t.demandes_retrait.push({ id: nouvelId(), nom: p_nom, insta: p_insta, lien: p_lien, courriel: p_courriel, motif: p_motif,
-        message: p_message, statut: 'en_attente', created_at: maintenant() });
+      const net = (x) => x?.trim() || null;
+      const d = { nom: net(p_nom), insta: instaPropre(p_insta), lien: net(p_lien), courriel: (p_courriel ?? '').trim().toLowerCase(), motif: p_motif, message: net(p_message) };
+      if (!d.nom && !d.insta && !d.lien) refuser('personne_requise');
+      if (!['pas_moi_accord', 'faux', 'info_privee', 'danger', 'autre'].includes(p_motif)) refuser('motif_invalide');
+      if (!/^[^\s@<>"(),:;\\]{1,64}@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(d.courriel)) refuser('courriel_invalide');
+      if (/^[a-z][a-z0-9+.-]*:/i.test(d.lien) && !/^(https?|appliavis):\/\//i.test(d.lien)) refuser('lien_invalide');
+      // La même demande renvoyée ne compte qu'une fois.
+      if (t.demandes_retrait.some((x) => x.statut === 'en_attente' && Object.keys(d).every((c) => x[c] === d[c]))) return;
+      t.demandes_retrait.push({ id: nouvelId(), ...d, statut: 'en_attente', created_at: maintenant(), traite_le: null });
     },
     traiter_demande_retrait: ({ p_id, p_statut }, { uid }) => {
       if (!estAdmin(uid)) refuser('interdit');
+      if (!['traitee', 'refusee'].includes(p_statut)) refuser('statut_invalide');
       const d = trouver('demandes_retrait', p_id);
       if (d?.statut !== 'en_attente') refuser('introuvable');
-      d.statut = p_statut;
+      Object.assign(d, { statut: p_statut, traite_le: maintenant() });
     },
     mes_donnees: (_, { uid }) => ({
       compte: { courriel: trouver('comptes', uid).email, ...trouver('profiles', uid) },

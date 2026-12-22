@@ -444,6 +444,9 @@ const PARCOURS = {
     await p.getByLabel("Ce qu'on doit savoir").fill('Cette fiche mélange deux personnes.');
     await bouton(p, 'Envoyer ma demande').click();
     await voir(p, 'retrait : pas encore en base, ne prétend pas que c\'est parti', /ta demande n'est pas partie/);
+    reponse = { erreur: 'rate limit (retrait)' };
+    await bouton(p, 'Envoyer ma demande').click();
+    await voir(p, 'retrait : limite atteinte, le dit', /Trop de demandes envoyées d'ici/);
     reponse = 'panne';
     await bouton(p, 'Envoyer ma demande').click();
     await voir(p, 'retrait en panne : le dit', 'Impossible de joindre Avisé');
@@ -509,7 +512,9 @@ const PARCOURS = {
     }
     await photo(p, 'noter-prenom-seul');
     verifier('prénom seul : arrêté', await bouton(p, 'Continuer').isDisabled(), '');
-    await p.getByLabel('Instagram').fill('dominique.test');
+    // Écrit touche par touche : un défilement ne doit pas enlever le champ des mains (ancien défaut du web).
+    await p.getByLabel('Instagram').pressSequentially('dominique.test', { delay: 40 });
+    verifier('écrire un @ après avoir coché une case : rien n\'est perdu', await p.getByLabel('Instagram').inputValue() === 'dominique.test', '');
     verifier('prénom et @ : accepté', await bouton(p, 'Continuer').isEnabled(), '');
     await p.getByLabel('Instagram').fill('');
     await p.getByRole('checkbox', { name: "C'est le nom d'un commerce" }).click();
