@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 import type { Role } from '@/lib/api';
 
-// Un objet par rôle, dessiné comme les visages : des aplats et un trait noir. Décoratif, la phrase est à côté.
+// Un objet par rôle, dessiné comme les visages : des aplats et un trait noir, sur une tuile de couleur. Sans la tuile, le trait
+// noir disparaît en mode sombre. Décoratif, la phrase est à côté.
 const N = '#111111';
 const rond = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
 const trait = { stroke: N, strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -60,8 +61,14 @@ const DESSINS: Record<Role, ReactNode> = {
   ),
 };
 
-export const Objet = ({ role, taille = 52 }: { role: Role; taille?: number }) => (
-  <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden style={{ flexShrink: 0 }}>
-    <Svg width={taille} height={taille} viewBox="0 0 64 64">{DESSINS[role]}</Svg>
+const TUILES: Record<Role, string> = {
+  coloc: '#FFCF1A', proprio: '#FF9AC1', vendeur: '#93D3F3', acheteur: '#FF9A2B', prestataire: '#7FD6A6', equipe: '#5AA5F2',
+};
+
+// `taille` : une tuile carrée. Sans elle, la tuile prend la largeur de sa case.
+export const Objet = ({ role, taille }: { role: Role; taille?: number }) => (
+  <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden
+    style={[{ flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: TUILES[role] }, taille ? { width: taille, height: taille } : { alignSelf: 'stretch', height: 92 }]}>
+    <Svg width={taille ? taille * 0.74 : 66} height={taille ? taille * 0.74 : 66} viewBox="0 0 64 64">{DESSINS[role]}</Svg>
   </View>
 );

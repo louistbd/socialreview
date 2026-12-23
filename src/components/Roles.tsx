@@ -8,15 +8,15 @@ import { C, F, T, useOrdi } from './ui';
 export function TuilesRoles({ onChoix }: { onChoix: (r: Role) => void }) {
   const ordi = useOrdi();
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, marginHorizontal: -6 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6, marginHorizontal: -5 }}>
       {ORDRE_ROLES.map((r) => (
         <Pressable key={r} onPress={() => onChoix(r)} accessibilityRole="button" accessibilityLabel={`Noter : ${ROLES[r]}. ${PHRASE_ROLE[r]}`}
           style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-            { width: ordi ? '16.66%' : '33.33%', alignItems: 'center', gap: 6, paddingVertical: 10, borderRadius: 12 },
-            hovered && { backgroundColor: C.haute }, pressed && { transform: [{ scale: 0.94 }] },
+            { width: ordi ? '16.66%' : '33.33%', alignItems: 'center', gap: 6, padding: 5, borderRadius: 14 },
+            hovered && { backgroundColor: C.haute }, pressed && { transform: [{ scale: 0.96 }] },
           ]}>
-          <Objet role={r} taille={ordi ? 64 : 76} />
-          <Text style={[T.label, { fontFamily: F.demi }]}>{ROLES[r]}</Text>
+          <Objet role={r} />
+          <Text style={[T.label, { fontFamily: F.demi, paddingBottom: 6 }]}>{ROLES[r]}</Text>
         </Pressable>
       ))}
     </View>
