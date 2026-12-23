@@ -59,7 +59,7 @@ essai('confirmer son courriel : on se connecte, puis on reprend la note', {}, as
   await page.waitForURL((u) => !u.href.includes('access_token'));
   await seConnecter(page, 'demo@example.com', 'motdepasse');
   await allerA(page, /^\/noter\?fiche=f1/);
-  await voir(page, 'À quel titre ?');
+  await voir(page, /^Tu as connu .+ comment/);
 });
 
 essai('se connecter, rester connecté après un rechargement, se déconnecter', {}, async (page) => {
@@ -86,7 +86,7 @@ essai('toucher « Noter » sans compte : on reprend la note après la connexion'
   await page.getByRole('tab', { name: 'Se connecter' }).click();
   await seConnecter(page, 'demo@example.com', 'motdepasse');
   await allerA(page, /^\/noter\?fiche=f1/);
-  await voir(page, 'À quel titre ?');
+  await voir(page, /^Tu as connu .+ comment/);
 });
 
 essai('mot de passe oublié : du lien reçu au nouveau mot de passe', {}, async (page) => {

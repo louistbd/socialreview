@@ -24,7 +24,7 @@ essaiAvant('ancienne base, sans compte : lire, chercher, demander un retrait', {
   await page.goto('/fiche/f2');
   await voir(page, 'Connecte-toi pour voir cette fiche');
   await page.goto('/top');
-  await voir(page, /il reste \d+ jours? en/);
+  await voir(page, /Il reste \d+ jours? en/);
   await page.goto('/retrait');
   await page.getByRole('radio', { name: 'Je ne veux pas de fiche' }).click();
   await champ(page, 'Nom sur la fiche').fill('Sacha Fictif');
@@ -48,7 +48,7 @@ essaiAvant('ancienne base : créer un compte, noter, modifier, supprimer son com
     await page.goto('/noter?fiche=f1&role=proprio');
     await donnerNote(page, 4);
     await avancer(page);
-    await champ(page, 'Un mot').fill(texte);
+    await champ(page, "Ce qui s'est passé").fill(texte);
     await avancer(page, nom);
     await allerA(page, /^\/fiche\/f1/);
     await voir(page, texte);

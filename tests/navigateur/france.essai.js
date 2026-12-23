@@ -21,7 +21,7 @@ essai('en France : les numéros d’urgence sont français', { contexte: PARIS }
 essai('appareil en anglais à Paris : tout reste en français', { connecte: true, contexte: { ...PARIS, locale: 'en-US' } }, async (page) => {
   await page.clock.setFixedTime(new Date('2026-12-31T23:30:00Z')); // déjà janvier à Paris, encore décembre pour la base
   await page.goto('/top');
-  await voir(page, /il reste 1 jour en décembre\./);
+  await voir(page, /Il reste 1 jour en décembre,/);
   await page.goto('/moi');
   await voir(page, 'Mes avis');
   const texte = await page.locator('body').innerText();

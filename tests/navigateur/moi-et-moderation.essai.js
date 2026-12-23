@@ -6,9 +6,9 @@ essai('Moi : ma fiche, le top, mes avis', { connecte: true }, async (page) => {
   await page.goto('/moi');
   await voir(page, 'Alex Démo');
   await voir(page, 'Déménagement rapide et soigné.');
-  await voir(page, 'Veux-tu apparaître dans le top du mois de ta ville ?');
+  await voir(page, 'On te met dans le top de ta ville ?');
   await page.getByRole('switch', { name: 'Apparaître dans le top' }).click();
-  await nePasVoir(page, 'Veux-tu apparaître dans le top du mois de ta ville ?');
+  await nePasVoir(page, 'On te met dans le top de ta ville ?');
   await page.reload();
   await voir(page, 'Alex Démo');
   assert.ok(await page.getByRole('switch', { name: 'Apparaître dans le top' }).isChecked());

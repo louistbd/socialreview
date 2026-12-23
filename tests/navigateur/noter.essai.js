@@ -18,13 +18,13 @@ essai('noter une nouvelle personne', { connecte: true }, async (page) => {
   const etoiles = page.getByRole('slider', { name: 'Ta note' });
   const { width, height } = await etoiles.boundingBox();
   await etoiles.click({ position: { x: width * 0.84, y: height / 2 } });
-  await voir(page, 'Excellente expérience');
+  await voir(page, /Rien à redire/);
   await avancer(page);
   await page.getByRole('checkbox', { name: 'Répare vite' }).click();
-  await champ(page, 'Un mot').fill('Chauffage réparé le jour même.');
+  await champ(page, "Ce qui s'est passé").fill('Chauffage réparé le jour même.');
   await publier(page);
   await allerA(page, /^\/fiche\//);
-  await voir(page, 'Merci, ton avis est publié');
+  await voir(page, "C'est en ligne, merci");
   await voir(page, 'Dominique Imaginaire');
   await voir(page, /^(Montréal, Québec, Canada|Paris, Île-de-France, France)$/);
   await voir(page, 'Chauffage réparé le jour même.');
@@ -41,7 +41,7 @@ essai('noter une fiche existante, trouvée par la recherche', { connecte: true }
   await avancer(page);
   await publier(page);
   await allerA(page, /^\/fiche\/f1/);
-  await voir(page, 'Merci, ton avis est publié');
+  await voir(page, "C'est en ligne, merci");
   assert.equal(mesAvis(page, 'f1').length, 1);
   assert.equal(page.base.tables.fiches.length, 6, 'aucune fiche en double');
 });
@@ -51,12 +51,12 @@ essai('modifier son avis depuis Moi', { connecte: true }, async (page) => {
   await bouton(page, 'Modifier').click();
   await allerA(page, /^\/noter\?fiche=f2/);
   await avancer(page);
-  await voir(page, 'Tu modifies ton avis sur Sacha comme prestataire.');
+  await voir(page, 'Tu modifies ton avis pour son travail.');
   await voir(page, '4,5');
   await donnerNote(page, 3);
   await avancer(page);
-  assert.equal(await champ(page, 'Un mot').inputValue(), 'Déménagement rapide et soigné.');
-  await champ(page, 'Un mot').fill('Déménagement correct, sans plus.');
+  assert.equal(await champ(page, "Ce qui s'est passé").inputValue(), 'Déménagement rapide et soigné.');
+  await champ(page, "Ce qui s'est passé").fill('Déménagement correct, sans plus.');
   await publier(page, 'Mettre à jour mon avis');
   await allerA(page, /^\/fiche\/f2/);
   await voir(page, 'Déménagement correct, sans plus.');
@@ -74,8 +74,8 @@ essai('2 rôles au plus par personne', { connecte: true }, async (page) => {
 
   await page.goto('/noter?fiche=f2');
   await avancer(page);
-  await voir(page, 'Tu as déjà noté cette personne dans 2 rôles : tu peux modifier ces avis, pas en ajouter un autre.');
-  for (const [nom, bloque] of [['Vendeur\\(se\\)', true], ['Proprio', true], ['Coloc', false], ['Prestataire', false]]) {
+  await voir(page, 'Tu as déjà noté Sacha pour 2 rôles : tu peux modifier ces avis, pas en ajouter un autre.');
+  for (const [nom, bloque] of [['Vente', true], ['Proprio', true], ['Coloc', false], ['Service', false]]) {
     assert.equal(await role(page, nom).isDisabled(), bloque, nom);
   }
   // La base refuse aussi, si l'écran laissait passer.
@@ -92,7 +92,7 @@ essai('un avis à 2 étoiles ou moins attend 24 h, sauf pour son auteur', { conn
   await donnerNote(page, 2);
   await avancer(page);
   await voir(page, "Un avis à 2 étoiles ou moins est publié 24 h plus tard. D'ici là, tu peux encore le modifier.");
-  await champ(page, 'Un mot').fill('Vélo avec un pneu crevé.');
+  await champ(page, "Ce qui s'est passé").fill('Vélo avec un pneu crevé.');
   await publier(page);
   await allerA(page, /^\/fiche\/f1/);
   await voir(page, 'Ton avis est enregistré');
@@ -110,14 +110,14 @@ essai('un mot interdit ou un téléphone est refusé avec la raison', { connecte
   await page.goto('/noter?fiche=f1&role=coloc');
   await donnerNote(page, 4);
   await avancer(page);
-  await champ(page, 'Un mot').fill('Quel abruti.');
+  await champ(page, "Ce qui s'est passé").fill('Quel abruti.');
   await publier(page);
   await voir(page, /Ton texte contient un mot interdit/);
-  await champ(page, 'Un mot').fill('Appelle au 514 555 0199.');
+  await champ(page, "Ce qui s'est passé").fill('Appelle au 514 555 0199.');
   await publier(page);
   await voir(page, /Pas de numéro de téléphone ni d'adresse/);
   assert.equal(mesAvis(page, 'f1').length, 0);
-  await champ(page, 'Un mot').fill('Paie toujours à temps.');
+  await champ(page, "Ce qui s'est passé").fill('Paie toujours à temps.');
   await publier(page);
   await allerA(page, /^\/fiche\/f1/);
 });
@@ -128,7 +128,7 @@ essai('écrire « en retard » ou « les ordures » dans un avis de coloc', { co
   await page.goto('/noter?fiche=f1&role=coloc');
   await donnerNote(page, 3);
   await avancer(page);
-  await champ(page, 'Un mot').fill('Le loyer arrivait en retard et il ne sortait jamais les ordures.');
+  await champ(page, "Ce qui s'est passé").fill('Le loyer arrivait en retard et il ne sortait jamais les ordures.');
   await publier(page);
   await allerA(page, /^\/fiche\/f1/);
 });
@@ -139,7 +139,7 @@ essai('créer une fiche avec un @ déjà noté ne remplace pas son avis sans pr�
   await champ(page, 'Instagram').fill('camille.exemple');
   await page.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
   await avancer(page);
-  await choisirRole(page, 'Prestataire');
+  await choisirRole(page, 'Service');
   await donnerNote(page, 3);
   await voir(page, /Tu modifies ton avis/);
 });
@@ -159,9 +159,9 @@ essai('petit écran : une double touche sur « Continuer » ne choisit pas un r�
   await page.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
   await page.waitForTimeout(550);
   await bouton(page, 'Continuer').dblclick();
-  await voir(page, 'À quel titre ?');
+  await voir(page, /^Tu as connu .+ comment/);
   await page.waitForTimeout(400);
-  await voir(page, 'À quel titre ?');
+  await voir(page, /^Tu as connu .+ comment/);
   await choisirRole(page, 'Coloc');
-  await voir(page, 'Comment était Dominique comme coloc ?');
+  await voir(page, /^Dominique en coloc/);
 });

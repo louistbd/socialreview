@@ -15,7 +15,7 @@ essai('chercher avec un compte : par nom, par @, et personne', { connecte: true 
   await allerA(page, '/fiche/f1');
   await page.goto('/chercher');
   await champ(page, 'Nom ou @').fill('Dominique Imaginaire');
-  await voir(page, "Personne à ce nom pour l'instant");
+  await voir(page, "Personne à ce nom");
   await bouton(page, 'Noter « Dominique Imaginaire »').click();
   await allerA(page, /^\/noter\?nom=/);
   await voir(page, 'Nouvelle fiche');
@@ -26,13 +26,13 @@ essai('chercher sans compte : seulement les fiches récupérées', {}, async (pa
   await champ(page, 'Nom ou @').fill('camille');
   await bouton(page, 'Camille Exemple, 3 avis').waitFor();
   await champ(page, 'Nom ou @').fill('sacha');
-  await voir(page, "Personne à ce nom pour l'instant");
+  await voir(page, "Personne à ce nom");
   await nePasVoir(page, 'Sacha Fictif');
 });
 
 essai('une fiche sans compte', {}, async (page) => {
   await page.goto('/fiche/f1');
-  await voir(page, 'Fiche récupérée par la personne');
+  await voir(page, 'Cette personne gère elle-même sa fiche.');
   await voir(page, 'Deux ans de coloc sans accroc. Le loyer toujours payé le 1er.');
   await page.goto('/fiche/f2'); // pas récupérée
   await voir(page, 'Connecte-toi pour voir cette fiche');
@@ -43,12 +43,12 @@ essai('une fiche avec un compte : la note de chaque rôle', { connecte: true }, 
   await page.goto('/fiche/f2');
   await voir(page, 'Fiche créée par un membre');
   await page.goto('/fiche/f1');
-  await bouton(page, 'Vendeur(se) : 4,5 sur 5, 1 avis. Voir le détail').waitFor();
+  await bouton(page, 'Vente : 4,5 sur 5, 1 avis. Voir le détail').waitFor();
   await bouton(page, 'Coloc : 4,5 sur 5, 2 avis. Voir le détail').click();
-  await voir(page, 'Avis comme coloc');
+  await voir(page, "Ce qu'on en dit");
   await nePasVoir(page, 'Vélo conforme à l’annonce, remise à l’heure.');
   await page.getByLabel(/^Répartition des notes : 4 étoiles, 1 ; 5 étoiles, 1/).waitFor();
-  await bouton(page, 'Noter Camille comme coloc').waitFor();
+  await bouton(page, 'Noter Camille en coloc').waitFor();
 });
 
 essai('une fiche qui n’existe pas', { connecte: true }, async (page) => {
@@ -93,7 +93,7 @@ essai('la personne répond à un avis et en conteste un', { connecte: 'x' }, asy
 
 essai('récupérer sa fiche : le code apparaît, puis reste dans Moi', { connecte: 'a1' }, async (page) => {
   await page.goto('/fiche/f2');
-  await bouton(page, /^Fiche créée par un membre/).click();
+  await bouton(page, /^C'est toi \?/).click();
   await champ(page, 'Ton Instagram').fill('sacha.fictif');
   await bouton(page, 'Recevoir mon code').click();
   await voir(page, /^[A-Z0-9]{6,}$/);

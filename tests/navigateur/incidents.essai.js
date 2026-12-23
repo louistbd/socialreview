@@ -9,7 +9,7 @@ const ecrire = async (page, texte, adresse = '/noter?fiche=f1&role=proprio') => 
   await page.goto(adresse);
   await donnerNote(page, 4);
   await avancer(page);
-  await champ(page, 'Un mot').fill(texte);
+  await champ(page, "Ce qui s'est passé").fill(texte);
 };
 // Appelle la base comme un autre appareil le ferait.
 const ailleurs = (page, uid, fonction, corps = {}) => page.base.repondre({
@@ -53,7 +53,7 @@ essai('réseau muet : l’envoi s’arrête au bout de 20 s, le texte reste', { 
   await page.getByRole('button', { name: 'Publication…' }).waitFor();
   await page.clock.fastForward(21000);
   await voir(page, /Impossible de joindre Avisé/);
-  assert.equal(await champ(page, 'Un mot').inputValue(), 'Répond vite.');
+  assert.equal(await champ(page, "Ce qui s'est passé").inputValue(), 'Répond vite.');
 });
 
 essai('retour arrière, puis rechargement : l’avis commencé est gardé', { connecte: true }, async (page) => {
@@ -62,19 +62,19 @@ essai('retour arrière, puis rechargement : l’avis commencé est gardé', { co
   await choisirRole(page, 'Proprio');
   await donnerNote(page, 4);
   await avancer(page);
-  await champ(page, 'Un mot').fill('Répond vite.');
+  await champ(page, "Ce qui s'est passé").fill('Répond vite.');
   await page.goBack();
   await allerA(page, '/fiche/f1');
   await bouton(page, 'Noter Camille').click();
   await voir(page, REPRIS);
-  assert.equal(await champ(page, 'Un mot').inputValue(), 'Répond vite.');
+  assert.equal(await champ(page, "Ce qui s'est passé").inputValue(), 'Répond vite.');
   await page.reload();
   await voir(page, REPRIS);
   // Quitter exprès l'efface.
   await page.getByRole('button', { name: 'Fermer sans publier' }).click();
   await bouton(page, 'Quitter').click();
   await page.goto('/noter?fiche=f1');
-  await voir(page, 'À quel titre ?');
+  await voir(page, /^Tu as connu .+ comment/);
   assert.equal(await page.evaluate(() => sessionStorage.getItem('avise.brouillon')), null);
 });
 
@@ -140,7 +140,7 @@ for (const [quand, attendu] of [['2026-11-01T04:30:00Z', '30 jours en novembre']
   essai(`jours restants dans le mois, changement d’heure compris : ${attendu}`, {}, async (page) => {
     await page.clock.setFixedTime(new Date(quand));
     await page.goto('/top');
-    await voir(page, new RegExp(`il reste ${attendu}\\.`));
+    await voir(page, new RegExp(`Il reste ${attendu},`));
   });
 }
 

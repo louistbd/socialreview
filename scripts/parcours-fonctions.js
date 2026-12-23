@@ -55,14 +55,14 @@ const PARCOURS = {
       token: () => p.base.session(MOI),
     });
     await p.goto(`${U}/noter?fiche=f1`);
-    await voir(p, 'Note-moi sans compte : la personne est nommée', 'Tu as eu affaire à Camille Exemple ?');
+    await voir(p, 'Note-moi sans compte : la personne est nommée', 'Tu connais Camille Exemple ?');
     await photo(p, 'note-moi-sans-compte');
     await bouton(p, "J'ai déjà un compte").click();
     await voir(p, 'Note-moi : la connexion s\'ouvre', 'Mot de passe oublié ?');
     await p.getByLabel('Courriel').fill('demo@example.com');
     await p.getByLabel('Mot de passe', { exact: true }).fill('secret123');
     await bouton(p, 'Se connecter').click();
-    await voir(p, 'Note-moi : après la connexion, reprise à « À quel titre ? »', 'À quel titre ?');
+    await voir(p, 'Note-moi : après la connexion, reprise à « À quel titre ? »', /^Tu as connu .+ comment/);
     verifier('Note-moi : la fiche est gardée', p.url().includes('/noter?fiche=f1'), p.url());
   },
   async 'noter sans compte'(b) {
@@ -116,9 +116,9 @@ const PARCOURS = {
       await p.getByRole('slider').press('End'); await p.waitForTimeout(550);
       await bouton(p, 'Continuer').click(); await p.waitForTimeout(550);
       await bouton(p, /^(Publier|Mettre à jour) mon avis$/).click();
-      await voir(p, `fiche déjà ouverte, ${fois} publication : confirmée`, 'Merci, ton avis est publié');
+      await voir(p, `fiche déjà ouverte, ${fois} publication : confirmée`, "C'est en ligne, merci");
       await p.waitForTimeout(500);
-      verifier(`fiche déjà ouverte, ${fois} publication : visible sans défiler`, await p.getByText('Merci, ton avis est publié').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight / 2; }), '');
+      verifier(`fiche déjà ouverte, ${fois} publication : visible sans défiler`, await p.getByText("C'est en ligne, merci").evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight / 2; }), '');
       await bouton(p, 'Fermer').click();
     }
   },
@@ -127,14 +127,14 @@ const PARCOURS = {
     await p.addInitScript(() => { for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); } }); });
     await p.goto(`${U}/fiche/f1`); await voir(p, 'stockage interdit : la fiche s\'affiche', 'Camille Exemple');
     await p.goto(`${U}/noter?fiche=f1`);
-    await voir(p, 'stockage interdit : /noter s\'affiche', 'Tu as eu affaire à Camille Exemple ?');
+    await voir(p, 'stockage interdit : /noter s\'affiche', 'Tu connais Camille Exemple ?');
     await voir(p, 'stockage interdit : /noter le dit', 'Ton navigateur empêche Avisé de garder ta connexion.');
     await photo(p, 'stockage-interdit');
     await bouton(p, "J'ai déjà un compte").click();
     await p.getByLabel('Courriel').fill('demo@example.com');
     await p.getByLabel('Mot de passe', { exact: true }).fill('motdepasse');
     await bouton(p, 'Se connecter').click();
-    await voir(p, 'stockage interdit : on peut se connecter et noter', 'À quel titre ?');
+    await voir(p, 'stockage interdit : on peut se connecter et noter', /^Tu as connu .+ comment/);
     verifier('stockage interdit : rien dans la console', !p.journal.length, p.journal.join(' | ').slice(0, 300));
     await p.goto(`${U}/moi`); await voir(p, 'stockage interdit : Moi le dit', 'Ton navigateur empêche Avisé de garder ta connexion.');
   },
@@ -175,9 +175,9 @@ const PARCOURS = {
       supprimer_ma_fiche: () => (refus ? { erreur: 'interdit' } : null),
     });
     await p.goto(`${U}/moi`);
-    await voir(p, 'Moi : nouveaux avis annoncés', '2 nouveaux avis sur toi');
+    await voir(p, 'Moi : nouveaux avis annoncés', "2 personnes t'ont noté depuis ta dernière visite.");
     await photo(p, 'moi-nouveaux');
-    await bouton(p, 'Les lire').click();
+    await bouton(p, 'Lire leurs avis').click();
     await voir(p, 'ma fiche : section Nouveau', 'Nouveau depuis ta dernière visite');
     await photo(p, 'ma-fiche');
     const options = (n) => p.getByRole('button', { name: `Options de l'avis de test_${n}` });
@@ -208,14 +208,14 @@ const PARCOURS = {
     verifier('supprimer ma fiche : retour à Moi', p.url().endsWith('/moi'), p.url());
     liste = [...liste, avis('3', 5, 'coloc', 'Super.', { visible_le: jour(0) })];
     await p.goto(`${U}/moi`);
-    await voir(p, 'Moi : seulement ce qui est arrivé depuis', '1 nouvel avis sur toi');
+    await voir(p, 'Moi : seulement ce qui est arrivé depuis', "Quelqu'un t'a noté depuis ta dernière visite.");
   },
   async 'ma fiche vide et partage'(b) {
     const p = await ouvrir(b, { connecte: true });
     await p.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { if (window.__refus) throw new Error('non'); window.__copie = t; } } }); });
     await base(p, { avis: () => [], stats_par_role: () => [] });
     await p.goto(`${U}/fiche/f3`);
-    await voir(p, 'ma fiche sans avis : invite à en demander', "Pas encore d'avis sur toi");
+    await voir(p, 'ma fiche sans avis : invite à en demander', /Personne ne t'a encore noté/);
     await photo(p, 'ma-fiche-vide');
     await bouton(p, 'Demander un avis').click();
     await voir(p, 'demander un avis : confirmé', 'Lien copié.');
@@ -224,7 +224,7 @@ const PARCOURS = {
     await p.evaluate(() => { window.__refus = true; });
     await bouton(p, 'Demander un avis').click();
     await voir(p, 'copie refusée : le lien est montré', 'Copie ce lien');
-    await p.goto(`${U}/story?fiche=f3`); await voir(p, 'story sans avis : une invitation', 'Note-moi.'); await photo(p, 'story-vide');
+    await p.goto(`${U}/story?fiche=f3`); await voir(p, 'story sans avis : une invitation', /Tu me mets combien/); await photo(p, 'story-vide');
     await p.goto(`${U}/story`); await voir(p, 'story sans fiche', 'Aucune fiche choisie');
   },
   async 'récupération'(b) {
@@ -236,7 +236,7 @@ const PARCOURS = {
       mes_fiches: () => [], admin_moi: () => false,
     });
     await p.goto(`${U}/fiche/f2`);
-    await p.getByText('Fiche créée par un membre').click();
+    await p.getByRole('button', { name: /^C'est toi \?/ }).click();
     await p.getByLabel('Ton Instagram').fill('sacha.fictif');
     await photo(p, 'recuperer');
     await bouton(p, 'Recevoir mon code').dblclick();
@@ -412,7 +412,7 @@ const PARCOURS = {
   async 'retrait sans compte'(b) {
     const p = await ouvrir(b);
     await p.goto(U);
-    await p.getByRole('link', { name: 'Une fiche parle de toi ? Demande son retrait' }).click();
+    await p.getByRole('button', { name: 'Faire retirer une fiche qui parle de moi' }).click();
     await voir(p, 'retrait : atteint depuis l\'accueil', 'Pas besoin de compte.');
     verifier('retrait : ne part pas vide', await bouton(p, 'Envoyer ma demande').isDisabled(), '');
     await p.getByRole('radio', { name: 'Elle me met en danger' }).click();
@@ -507,12 +507,12 @@ const PARCOURS = {
   async 'avis retenu par la modération'(b) {
     const p = await ouvrir(b, { connecte: true });
     await p.goto(`${U}/fiche/f1?publie=relecture`);
-    await voir(p, 'avis retenu : jamais dit « publié »', 'Une personne de la modération le relit avant que les autres le voient.');
+    await voir(p, 'avis retenu : jamais dit « publié »', "Quelqu'un de la modération le relit avant que les autres le voient.");
     await photo(p, 'avis-retenu');
   },
   async 'les phrases demandées par Juridique'(b) {
     const p = await ouvrir(b, { connecte: true });
-    await p.goto(`${U}/fiche/f2`); await bouton(p, /^Fiche créée par un membre/).click();
+    await p.goto(`${U}/fiche/f2`); await bouton(p, /^C'est toi \?/).click();
     await voir(p, 'récupérer : dit que la fiche se lira sans compte', /tout le monde puisse la lire avec ses avis, même sans compte/);
     await photo(p, 'recuperer-accord');
     await p.goto(`${U}/moi`); await p.getByText('Supprimer mon compte').first().click();
@@ -612,8 +612,8 @@ const PARCOURS = {
     await p.getByLabel('Instagram').fill('');
     await p.getByRole('checkbox', { name: "C'est le nom d'un commerce" }).click();
     await bouton(p, 'Continuer').click();
-    await voir(p, 'commerce à un mot : seulement proprio ou prestataire', 'Un commerce se note comme proprio ou prestataire.');
-    verifier('commerce : coloc fermé, prestataire ouvert', await p.getByRole('radio', { name: /^Coloc/ }).isDisabled() && await p.getByRole('radio', { name: /^Prestataire/ }).isEnabled(), '');
+    await voir(p, 'commerce à un mot : seulement proprio ou service', 'Un commerce se note comme proprio ou pour son travail.');
+    verifier('commerce : coloc fermé, service ouvert', await p.getByRole('radio', { name: /^Coloc/ }).isDisabled() && await p.getByRole('radio', { name: /^Service/ }).isEnabled(), '');
     await photo(p, 'noter-commerce');
   },
   async 'année, avis utiles, note basse sans texte'(b) {
@@ -631,7 +631,7 @@ const PARCOURS = {
     await photo(p, 'moi-annee');
     await p.getByText(`Ton année ${annee}`).click();
     await voir(p, 'année : la carte', `Mon année ${annee}`);
-    await voir(p, 'année : le rôle le plus noté, sans l\'an passé', /^3 avis, propre$/);
+    await voir(p, 'année : le rôle le plus noté, sans l\'an passé', /^Coloc, 3 avis$/);
     await photo(p, 'story-annee');
     await p.clock.setFixedTime(new Date(`${annee}-06-20T17:00:00Z`));
     await p.goto(`${U}/moi`); await voir(p, 'Moi en juin', 'Carte story');
@@ -641,7 +641,7 @@ const PARCOURS = {
     await p.getByRole('slider').or(p.getByLabel('1 étoile', { exact: true })).first().focus(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(600);
     await bouton(p, 'Continuer').click();
     await voir(p, 'note basse sans texte : invite aux faits', /Dis ce qui s'est passé, avec des faits/);
-    await p.getByLabel('Un mot').fill('Le vélo ne freinait plus.');
+    await p.getByLabel("Ce qui s'est passé").fill('Le vélo ne freinait plus.');
     await p.getByText(/Dis ce qui s'est passé/).waitFor({ state: 'hidden' });
     verifier('note basse avec texte : plus d\'invitation, publication ouverte', await bouton(p, 'Publier mon avis').isEnabled(), '');
   },
