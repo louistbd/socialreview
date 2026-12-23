@@ -34,3 +34,17 @@ PostgreSQL local jetable, toutes les migrations v5, données inventées : 20 000
 1 500 avis. Temps de calcul de chaque lecture de l'appli, avec les droits d'un visiteur puis d'un membre : fiche moins de 50 ms, recherche
 moins de 50 ms, top moins de 120 ms, accueil moins de 250 ms, moyennes de la recherche moins de 450 ms, modération moins de 650 ms.
 Rien à corriger à cette taille. Pas mesuré : la vraie base (petite machine partagée), le réseau, beaucoup de visites en même temps.
+
+## Appareils et réseau lent (2026-12-23)
+
+Export compressé comme chez Vercel, gabarit Pixel 7, médiane de 3 essais, en local. « Toucher » : le texte et les boutons sont là.
+
+| Réseau, processeur | Logo | Toucher | « Noter » ouvert |
+|---|---|---|---|
+| 3G lente (400 kb/s), ÷ 4 | 0,9 s | 11,2 s | 12,7 s |
+| 3G (1,6 Mb/s), ÷ 4 | 0,4 s | 4,1 s | 5,0 s |
+| 4G (9 Mb/s), ÷ 4 | 0,2 s | 2,0 s | 2,8 s |
+| Wifi | 0,1 s | 0,6 s | 1,5 s |
+
+Après 12 s sans rien, la page dit de vérifier la connexion. iPhone SE (320 et 375 px), iPhone 15, Galaxy A55, Pixel 7, iPad debout et couché,
+1366 × 768 et 2560 × 1440 : aucun débordement, aucun bouton trop petit. Ce sont des gabarits dans Chromium, pas les vrais appareils.
