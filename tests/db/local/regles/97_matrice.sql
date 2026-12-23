@@ -13,6 +13,7 @@ insert into public.blocages (bloqueur_id, bloque_id) values (:'membre', :'banni'
 insert into public.utiles (avis_id, user_id) values (:'visible', :'membre');
 insert into public.archives (type, objet_id, contenu) values ('avis', gen_random_uuid(), '{}');
 insert into public.demandes_retrait (nom, courriel, motif) values ('x', 'a@b.ca', 'faux');
+insert into public.retours (user_id, texte) values (:'membre', 'x');
 insert into public.exclusions_top (fiche_id, mois) values (:'f', '2026-01-01');
 insert into public.palmares (mois, role, rang, fiche_id, moyenne, nb, score) values ('2026-01-01', 'coloc', 1, :'f', 5, 5, 5);
 insert into public.blocked_instas values ('retiree') on conflict do nothing;
@@ -64,9 +65,9 @@ from (values
 create function pg_temp.appels() returns table (appel text) language sql as $$
   select format('select public.%I(%s)', p.proname, (select string_agg('null::' || format_type(a, null), ', ' order by o) from unnest(p.proargtypes::oid[]) with ordinality u(a, o)))
   from pg_proc p where pronamespace = 'public'::regnamespace
-    and proname in ('a_surveiller', 'exclure_du_top', 'expulser', 'figer_palmares', 'purger', 'traiter_demande_retrait', 'traiter_signalement', 'valider_claim', 'valider_lien') $$;
+    and proname in ('a_surveiller', 'exclure_du_top', 'expulser', 'figer_palmares', 'lister_retours', 'marquer_retour_lu', 'purger', 'traiter_demande_retrait', 'traiter_signalement', 'valider_claim', 'valider_lien') $$;
 create temp table appels as select * from pg_temp.appels();
-select t.vaut('select count(*) from appels', '9', 'neuf fonctions d''admin');
+select t.vaut('select count(*) from appels', '11', 'onze fonctions d''admin');
 do $$
 declare x record; a text;
 begin
