@@ -3,7 +3,7 @@
   "name": "Avisé",
   "short_name": "Avisé",
   "description": "Lis et écris des avis signés sur un coloc, un proprio, un vendeur ou un prestataire.",
-  "lang": "fr-CA",
+  "lang": "fr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

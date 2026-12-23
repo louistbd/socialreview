@@ -28,7 +28,7 @@
     },
     "web": {
       "output": "single",
-      "lang": "fr-CA",
+      "lang": "fr",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
