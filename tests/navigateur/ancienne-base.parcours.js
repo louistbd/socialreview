@@ -9,7 +9,7 @@ const MOI = '00000000-0000-4000-8000-000000000001';
 const essaiAvant = (nom, options, parcours) => essai(nom, options, async (page, ...reste) => {
   assert.equal(page.base.tables.demandes_retrait, undefined, 'la base a déjà la v6 : lance tests/navigateur/ancienne-base.sh');
   await parcours(page, ...reste);
-  const imprevues = page.journal.filter((l) => !/^BASE .* 404 Could not find the (table 'public\.demandes_retrait'|function public\.(demander_retrait|mes_donnees)\()/.test(l));
+  const imprevues = page.journal.filter((l) => !/^BASE .* 404 Could not find the (table 'public\.(demandes_retrait|retours)'|function public\.(demander_retrait|mes_donnees|lister_retours)\()/.test(l));
   page.journal.splice(0, Infinity, ...imprevues);
 });
 
