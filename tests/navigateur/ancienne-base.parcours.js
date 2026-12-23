@@ -24,7 +24,7 @@ essaiAvant('ancienne base, sans compte : lire, chercher, demander un retrait', {
   await page.goto('/fiche/f2');
   await voir(page, 'Connecte-toi pour voir cette fiche');
   await page.goto('/top');
-  await voir(page, /Il reste \d+ jours? en/);
+  await voir(page, /Remise à zéro dans \d+ jours?/);
   await page.goto('/retrait');
   await page.getByRole('radio', { name: 'Je ne veux pas de fiche' }).click();
   await champ(page, 'Nom sur la fiche').fill('Sacha Fictif');

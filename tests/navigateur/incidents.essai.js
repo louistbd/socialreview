@@ -140,7 +140,7 @@ for (const [quand, attendu] of [['2026-11-01T04:30:00Z', '30 jours en novembre']
   essai(`jours restants dans le mois, changement d’heure compris : ${attendu}`, {}, async (page) => {
     await page.clock.setFixedTime(new Date(quand));
     await page.goto('/top');
-    await voir(page, new RegExp(`Il reste ${attendu},`));
+    await voir(page, new RegExp(`Remise à zéro dans ${attendu.replace(/ en .*/, '')}\\.`));
   });
 }
 

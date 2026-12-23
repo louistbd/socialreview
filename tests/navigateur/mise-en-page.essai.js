@@ -89,7 +89,7 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
   };
   essai(`${largeur} px : sans compte`, { largeur }, (page, _, t) => visiter(page, PUBLICS, t));
   essai(`${largeur} px : sans compte, inscription et textes`, { largeur }, (page, _, t) => visiter(page, TEXTES, t));
-  essai(`${largeur} px : sans compte, base vide`, { largeur, vide: true }, (page, _, t) => visiter(page, [['/', "Un avis, c'est ça"], ['/top', 'Les trois places sont libres'], ['/fiche/f1', /Personne n'a encore donné d'avis/]], t));
+  essai(`${largeur} px : sans compte, base vide`, { largeur, vide: true }, (page, _, t) => visiter(page, [['/', "Exemple d'avis"], ['/top', 'Les trois places sont libres'], ['/fiche/f1', /Personne n'a encore donné d'avis/]], t));
   essai(`${largeur} px : avec un compte`, { largeur, connecte: true }, (page, _, t) => visiter(page, CONNECTE, t));
   essai(`${largeur} px : avec les textes les plus longs`, { largeur, connecte: true }, async (page, _, t) => {
     allonger(page.base);
@@ -97,7 +97,7 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
   });
   essai(`${largeur} px : la présentation`, { largeur, presentation: true }, async (page, _, t) => {
     await page.goto('/bienvenue');
-    for (const [titre, suite] of [[/^Ton coloc/, 'Valider ma note'], [/^Les autres aussi/, 'Suite'], [/^Et chaque mois/, 'Suite'], [/^Et toi, tu as quelle tête/, null]]) {
+    for (const [titre, suite] of [[/^Ton coloc/, 'Valider ma note'], [/^Sa note, avec/, 'Suite'], [/^Un podium chaque mois/, null]]) {
       await voir(page, titre);
       await regarder(page, `présentation, ${titre}`);
       if (suite) await bouton(page, suite).click();

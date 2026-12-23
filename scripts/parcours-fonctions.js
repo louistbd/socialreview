@@ -478,9 +478,9 @@ const PARCOURS = {
   async 'version d\'essai : consigne et retours'(b) {
     const p = await ouvrir(b, { connecte: true });
     await p.goto(`${U}/`);
-    await voir(p, 'essai : la consigne à la première visite', /Avisé est en essai privé/); await voir(p, 'essai : l\'étiquette', "Version d'essai"); await photo(p, 'essai-accueil');
+    await voir(p, 'essai : la consigne à la première visite', /^Essai privé, entre adultes invités/); await voir(p, 'essai : l\'étiquette', "Version d'essai"); await photo(p, 'essai-accueil');
     await bouton(p, "J'ai compris").click(); await p.reload(); await voir(p, 'essai : accueil relu', "Noter quelqu'un"); await p.waitForTimeout(500);
-    verifier('essai : la consigne fermée ne revient pas', !(await texte(p)).includes('essai privé'), '');
+    verifier('essai : la consigne fermée ne revient pas', !(await texte(p)).includes('Essai privé'), '');
     await p.goto(`${U}/fiche/f1`); await voir(p, 'essai : une fiche', 'Camille Exemple');
     await p.goto(`${U}/moi`); await p.getByText('Donner mon avis sur Avisé').click();
     await p.getByLabel(/Qu'est-ce qui t'a gêné/).fill('Le bouton est trop bas.'); await photo(p, 'essai-retour');
@@ -497,7 +497,7 @@ const PARCOURS = {
     verifier('sans la migration : pas de bouton', !(await texte(q)).includes('Donner mon avis sur Avisé'), '');
     await q.goto(`${U}/admin`); await voir(q, 'sans la migration : la Modération marche', 'Récupérations de fiche');
     const i = await ouvrir(b); await i.goto(`${U}/connexion?mode=inscription`);
-    await voir(i, 'essai : la consigne avant l\'inscription', /Avisé est en essai privé/); await photo(i, 'essai-inscription');
+    await voir(i, 'essai : la consigne avant l\'inscription', /^Essai privé, entre adultes invités/); await photo(i, 'essai-inscription');
   },
   async 'en France : Paris par défaut'(b) {
     const p = await ouvrir(b, { contexte: { timezoneId: 'Europe/Paris', locale: 'fr-FR' } });
@@ -507,7 +507,7 @@ const PARCOURS = {
   async 'avis retenu par la modération'(b) {
     const p = await ouvrir(b, { connecte: true });
     await p.goto(`${U}/fiche/f1?publie=relecture`);
-    await voir(p, 'avis retenu : jamais dit « publié »', "Quelqu'un de la modération le relit avant que les autres le voient.");
+    await voir(p, 'avis retenu : jamais dit « publié »', 'La modération le relit avant que les autres le voient.');
     await photo(p, 'avis-retenu');
   },
   async 'les phrases demandées par Juridique'(b) {
@@ -640,7 +640,7 @@ const PARCOURS = {
     await p.goto(`${U}/noter?fiche=f1&role=vendeur`);
     await p.getByRole('slider').or(p.getByLabel('1 étoile', { exact: true })).first().focus(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(600);
     await bouton(p, 'Continuer').click();
-    await voir(p, 'note basse sans texte : invite aux faits', /Dis ce qui s'est passé, avec des faits/);
+    await voir(p, 'note basse sans texte : invite aux faits', /Donne des faits/);
     await p.getByLabel("Ce qui s'est passé").fill('Le vélo ne freinait plus.');
     await p.getByText(/Dis ce qui s'est passé/).waitFor({ state: 'hidden' });
     verifier('note basse avec texte : plus d\'invitation, publication ouverte', await bouton(p, 'Publier mon avis').isEnabled(), '');

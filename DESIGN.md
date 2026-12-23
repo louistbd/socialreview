@@ -99,8 +99,8 @@ Les deux sont libres (OFL, `public/assets/polices/LICENCE.txt`).
 
 | Écran | Fichier | L'essentiel |
 |---|---|---|
-| Présentation | `bienvenue.tsx` | S'ouvre une fois, à la première visite de l'accueil, jamais par-dessus un lien reçu. Quatre étapes qu'on joue : noter la vaisselle de Sacha (la pile et sa tête changent), voir la moyenne bouger sur sa vignette, le podium du mois (sa place dépend de la note donnée), puis sa propre tête et ses droits. « Passer » mène à la dernière étape, qui dit les règles de l'essai. On la retrouve dans Moi et en bas de l'accueil. Rien n'est envoyé ni gardé. |
-| Accueil | `(onglets)/index.tsx` | Sans compte : « Avant d'emménager avec Sacha, regarde sa note. », trois vignettes inventées en éventail (`Eventail`), la recherche, « Noter quelqu'un ». Avec un compte : « Tu cherches qui ? ». Ensuite les n° 1 du mois en vignettes couronnées, les derniers avis, les six rôles en objets, puis ce qu'on peut faire quand on est noté. Rien à montrer : les rôles d'abord, et un exemple d'avis annoncé comme inventé. |
+| Présentation | `bienvenue.tsx` | S'ouvre une fois, à la première visite de l'accueil, jamais par-dessus un lien reçu. Trois étapes qu'on joue, une idée et une phrase chacune : noter la vaisselle de Sacha (la pile et sa tête changent), voir la moyenne bouger sur sa vignette, le podium du mois (sa place dépend de la note donnée). « Passer » mène à l'accueil. Les règles de l'essai sont à l'accueil et au-dessus de l'inscription, jusqu'à « J'ai compris ». On la retrouve dans Moi et en bas de l'accueil. Rien n'est envoyé ni gardé. |
+| Accueil | `(onglets)/index.tsx` | Sans compte : « Ton futur coloc a quelle note ? », trois vignettes inventées en éventail (`Eventail`), la recherche, « Noter quelqu'un ». Tout ça tient sans défiler, même sur un petit téléphone : l'éventail rapetisse. Avec un compte : « Tu cherches qui ? ». Ensuite les n° 1 du mois en vignettes couronnées, les derniers avis, les six rôles en objets, puis ce qu'on peut faire quand on est noté. Rien à montrer : les rôles d'abord, et un exemple d'avis annoncé comme inventé. |
 | Top | `(onglets)/top.tsx` | Le podium (2, 1, 3 sur des marches noires) posé au bord du jaune, une vignette par marche. Vide, les places restent dessinées en pointillé et l'écran dit comment y entrer. Jamais de classement des pires. |
 | Chercher | `(onglets)/chercher.tsx` | Un champ dans le jaune et une phrase utile. Sans compte, seulement les fiches récupérées, et on le dit. Pas de résultat : on propose de noter la personne. |
 | Moi | `(onglets)/moi.tsx` | Mon visage sur le bord du jaune. Ma fiche, demander un avis, carte story, « Apparaître dans le top » (coupé par défaut, la question est posée une fois), mes avis, comptes bloqués, réglages, puis mes données, la déconnexion et la suppression du compte. En décembre et en janvier, « Ton année » mène à la carte de l'année. |
@@ -168,6 +168,11 @@ Aucun champ n'a de texte d'exemple : le v2 « ex. Camille Tremblay » est suppri
 - **`public/manifest.webmanifest`** et `public/icones/` : icônes 192 et 512, une 512 « maskable » (l'étoile tient dans le cercle), 180 pour iOS.
 - **Bas de l'écran sur iPhone** : `viewport-fit=cover`, et la page, le fond et la barre du bas ont la même couleur. Sans ça, une bande
   d'une autre couleur reste sous la barre quand Avisé est ajouté à l'écran d'accueil. Ne pas utiliser `black-translucent`.
+- **Hauteur** : `100dvh`, jamais `vh`. Posé sur l'écran d'accueil d'un iPhone, `100vh` compte aussi la barre de l'heure : l'appli dépasse, la barre
+  du bas est coupée et tout glisse sous le doigt (WebKit 316008). La page elle-même ne défile jamais ; si le clavier la laisse décalée,
+  `_layout.tsx` la remet en place.
+- **Au doigt** : rien à toucher sous 40 × 30 px, aucun texte sous 12 px, « Noter quelqu'un » visible dès l'arrivée. `tests/navigateur/telephone.essai.js`
+  le vérifie sur cinq tailles de téléphone.
 - **Titre de l'onglet** : `TITRES` dans `_layout.tsx` ; une fiche pose le sien avec `useTitre`. Tout nouvel écran s'y ajoute.
 
 ## Accessibilité
@@ -192,7 +197,7 @@ septembre », pas « une expérience insatisfaisante ». Chaque phrase apprend q
 
 - `couleurs.ts` : les deux palettes.
 - `Visage.tsx` : `Vignette` (l'image d'Avisé), `Portrait` (sans nom ni note), `Trombine` (rond, dans une liste), `Buste`, `Motif`.
-- `Objets.tsx` : les objets des six rôles (vaisselle, clé, vélo, billets, camion, ballon). `Roles.tsx` : les tuiles.
+- `Objets.tsx` : les objets des six rôles (vaisselle, clé, vélo, billets, camion, ballon), chacun sur sa tuile de couleur : sans elle, le trait noir disparaît en mode sombre. `Roles.tsx` : les six tuiles à toucher.
 - `Podium.tsx`, `Eventail.tsx`.
 - `ui.tsx` : jetons ; `Ecran` (`bandeau` dans le jaune, `affiche` de bord à bord), `SurJaune`, `Bouton` (plein, secondaire, discret,
   danger), `BoutonIcone`, `Action` (lien souligné), `Champ`, `Case`, `Puce`, `Etiquette`, `Groupe` et `Ligne`, `Section`, `Note`,

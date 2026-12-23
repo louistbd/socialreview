@@ -1,5 +1,5 @@
 // La présentation : elle s'ouvre une seule fois, à la première visite de l'accueil, et jamais par-dessus un lien reçu.
-const { allerA, assert, bouton, champ, chemin, donnerNote, nePasVoir, preparer, voir } = require('./outils');
+const { allerA, assert, bouton, chemin, donnerNote, nePasVoir, preparer, voir } = require('./outils');
 const { essai } = preparer();
 const NEUF = { presentation: true };
 
@@ -10,20 +10,26 @@ essai('première visite : on note, la moyenne bouge, le podium suit, puis on cr�
   await donnerNote(page, 0.5);
   await voir(page, /La vaisselle date de septembre/);
   await donnerNote(page, 5);
-  await voir(page, /Je ne déménage plus/);
+  await voir(page, /Fait sa vaisselle, et la mienne/);
   await bouton(page, 'Valider ma note').click();
   await voir(page, 'Coloc, 3 avis');
   await voir(page, '4,5'); // (4 + 4,5 + 5) / 3
   await bouton(page, 'Suite').click();
   // Bien noté, Sacha est 2e ; l'ordre du podium vient de la note qu'on a donnée.
   await page.getByRole('img', { name: /1, Aïcha ; 2, Sacha ; 3, Lina/ }).waitFor();
-  await bouton(page, 'Suite').click();
-  await champ(page, 'Ton prénom').fill('Dominique');
-  await voir(page, /contester l'avis ou faire retirer ta fiche/);
   await bouton(page, 'Créer mon compte').click();
   await allerA(page, /^\/connexion\?mode=inscription/);
   await voir(page, 'Crée ton compte');
-  assert.equal(page.base.tables.fiches.some((f) => f.nom === 'Dominique'), false, 'le prénom essayé ne crée rien');
+  // Les règles de l'essai se lisent avant de créer le compte.
+  await voir(page, /^Essai privé, entre adultes invités/);
+});
+
+essai('avec un compte, la présentation finit sur l’accueil', { ...NEUF, connecte: true }, async (page) => {
+  await page.goto('/bienvenue');
+  await bouton(page, 'Valider ma note').click();
+  await bouton(page, 'Suite').click();
+  await bouton(page, "C'est parti").click();
+  await voir(page, /^Tu cherches qui/);
 });
 
 essai('une mauvaise note fait descendre Sacha du podium', NEUF, async (page) => {
@@ -34,14 +40,13 @@ essai('une mauvaise note fait descendre Sacha du podium', NEUF, async (page) => 
   await page.getByRole('img', { name: /1, Aïcha ; 2, Lina ; 3, Sacha/ }).waitFor();
 });
 
-essai('« Passer » mène aux règles, puis l’accueil ne la rouvre plus', NEUF, async (page) => {
+essai('« Passer » mène à l’accueil et aux règles, et elle ne se rouvre plus', NEUF, async (page) => {
   await page.goto('/');
   await bouton(page, 'Passer').click();
-  await voir(page, /^Et toi, tu as quelle tête/);
-  await bouton(page, "Regarder d'abord").click();
-  await voir(page, /^Avant d'emménager/);
+  await voir(page, /^Ton futur coloc/);
+  await voir(page, /^Essai privé, entre adultes invités/);
   await page.reload();
-  await voir(page, /^Avant d'emménager/);
+  await voir(page, /^Ton futur coloc/);
   assert.equal(chemin(page), '/');
   await bouton(page, 'Revoir comment ça marche').click();
   await voir(page, /^Ton coloc, tu lui mets combien/);
@@ -51,7 +56,7 @@ essai('la flèche de retour du navigateur sort de la présentation, sans la rouv
   await page.goto('/');
   await voir(page, /^Ton coloc, tu lui mets combien/);
   await page.goBack();
-  await voir(page, /^Avant d'emménager/);
+  await voir(page, /^Ton futur coloc/);
   await nePasVoir(page, /^Ton coloc, tu lui mets combien/);
 });
 
