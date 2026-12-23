@@ -4,6 +4,7 @@ import { Switch, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { DemanderAvis } from '@/components/DemanderAvis';
+import { DonnerMonAvis } from '@/components/Essai';
 import { Icone } from '@/components/Icone';
 import { Installer } from '@/components/Installer';
 import { SUR_TEINTE } from '@/components/couleurs';
@@ -23,6 +24,7 @@ import { AVIS_STOCKAGE, stockage } from '@/lib/stockage';
 import { lireFiches, mesFiches } from '@/lib/identite';
 import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
+import { VERSION_ESSAI } from '@/lib/reglages';
 import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 import { derniereVisite } from '@/lib/visites';
@@ -152,7 +154,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const partagerLien = async () => {
     if (!fiche) return;
     const url = lienNoteMoi(fiche.id);
-    setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, 'Lien copié. Colle-le dans ta bio, en story ou dans un message.'));
+    setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, VERSION_ESSAI ? 'Lien copié. Envoie-le à un autre testeur.' : 'Lien copié. Colle-le dans ta bio, en story ou dans un message.'));
   };
   const fermer = () => { setPanneau(null); action.oublier(); };
   const telecharger = () => {
@@ -302,6 +304,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       )}
 
       <Section titre="Réglages" />
+      <DonnerMonAvis ligne />
       <Installer />
       <Groupe>
         {admin && <Ligne titre="Modération" detail="Contestations, signalements, récupérations et liens." gauche={<Icone nom="bouclier" couleur={C.accent} />} onPress={() => router.push('/admin')} />}

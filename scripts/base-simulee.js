@@ -28,6 +28,7 @@ const COLONNES = {
   expulsions: ['user_id', 'par', 'created_at', 'pseudo'],
   archives: ['id', 'type', 'objet_id', 'contenu', 'signalement', 'retire_par', 'retire_le'],
   demandes_retrait: ['id', 'nom', 'insta', 'lien', 'courriel', 'motif', 'message', 'statut', 'created_at', 'traite_le'],
+  retours: ['id', 'texte', 'ecran', 'appareil', 'pseudo', 'created_at', 'lu_le'],
   fiche_stats: ['fiche_id', 'moyenne', 'nb', 'nb_total'],
 };
 // v6_identites : ces colonnes ne sont plus lisibles par personne. creerBase({ avant: true }) rejoue la base d'avant.
@@ -151,7 +152,7 @@ function donnees(vide) {
     villes, profiles,
     fiches: [fiche('f1', 'Camille Exemple', 'camille.exemple', 'x', true)],
     avis: [], reponses: [], utiles: [], signalements: [], claims: [], liens: [], blocages: [], palmares: [], expulsions: [], archives: [],
-    instas_bloques: [], emails_bannis: [], exclusions_top: [], actions: [], demandes_retrait: [],
+    instas_bloques: [], emails_bannis: [], exclusions_top: [], actions: [], demandes_retrait: [], retours: [],
     comptes: profiles.map((p) => ({ id: p.id, email: p.id === UID ? 'demo@example.com' : `${p.pseudo}@example.com`, mot_de_passe: MOT_DE_PASSE })),
   };
   if (vide) return tables;
@@ -262,6 +263,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, avant = 
     expulsions: (_, uid) => estAdmin(uid),
     archives: (_, uid) => estAdmin(uid),
     demandes_retrait: (_, uid) => estAdmin(uid),
+    retours: (_, uid) => estAdmin(uid),
     fiche_stats: () => true,
   };
   const SANS_COMPTE = ['villes', 'profiles', 'fiches', 'avis', 'reponses', 'palmares', 'fiche_stats'];
@@ -591,6 +593,15 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, avant = 
           reponses_retirees: archives('reponse').map((r) => date(garder('retire_le', 'avis_id', 'texte', 'created_at')(r))) },
         non_inclus: ['signalements_recus', 'exclusion_du_top', 'demandes_de_retrait', 'journaux_de_connexion'],
       };
+    },
+    // v7, retours des testeurs
+    envoyer_retour: ({ p_texte, p_ecran, p_appareil }, { uid }) => {
+      if (!p_texte?.trim()) refuser('texte_requis');
+      t.retours.push({ id: nouvelId(), texte: p_texte.trim(), ecran: p_ecran, appareil: p_appareil, pseudo: trouver('profiles', uid).pseudo, created_at: maintenant(), lu_le: null });
+    },
+    marquer_retour_lu: ({ p_id }, { uid }) => {
+      if (!estAdmin(uid)) refuser('interdit');
+      trouver('retours', p_id).lu_le = maintenant();
     },
     // v6_identites
     mes_fiches: (_, { uid }) => t.fiches.filter((f) => f.owner_id === uid).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((f) => f.id),

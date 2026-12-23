@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 import { normalizeInsta } from '@/lib/insta';
 import { lienSite, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
+import { VERSION_ESSAI } from '@/lib/reglages';
 import { cheminNoter } from '@/lib/recuperation';
 import { Bouton, Champ, Feuille, Info, T } from './ui';
 
@@ -23,7 +24,7 @@ export function DemanderAvis({ visible, onClose, nomDepart = '' }: { visible: bo
   };
   return (
     <Feuille visible={visible} onClose={() => { setSuite(null); onClose(); }} titre="Demande ton premier avis">
-      <Text style={T.corps}>Envoie un lien à un coloc, à quelqu'un à qui tu as vendu, à un client. Ton nom y est déjà écrit, il reste à noter.</Text>
+      <Text style={T.corps}>{VERSION_ESSAI ? 'Envoie un lien à un autre testeur.' : "Envoie un lien à un coloc, à quelqu'un à qui tu as vendu, à un client."} Ton nom y est déjà écrit, il reste à noter.</Text>
       <Champ label="Ton nom" value={nom} onChangeText={setNom} maxLength={60} autoCapitalize="words" autoComplete="name" autoCorrect={false} />
       <Champ label="Ton Instagram" prefixe="@" value={insta} onChangeText={(v) => setInsta(v.replace(/^@+/, ''))} valide={!!norm}
         autoCapitalize="none" autoCorrect={false} spellCheck={false} onSubmitEditing={() => { if (nom.trim()) envoyer(); }}

@@ -28,7 +28,7 @@ import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 import { derniereVisite, estNouveau, marquerVisite } from '@/lib/visites';
 import { lieu } from '@/lib/villes';
-import { recupereesSeulement } from '@/lib/reglages';
+import { recupereesSeulement, VERSION_ESSAI } from '@/lib/reglages';
 
 type Panneau =
   | { type: 'options'; avis: AvisV3 } | { type: 'signaler'; cible: { fiche_id: string } | { avis_id: string }; motif?: 'cest_moi' }
@@ -216,7 +216,8 @@ export default function FichePage() {
               : merci.quoi === 'relecture' ? 'Une personne de la modération le relit avant que les autres le voient.' : 'Il aidera la prochaine personne. Tu as croisé quelqu\'un d\'autre ?'}
           </Text>
           <Bouton titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
-          {lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
+          {/* L'essai se fait entre invités : on ne partage pas l'adresse. */}
+          {!VERSION_ESSAI && lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
           <Info texte={info} />
           <Bouton titre="Fermer" variante="discret" onPress={finPublie} />
         </View>

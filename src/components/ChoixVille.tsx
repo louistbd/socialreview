@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, Text } from 'react-native';
 import { Icone } from './Icone';
+import { pays } from '@/lib/aide';
 import { supabase } from '@/lib/supabase';
 import type { Ville } from '@/lib/types';
 import { regionEtPays } from '@/lib/villes';
@@ -53,22 +54,23 @@ export function ChoixVille({ onChoix, label = 'Ville', aide }: { onChoix: (v: Vi
   );
 }
 
-// La ville de l'accueil et du top : Montréal par défaut, puis la dernière choisie (relue à chaque retour sur l'écran).
+// La ville de l'accueil et du top : Paris en France, Montréal ailleurs, puis la dernière choisie (relue à chaque retour sur l'écran).
 export type VilleCourte = { id: number; nom: string };
 const CLE_VILLE = 'avise.ville-accueil';
-let montreal: VilleCourte | null = null;
+let parDefaut: VilleCourte | null = null;
 export function useVilleAccueil() {
   const [ville, setVille] = useState<VilleCourte | null | undefined>(undefined);
   useFocusEffect(useCallback(() => {
     (async () => {
       const gardee = await AsyncStorage.getItem(CLE_VILLE).catch(() => null);
       if (gardee) return setVille((v) => (v && JSON.stringify(v) === gardee ? v : JSON.parse(gardee)));
-      if (!montreal) {
-        const { data } = await supabase.rpc('chercher_villes', { p_texte: 'Montréal' });
-        const v = (data as VilleCourte[] | null)?.[0];
-        montreal = v ? { id: v.id, nom: v.nom } : null;
+      if (!parDefaut) {
+        const enFrance = pays() === 'FR';
+        const { data } = await supabase.rpc('chercher_villes', { p_texte: enFrance ? 'Paris' : 'Montréal' });
+        const v = (data as Ville[] | null)?.find((x) => x.pays === (enFrance ? 'FR' : 'CA'));
+        parDefaut = v ? { id: v.id, nom: v.nom } : null;
       }
-      setVille((v) => (v === undefined ? montreal : v));
+      setVille((v) => (v === undefined ? parDefaut : v));
     })();
   }, []));
   const choisir = (v: VilleCourte) => { setVille(v); AsyncStorage.setItem(CLE_VILLE, JSON.stringify(v)).catch(() => {}); };

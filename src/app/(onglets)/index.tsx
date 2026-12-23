@@ -6,6 +6,7 @@ import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { DemanderAvis } from '@/components/DemanderAvis';
 import { Etoiles } from '@/components/Etoiles';
+import { ConsigneEssai, DonnerMonAvis, EtiquetteEssai } from '@/components/Essai';
 import { Icone } from '@/components/Icone';
 import { Logo } from '@/components/Logo';
 import { ICONE_ROLE, TuilesRoles } from '@/components/Roles';
@@ -15,6 +16,7 @@ import { ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { mesFiches } from '@/lib/identite';
+import { VERSION_ESSAI } from '@/lib/reglages';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
@@ -109,7 +111,7 @@ export default function Accueil() {
   const monLien = desert && !!uid && !!maFiche && (
     <View style={{ marginTop: 16, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
       <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Et toi, on te note comment ?</Text>
-      <Text style={[T.doux, { color: C.texte }]}>Envoie ton lien à un coloc ou à quelqu'un à qui tu as vendu. Il ouvre directement l'écran pour te noter.</Text>
+      <Text style={[T.doux, { color: C.texte }]}>Envoie ton lien à {VERSION_ESSAI ? 'un autre testeur' : "un coloc ou à quelqu'un à qui tu as vendu"}. Il ouvre directement l'écran pour te noter.</Text>
       <Bouton titre="Envoyer mon lien" icone="partager" variante="secondaire" onPress={async () => {
         const url = lienNoteMoi(maFiche);
         setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, 'Lien copié. Colle-le dans un message.'));
@@ -128,7 +130,7 @@ export default function Accueil() {
     <>
       {!ordi && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-          <Logo taille={26} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Logo taille={26} /><EtiquetteEssai /></View>
           {visite && <Action titre="Se connecter" onPress={() => router.push('/connexion')} />}
         </View>
       )}
@@ -142,6 +144,7 @@ export default function Accueil() {
         {visite && <Text style={[T.corps, { color: C.doux }]}>Ici, on raconte comment ça s'est passé avec quelqu'un. Chaque avis est signé, et la personne peut répondre.</Text>}
       </View>
 
+      <ConsigneEssai />
       <Pressable onPress={() => router.navigate('/chercher?saisir=1')} accessibilityRole="link" accessibilityLabel="Chercher un nom ou un @"
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
           { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 18, borderRadius: 16, backgroundColor: C.carte, borderWidth: 1, borderColor: C.bordChamp },
@@ -210,6 +213,7 @@ export default function Accueil() {
           <View style={{ width: 340, gap: 16 }}>{exemple}{juste}{taFiche}{contact}</View>
         </View>
       ) : <>{principal}{taFiche}{contact}</>}
+      <DonnerMonAvis />
     </Ecran>
   );
 }

@@ -475,6 +475,34 @@ const PARCOURS = {
       verifier(reste ? 'jeton non renouvelé : on reste connecté' : 'compte supprimé ailleurs : déconnecté', garde === reste, `session gardée : ${garde}`);
     }
   },
+  async 'version d\'essai : consigne et retours'(b) {
+    const p = await ouvrir(b, { connecte: true });
+    await p.goto(`${U}/`);
+    await voir(p, 'essai : la consigne à la première visite', /Avisé est en essai privé/); await voir(p, 'essai : l\'étiquette', "Version d'essai"); await photo(p, 'essai-accueil');
+    await bouton(p, "J'ai compris").click(); await p.reload(); await voir(p, 'essai : accueil relu', "Noter quelqu'un"); await p.waitForTimeout(500);
+    verifier('essai : la consigne fermée ne revient pas', !(await texte(p)).includes('essai privé'), '');
+    await p.goto(`${U}/fiche/f1`); await voir(p, 'essai : une fiche', 'Camille Exemple');
+    await p.goto(`${U}/moi`); await p.getByText('Donner mon avis sur Avisé').click();
+    await p.getByLabel(/Qu'est-ce qui t'a gêné/).fill('Le bouton est trop bas.'); await photo(p, 'essai-retour');
+    await bouton(p, 'Envoyer').dblclick(); await voir(p, 'retour : envoyé', "Merci, c'est envoyé.");
+    const [r, ...autres] = p.base.tables.retours;
+    verifier('retour : un seul, avec l\'appareil et sans identifiant', !autres.length && r?.texte === 'Le bouton est trop bas.' && r.appareil === 'téléphone ou tablette, Safari' && /^\/[a-z]*$/.test(r.ecran), JSON.stringify(p.base.tables.retours));
+    await p.goto(`${U}/admin`); await voir(p, 'admin : le retour', 'Le bouton est trop bas.'); await p.getByText('Retours des testeurs').scrollIntoViewIfNeeded(); await photo(p, 'essai-admin');
+    await bouton(p, 'Marquer lu').click(); await voir(p, 'admin : retour lu', 'Tout est lu.');
+    // Sans la migration : rien n'est proposé, et la Modération marche.
+    const q = await ouvrir(b, { connecte: true });
+    await base(q, { retours: () => ({ code: 'PGRST205', erreur: 'Could not find the table' }) });
+    await q.goto(`${U}/moi`); await voir(q, 'sans la migration : Moi', 'Télécharger mes données'); await q.waitForTimeout(700);
+    verifier('sans la migration : pas de bouton', !(await texte(q)).includes('Donner mon avis sur Avisé'), '');
+    await q.goto(`${U}/admin`); await voir(q, 'sans la migration : la Modération marche', 'Récupérations de fiche');
+    const i = await ouvrir(b); await i.goto(`${U}/connexion?mode=inscription`);
+    await voir(i, 'essai : la consigne avant l\'inscription', /Avisé est en essai privé/); await photo(i, 'essai-inscription');
+  },
+  async 'en France : Paris par défaut'(b) {
+    const p = await ouvrir(b, { contexte: { timezoneId: 'Europe/Paris', locale: 'fr-FR' } });
+    await p.goto(`${U}/top`); await voir(p, 'France : Paris', 'Paris');
+    const q = await ouvrir(b); await q.goto(`${U}/top`); await voir(q, 'Canada : Montréal', 'Montréal');
+  },
   async 'avis retenu par la modération'(b) {
     const p = await ouvrir(b, { connecte: true });
     await p.goto(`${U}/fiche/f1?publie=relecture`);
