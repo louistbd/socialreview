@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { NumerosAide } from '@/components/Signaler';
+import { NumerosAide, numeroUrgence } from '@/components/Signaler';
 import { Action, Bouton, C, Champ, Ecran, Erreur, NIVEAU_2, Puce, Section, T } from '@/components/ui';
 import { demanderRetrait, MOTIFS_RETRAIT, pasEncoreEnBase, type MotifRetrait } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
@@ -61,7 +61,7 @@ export default function Retrait() {
           Une personne lit chaque demande. On te répond par écrit, au courriel que tu as donné, au plus tard dans les 30 jours. On te demandera peut-être de montrer que la fiche te concerne, jamais une pièce d'identité officielle.
         </Text>
         <Text style={T.doux}>Ton courriel : {courriel.trim()}. Regarde aussi tes indésirables.</Text>
-        {motif === 'danger' ? <NumerosAide /> : <Text style={T.corps}>Quelqu'un est en danger maintenant ? Appelle le 911.</Text>}
+        {motif === 'danger' ? <NumerosAide /> : <Text style={T.corps}>Quelqu'un est en danger maintenant ? Appelle le {numeroUrgence()}.</Text>}
         <Bouton titre="Retour à l'accueil" variante="secondaire" onPress={() => router.replace('/')} />
       </Ecran>
     );

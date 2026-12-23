@@ -74,7 +74,8 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
     ? { viewport: { width: largeur, height: largeur < 375 ? 568 : 844 } }
     : { viewport: { width: largeur, height: 800 }, isMobile: false, hasTouch: false, userAgent: undefined, deviceScaleFactor: 1 });
   // Même heure que « America/Montreal », un ancien nom que Playwright refuse avec Firefox.
-  const reglages = { ...telephone, locale: 'fr-CA', timezoneId: 'America/Toronto', ...taille, ...contexte };
+  // LANGUE=fr-FR FUSEAU=Europe/Paris : les mêmes parcours sur l'appareil d'une personne en France.
+  const reglages = { ...telephone, locale: process.env.LANGUE || 'fr-CA', timezoneId: process.env.FUSEAU || 'America/Toronto', ...taille, ...contexte };
   if (MOTEUR === 'firefox') delete reglages.isMobile; // Playwright ne sait pas le faire avec Firefox : même largeur, sans zoom de téléphone
   const c = await navigateur.newContext(reglages);
   // AVISE_PG : un vrai PostgreSQL local répond à la place (tests/navigateur/vraie-base.sh).

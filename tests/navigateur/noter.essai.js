@@ -26,7 +26,7 @@ essai('noter une nouvelle personne', { connecte: true }, async (page) => {
   await allerA(page, /^\/fiche\//);
   await voir(page, 'Merci, ton avis est publié');
   await voir(page, 'Dominique Imaginaire');
-  await voir(page, 'Montréal, Québec, Canada');
+  await voir(page, /^(Montréal, Québec, Canada|Paris, Île-de-France, France)$/);
   await voir(page, 'Chauffage réparé le jour même.');
   const [a] = page.base.tables.avis.slice(-1);
   assert.deepEqual([a.note, a.role, a.qualites], [4.5, 'proprio', ['repare_vite']]);
