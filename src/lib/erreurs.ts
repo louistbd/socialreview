@@ -91,7 +91,7 @@ export const A_QUI = "à la personne qui t'a invité";
 const EN_PANNE = /<\/?[a-z!][^>]*>|is not valid JSON|JSON Parse error|JSON\.parse|upstream|gateway|internal( server)?( error)?$|service unavailable|schema cache\. Retrying|connection (slots|to)/i;
 
 export function messageErreur(e: { message: string; code?: string | number }): string {
-  return CODES[e.code ?? ''] ?? CONNUES[e.message] ?? MOTIFS.find(([re]) => re.test(e.message))?.[1] 
+  return CODES[e.code ?? ''] ?? CONNUES[e.message] ?? MOTIFS.find(([re]) => re.test(e.message))?.[1]
     ?? (EN_PANNE.test(e.message) ? 'Avisé ne répond pas en ce moment. Réessaie dans quelques minutes.'
       // Le code aide à trouver la cause ; le message de la base, lui, est en anglais et peut citer une donnée.
       : `Quelque chose n'a pas marché. Réessaie ; si ça recommence, envoie une capture d'écran ${A_QUI}. (code ${e.code || (/^\w{3,40}$/.test(e.message) ? e.message : 'inconnu')})`);
