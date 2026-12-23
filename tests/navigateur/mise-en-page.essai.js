@@ -1,6 +1,6 @@
 // À 320, 390 et 1280 px : chaque écran a son contenu, rien ne déborde, aucune erreur dans la console.
 const { describe } = require('node:test');
-const { avancer, assert, preparer, bouton, champ, voir, donnerNote } = require('./outils');
+const { choisirRole, avancer, assert, preparer, bouton, champ, voir, donnerNote } = require('./outils');
 const { essai } = preparer();
 
 // Les éléments visibles qui sortent de l'écran, ou dont le texte sort du bouton.
@@ -106,7 +106,7 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
     await avancer(page);
     await voir(page, 'À quel titre ?');
     await regarder(page, 'rôle');
-    await page.getByRole('radio', { name: /^Proprio\./ }).click();
+    await choisirRole(page, 'Proprio');
     await donnerNote(page, 1.5);
     await regarder(page, 'note');
     await avancer(page);

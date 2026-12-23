@@ -1,6 +1,6 @@
 // Ce qui arrive dans la vraie vie : réseau coupé au milieu d'un envoi, retour arrière, session expirée, deux onglets,
 // fiche ou compte supprimés ailleurs, changement d'heure, texte au maximum.
-const { assert, preparer, avancer, bouton, champ, voir, nePasVoir, allerA, donnerNote } = require('./outils');
+const { choisirRole, assert, preparer, avancer, bouton, champ, voir, nePasVoir, allerA, donnerNote } = require('./outils');
 const { essai } = preparer();
 
 const MOI = '00000000-0000-4000-8000-000000000001';
@@ -28,7 +28,7 @@ essai('réponse perdue : réessayer ne crée pas la fiche en double', { connecte
   await bouton(page, /Créer la fiche/).click();
   await page.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
   await avancer(page);
-  await page.getByRole('radio', { name: /^Coloc\./ }).click();
+  await choisirRole(page, 'Coloc');
   await donnerNote(page, 4);
   await avancer(page);
   let envois = 0;
@@ -59,7 +59,7 @@ essai('réseau muet : l’envoi s’arrête au bout de 20 s, le texte reste', { 
 essai('retour arrière, puis rechargement : l’avis commencé est gardé', { connecte: true }, async (page) => {
   await page.goto('/fiche/f1');
   await bouton(page, 'Noter Camille').click();
-  await page.getByRole('radio', { name: /^Proprio\./ }).click();
+  await choisirRole(page, 'Proprio');
   await donnerNote(page, 4);
   await avancer(page);
   await champ(page, 'Un mot').fill('Répond vite.');

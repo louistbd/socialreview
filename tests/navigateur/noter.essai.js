@@ -1,5 +1,5 @@
 // Noter une nouvelle personne ou une fiche existante, modifier son avis, les limites.
-const { avancer, assert, preparer, bouton, champ, voir, nePasVoir, allerA, donnerNote } = require('./outils');
+const { choisirRole, avancer, assert, preparer, bouton, champ, voir, nePasVoir, allerA, donnerNote } = require('./outils');
 const { essai } = preparer();
 
 const role = (page, nom) => page.getByRole('radio', { name: new RegExp(`^${nom}\\.`) });
@@ -13,7 +13,7 @@ essai('noter une nouvelle personne', { connecte: true }, async (page) => {
   assert.ok(await bouton(page, 'Continuer').isDisabled(), 'il faut dire que la personne est majeure');
   await page.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
   await avancer(page);
-  await role(page, 'Proprio').click();
+  await choisirRole(page, 'Proprio');
   // Une note au doigt : la moitié gauche de la 5e étoile donne 4,5.
   const etoiles = page.getByRole('slider', { name: 'Ta note' });
   const { width, height } = await etoiles.boundingBox();
@@ -36,7 +36,7 @@ essai('noter une fiche existante, trouvée par la recherche', { connecte: true }
   await page.goto('/noter');
   await champ(page, 'Nom ou @').fill('camille');
   await bouton(page, 'Noter Camille Exemple').click();
-  await role(page, 'Coloc').click();
+  await choisirRole(page, 'Coloc');
   await donnerNote(page, 4);
   await avancer(page);
   await publier(page);
@@ -66,7 +66,7 @@ essai('modifier son avis depuis Moi', { connecte: true }, async (page) => {
 essai('2 rôles au plus par personne', { connecte: true }, async (page) => {
   await page.goto('/noter?fiche=f2');
   await avancer(page);
-  await role(page, 'Coloc').click();
+  await choisirRole(page, 'Coloc');
   await donnerNote(page, 5);
   await avancer(page);
   await publier(page);
@@ -139,7 +139,7 @@ essai('créer une fiche avec un @ déjà noté ne remplace pas son avis sans pr�
   await champ(page, 'Instagram').fill('camille.exemple');
   await page.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
   await avancer(page);
-  await role(page, 'Prestataire').click();
+  await choisirRole(page, 'Prestataire');
   await donnerNote(page, 3);
   await voir(page, /Tu modifies ton avis/);
 });
@@ -152,4 +152,16 @@ essai('ouvrir le lien d’une note sans compte : on y revient après la connexio
   await champ(page, 'Mot de passe').fill('motdepasse');
   await bouton(page, 'Se connecter').click();
   await allerA(page, /^\/noter\?fiche=f1&role=coloc/);
+});
+
+essai('petit écran : une double touche sur « Continuer » ne choisit pas un rôle à ma place', { connecte: true, largeur: 320 }, async (page) => {
+  await page.goto('/noter?nom=Dominique Imaginaire');
+  await page.getByRole('checkbox', { name: 'Cette personne a 18 ans ou plus' }).click();
+  await page.waitForTimeout(550);
+  await bouton(page, 'Continuer').dblclick();
+  await voir(page, 'À quel titre ?');
+  await page.waitForTimeout(400);
+  await voir(page, 'À quel titre ?');
+  await choisirRole(page, 'Coloc');
+  await voir(page, 'Comment était Dominique comme coloc ?');
 });

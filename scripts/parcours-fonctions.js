@@ -112,7 +112,7 @@ const PARCOURS = {
     await p.goto(`${U}/fiche/f1`);
     for (const fois of ['1re', '2e']) {
       await bouton(p, /^Noter Camille|^Modifier mon avis/).click();
-      await p.getByRole('radio', { name: /^Coloc\./ }).click();
+      await p.waitForTimeout(550); await p.getByRole('radio', { name: /^Coloc\./ }).click();
       await p.getByRole('slider').press('End'); await p.waitForTimeout(550);
       await bouton(p, 'Continuer').click(); await p.waitForTimeout(550);
       await bouton(p, /^(Publier|Mettre à jour) mon avis$/).click();
@@ -141,7 +141,7 @@ const PARCOURS = {
   async 'ordinateur : Échap'(b) {
     const p = await ouvrir(b, { connecte: true, largeur: 1280 });
     await p.goto(`${U}/fiche/f1`); await bouton(p, 'Noter Camille').click();
-    await p.getByRole('radio', { name: /^Coloc\./ }).click(); await voir(p, 'ordinateur : parle de cliquer', 'Clique sur une étoile.');
+    await p.waitForTimeout(550); await p.getByRole('radio', { name: /^Coloc\./ }).click(); await voir(p, 'ordinateur : parle de cliquer', 'Clique sur une étoile.');
     await p.getByRole('slider').press('End'); await p.waitForTimeout(550); await bouton(p, 'Continuer').click();
     await p.locator('textarea').fill('Répond vite.');
     await p.keyboard.press('Escape'); await voir(p, 'Échap avec un texte : on demande', 'Quitter sans publier ?');

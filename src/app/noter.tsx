@@ -39,6 +39,8 @@ const resembleInsta = (t: string) => t.startsWith('@') || t.includes('instagram.
 type Params = { fiche?: string; nom?: string; insta?: string; role?: string };
 
 // Un formulaire par compte : après une reconnexion, il repart du brouillon.
+const ecoule = (depuis: number) => Date.now() - depuis;
+
 export default function Noter() {
   const { session } = useSession();
   const chemin = cheminNoter(useLocalSearchParams<Params>());
@@ -204,8 +206,8 @@ function Formulaire({ chemin }: { chemin: string }) {
     Animated.timing(entree, { toValue: 1, duration: 220, useNativeDriver: natif }).start();
   };
   // Une double touche sur « Continuer » tombe sur le bouton de l'étape suivante, qui est au même endroit : sans ce délai,
-  // elle publierait l'avis sans montrer l'aperçu.
-  const tropTot = () => Date.now() - arrivee.current < 500;
+  // elle publierait l'avis sans montrer l'aperçu. Sur un petit écran, elle tombe sur un rôle.
+  const tropTot = () => ecoule(arrivee.current) < 500;
   const partir = () => { garderBrouillon(null); return router.canGoBack() ? router.back() : router.replace('/'); };
   const texteInitial = (chargeDe && mesAvis[chargeDe]?.texte) || '';
   useEffect(() => {
@@ -273,7 +275,7 @@ function Formulaire({ chemin }: { chemin: string }) {
   // Un rôle déjà noté : on charge son avis (note, texte, qualités). Un nouveau rôle, après l'avis d'un autre rôle :
   // on repart de zéro, pour ne pas écraser un avis avec le contenu d'un autre.
   const choisirRole = (r: Role) => {
-    if (!charges || bloque(r) || horsCommerce(r)) return;
+    if (tropTot() || !charges || bloque(r) || horsCommerce(r)) return;
     haptique.choix(); setErreur(null); setRole(r);
     const m = mesAvis[r];
     if (m) { setNote(Number(m.note)); setTexte(m.texte ?? ''); setQualites(m.qualites); setChargeDe(r); }
