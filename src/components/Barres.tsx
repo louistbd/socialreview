@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/lib/useSession';
 import { haptique } from '@/lib/haptique';
+import { EtiquetteEssai } from './Essai';
 import { Icone, type NomIcone } from './Icone';
 import { Logo } from './Logo';
 import { Bouton, C, F, useOrdi } from './ui';
@@ -75,6 +76,7 @@ export function BarreLaterale() {
     <View accessibilityRole="navigation" style={s.laterale}>
       <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" accessibilityLabel="Avisé, accueil" style={{ paddingHorizontal: 12, paddingVertical: 8, marginBottom: 20 }}>
         <Logo taille={26} />
+        <View style={{ marginTop: 10 }}><EtiquetteEssai /></View>
       </Pressable>
       {ONGLETS.map((o) => <Item key={o.chemin} o={o} chemin={chemin} lateral nouveaux={o.chemin === '/moi' ? nouveaux : 0} />)}
       <View style={{ marginTop: 20 }}>

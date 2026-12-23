@@ -8,10 +8,16 @@ import { VERSION_ESSAI } from '@/lib/reglages';
 import { stockage } from '@/lib/stockage';
 import { useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
-import { Action, Bouton, C, Champ, Erreur, Etiquette, Feuille, Info, Ligne, T } from './ui';
+import { Icone } from './Icone';
+import { Action, Bouton, C, Champ, Erreur, F, Feuille, Groupe, Info, Ligne, T } from './ui';
 
 // La version d'essai, pour quelques amis. Tout disparaît avec VERSION_ESSAI (reglages.ts).
-export const EtiquetteEssai = () => (VERSION_ESSAI ? <Etiquette>Version d'essai</Etiquette> : null);
+// Petite, à côté du logo : elle prévient sans prendre la place du titre.
+export const EtiquetteEssai = () => (VERSION_ESSAI ? (
+  <View style={{ alignSelf: 'flex-start', paddingVertical: 3, paddingHorizontal: 9, borderRadius: 999, backgroundColor: C.accentFond }}>
+    <Text style={[T.mention, { color: C.accent, fontFamily: F.moyen }]}>{"Version d'essai"}</Text>
+  </View>
+) : null);
 
 // Textes du pôle Juridique.
 const ACCUEIL_ESSAI = "Avisé est en essai privé, entre adultes invités : ne partage pas l'adresse. Note seulement un autre testeur qui t'a dit oui, ou une personne inventée, et sache que tout peut être effacé à la fin.";
@@ -26,7 +32,7 @@ export function ConsigneEssai() {
   }, []);
   if (!montree) return null;
   return (
-    <View style={{ padding: 16, borderRadius: 16, backgroundColor: C.accentFond, gap: 4 }}>
+    <View style={{ paddingTop: 16, paddingBottom: 6, paddingHorizontal: 18, borderRadius: 20, backgroundColor: C.accentFond, gap: 4 }}>
       <Text style={[T.doux, { color: C.texte }]}>{ACCUEIL_ESSAI}</Text>
       <Action titre="J'ai compris" onPress={() => { setMontree(false); stockage.setItem(CLE, 'vue'); }} />
     </View>
@@ -58,7 +64,7 @@ export function DonnerMonAvis({ ligne }: { ligne?: boolean }) {
   };
   return (
     <>
-      {ligne ? <Ligne titre="Donner mon avis sur Avisé" detail="Ce qui te bloque, ce qui te plaît." onPress={ouvrir} />
+      {ligne ? <Groupe><Ligne titre="Donner mon avis sur Avisé" detail="Ce qui te bloque, ce qui te plaît." gauche={<Icone nom="repondre" couleur={C.accent} />} onPress={ouvrir} /></Groupe>
         : <Bouton titre="Donner mon avis sur Avisé" variante="secondaire" onPress={ouvrir} />}
       <Feuille visible={ouvert} onClose={fermer} titre="Ton retour sur l'essai">
         {merci ? (

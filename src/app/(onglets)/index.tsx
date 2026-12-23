@@ -16,6 +16,7 @@ import { ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { mesFiches } from '@/lib/identite';
+import { VERSION_ESSAI } from '@/lib/reglages';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
@@ -110,7 +111,7 @@ export default function Accueil() {
   const monLien = desert && !!uid && !!maFiche && (
     <View style={{ marginTop: 16, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
       <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Et toi, on te note comment ?</Text>
-      <Text style={[T.doux, { color: C.texte }]}>Envoie ton lien à un coloc ou à quelqu'un à qui tu as vendu. Il ouvre directement l'écran pour te noter.</Text>
+      <Text style={[T.doux, { color: C.texte }]}>Envoie ton lien à {VERSION_ESSAI ? 'un autre testeur' : "un coloc ou à quelqu'un à qui tu as vendu"}. Il ouvre directement l'écran pour te noter.</Text>
       <Bouton titre="Envoyer mon lien" icone="partager" variante="secondaire" onPress={async () => {
         const url = lienNoteMoi(maFiche);
         setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, 'Lien copié. Colle-le dans un message.'));
