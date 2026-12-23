@@ -60,6 +60,8 @@ const MOTIFS: [RegExp, string][] = [
   [/violates foreign key/i, "Ce que tu regardes vient d'être supprimé. Recharge la page."],
   // Chrome, iPhone (Safari : « Load failed »), Firefox et l'appli native ne disent pas la même chose.
   [COUPURE, 'Impossible de joindre Avisé. Vérifie ta connexion, puis réessaie.'],
+  [/fiches_insta_key/i, 'Quelqu’un vient de créer cette fiche. Réessaie : ton avis s’y ajoutera.'],
+  [/deadlock/i, 'Beaucoup de monde en même temps. Rien n’est perdu : réessaie.'],
   [/fiches_insta_check/i, '@Insta invalide.'],
   [/fiches_nom_check/i, 'Le nom doit faire entre 1 et 60 caractères.'],
   [/fiches_adulte_check/i, 'Coche « Cette personne a 18 ans ou plus ».'],
