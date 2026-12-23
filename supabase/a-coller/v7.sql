@@ -21,7 +21,7 @@ end $verif$;
 -- Règles vérifiées par tests/db/local/regles/91_retours.sql et 87_retraits.sql.
 
 -- 1. Les retours ----------------------------------------------------------------------------
--- Aucun droit sur la table : on écrit par envoyer_retour, l'admin lit par lister_retours.
+-- Rien ne se lit dans la table : on écrit par envoyer_retour, l'admin lit par lister_retours.
 create table public.retours (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles on delete cascade,
@@ -35,6 +35,8 @@ create index retours_user_id_idx on public.retours (user_id);
 create index retours_created_at_idx on public.retours (created_at);
 alter table public.retours enable row level security;
 revoke all on public.retours from anon, authenticated;
+-- L'appli demande « y a-t-il des retours ? » pour savoir si elle peut en envoyer. Sans règle d'accès, la réponse est toujours vide.
+grant select (id) on public.retours to authenticated;
 grant all on public.retours to service_role;
 
 create function public.envoyer_retour(p_texte text, p_ecran text default null, p_appareil text default null) returns void

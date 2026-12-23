@@ -5,9 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { BarreLaterale } from '@/components/Barres';
+import '@/components/Installer';
 import { POLICES } from '@/components/polices';
 import { poserTitre } from '@/components/useTitre';
-import { BoutonIcone, C, CLAIR, F, T, useMoinsDeMouvement, useOrdi } from '@/components/ui';
+import { AuBordDeLaColonne, BoutonIcone, C, CLAIR, F, T, useMoinsDeMouvement, useOrdi } from '@/components/ui';
+import { noterEcran } from '@/lib/ecran';
 import { CONFIGUREE } from '@/lib/supabase';
 import { SessionProvider } from '@/lib/useSession';
 
@@ -18,7 +20,7 @@ SplashScreen.preventAutoHideAsync();
 if (typeof document !== 'undefined') {
   document.documentElement.style.backgroundColor = C.fond;
   const style = document.head.appendChild(document.createElement('style'));
-  style.textContent = '#root [dir=auto]{text-wrap:pretty}body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+  style.textContent = '#root [dir=auto]{text-wrap:pretty}@media (min-width:900px){#root h1[dir=auto],#root h2[dir=auto]{text-wrap:balance}}body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     `[tabindex]:not([role=slider]):focus-visible,a:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}` +
     '@media (prefers-reduced-motion: reduce){*{animation-duration:0s!important;transition-duration:0s!important}}';
 }
@@ -42,6 +44,7 @@ const TITRES: Record<string, string> = {
 };
 function Titres() {
   const chemin = usePathname();
+  useEffect(() => { noterEcran(chemin); }, [chemin]);
   useEffect(() => { if (!chemin.startsWith('/fiche/')) poserTitre(chemin === '/' ? undefined : TITRES[chemin] ?? 'Page introuvable'); }, [chemin]);
   return null;
 }
@@ -88,7 +91,7 @@ export default function Layout() {
       contentStyle: { backgroundColor: C.fond },
       // Web : le bouton d'expo-router s'annonce « Avisé, back » et ne fait que 30 px de haut.
       ...(Platform.OS === 'web' && { headerLeft: () => (
-        <BoutonIcone nom="retour" label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <AuBordDeLaColonne cote="gauche"><BoutonIcone nom="retour" label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /></AuBordDeLaColonne>
       ) }),
     }}>
       <Stack.Screen name="(onglets)" options={{ headerShown: false, title: 'Avisé' }} />

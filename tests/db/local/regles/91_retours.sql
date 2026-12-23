@@ -6,6 +6,8 @@ select t.membre(:'amie');
 select t.passe(format('select public.envoyer_retour(%L, %L, %L)', E'  Salut\u202e\u200b\nça marche \U0001F600 ', '/fiche/abc?x=1#access_token=SECRET', repeat('a', 300)), 'un retour part');
 select t.passe(format('select public.envoyer_retour(%L, %L, %L)', E'Salut\nça marche \U0001F600', '/fiche/abc', null), 'double appui');
 select t.refuse('select * from public.retours', 'permission denied%', 'on ne lit pas la table, même la sienne');
+select t.vaut('select count(id) from public.retours', '0', 'l''appli peut demander si la table existe : toujours vide');
+select t.refuse('select user_id from public.retours', 'permission denied%', 'jamais de qui');
 select t.refuse('insert into public.retours (user_id, texte) values (auth.uid(), ''x'')', 'permission denied%', 'ni n''y écrit');
 select t.refuse('select * from public.lister_retours()', 'interdit', 'la liste est pour l''admin');
 select t.refuse('select public.marquer_retour_lu(gen_random_uuid())', 'interdit', 'marquer lu aussi');
@@ -22,6 +24,7 @@ select t.vaut('select jsonb_array_length(public.mes_donnees() -> ''retours'')', 
 
 select t.membre(:'chef');
 select t.vaut('select count(*) from public.lister_retours()', '21', 'l''admin lit tout');
+select t.vaut('select count(id) from public.retours', '0', 'la table, même pour l''admin : vide');
 select id as un from public.lister_retours() where texte like 'Salut%' \gset
 select t.vaut(format('select pseudo || ecran || length(appareil) || (lu_le is null) from public.lister_retours() where id = %L', :'un'), 'amie/fiche/abc100true', 'pseudo, chemin sans jeton, appareil coupé');
 select t.passe(format('select public.marquer_retour_lu(%L)', :'un'), 'marquer lu');
