@@ -4,6 +4,7 @@ import { Switch, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { DonnerMonAvis } from '@/components/Essai';
+import { DemanderAvis } from '@/components/DemanderAvis';
 import { Icone } from '@/components/Icone';
 import { Installer } from '@/components/Installer';
 import { SUR_TEINTE } from '@/components/couleurs';
@@ -92,6 +93,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const [nbNouveaux, setNbNouveaux] = useState(0);
   // Le bilan de l'année, en décembre et en janvier, dès qu'il y a de quoi le remplir.
   const [bilan, setBilan] = useState<{ annee: number; nb: number } | null>(null);
+  const [demande, setDemande] = useState(false);
   const donnees = useAction();
   const [suiteDonnees, setSuiteDonnees] = useState<string | null>(null);
   const action = useAction();
@@ -240,6 +242,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
           <Text style={T.section}>Tu as peut-être déjà une fiche</Text>
           <Text style={[T.doux, { color: C.texte }]}>Cherche ton nom ou ton @, puis touche «&nbsp;C'est toi&nbsp;?&nbsp;». Tu pourras répondre aux avis et partager ton lien.</Text>
           <Bouton titre="Chercher ma fiche" variante="secondaire" onPress={() => router.navigate('/chercher')} />
+          <Action titre="Personne ne t'a noté ? Demande un avis" onPress={() => setDemande(true)} />
+          <DemanderAvis visible={demande} onClose={() => setDemande(false)} />
         </View>
       )}
       {demandes.length > 0 && (
