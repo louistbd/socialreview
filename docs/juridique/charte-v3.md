@@ -73,6 +73,14 @@ contester ou faire retirer sa fiche. Sois juste.
 
 Ne l'écris pas dans un avis. Signale-le avec le motif **Danger** : seule la modération le verra.
 
+**En France**
+- Urgence, partout en Europe : **112**. Urgence médicale (Samu) : **15**. Police ou gendarmerie : **17**.
+- Tu ne peux pas parler : **114**, par SMS.
+- Idées suicidaires, pour toi ou quelqu'un d'autre : **3114**, 24 h sur 24.
+- Violences faites aux femmes : **3919**, une écoute gratuite et anonyme. Ce n'est pas un numéro d'urgence.
+- Harcèlement en ligne, surtout pour les jeunes : **3018**, tous les jours de 9 h à 23 h.
+
+**Au Canada**
 - Danger immédiat : **911**.
 - Idées suicidaires, pour toi ou quelqu'un d'autre : **988** (appel ou texto) ou **1 866 APPELLE**
   (1 866 277-3553).
