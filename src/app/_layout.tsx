@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { BarreLaterale } from '@/components/Barres';
+import { PALETTES } from '@/components/couleurs';
 import '@/components/Installer';
 import { POLICES } from '@/components/polices';
 import { poserTitre } from '@/components/useTitre';
@@ -21,7 +22,8 @@ if (typeof document !== 'undefined') {
   document.documentElement.style.backgroundColor = C.fond;
   const style = document.head.appendChild(document.createElement('style'));
   style.textContent = '#root [dir=auto]{text-wrap:pretty}@media (min-width:900px){#root h1[dir=auto],#root h2[dir=auto]{text-wrap:balance}}body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
-    `[tabindex]:not([role=slider]):focus-visible,a:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}` +
+    // Jaune puis noir : l'anneau se voit sur le blanc, sur le noir et sur le jaune.
+    `[tabindex]:not([role=slider]):focus-visible,a:focus-visible{outline:2px solid ${PALETTES.clair.jaune};outline-offset:2px;box-shadow:0 0 0 6px ${PALETTES.clair.surJaune}}` +
     '@media (prefers-reduced-motion: reduce){*{animation-duration:0s!important;transition-duration:0s!important}}';
 }
 
@@ -41,13 +43,20 @@ export { Panne as ErrorBoundary } from '@/components/Panne';
 
 // Un titre par écran : l'historique et les lecteurs d'écran s'y retrouvent. Une fiche pose le sien (useTitre).
 const TITRES: Record<string, string> = {
-  '/top': 'Top du mois', '/chercher': 'Chercher', '/moi': 'Moi', '/noter': "Noter quelqu'un", '/connexion': 'Connexion',
+  '/top': 'Top du mois', '/bienvenue': 'Comment ça marche', '/chercher': 'Chercher', '/moi': 'Moi', '/noter': "Noter quelqu'un", '/connexion': 'Connexion',
   '/nouveau-mot-de-passe': 'Nouveau mot de passe', '/story': 'Carte story', '/admin': 'Modération', '/legal': 'Mentions légales',
   '/charte': 'Charte', '/conditions': 'Conditions', '/supprimer-compte': 'Supprimer ton compte', '/retrait': 'Une fiche parle de moi',
 };
 function Titres() {
   const chemin = usePathname();
   useEffect(() => { noterEcran(chemin); }, [chemin]);
+  // Le haut du téléphone (heure, batterie) : jaune au-dessus d'un haut d'écran jaune, sinon comme la page.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const jaune = ['/', '/top', '/chercher', '/moi', '/bienvenue'].includes(chemin);
+    const mode = document.documentElement.dataset.mode === 'sombre' || !window.matchMedia('(prefers-color-scheme: light)').matches ? 'sombre' : 'clair';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', jaune ? PALETTES.clair.jaune : PALETTES[mode].fond);
+  }, [chemin]);
   useEffect(() => { if (!chemin.startsWith('/fiche/')) poserTitre(chemin === '/' ? undefined : TITRES[chemin] ?? 'Page introuvable'); }, [chemin]);
   return null;
 }
@@ -63,6 +72,9 @@ function Indexation() {
   }, [chemin]);
   return null;
 }
+
+// La présentation prend toute la fenêtre.
+const Laterale = () => (usePathname() === '/bienvenue' ? null : <BarreLaterale />);
 
 // Un lien ouvert directement (/fiche/…, carte story, « Note-moi ») garde l'Accueil sous lui :
 // la flèche de retour y mène, au lieu de laisser l'écran sans retour ni onglets.
@@ -102,6 +114,7 @@ export default function Layout() {
       {/* Noter : une feuille qui monte du bas, avec ses propres en-tête et barre de progression. */}
       <Stack.Screen name="noter" options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'modal', animation: monter, headerShown: false, title: 'Noter' }} />
       <Stack.Screen name="connexion" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Connexion' }} />
+      <Stack.Screen name="bienvenue" options={{ presentation: 'modal', animation: 'fade', headerShown: false, title: 'Comment ça marche' }} />
       <Stack.Screen name="nouveau-mot-de-passe" options={{ title: 'Mot de passe' }} />
       <Stack.Screen name="story" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Carte story' }} />
       <Stack.Screen name="admin" options={{ title: 'Modération', headerTitle: rien }} />
@@ -121,7 +134,7 @@ export default function Layout() {
       <Titres />
       {ordi ? (
         <View style={{ flex: 1, flexDirection: 'row', backgroundColor: C.fond }}>
-          <BarreLaterale />
+          <Laterale />
           <View style={{ flex: 1 }}>{pile}</View>
         </View>
       ) : pile}
