@@ -14,10 +14,10 @@ const LECTURES = [null, 'a1', ALEX, 'x'].flatMap((uid) => [
   ...['fiches?select=id,nom,insta,ville_id,dans_le_top,recuperee', 'fiches?select=*', 'fiches?select=id&recuperee=is.true', 'fiches?select=id,owner_id', 'fiches?select=id&owner_id=not.is.null',
     'profiles?select=id,pseudo', 'profiles?select=is_admin', 'profiles?select=id,created_at', 'avis?select=id,note,texte,role,masque,nb_utiles,mon_utile,compte_recent,auteur:profiles!avis_author_id_fkey(pseudo),reponse:reponses(texte)',
     'reponses?select=*', 'signalements?select=*', 'claims?select=*', 'liens?select=*', 'blocages?select=*', 'palmares?select=mois,rang,fiche_id,role', 'archives?select=*', 'expulsions?select=*',
-    'demandes_retrait?select=*', 'fiches?select=photo', 'photos?select=*'].map((q) => [uid, q]),
+    'demandes_retrait?select=*', 'retours?select=id', 'retours?select=*', 'fiches?select=photo', 'photos?select=*'].map((q) => [uid, q]),
   ...['f1', 'f4'].flatMap((f) => [[uid, 'rpc/stats_par_role', { p_fiche_id: f }], [uid, 'rpc/qualites_de', { p_fiche_id: f, p_role: null }], [uid, 'rpc/repartition_de', { p_fiche_id: f, p_role: 'coloc' }]]),
   [uid, 'rpc/a_la_une', { p_ville_id: 1 }], [uid, 'rpc/top_du_mois', { p_role: 'coloc', p_ville_id: 1, p_mois: null }], [uid, 'rpc/chercher_villes', { p_texte: 'qu' }],
-  [uid, 'rpc/mes_fiches', {}], [uid, 'rpc/admin_moi', {}], [uid, 'rpc/mes_donnees', {}],
+  [uid, 'rpc/mes_fiches', {}], [uid, 'rpc/admin_moi', {}], [uid, 'rpc/mes_donnees', {}], [uid, 'rpc/lister_retours', {}],
 ]);
 const ECRITURES = [
   // Écrire un avis, et les noms refusés.
@@ -39,6 +39,10 @@ const ECRITURES = [
   // Trois comptes établis masquent ; l'auteur efface et republie : l'avis attend l'admin.
   signaler('v1', '1'), signaler('v2', '1'), signaler('v3', '1'), signaler('v3', '1'), [ALEX, 'avis?select=id,masque,author_id&id=eq.1'],
   ['a1', 'avis?id=eq.1', null, 'DELETE'], noter('a1', { p_fiche_id: 'f1' }), ['a1', 'avis?select=masque,note&fiche_id=eq.f1&author_id=eq.a1'],
+  // Retours des testeurs : double appui, écran sans jeton, limites, lecture par l'admin.
+  ['a1', 'rpc/envoyer_retour', { p_texte: 'Le bouton\n est\u202E trop bas. ', p_ecran: '/fiche?x=1#jeton', p_appareil: 'téléphone, Safari' }], ['a1', 'rpc/envoyer_retour', { p_texte: 'Le bouton\n est trop bas.', p_ecran: '/fiche', p_appareil: null }],
+  ...['', ' \n', '\u200B', 'é'.repeat(2001), 'é'.repeat(2000)].map((p_texte) => ['a1', 'rpc/envoyer_retour', { p_texte }]), ...Array.from({ length: 20 }, (_, i) => ['x', 'rpc/envoyer_retour', { p_texte: `retour ${i}` }]), ['x', 'rpc/envoyer_retour', { p_texte: 'de trop' }],
+  [null, 'rpc/envoyer_retour', { p_texte: 'x' }], ['a1', 'rpc/marquer_retour_lu', { p_id: '00000000-0000-4000-8000-999999999999' }], [ALEX, 'rpc/marquer_retour_lu', { p_id: '00000000-0000-4000-8000-999999999999' }],
   // Modération et départ d'un signaleur.
   signaler('a2', '9'), [ALEX, 'rpc/traiter_signalement', { p_id: 's2', p_supprimer: true }], [ALEX, 'rpc/traiter_signalement', { p_id: 's1', p_supprimer: false }], [ALEX, 'rpc/valider_claim', { p_claim_id: 'c1', p_ok: true }],
   ['a2', 'rpc/mes_donnees', {}], ['a2', 'rpc/supprimer_mon_compte', {}], ['a2', 'rpc/mes_donnees', {}], [ALEX, 'archives?select=type,objet_id,contenu,signalement'], [ALEX, 'rpc/expulser', { p_user_id: 'v1' }],

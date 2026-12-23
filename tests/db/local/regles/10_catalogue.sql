@@ -53,7 +53,7 @@ select t.vaut($$select string_agg(relname, ', ' order by relname) from pg_class 
   'avis, fiche_stats, fiches, palmares, profiles, reponses, villes', 'tables lues sans compte');
 select t.vaut($$select string_agg(relname, ', ' order by relname) from pg_class where relnamespace = 'public'::regnamespace
   and relkind in ('r', 'v') and not has_any_column_privilege('authenticated', oid, 'select')$$,
-  'blocked_instas, emails_bannis, exclusions_top, retours, utiles', 'tables qu''aucun compte ne lit');
+  'blocked_instas, emails_bannis, exclusions_top, utiles', 'tables qu''aucun compte ne lit');
 select t.vaut($$select string_agg(relname, ', ') from pg_class where relnamespace = 'private'::regnamespace and relkind = 'r'
   and (has_any_column_privilege('anon', oid, 'select, insert, update') or has_any_column_privilege('authenticated', oid, 'select, insert, update'))$$,
   null, 'les tables internes sont fermées à tous les comptes');
