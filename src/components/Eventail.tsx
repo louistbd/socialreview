@@ -6,7 +6,8 @@ import { Vignette } from './Visage';
 export type Carte = { nom: string; note: number; sous: string };
 
 // Trois vignettes tenues comme des cartes à jouer. À l'ouverture, elles s'écartent ; c'est le seul mouvement de l'accueil.
-export function Eventail({ cartes, largeur }: { cartes: [Carte, Carte, Carte]; largeur: number }) {
+// `hauteur` : la place libre à l'écran, pour rapetisser sur un petit téléphone.
+export function Eventail({ cartes, largeur, hauteur }: { cartes: [Carte, Carte, Carte]; largeur: number; hauteur: number }) {
   const moins = useMoinsDeMouvement();
   const [ouvre] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -15,7 +16,7 @@ export function Eventail({ cartes, largeur }: { cartes: [Carte, Carte, Carte]; l
     a.start();
     return () => a.stop();
   }, [moins, ouvre]);
-  const centre = Math.min(142, largeur * 0.39), cote = centre * 0.88, ecart = Math.min(largeur / 2 - cote / 2, centre * 0.9);
+  const centre = Math.max(84, Math.min(142, largeur * 0.39, (hauteur - 16) / 1.4)), cote = centre * 0.88, ecart = Math.min(largeur / 2 - cote / 2, centre * 0.9);
   const place = (sens: number) => ({
     position: 'absolute' as const, left: largeur / 2 - cote / 2, bottom: 6,
     transform: [

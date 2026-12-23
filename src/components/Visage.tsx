@@ -62,8 +62,8 @@ export function Vignette({ nom, largeur, note, sous, couronne, humeur, style }: 
           </Svg>
         </View>
         <View style={{ minHeight: bande, paddingHorizontal: 6 * u, paddingVertical: 2.5 * u, backgroundColor: '#111111', justifyContent: 'center' }}>
-          <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.gros, fontSize: 14 * u, lineHeight: 16 * u, color: '#FFFFFF' }}>{nom}</Text>
-          {sous && <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.moyen, fontSize: Math.max(9, 7.4 * u), lineHeight: Math.max(11, 9.5 * u), color: '#FFFFFF' }}>{sous}</Text>}
+          <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.gros, fontSize: Math.max(12, 14 * u), lineHeight: Math.max(14, 16 * u), color: '#FFFFFF' }}>{nom}</Text>
+          {sous && <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.moyen, fontSize: Math.max(12, 8.4 * u), lineHeight: Math.max(14, 10.4 * u), color: '#FFFFFF' }}>{sous}</Text>}
         </View>
         {note !== undefined && (
           <View style={{ position: 'absolute', top: 0, left: 0, flexDirection: 'row', alignItems: 'center', gap: 2 * u, paddingLeft: 5 * u, paddingRight: 6 * u, height: 23 * u, backgroundColor: '#FFCF1A', borderBottomRightRadius: 6 * u }}>

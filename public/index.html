@@ -6,10 +6,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>%WEB_TITLE%</title>
-    <meta name="description" content="Regarde comment ça s'est passé avec quelqu'un avant d'emménager, de louer ou d'acheter. Et note ceux que tu connais." />
+    <meta name="description" content="Regarde la note d'un coloc, d'un proprio ou d'un vendeur. Et note ceux que tu connais." />
     <meta property="og:site_name" content="Avisé" />
     <meta property="og:title" content="Ton coloc, tu lui mets combien ?" />
-    <meta property="og:description" content="Sur Avisé, on note ses colocs, son proprio, ses vendeurs. Et chaque mois, il y a un podium." />
+    <meta property="og:description" content="Note tes colocs, ton proprio, tes vendeurs. Un podium chaque mois." />
     <!-- L'aperçu d'un lien envoyé par message. scripts/adresse-apercu.js met l'adresse complète de l'image à la mise en ligne. -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
@@ -32,13 +32,13 @@
       /* Passion One : les titres. Deux fichiers, le second pour œ, Œ, Ÿ et les langues voisines. */
       @font-face { font-family: PassionOne_700Bold; src: url(/assets/polices/PassionOne-700-ext.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
       @font-face { font-family: PassionOne_700Bold; src: url(/assets/polices/PassionOne-700.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-      html, body { height: 100%; margin: 0; }
+      /* dvh : ce qui se voit vraiment. Jamais vh : posé sur l'écran d'accueil d'un iPhone, il compte aussi la barre de l'heure,
+         l'appli dépasse, la barre du bas est coupée et tout glisse sous le doigt (WebKit 316008). */
+      html, body { height: 100%; height: 100dvh; margin: 0; }
       html { background: #FFCF1A; }
       /* La page ne bouge pas d'un bloc quand on tire dessus : seuls les écrans défilent. */
       html, body { overscroll-behavior: none; }
       body { overflow: hidden; }
-      /* Ajouté à l'écran d'accueil : toute la hauteur, jusque sous le trait du bas de l'iPhone. */
-      @media (display-mode: standalone) { html, body { height: 100vh; } }
       #root { display: flex; height: 100%; flex: 1; }
       #depart { position: fixed; z-index: -1; inset: 0; margin: auto; }
       /* Après 12 s sans rien : quoi faire. Disparaît dès que l'appli dessine (#root n'est plus vide). */

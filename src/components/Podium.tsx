@@ -7,6 +7,9 @@ import { F, useMoinsDeMouvement, virgule } from './ui';
 import { PlaceLibre, Vignette } from './Visage';
 
 const MARCHE: Record<number, number> = { 1: 84, 2: 56, 3: 36 };
+// Une vignette par marche, et la hauteur du tout (la 1re), pour réserver la place pendant le chargement.
+const carteDe = (rang: number, largeur: number) => Math.min(rang === 1 ? 136 : 116, largeur / 3 - 10);
+export const hauteurPodium = (largeur: number) => Math.round(carteDe(1, largeur) * 1.37) + MARCHE[1];
 const ARRIVEE: Record<number, number> = { 3: 200, 2: 380, 1: 620 };
 
 export type SurPodium = { nom: string; note: number; sous?: string };
@@ -41,7 +44,7 @@ export function Place({ rang, largeur, p, libre = true }: { rang: number; largeu
     return () => a.stop();
   }, [moins, pose, rang]);
   const un = rang === 1;
-  const colonne = largeur / 3, carte = Math.min(un ? 136 : 116, colonne - 10);
+  const colonne = largeur / 3, carte = carteDe(rang, largeur);
   return (
     <View style={{ width: colonne, alignItems: 'center', justifyContent: 'flex-end' }}>
       <Animated.View style={{ marginBottom: -4, opacity: pose.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }), transform: [{ translateY: pose.interpolate({ inputRange: [0, 1], outputRange: [-110, 0] }) }, { rotate: rang === 2 ? '-3deg' : rang === 3 ? '3deg' : '0deg' }] }}>

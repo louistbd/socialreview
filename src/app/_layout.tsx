@@ -21,10 +21,22 @@ SplashScreen.preventAutoHideAsync();
 if (typeof document !== 'undefined') {
   document.documentElement.style.backgroundColor = C.fond;
   const style = document.head.appendChild(document.createElement('style'));
-  style.textContent = '#root [dir=auto]{text-wrap:pretty}@media (min-width:900px){#root h1[dir=auto],#root h2[dir=auto]{text-wrap:balance}}body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+  style.textContent = '#root [dir=auto]{text-wrap:pretty}@media (min-width:900px){#root h1[dir=auto],#root h2[dir=auto]{text-wrap:balance}}html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+    // Un appui un peu long sur un bouton ne sélectionne pas son texte.
+    '[role=button],[role=link],[role=tab],[role=radio],[role=checkbox]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
     // Jaune puis noir : l'anneau se voit sur le blanc, sur le noir et sur le jaune.
     `[tabindex]:not([role=slider]):focus-visible,a:focus-visible{outline:2px solid ${PALETTES.clair.jaune};outline-offset:2px;box-shadow:0 0 0 6px ${PALETTES.clair.surJaune}}` +
     '@media (prefers-reduced-motion: reduce){*{animation-duration:0s!important;transition-duration:0s!important}}';
+  // La page elle-même ne défile jamais, seuls les écrans défilent. Mais en se fermant, le clavier de l'iPhone la laisse parfois
+  // décalée, et le doigt tombe à côté des boutons (WebKit 254861) : dès qu'on n'écrit plus, on la remet en place.
+  const recaler = () => {
+    const ecrit = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '');
+    const zoom = (window.visualViewport?.scale ?? 1) > 1.01;
+    if (!ecrit && !zoom && (window.scrollX || window.scrollY || window.visualViewport?.offsetTop)) window.scrollTo(0, 0);
+  };
+  document.addEventListener('focusout', () => { setTimeout(recaler, 50); setTimeout(recaler, 400); });
+  window.addEventListener('scroll', recaler, { passive: true });
+  window.visualViewport?.addEventListener('resize', recaler);
 }
 
 // La carte story est dessinée sur du noir : son écran reste sombre, même si le téléphone est en mode clair.
@@ -56,6 +68,8 @@ function Titres() {
     const jaune = ['/', '/top', '/chercher', '/moi', '/bienvenue'].includes(chemin);
     const mode = document.documentElement.dataset.mode === 'sombre' || !window.matchMedia('(prefers-color-scheme: light)').matches ? 'sombre' : 'clair';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', jaune ? PALETTES.clair.jaune : PALETTES[mode].fond);
+    // Si le téléphone laisse voir un bout de page sous l'appli, il a la couleur du bas de l'écran.
+    document.documentElement.style.backgroundColor = chemin === '/bienvenue' ? PALETTES.clair.surJaune : C.fond;
   }, [chemin]);
   useEffect(() => { if (!chemin.startsWith('/fiche/')) poserTitre(chemin === '/' ? undefined : TITRES[chemin] ?? 'Page introuvable'); }, [chemin]);
   return null;
