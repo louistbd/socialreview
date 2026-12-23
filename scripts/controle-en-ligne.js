@@ -149,7 +149,7 @@ async function controler(site, { ouvrirPage, ecrans = PAGES } = {}) {
     page.on('response', (r) => {
       if (!versBase(r.url()) || r.status() < 400) return;
       // Prévu tant que la migration v6_identites n'est pas appliquée : l'appli se replie toute seule (src/lib/identite.ts).
-      if ([400, 404].includes(r.status()) && /recuperee|rpc\/(mes_fiches|admin_moi|envoyer_retour|lister_retours)/.test(decodeURIComponent(r.url())) && !/owner_id/.test(r.url())) return;
+      if ([400, 404].includes(r.status()) && /recuperee|rpc\/(mes_fiches|admin_moi|lister_retours)|\/retours\b/.test(decodeURIComponent(r.url())) && !/owner_id/.test(r.url())) return;
       soucisBase.add([401, 403].includes(r.status()) ? `elle refuse le site (${r.status()}) : vérifie EXPO_PUBLIC_SUPABASE_KEY dans Vercel, puis redéploie`
         : `erreur ${r.status()} sur ${new URL(r.url()).pathname} (une migration manque peut-être)`);
     });

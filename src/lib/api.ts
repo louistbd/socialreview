@@ -280,18 +280,18 @@ export const demandesRetrait = async () => {
 
 // Les retours des testeurs sur Avisé (migration v7 de Sécurité) ----------------------------------------
 let retours = false; // une fois ouverts, ils le restent
-// Un envoi vide est toujours refusé (texte_requis) : il dit si la fonction existe, sans rien écrire.
+// Lire la table dit si elle existe, sans rien envoyer : on ne propose pas d'écrire un texte qui ne partirait pas.
 export const retoursOuverts = async (): Promise<boolean> => {
   if (retours) return true;
-  const { error } = await supabase.rpc('envoyer_retour', { p_texte: '', p_ecran: null, p_appareil: null });
-  return (retours = error?.message === 'texte_requis');
+  const { error } = await supabase.from('retours').select('id').limit(1);
+  return (retours = !error); // toujours vide : seul lister_retours les donne, à l'admin
 };
 export const envoyerRetour = async (texte: string, ecran: string, appareil: string): Promise<void> =>
   ok(await supabase.rpc('envoyer_retour', { p_texte: texte, p_ecran: ecran, p_appareil: appareil }));
 export type Retour = { id: string; texte: string; ecran: string | null; appareil: string | null; pseudo: string; created_at: string; lu_le: string | null };
-// Admin : les non lus d'abord. null tant que la migration n'est pas là.
+// Admin. Les non lus d'abord ; null tant que la fonction n'existe pas.
 export const lireRetours = async (): Promise<{ data: Retour[] | null; error: { message: string } | null }> => {
   const { data, error } = await supabase.rpc('lister_retours');
-  return pasEncoreEnBase(error) ? { data: null, error: null } : { data: data as Retour[] | null, error };
+  return pasEncoreEnBase(error) ? { data: null, error: null } : { data, error };
 };
 export const marquerRetourLu = async (id: string): Promise<void> => ok(await supabase.rpc('marquer_retour_lu', { p_id: id }));

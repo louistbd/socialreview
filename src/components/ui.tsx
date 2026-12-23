@@ -55,9 +55,17 @@ export const MAX_TITRE = 1.6;
 export const useMarge = () => (useWindowDimensions().width < 375 ? 20 : 24);
 // Ordinateur : barre latérale au lieu des onglets du bas.
 export const LARGEUR_ORDI = 900;
+export const LARGEUR_BARRE = 248;
 export function useOrdi() {
   const { width } = useWindowDimensions();
   return web && width >= LARGEUR_ORDI;
+}
+
+// Grand écran : la flèche de retour et « ··· » restent près du contenu, au lieu de partir au bord de la fenêtre.
+export function AuBordDeLaColonne({ cote, children }: { cote: 'gauche' | 'droite'; children: ReactNode }) {
+  const { width } = useWindowDimensions();
+  const bord = useOrdi() ? Math.max(0, (width - LARGEUR_BARRE - 600) / 2 - 72) : 0;
+  return <View style={cote === 'gauche' ? { marginLeft: bord } : { marginRight: bord }}>{children}</View>;
 }
 
 // Un écran qui défile. `titre` : grand titre en tête, comme les écrans principaux d'une appli.
@@ -141,8 +149,12 @@ export function Action({ titre, onPress, icone, couleur = C.accent, label }: { t
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
       style={({ pressed }) => [s.action, pressed && { opacity: 0.6 }]}>
-      {icone && <Icone nom={icone} taille={18} couleur={couleur} />}
-      <Text style={[T.doux, { color: couleur, fontFamily: F.moyen }]}>{titre}</Text>
+      {({ hovered }: { pressed: boolean; hovered?: boolean }) => (
+        <>
+          {icone && <Icone nom={icone} taille={18} couleur={couleur} />}
+          <Text style={[T.doux, { color: couleur, fontFamily: F.moyen }, hovered && { textDecorationLine: 'underline' }]}>{titre}</Text>
+        </>
+      )}
     </Pressable>
   );
 }

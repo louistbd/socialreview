@@ -1,3 +1,13 @@
+# L'aperçu d'un lien dans une conversation : ces robots lisent la page de départ et son image, la même pour toutes les adresses.
+User-agent: facebookexternalhit
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot-LinkExpanding
+User-agent: Discordbot
+User-agent: TelegramBot
+User-agent: WhatsApp
+Allow: /
+
 User-agent: *
 Allow: /$
 Disallow: /

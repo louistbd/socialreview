@@ -492,7 +492,7 @@ const PARCOURS = {
     // Sans la migration : rien n'est proposé, et la Modération marche.
     const q = await ouvrir(b, { connecte: true });
     const absente = () => ({ code: 'PGRST202', erreur: 'Could not find the function' });
-    await base(q, { envoyer_retour: absente, lister_retours: absente });
+    await base(q, { retours: () => ({ code: 'PGRST205', erreur: 'Could not find the table' }), lister_retours: absente });
     await q.goto(`${U}/moi`); await voir(q, 'sans la migration : Moi', 'Télécharger mes données'); await q.waitForTimeout(700);
     verifier('sans la migration : pas de bouton', !(await texte(q)).includes('Donner mon avis sur Avisé'), '');
     await q.goto(`${U}/admin`); await voir(q, 'sans la migration : la Modération marche', 'Récupérations de fiche');
