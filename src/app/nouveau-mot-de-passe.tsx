@@ -45,7 +45,7 @@ export default function NouveauMotDePasse() {
   if (!lien) {
     return (
       <Ecran>
-        <Vide icone="alerte" titre="Ce lien ne marche plus" texte="Il a expiré ou a déjà servi. Demande un nouveau lien depuis l'écran de connexion."
+        <Vide titre="Ce lien ne marche plus" texte="Il a expiré ou a déjà servi. Demande un nouveau lien depuis l'écran de connexion."
           action="Aller à la connexion" onAction={() => router.replace('/connexion')} />
       </Ecran>
     );

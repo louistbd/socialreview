@@ -5,7 +5,8 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConsigneEssai } from '@/components/Essai';
 import { Logo } from '@/components/Logo';
-import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, MAX_TITRE, T, useMarge } from '@/components/ui';
+import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, MAX_TITRE, Note, T, useMarge } from '@/components/ui';
+import { Trombine } from '@/components/Visage';
 import { useEchap } from '@/components/useEchap';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
@@ -92,18 +93,15 @@ export default function Connexion() {
         <View style={{ width: '100%', maxWidth: 440, gap: 20 }}>
           <View style={{ gap: 8, paddingTop: 16 }}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>{inscription ? 'Crée ton compte' : 'Connecte-toi'}</Text>
-            <Text style={[T.corps, { color: C.doux }]}>
-              {pourNoter ? 'Sur Avisé, chaque avis est signé : il te faut un compte pour noter. ' : ''}
-              {pourNoter ? '' : 'Pour noter, voir toutes les fiches et gérer la tienne.'}
-            </Text>
+            {pourNoter && <Text style={T.corps}>Chaque avis est signé d'un pseudo, alors il te faut un compte pour noter.</Text>}
           </View>
           {inscription && <ConsigneEssai />}
 
-          <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.carte, borderRadius: 14, padding: 4 }}>
+          <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderBottomWidth: 1.5, borderBottomColor: C.bord }}>
             {[false, true].map((ins) => (
               <Pressable key={String(ins)} accessibilityRole="tab" accessibilityState={{ selected: inscription === ins }} aria-selected={inscription === ins}
                 onPress={() => { setInscription(ins); setErreur(null); setInfo(null); }}
-                style={{ flex: 1, minHeight: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: inscription === ins ? C.haute : 'transparent' }}>
+                style={{ flex: 1, minHeight: 48, marginBottom: -1.5, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderBottomColor: inscription === ins ? C.texte : 'transparent' }}>
                 <Text style={[T.label, { fontFamily: inscription === ins ? F.demi : F.moyen, color: inscription === ins ? C.texte : C.doux }]}>
                   {ins ? 'Créer un compte' : 'Se connecter'}
                 </Text>
@@ -111,12 +109,17 @@ export default function Connexion() {
             ))}
           </View>
 
-          {AVIS_STOCKAGE && <Info texte={AVIS_STOCKAGE} />}
-          {/* Le pseudo d'abord : c'est la seule chose qu'on choisit, le reste est de la plomberie. */}
+          {AVIS_STOCKAGE && <Note>{AVIS_STOCKAGE}</Note>}
+          {/* Le pseudo d'abord : c'est la seule chose qu'on choisit, le reste est de la plomberie. Il dessine déjà sa tête. */}
           {inscription && (
+            <View style={{ flexDirection: 'row', gap: 14 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
             <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" autoCorrect={false} maxLength={20} grand onSubmitEditing={valider}
               valide={pseudoOk} aide={pseudoOk ? `Tes avis seront signés ${pseudo.trim()}.` : 'Il signe tes avis, tout le monde le voit. Au moins 3 lettres ou chiffres.'}
               erreur={pseudo.length >= 3 && !pseudoOk ? 'Sans espace ni accent : lettres, chiffres, points ou tirets bas.' : null} />
+            </View>
+            <View style={{ marginTop: 28 }}><Trombine nom={pseudo.trim() || '?'} taille={60} /></View>
+            </View>
           )}
           <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" onSubmitEditing={valider}
             aide={inscription ? 'Il reste privé.' : undefined} />
@@ -153,7 +156,7 @@ export default function Connexion() {
           <Bouton titre={inscription ? 'Créer mon compte' : 'Se connecter'} onPress={valider} chargement={chargement}
             titreChargement={inscription ? 'Création…' : 'Connexion…'} desactive={manque.length > 0 && commence} />
           {!inscription && (
-            <View style={{ alignItems: 'center' }}>
+            <View>
               <Lien titre="Une fiche parle de toi ? Demande son retrait" vers="/retrait" />
               <Lien titre="Confidentialité et mentions légales" vers="/legal" />
             </View>
@@ -164,7 +167,7 @@ export default function Connexion() {
   );
 }
 
-// Un lien discret : souligné, gris, 44 px à toucher. L'ambre reste au bouton qui crée le compte.
+// Un lien discret : souligné, gris, 44 px à toucher.
 const Lien = ({ titre, vers }: { titre: string; vers: Href }) => (
   <Pressable accessibilityRole="link" onPress={() => router.push(vers)} style={{ minHeight: 44, justifyContent: 'center' }}>
     <Text style={[T.mention, { textDecorationLine: 'underline' }]}>{titre}</Text>

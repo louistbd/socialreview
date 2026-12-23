@@ -2,7 +2,8 @@ import { DemanderAvis } from '@/components/DemanderAvis';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Action, Bouton, C, Champ, Ecran, Erreur, Groupe, Ligne, Monogramme, NIVEAU_2, Points, Section, SqueletteLigne, T, Vide } from '@/components/ui';
+import { Action, Bouton, Champ, Ecran, Erreur, Groupe, Ligne, Section, SqueletteLigne, T, Vide } from '@/components/ui';
+import { Trombine } from '@/components/Visage';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
@@ -65,31 +66,25 @@ export default function Chercher() {
   };
 
   return (
-    <Ecran plein titre="Chercher">
+    <Ecran plein titre="Tu cherches qui ?" bandeau={
       <Champ label="Nom ou @" value={q} onChangeText={setQ} autoCapitalize="none" autoCorrect={false} spellCheck={false}
         returnKeyType="search" inputMode="search" chargement={cherche} grand
         viser={!!saisir} onFocus={() => { if (saisir) router.setParams({ saisir: undefined }); }} />
+    }>
       <Erreur texte={erreur} />
 
       {resultats === null ? (
         cherche ? <Groupe>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</Groupe> : (
-          <>
-            <Section titre="Trois façons de trouver quelqu'un" />
-            <Points points={[
-              ['moi', 'Son nom', 'Trois lettres suffisent pour commencer.'],
-              ['chercher', 'Son @ Instagram', 'Le plus sûr quand plusieurs personnes ont le même nom.'],
-              ['lien', 'Le lien de son profil', 'Copie-le dans Instagram et colle-le ici.'],
-            ]} />
-          </>
+          <Text style={T.corps}>Trois lettres suffisent. Si plusieurs personnes ont le même nom, son @ Instagram est plus sûr. Tu peux aussi coller le lien de son profil.</Text>
         )
       ) : resultats.length === 0 ? (
         <>
-        <Vide icone="plus" titre="Personne à ce nom pour l'instant"
-          texte={connecte ? "Vérifie l'orthographe, ou cherche son @Insta. Tu as eu affaire à elle comme coloc, proprio, vendeur(se) ou prestataire ? Laisse le premier avis." : 'Connecte-toi pour chercher parmi toutes les fiches, ou pour créer la sienne.'}
+        <Vide titre="Personne à ce nom"
+          texte={connecte ? "Regarde l'orthographe, ou essaie son @. Tu connais cette personne ? Tu peux laisser le premier avis." : 'Sans compte, tu ne vois pas toutes les fiches. Connecte-toi pour chercher partout, ou pour créer la sienne.'}
           action={recupereesSeulement ? undefined : connecte ? `Noter «\u00a0${tape}\u00a0»` : 'Se connecter'} onAction={creer} />
           {/* On cherche souvent son propre nom en premier : sans ça, la seule suite serait de se noter soi-même. */}
           {connecte && !recupereesSeulement && (
-            <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+            <View>
               <Action titre="C'est toi ? Demande ton premier avis" onPress={() => setDemande(true)} />
               <DemanderAvis visible={demande} onClose={() => setDemande(false)} nomDepart={commeInsta ? '' : tape} />
             </View>
@@ -102,7 +97,7 @@ export default function Chercher() {
             {resultats.map((f) => (
               <Ligne key={f.id} titre={nomDe(f)} onPress={() => router.push(`/fiche/${f.id}`)}
                 label={`${nomDe(f)}, ${f.stats?.nb ? `${f.stats.nb} avis` : 'pas encore d’avis'}`}
-                gauche={<Monogramme nom={nomDe(f)} />}
+                gauche={<Trombine nom={nomDe(f)} />}
                 detail={[f.nom && f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ') || undefined}
                 droite={<Text style={T.mention}>{f.stats?.nb ? `${f.stats.nb} avis` : 'Nouveau'}</Text>} />
             ))}
@@ -113,12 +108,12 @@ export default function Chercher() {
 
       {/* Règle de visibilité : dite en clair, sans le mot « récupérée » qu'on ne connaît pas à la première visite. */}
       {!connecte && !(resultats && !resultats.length) && (
-        <View style={{ marginTop: 16, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
-          <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Cherche parmi tout le monde</Text>
-          <Text style={[T.doux, { color: C.texte }]}>Sans compte, tu ne vois que les personnes qui gèrent elles-mêmes leur fiche.</Text>
-          <Bouton titre="Créer mon compte" variante="secondaire" onPress={() => router.push('/connexion?mode=inscription')} />
+        <>
+          <Section titre="Avec un compte, tu vois tout le monde" />
+          <Text style={T.corps}>Pour l'instant, tu ne vois que les gens qui gèrent eux-mêmes leur fiche.</Text>
+          <Bouton titre="Créer mon compte" onPress={() => router.push('/connexion?mode=inscription')} />
           <Action titre="J'ai déjà un compte" onPress={() => router.push('/connexion')} />
-        </View>
+        </>
       )}
     </Ecran>
   );

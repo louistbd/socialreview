@@ -1,6 +1,6 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { Etoiles } from '@/components/Etoiles';
@@ -8,16 +8,18 @@ import { Icone } from '@/components/Icone';
 import { Signaler } from '@/components/Signaler';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import {
-  Action, AuBordDeLaColonne, Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
+  Action, AuBordDeLaColonne, Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, LARGEUR_BARRE, Ligne, MAX_TITRE, Squelette, SurJaune,
   T, Vide, virgule,
-  NIVEAU_2, Puce, useMarge,
+  NIVEAU_2, Puce, useMarge, useOrdi,
 } from '@/components/ui';
+import { Buste, Motif } from '@/components/Visage';
 import { useTitre } from '@/components/useTitre';
 import {
   contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, ROLES, SELECT_AVIS_V3, signalerReponse, statsParRole,
   type AvisV3, type Badge, type Qualite, type Role,
 } from '@/lib/api';
-import { PLURIEL_ROLE, type StatRole } from '@/lib/roles';
+import { COMME_ROLE, PLURIEL_ROLE, type StatRole } from '@/lib/roles';
+import { encreSur, tenueDe } from '@/lib/visage';
 import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
 import { lienFiche, lienNoteMoi, lienSite, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
@@ -42,7 +44,8 @@ const rang = (n: number) => (n === 1 ? '1re place' : `${n}e place`);
 export default function FichePage() {
   const { id, publie } = useLocalSearchParams<{ id: string; publie?: string }>();
   const { session, profil, loading } = useSession();
-  const largeur = useWindowDimensions().width;
+  const fenetre = useWindowDimensions().width;
+  const largeur = useOrdi() ? fenetre - LARGEUR_BARRE : fenetre;
   const marge = useMarge();
   const noter = useOuvrirNoter();
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
@@ -107,6 +110,11 @@ export default function FichePage() {
   }, [id, uid]);
 
   useFocusEffect(useCallback(() => { if (!loading) charger(); }, [charger, loading]));
+  // Le haut du téléphone (heure, batterie) prend aussi la couleur de l'affiche.
+  const couleurHaut = fiche ? tenueDe(nomDe(fiche)).fond : null;
+  useFocusEffect(useCallback(() => {
+    if (couleurHaut && typeof document !== 'undefined') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', couleurHaut);
+  }, [couleurHaut]));
 
   // Le rôle affiché : celui choisi, sinon le seul qui a des avis. Ses qualités et son histogramme suivent.
   const roleVu = filtre ?? (stats.length === 1 ? stats[0].role : null);
@@ -127,29 +135,26 @@ export default function FichePage() {
     return (
       <Ecran>
         <Stack.Screen options={{ title: '' }} />
-        <Vide icone="bouclier" titre="Connecte-toi pour voir cette fiche"
-          texte="La personne ne l'a pas récupérée : sa fiche n'est visible que des membres connectés."
+        <Vide titre="Connecte-toi pour voir cette fiche"
+          texte="La personne ne l'a pas encore récupérée. En attendant, seuls les membres connectés la voient."
           action="Se connecter" onAction={() => router.push('/connexion')} />
-        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-          <Action titre="Elle parle de toi ? Demande son retrait" onPress={() => router.push(`/retrait?fiche=${id}`)} />
-        </View>
+        <Action titre="Elle parle de toi ? Demande son retrait" onPress={() => router.push(`/retrait?fiche=${id}`)} />
       </Ecran>
     );
   }
   if (fiche === undefined) {
     return (
       <Ecran>
-        {erreur ? <Vide icone="alerte" titre="Ça n'a pas chargé" texte={erreur} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /> : (
-          <View style={{ alignItems: 'center', gap: 14, paddingTop: 12 }} accessibilityLabel="Chargement de la fiche">
-            <Squelette h={84} l={84} rond={42} /><Squelette h={28} l="55%" /><Squelette h={14} l="35%" />
-            <Squelette h={110} rond={18} />
+        {erreur ? <Vide titre="Ça n'a pas chargé" texte={erreur} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /> : (
+          <View style={{ gap: 14, paddingTop: 12 }} accessibilityLabel="Chargement de la fiche">
+            <Squelette h={200} rond={0} /><Squelette h={34} l="65%" /><Squelette h={14} l="35%" />
           </View>
         )}
       </Ecran>
     );
   }
   if (fiche === null) {
-    return <Ecran><Vide icone="alerte" titre="Fiche introuvable" texte="Elle n'existe pas ou a été retirée."
+    return <Ecran><Vide titre="Fiche introuvable" texte="Elle n'existe pas, ou elle a été retirée."
       action="Chercher quelqu'un" onAction={() => router.navigate('/chercher')} /></Ecran>;
   }
 
@@ -158,7 +163,7 @@ export default function FichePage() {
   const prenom = fiche.nom ? fiche.nom.split(' ')[0] : nom;
   const avisVus = roleVu ? avis.filter((a) => a.role === roleVu) : avis;
   const statVue = stats.find((x) => x.role === roleVu);
-  const comme = roleVu ? ROLES[roleVu].toLowerCase() : null;
+  const comme = roleVu ? COMME_ROLE[roleVu] : null;
   const monAvis = roleVu ? avis.find((a) => a.author_id === uid && a.role === roleVu) : undefined;
   const badgesVus = roleVu ? badges.filter((b) => b.role === roleVu) : badges;
   const sousTitre = [fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ');
@@ -169,7 +174,7 @@ export default function FichePage() {
     setInfo(suitePartage(await partager(message, url), url, copie));
   };
   // L'invitation ne nomme jamais la personne qui vient d'être notée.
-  const inviter = () => envoyerLien('Sur Avisé, on note ses colocs, son proprio et les gens avec qui on achète ou vend.', lienSite()!);
+  const inviter = () => envoyerLien('Ton coloc, tu lui mets combien ? Sur Avisé, on note ses colocs, son proprio et les gens avec qui on achète ou vend.', lienSite()!);
   const demanderAvis = () => envoyerLien(MESSAGE_NOTE_MOI, lienNoteMoi(fiche.id), 'Lien copié. Colle-le dans ta bio, en story ou dans un message.');
 
   // L'erreur s'affiche dans la feuille, là où la personne regarde ; la feuille ne se ferme que si c'est fait.
@@ -198,42 +203,66 @@ export default function FichePage() {
     <AvisCard key={a.id} plat avis={a} moi={uid} onOptions={session ? () => setPanneau({ type: 'options', avis: a }) : undefined} />
   );
 
-  return (
-    <Ecran key={merci.tour} onRefresh={charger}>
-      <Stack.Screen options={{
-        title: '', headerTitleStyle: { fontFamily: F.demi, fontSize: 17, color: C.texte },
-        headerRight: () => (
-          <AuBordDeLaColonne cote="droite"><BoutonIcone nom="plusOptions" label="Options de la fiche" couleur={C.texte} onPress={() => setPanneau({ type: 'fiche' })} /></AuBordDeLaColonne>
-        ),
-      }} />
-
+  // L'en-tête : une vignette de bord à bord, aux couleurs de la personne.
+  const { fond } = tenueDe(nom);
+  const hauteur = largeur < 700 ? 210 : 240;
+  const affiche = (
+    <View>
       {/* En premier : plus bas, il faudrait défiler pour savoir que l'avis est parti. */}
       {!!merci.quoi && !!uid && (
-        <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
-          <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>{merci.quoi === 'oui' ? 'Merci, ton avis est publié' : 'Ton avis est enregistré'}</Text>
-          <Text style={[T.doux, { color: C.texte }]}>
-            {merci.quoi === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier."
-              : merci.quoi === 'relecture' ? 'Une personne de la modération le relit avant que les autres le voient.' : 'Il aidera la prochaine personne. Tu as croisé quelqu\'un d\'autre ?'}
-          </Text>
-          <Bouton titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
-          {/* L'essai se fait entre invités : on ne partage pas l'adresse. */}
-          {!VERSION_ESSAI && lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
-          <Info texte={info} />
-          <Bouton titre="Fermer" variante="discret" onPress={finPublie} />
-        </View>
+        <SurJaune.Provider value>
+          <View accessibilityLiveRegion="polite" style={{ backgroundColor: C.jaune, paddingHorizontal: marge, paddingVertical: 20, alignItems: 'center' }}>
+            <View style={{ width: '100%', maxWidth: 600, gap: 12 }}>
+              <Text accessibilityRole="header" {...NIVEAU_2} style={[T.titre, { color: C.surJaune }]}>{merci.quoi === 'oui' ? "C'est en ligne, merci" : 'Ton avis est enregistré'}</Text>
+              <Text style={[T.corps, { color: C.surJaune }]}>
+                {merci.quoi === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier."
+                  : merci.quoi === 'relecture' ? 'Quelqu\'un de la modération le relit avant que les autres le voient.' : 'Il y a sûrement quelqu\'un d\'autre à qui tu penses.'}
+              </Text>
+              <Bouton titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
+              {/* L'essai se fait entre invités : on ne partage pas l'adresse. */}
+              {!VERSION_ESSAI && lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
+              <Info texte={info} />
+              <Bouton titre="Fermer" variante="discret" onPress={finPublie} />
+            </View>
+          </View>
+        </SurJaune.Provider>
       )}
-
-      <View style={{ alignItems: 'center', gap: 10, paddingTop: 4 }}>
-        <Monogramme nom={nom} taille={84} />
-        <Text accessibilityRole="header" style={[T.titre, { textAlign: 'center' }]}>{nom}</Text>
-        {!!sousTitre && <Text style={[T.doux, { textAlign: 'center' }]}>{sousTitre}</Text>}
-        {fiche.recuperee && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Icone nom="coche" taille={16} couleur={C.ok} />
-            <Text style={T.mention}>Fiche récupérée par la personne</Text>
+      <View style={{ height: hauteur, overflow: 'hidden', backgroundColor: fond, alignItems: 'center' }}>
+        <Motif nom={nom} largeur={largeur} hauteur={Math.max(hauteur, largeur * 1.3)} />
+        <View style={{ position: 'absolute', bottom: -8 }}><Buste nom={nom} taille={hauteur - 4} /></View>
+        {/* Une note par rôle : celle du rôle affiché, ou rien quand il y en a plusieurs. */}
+        {statVue && (
+          <View style={{ position: 'absolute', left: Math.max(0, (largeur - 648) / 2), top: 0, paddingLeft: marge, paddingRight: 18, paddingBottom: 4, backgroundColor: C.jaune, borderBottomRightRadius: 16 }}>
+            <View accessible accessibilityLabel={`${virgule(statVue.moyenne)} sur 5`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Text allowFontScaling={false} style={{ fontFamily: F.gros, fontSize: 64, lineHeight: 68, color: C.surJaune }}>{virgule(statVue.moyenne)}</Text>
+              <Etoiles valeur={5} taille={30} seule noir />
+            </View>
           </View>
         )}
       </View>
+      <View style={{ backgroundColor: '#111111', paddingHorizontal: marge, paddingVertical: 14, alignItems: 'center' }}>
+        <View style={{ width: '100%', maxWidth: 600, gap: 2 }}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={[T.titre, { color: '#FFFFFF' }, { overflowWrap: 'anywhere' } as object]}>{nom}</Text>
+          {!!sousTitre && <Text style={[T.doux, { color: '#D6D6D6' }]}>{sousTitre}</Text>}
+          {fiche.recuperee && <Text style={[T.doux, { color: '#D6D6D6' }]}>{proprietaire ? 'C\'est ta fiche.' : 'Cette personne gère elle-même sa fiche.'}</Text>}
+        </View>
+      </View>
+    </View>
+  );
+
+  return (
+    <Ecran key={merci.tour} onRefresh={charger} affiche={affiche}>
+      <Stack.Screen options={{
+        title: '', headerTitleStyle: { fontFamily: F.demi, fontSize: 17, color: C.texte },
+        // L'en-tête prend la couleur de l'affiche, sans couture entre les deux.
+        headerStyle: { backgroundColor: fond }, headerTintColor: encreSur(fond),
+        ...(Platform.OS === 'web' && { headerLeft: () => (
+          <AuBordDeLaColonne cote="gauche"><BoutonIcone fond nom="retour" label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /></AuBordDeLaColonne>
+        ) }),
+        headerRight: () => (
+          <AuBordDeLaColonne cote="droite"><BoutonIcone fond={Platform.OS === 'web'} nom="plusOptions" label="Options de la fiche" couleur={encreSur(fond)} onPress={() => setPanneau({ type: 'fiche' })} /></AuBordDeLaColonne>
+        ),
+      }} />
 
       {stats.length >= 2 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="Voir les avis d'un rôle"
@@ -243,66 +272,57 @@ export default function FichePage() {
         </ScrollView>
       )}
 
-      <View style={{ backgroundColor: C.carte, borderRadius: 20, padding: 20, gap: 14, alignItems: 'center' }}>
-        {stats.length === 0 ? (
-          proprietaire ? (
-            <Text style={[T.doux, { textAlign: 'center' }]}>Pas encore d'avis sur toi. Envoie ton lien à un ancien coloc, à un client ou à quelqu'un à qui tu as vendu : il ouvre directement le bon écran.</Text>
-          ) : (
-            <View style={{ alignItems: 'center', gap: 10, paddingVertical: 8 }}>
-              <View aria-hidden><Etoiles valeur={0} taille={26} /></View>
-              <Text style={[T.label, { fontFamily: F.demi, textAlign: 'center', fontSize: 17, lineHeight: 23 }]}>Personne n'a encore donné d'avis sur {prenom}</Text>
-              <Text style={[T.doux, { textAlign: 'center' }]}>Tu as été en coloc, loué, acheté ou travaillé avec {prenom} ? Raconte comment ça s'est passé.</Text>
-            </View>
-          )
-        ) : !statVue ? (
-          // Plusieurs rôles : une ligne par rôle, à toucher pour le détail.
-          <View style={{ alignSelf: 'stretch' }}>
-            {stats.map((x, i) => (
-              <Pressable key={x.role} onPress={() => setFiltre(x.role)} accessibilityRole="button"
-                accessibilityLabel={`${ROLES[x.role]} : ${virgule(x.moyenne)} sur 5, ${x.nb} avis. Voir le détail`}
-                style={({ pressed }) => [{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, minHeight: 52, paddingVertical: 8 },
-                  i > 0 && { borderTopWidth: 1, borderTopColor: C.bord }, pressed && { opacity: 0.7 }]}>
-                <Text style={[T.label, { fontFamily: F.demi, flexGrow: 1 }]}>{ROLES[x.role]}</Text>
-                <Text style={[T.label, { fontFamily: F.demi, fontVariant: ['tabular-nums'], minWidth: 24, textAlign: 'right' }]}>{virgule(x.moyenne)}</Text>
-                <Etoiles valeur={x.moyenne} taille={13} seule={largeur < 400} />
-                <Text style={[T.mention, { minWidth: 52, textAlign: 'right', fontVariant: ['tabular-nums'] }]}>{x.nb} avis</Text>
-                <Icone nom="chevron" taille={16} couleur={C.faible} />
-              </Pressable>
-            ))}
-          </View>
+      {stats.length === 0 ? (
+        proprietaire ? (
+          <Text style={T.corps}>Personne ne t'a encore noté. Envoie ton lien à un ancien coloc, à un client ou à quelqu'un à qui tu as vendu : il ouvre directement le bon écran.</Text>
         ) : (
-          <>
-            <Text style={[T.label, { color: C.accent }]}>Comme {comme}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, alignSelf: 'stretch', justifyContent: 'center' }}>
-              <View style={{ alignItems: 'center', gap: 4 }}>
-                <Text style={{ fontFamily: F.demi, fontSize: 52, lineHeight: 58, letterSpacing: -2, color: C.texte, fontVariant: ['tabular-nums'] }}>
-                  {virgule(statVue.moyenne)}
-                </Text>
-                <Etoiles valeur={statVue.moyenne} taille={16} />
-                <Text style={T.mention}>{statVue.nb} avis</Text>
-              </View>
-              {repartition.some((x) => x.nb > 0) && <Histogramme repartition={repartition} />}
-            </View>
-            {qualites.length > 0 && (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }} accessibilityLabel={`Qualités les plus citées : ${qualites.map((q) => QUALITES[q.qualite]).join(', ')}`}>
-                {qualites.map((q) => <Etiquette key={q.qualite}>{QUALITES[q.qualite]} {q.nb}</Etiquette>)}
-              </View>
-            )}
-          </>
-        )}
-        {badgesVus.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-            {badgesVus.map((b) => <Etiquette key={`${b.mois}${b.ville}${b.role}`} icone="trophee">{rang(b.rang)}{b.role ? ` des ${PLURIEL_ROLE[b.role]}` : ''} {b.ville ? `à ${b.ville}` : 'dans le monde'}, {MOIS(b.mois)}</Etiquette>)}
+          <View style={{ gap: 8 }}>
+            <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Personne n'a encore donné d'avis sur {prenom}</Text>
+            <Text style={T.corps}>Vous avez vécu ensemble ? Tu lui as acheté un truc ? Raconte comment ça s'est passé.</Text>
           </View>
-        )}
-      </View>
-
-      {/* La confiance se dit en une ligne discrète ; le détail est dans une feuille. */}
-      <Pressable onPress={() => setPanneau({ type: 'confiance' })} accessibilityRole="button" accessibilityLabel="Comment ça marche : avis modérés et droit de réponse"
-        hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, marginTop: -6 }}>
-        <Icone nom="bouclier" taille={15} couleur={C.doux} />
-        <Text style={[T.mention, { textDecorationLine: 'underline' }]}>Avis modérés, droit de réponse</Text>
-      </Pressable>
+        )
+      ) : !statVue ? (
+        // Plusieurs rôles : une ligne par rôle, à toucher pour le détail.
+        <View>
+          {stats.map((x, i) => (
+            <Pressable key={x.role} onPress={() => setFiltre(x.role)} accessibilityRole="button"
+              accessibilityLabel={`${ROLES[x.role]} : ${virgule(x.moyenne)} sur 5, ${x.nb} avis. Voir le détail`}
+              style={({ pressed }) => [{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 6 },
+                i > 0 && { borderTopWidth: 1, borderTopColor: C.bord }, pressed && { opacity: 0.7 }]}>
+              <Text style={{ fontFamily: F.gros, fontSize: 40, lineHeight: 44, minWidth: 58, color: C.texte }}>{virgule(x.moyenne)}</Text>
+              <View style={{ flex: 1, minWidth: 120, gap: 2 }}>
+                <Text style={[T.corps, { fontFamily: F.demi }]}>{ROLES[x.role]}</Text>
+                <Etoiles valeur={x.moyenne} taille={15} />
+              </View>
+              <Text style={[T.doux, { fontVariant: ['tabular-nums'] }]}>{x.nb} avis</Text>
+              <Icone nom="chevron" taille={18} couleur={C.faible} />
+            </Pressable>
+          ))}
+        </View>
+      ) : (
+        <View style={{ gap: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 20 }}>
+            <View style={{ gap: 6 }}>
+              <Etoiles valeur={statVue.moyenne} taille={26} />
+              <Text style={T.corps}>{statVue.nb} avis {comme}</Text>
+            </View>
+            {repartition.some((x) => x.nb > 0) && <Histogramme repartition={repartition} />}
+          </View>
+          {qualites.length > 0 && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityLabel={`Qualités les plus citées : ${qualites.map((q) => QUALITES[q.qualite]).join(', ')}`}>
+              {qualites.map((q) => <Etiquette key={q.qualite}>{QUALITES[q.qualite]} {q.nb}</Etiquette>)}
+            </View>
+          )}
+        </View>
+      )}
+      {badgesVus.map((b) => (
+        <View key={`${b.mois}${b.ville}${b.role}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ minWidth: 40, height: 40, paddingHorizontal: 8, backgroundColor: C.jaune, alignItems: 'center', justifyContent: 'center', borderRadius: 4 }}>
+            <Text allowFontScaling={false} style={{ fontFamily: F.gros, fontSize: 28, lineHeight: 30, color: C.surJaune }}>{b.rang}</Text>
+          </View>
+          <Text style={[T.corps, { flex: 1 }]}>{rang(b.rang)}{b.role ? ` des ${PLURIEL_ROLE[b.role]}` : ''} {b.ville ? `à ${b.ville}` : 'dans le monde'}, {MOIS(b.mois)}</Text>
+        </View>
+      ))}
 
       {!(merci.quoi && uid) && <Info texte={info} />}
       <Erreur texte={erreur} />
@@ -310,19 +330,21 @@ export default function FichePage() {
       {proprietaire ? (
         <Bouton titre="Demander un avis" icone="partager" onPress={demanderAvis} />
       ) : merci.quoi && uid ? null : (
-        <Bouton titre={monAvis ? `Modifier mon avis de ${comme}` : comme ? `Noter ${prenom} comme ${comme}` : `Noter ${prenom}`}
+        <Bouton titre={monAvis ? `Modifier mon avis ${comme}` : comme ? `Noter ${prenom} ${comme}` : `Noter ${prenom}`}
           onPress={() => noter(fiche.id, roleVu ?? undefined)} />
       )}
 
       {!fiche.recuperee && (
         <Groupe>
-          <Ligne titre="Fiche créée par un membre" detail="C'est toi ? Récupère-la ou demande son retrait."
-            gauche={<Icone nom="bouclier" couleur={C.accent} />} onPress={() => (session ? setPanneau({ type: 'recuperer' }) : router.push('/connexion'))} />
+          <Ligne titre="C'est toi ?" detail="Fiche créée par un membre. Récupère-la, ou demande son retrait."
+            onPress={() => (session ? setPanneau({ type: 'recuperer' }) : router.push('/connexion'))} />
         </Groupe>
       )}
 
       {neufs.length > 0 && <Avis titre="Nouveau depuis ta dernière visite">{neufs.map(carte)}</Avis>}
-      {autres.length > 0 && <Avis titre={neufs.length ? 'Déjà vus' : comme ? `Avis comme ${comme}` : 'Avis'}>{autres.map(carte)}</Avis>}
+      {autres.length > 0 && <Avis titre={neufs.length ? 'Déjà vus' : 'Ce qu\'on en dit'}>{autres.map(carte)}</Avis>}
+
+      <Action titre="Avis modérés, droit de réponse" label="Comment ça marche : avis modérés et droit de réponse" onPress={() => setPanneau({ type: 'confiance' })} />
 
       {proprietaire && (
         <View style={{ marginTop: 24 }}>
@@ -360,7 +382,7 @@ export default function FichePage() {
       </Feuille>
 
       <Feuille visible={panneau?.type === 'confiance'} onClose={fermer} titre="Comment ça marche">
-        <Text style={T.corps}>Sur Avisé, on note quelqu'un dans un rôle : coloc, proprio, vendeur(se), acheteur(se), prestataire ou coéquipier(ère). Chaque rôle a sa propre note.</Text>
+        <Text style={T.corps}>Sur Avisé, on note quelqu'un dans un rôle : en coloc, comme proprio, pour une vente, un achat, un service, ou en équipe. Chaque rôle a sa propre note.</Text>
         <Text style={T.corps}>Chaque avis est signé d'un pseudo et ne parle que du comportement dans ce rôle, jamais de la vie privée.</Text>
         <Text style={T.corps}>Un avis à 2 étoiles ou moins attend 24 h avant d'être publié. Un avis d'un compte de moins de 7 jours porte la mention « Nouveau compte ».</Text>
         <Text style={T.corps}>La personne peut récupérer sa fiche, répondre à chaque avis, en contester un ou faire retirer sa fiche. Tout le monde peut signaler : la modération relit selon la charte.</Text>
@@ -429,10 +451,10 @@ function Histogramme({ repartition }: { repartition: { note: number; nb: number 
   const max = Math.max(...repartition.map((x) => x.nb), 1);
   return (
     <View accessibilityLabel={`Répartition des notes : ${repartition.filter((x) => x.nb).map((x) => `${virgule(x.note)} étoiles, ${x.nb}`).join(' ; ')}`}
-      style={{ flex: 1, maxWidth: 200, gap: 6 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 64 }}>
+      style={{ flex: 1, maxWidth: 220, gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 56 }}>
         {repartition.map((x) => (
-          <View key={x.note} style={{ flex: 1, height: Math.max(3, (x.nb / max) * 64), borderRadius: 2, backgroundColor: x.nb ? C.accent : C.haute }} />
+          <View key={x.note} style={{ flex: 1, height: Math.max(3, (x.nb / max) * 56), backgroundColor: x.nb ? C.texte : C.bord }} />
         ))}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -446,7 +468,7 @@ function Histogramme({ repartition }: { repartition: { note: number; nb: number 
 function Avis({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <View>
-      <Text accessibilityRole="header" {...NIVEAU_2} style={[T.section, { marginTop: 16, marginBottom: 4 }]}>{titre}</Text>
+      <Text accessibilityRole="header" {...NIVEAU_2} style={[T.section, { marginTop: 20, marginBottom: 12 }]}>{titre}</Text>
       {children}
     </View>
   );
@@ -527,9 +549,9 @@ function Recuperer({ fiche, onRetrait, onSansInsta }: { fiche: Fiche; onRetrait:
     return (
       <>
         <Text style={T.corps}>Mets ce code dans la bio de @{instaNorm}, puis attends notre vérification. Tu pourras l'enlever ensuite.</Text>
-        <View style={{ alignItems: 'center', padding: 20, borderRadius: 16, backgroundColor: C.accentFond }}>
+        <View style={{ alignItems: 'center', padding: 20, borderRadius: 10, backgroundColor: C.jaune }}>
           <Text selectable accessibilityLabel={`Ton code : ${code.split('').join(' ')}`}
-            style={{ fontFamily: F.demi, fontSize: 32, letterSpacing: 4, color: C.accent }}>{code}</Text>
+            style={{ fontFamily: F.demi, fontSize: 32, letterSpacing: 4, color: C.surJaune }}>{code}</Text>
         </View>
         <Bouton titre={`Ouvrir @${instaNorm}`} variante="secondaire" onPress={() => Linking.openURL(`https://instagram.com/${instaNorm}`)} />
         <Text style={T.mention}>Tu retrouves ce code et l'état de ta demande dans Moi.</Text>

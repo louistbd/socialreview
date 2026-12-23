@@ -6,7 +6,7 @@ export default function Introuvable() {
   return (
     <Ecran>
       <Stack.Screen options={{ title: 'Page introuvable' }} />
-      <Vide icone="chercher" titre="Cette page n'existe pas" texte="Le lien est peut-être coupé ou mal recopié." action="Aller à l'accueil" onAction={() => router.replace('/')} />
+      <Vide titre="Cette page n'existe pas" texte="Le lien est peut-être coupé ou mal recopié." action="Aller à l'accueil" onAction={() => router.replace('/')} />
     </Ecran>
   );
 }

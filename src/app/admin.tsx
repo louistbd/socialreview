@@ -112,10 +112,10 @@ export default function Admin() {
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
   if (loading) return <Ecran><Groupe><SqueletteLigne /><SqueletteLigne /></Groupe></Ecran>;
-  if (session && !profil) return <Ecran><Vide icone="alerte" titre="Compte non vérifié" texte="Impossible de lire ton profil. Vérifie ta connexion, puis rouvre cet écran." action="Retour à l'accueil" onAction={() => router.replace('/')} /></Ecran>;
+  if (session && !profil) return <Ecran><Vide titre="Compte non vérifié" texte="Impossible de lire ton profil. Vérifie ta connexion, puis rouvre cet écran." action="Retour à l'accueil" onAction={() => router.replace('/')} /></Ecran>;
   if (!admin) return <Redirect href="/" />;
   if (tous === null && erreur) {
-    return <Ecran titre="Modération"><Vide icone="alerte" titre="Ça n'a pas chargé" texte={erreur} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /></Ecran>;
+    return <Ecran titre="Modération"><Vide titre="Ça n'a pas chargé" texte={erreur} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /></Ecran>;
   }
 
   const agir = async (appel: () => PromiseLike<{ error: { message: string } | null }>) => {
@@ -146,8 +146,8 @@ export default function Admin() {
   const total = nbRetraits + contestations.length + (signalements?.length ?? 0) + claims.length + liens.length;
 
   return (
-    <Ecran titre="Modération" onRefresh={charger}
-      sousTitre={<Text style={T.doux}>{tous === null ? 'Chargement…' : total ? `${total} ${total > 1 ? 'demandes' : 'demande'} à traiter` : masques.some((a) => !a.expulse) ? 'Aucune demande, mais des avis masqués attendent ta décision.' : 'Tout est traité.'}</Text>}>
+    <Ecran titre="Modération" onRefresh={charger}>
+      <Text style={T.doux}>{tous === null ? 'Chargement…' : total ? `${total} ${total > 1 ? 'demandes' : 'demande'} à traiter` : masques.some((a) => !a.expulse) ? 'Aucune demande, mais des avis masqués attendent ta décision.' : 'Tout est traité.'}</Text>
       <Erreur texte={erreur} />
 
       {/* En tête, et seulement s'il y en a. */}
@@ -282,7 +282,7 @@ export default function Admin() {
           if (!archive) archives().then(setArchive, (e) => { setArchiveOuverte(false); setErreur(messageErreur(e)); });
         }} />} />
       <Text style={[T.mention, { marginTop: -8 }]}>Avis, réponses et fiches retirés par la modération, gardés 1&nbsp;an puis effacés.</Text>
-      {archiveOuverte && (archive === null ? <Groupe><SqueletteLigne /></Groupe> : archive.length === 0 ? <Vide icone="coche" titre="Aucun retrait" /> : (
+      {archiveOuverte && (archive === null ? <Groupe><SqueletteLigne /></Groupe> : archive.length === 0 ? <Vide titre="Aucun retrait" /> : (
         <Groupe>
           {archive.map((a) => (
             <View key={a.id} style={{ padding: 16, gap: 4 }}>
@@ -352,8 +352,8 @@ const Rien = () => (
   </View>
 );
 const Compte = ({ n }: { n: number }) => (n ? (
-  <View style={{ minWidth: 28, height: 28, borderRadius: 14, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}>
-    <Text style={{ fontFamily: F.demi, fontSize: 14, color: C.surAccent }}>{n}</Text>
+  <View style={{ minWidth: 28, height: 28, borderRadius: 14, backgroundColor: C.bouton, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}>
+    <Text style={{ fontFamily: F.demi, fontSize: 14, color: C.surBouton }}>{n}</Text>
   </View>
 ) : null);
 

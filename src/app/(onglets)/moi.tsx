@@ -5,16 +5,14 @@ import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { DemanderAvis } from '@/components/DemanderAvis';
 import { DonnerMonAvis } from '@/components/Essai';
-import { Icone } from '@/components/Icone';
 import { Installer } from '@/components/Installer';
-import { SUR_TEINTE } from '@/components/couleurs';
-import { Logo } from '@/components/Logo';
 import {
-  Action, Bouton, C, Ecran, Erreur, Feuille, Groupe, Info, Ligne, Monogramme, Section, SqueletteLigne, T, Vide, virgule,
+  Action, Bouton, C, Ecran, Erreur, F, Feuille, Groupe, Info, Ligne, Note, Section, SqueletteLigne, T, Vide, virgule,
 } from '@/components/ui';
-import { mesDonnees, pasEncoreEnBase, reglerTop, ROLES, SELECT_AVIS_V3, statsParRole, type AvisV3 } from '@/lib/api';
+import { Buste, Trombine } from '@/components/Visage';
+import { mesDonnees, pasEncoreEnBase, reglerTop, SELECT_AVIS_V3, statsParRole, type AvisV3 } from '@/lib/api';
 import { anneeDuBilan, MIN_BILAN, nbAvisDeLAnnee } from '@/lib/bilan';
-import type { StatRole } from '@/lib/roles';
+import { COMME_ROLE, type StatRole } from '@/lib/roles';
 import { garderBrouillon } from '@/lib/brouillon';
 import { messageErreur } from '@/lib/erreurs';
 import { enregistrerFichier } from '@/lib/fichier';
@@ -49,37 +47,40 @@ export default function Moi() {
   return <MoiConnecte uid={session.user.id} pseudo={profil?.pseudo ?? ''} admin={!!profil?.admin} />;
 }
 
-function SansStockage() {
-  if (!AVIS_STOCKAGE) return null;
-  return (
-    <View style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.accentFond }}>
-      <Icone nom="alerte" taille={18} couleur={C.accent} />
-      <Text style={[T.doux, { color: C.texte, flex: 1 }]}>{AVIS_STOCKAGE}</Text>
-    </View>
-  );
-}
+const SansStockage = () => (AVIS_STOCKAGE ? <Note>{AVIS_STOCKAGE}</Note> : null);
+
+// Mon visage, posé sur le bord du jaune.
+const Tete = ({ nom }: { nom: string }) => <View style={{ marginTop: -14, marginBottom: -28 }}><Buste nom={nom} taille={132} /></View>;
+
+const APropos = () => (
+  <>
+    <Ligne titre="Comment ça marche" onPress={() => router.push('/bienvenue')} />
+    <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
+    <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
+    <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
+    {!CONTACT.startsWith('[') && <Ligne titre="Nous écrire" detail={CONTACT} chevron={false} />}
+  </>
+);
 
 function MoiSansCompte() {
   return (
-    <Ecran plein titre="Moi">
-      <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
-        <Logo taille={32} />
-        <Text style={[T.doux, { textAlign: 'center', maxWidth: 340 }]}>
-          Avec un compte, tu notes tes colocs, ton proprio, les gens à qui tu as acheté, vendu ou payé un service, tu vois toutes les fiches et tu peux récupérer la tienne.
-        </Text>
+    <Ecran plein titre="Moi" bandeau={
+      <View style={{ gap: 16 }}>
+        <Text style={[T.corps, { color: C.surJaune }]}>Avec un compte, tu notes les gens que tu connais, tu vois toutes les fiches et tu peux récupérer la tienne.</Text>
+        <View style={{ gap: 10 }}>
+          <Bouton titre="Créer un compte" onPress={() => router.push('/connexion?mode=inscription')} />
+          <Bouton titre="Se connecter" variante="secondaire" onPress={() => router.push('/connexion')} />
+        </View>
       </View>
+    }>
       <SansStockage />
-      <Bouton titre="Créer un compte" onPress={() => router.push('/connexion?mode=inscription')} />
-      <Bouton titre="Se connecter" variante="secondaire" onPress={() => router.push('/connexion')} />
-      <Section titre="À propos" />
-      <Installer />
-      <Groupe>
-        <Ligne titre="Une fiche parle de moi" detail="Demander son retrait ou une correction, sans compte." onPress={() => router.push('/retrait')} />
-        <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
-        <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
-        <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
-        {!CONTACT.startsWith('[') && <Ligne titre="Nous écrire" detail={CONTACT} chevron={false} />}
-      </Groupe>
+      <View>
+        <Installer />
+        <Groupe>
+          <Ligne titre="Une fiche parle de moi" detail="La faire corriger ou retirer, sans compte." onPress={() => router.push('/retrait')} />
+          <APropos />
+        </Groupe>
+      </View>
     </Ecran>
   );
 }
@@ -196,42 +197,41 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
 
   return (
     <Ecran plein titre={pseudo || 'Moi'} onRefresh={charger}
-      droite={<Monogramme nom={pseudo || '?'} taille={48} />}>
+      droite={<Tete nom={pseudo || '?'} />}>
       <SansStockage />
       <Info texte={info} />
       {!echec && <Erreur texte={erreur} />}
 
-      {echec ? <Vide icone="alerte" titre="Ça n'a pas chargé" texte={erreur!} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /> : (<>
-      <Section titre="Ma fiche" />
+      {echec ? <Vide titre="Ça n'a pas chargé" texte={erreur!} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /> : (<>
+      <Section titre="Ma fiche" premiere />
       {avis === null ? <Groupe><SqueletteLigne /></Groupe> : fiche ? (
         <>
           {nbNouveaux > 0 && (
-            <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
-              <Text style={T.section}>{nbNouveaux === 1 ? '1 nouvel avis sur toi' : `${nbNouveaux} nouveaux avis sur toi`}</Text>
-              <Bouton titre={nbNouveaux === 1 ? 'Le lire' : 'Les lire'} onPress={() => router.push(`/fiche/${fiche.id}`)} />
+            <View accessibilityLiveRegion="polite" style={{ gap: 12 }}>
+              <Text style={[T.corps, { fontSize: 18 }]}>{nbNouveaux === 1 ? "Quelqu'un t'a noté depuis ta dernière visite." : `${nbNouveaux} personnes t'ont noté depuis ta dernière visite.`}</Text>
+              <Bouton titre={nbNouveaux === 1 ? 'Lire son avis' : 'Lire leurs avis'} onPress={() => router.push(`/fiche/${fiche.id}`)} />
             </View>
           )}
           <Groupe>
-            <Ligne titre={nomDe(fiche)} onPress={() => router.push(`/fiche/${fiche.id}`)} gauche={<Monogramme nom={nomDe(fiche)} />}
-              detail={stats.length ? stats.map((x) => `${ROLES[x.role]} ${virgule(x.moyenne)} ★, ${x.nb} avis`).join(' · ') : 'Pas encore de note'} />
-            <Ligne titre="Lien « Note-moi »" detail="Il ouvre directement l'écran pour te noter." gauche={<Icone nom="lien" couleur={C.accent} />} onPress={partagerLien} />
-            <Ligne titre="Carte story" detail="Ta note en image, à partager en story." gauche={<Icone nom="partager" couleur={C.accent} />}
+            <Ligne titre={nomDe(fiche)} onPress={() => router.push(`/fiche/${fiche.id}`)} gauche={<Trombine nom={nomDe(fiche)} />}
+              detail={stats.length ? stats.map((x) => `${virgule(x.moyenne)} ${COMME_ROLE[x.role]}, ${x.nb} avis`).join('\n') : 'Pas encore de note'} />
+            <Ligne titre="Demander un avis" detail="Envoie ton lien : il ouvre directement l'écran pour te noter." onPress={partagerLien} />
+            <Ligne titre="Carte story" detail="Ta note en image, pour ta story."
               onPress={() => router.push(`/story?fiche=${fiche.id}`)} />
             {bilan && bilan.nb >= MIN_BILAN && (
-              <Ligne titre={`Ton année ${bilan.annee}`} detail={`${bilan.nb} avis reçus. Ta carte, à garder ou à partager.`} gauche={<Icone nom="utile" couleur={C.accent} />}
+              <Ligne titre={`Ton année ${bilan.annee}`} detail={`${bilan.nb} avis reçus. Ta carte, à garder ou à partager.`}
                 onPress={() => router.push(`/story?fiche=${fiche.id}&annee=${bilan.annee}`)} />
             )}
-            <Ligne titre="Apparaître dans le top" 
+            <Ligne titre="Apparaître dans le top"
               detail={<Text style={T.mention}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte.</Text>}
-              gauche={<Icone nom="trophee" couleur={C.accent} />}
               droite={<Switch value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
-                trackColor={{ true: C.ambre, false: C.bordChamp }} thumbColor={SUR_TEINTE} {...({ activeThumbColor: SUR_TEINTE } as object)} />} />
+                trackColor={{ true: C.ok, false: C.bordChamp }} thumbColor="#FFFFFF" {...({ activeThumbColor: '#FFFFFF' } as object)} />} />
           </Groupe>
           {questionTop && !dansLeTop && (
-            <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
-              <Text style={T.section}>Veux-tu apparaître dans le top du mois de ta ville ?</Text>
-              <Text style={[T.doux, { color: C.texte }]}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte. Tu peux changer d'avis à tout moment.</Text>
-              <Bouton titre="Oui, m'y faire apparaître" onPress={() => { setQuestionTop(false); basculerTop(true); }} />
+            <View style={{ gap: 12, marginTop: 12 }}>
+              <Text style={T.section}>On te met dans le top de ta ville ?</Text>
+              <Text style={T.corps}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte. Tu peux changer d'avis à tout moment.</Text>
+              <Bouton titre="Oui, mets-moi dans le top" onPress={() => { setQuestionTop(false); basculerTop(true); }} />
               <Bouton titre="Pas maintenant" variante="discret" onPress={() => {
                 setQuestionTop(false); if (fiche) stockage.setItem(`avise.question-top.${fiche.id}`, 'non');
               }} />
@@ -239,27 +239,26 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
           )}
         </>
       ) : (
-        <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
-          <Text style={T.section}>Tu as peut-être déjà une fiche</Text>
-          <Text style={[T.doux, { color: C.texte }]}>Cherche ton nom ou ton @, puis touche «&nbsp;C'est toi&nbsp;?&nbsp;». Tu pourras répondre aux avis et partager ton lien.</Text>
-          <Bouton titre="Chercher ma fiche" variante="secondaire" onPress={() => router.navigate('/chercher')} />
+        <>
+          <Text style={T.corps}>Tu en as peut-être déjà une. Cherche ton nom ou ton @, puis touche «&nbsp;C'est toi&nbsp;?&nbsp;» : tu pourras répondre aux avis et partager ton lien.</Text>
+          <Bouton titre="Chercher ma fiche" onPress={() => router.navigate('/chercher')} />
           <Action titre="Personne ne t'a noté ? Demande un avis" onPress={() => setDemande(true)} />
           <DemanderAvis visible={demande} onClose={() => setDemande(false)} />
-        </View>
+        </>
       )}
       {demandes.length > 0 && (
         <Groupe>
           {demandes.map((c) => (
             <Ligne key={c.id} titre={c.fiche ? `Demande pour ${nomDe(c.fiche)}` : 'Fiche supprimée'} chevron={false}
               detail={c.statut === 'rejete' ? <Text style={T.mention}>Refusée : le code n'a pas été trouvé dans la bio. Tu peux refaire une demande depuis la fiche.</Text>
-                : <Text style={T.mention}>En attente de vérification. Code à mettre dans ta bio : <Text selectable style={{ color: C.accent }}>{c.code}</Text></Text>} />
+                : <Text style={T.mention}>En attente de vérification. Code à mettre dans ta bio : <Text selectable style={{ color: C.texte, fontFamily: F.demi }}>{c.code}</Text></Text>} />
           ))}
         </Groupe>
       )}
 
       <Section titre="Mes avis" action={avis && avis.length > 0 ? <Text style={T.mention}>{avis.length}</Text> : undefined} />
       {avis === null ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : avis.length === 0 ? (
-        <Vide icone="plus" titre="Tu n'as encore noté personne" texte="Un coloc, ton proprio, quelqu'un à qui tu as acheté ou vendu, un prestataire : ton avis aide les autres avant de signer, d'acheter ou d'engager."
+        <Vide titre="Tu n'as encore noté personne" texte="Pense à ton dernier coloc, ou à la dernière personne à qui tu as acheté un truc. Ça prend trente secondes."
           action="Noter quelqu'un" onAction={() => noter()} />
       ) : (<>
       {nbUtiles > 0 && (
@@ -307,11 +306,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       <DonnerMonAvis ligne />
       <Installer />
       <Groupe>
-        {admin && <Ligne titre="Modération" detail="Contestations, signalements, récupérations et liens." gauche={<Icone nom="bouclier" couleur={C.accent} />} onPress={() => router.push('/admin')} />}
-        <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
-        <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
-        <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
-        {!CONTACT.startsWith('[') && <Ligne titre="Nous écrire" detail={CONTACT} chevron={false} />}
+        {admin && <Ligne titre="Modération" detail="Contestations, signalements, récupérations et liens." onPress={() => router.push('/admin')} />}
+        <APropos />
       </Groupe>
       <Groupe>
         <Ligne titre="Télécharger mes données" detail={donnees.enCours ? 'Préparation…' : 'Ton compte, tes avis et le reste, dans un fichier.'}

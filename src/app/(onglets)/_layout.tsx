@@ -4,7 +4,7 @@ import { nbCourt, useNouveauxAvis } from '@/components/useNouveauxAvis';
 
 // Téléphone : les onglets natifs (SDK 58). Le web a sa propre barre (_layout.web.tsx).
 // Noter n'est pas un onglet (Apple HIG : une barre d'onglets navigue, elle n'agit pas) : c'est un bouton
-// ambre sur l'accueil et sur chaque fiche, et un « + » en haut des écrans principaux.
+// sur l'accueil et sur chaque fiche.
 export default function Onglets() {
   const nouveaux = useNouveauxAvis();
   return (
@@ -12,7 +12,7 @@ export default function Onglets() {
       tintColor={C.texte} backgroundColor={C.barre} indicatorColor={C.haute} rippleColor={C.haute}
       iconColor={{ default: C.faible, selected: C.texte }}
       labelStyle={{ default: { color: C.faible, fontFamily: F.moyen }, selected: { color: C.texte, fontFamily: F.demi } }}
-      badgeBackgroundColor={C.ambre} badgeTextColor={C.surAmbre}
+      badgeBackgroundColor={C.jaune} badgeTextColor={C.surJaune}
       minimizeBehavior="onScrollDown">
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />

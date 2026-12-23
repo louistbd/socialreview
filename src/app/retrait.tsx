@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { NumerosAide } from '@/components/Signaler';
-import { Action, Bouton, C, Champ, Ecran, Erreur, NIVEAU_2, Puce, Section, T } from '@/components/ui';
+import { Action, Bouton, Champ, Ecran, Erreur, Puce, Section, T } from '@/components/ui';
 import { numeroUrgence, pays } from '@/lib/aide';
 import { demanderRetrait, MOTIFS_RETRAIT, pasEncoreEnBase, type MotifRetrait } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
@@ -111,11 +111,9 @@ export default function Retrait() {
         <Text style={[T.mention, { textAlign: 'center' }]}>Il manque {manque.join(', ')}.</Text>
       )}
       <Bouton titre="Envoyer ma demande" onPress={envoyer} chargement={envoi.enCours} titreChargement="Envoi…" desactive={manque.length > 0 || instaInvalide} />
-      <View style={{ padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12, marginTop: 16 }}>
-        <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Tu as Instagram ?</Text>
-        <Text style={[T.doux, { color: C.texte }]}>Le plus rapide est de récupérer ta fiche avec un compte : tu pourras répondre aux avis, les contester ou la supprimer.</Text>
-        <Bouton variante="secondaire" titre={session ? 'Chercher ma fiche' : 'Créer un compte'} onPress={() => (session ? router.navigate('/chercher') : router.push('/connexion?mode=inscription'))} />
-      </View>
+      <Section titre="Tu as Instagram ?" />
+      <Text style={T.corps}>Le plus rapide est de récupérer ta fiche avec un compte : tu pourras répondre aux avis, les contester ou la supprimer.</Text>
+      <Bouton variante="secondaire" titre={session ? 'Chercher ma fiche' : 'Créer un compte'} onPress={() => (session ? router.navigate('/chercher') : router.push('/connexion?mode=inscription'))} />
     </Ecran>
   );
 }
