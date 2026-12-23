@@ -1,11 +1,12 @@
 // Chaque texte reste lisible en mode sombre et en mode clair (WCAG AA) : 4,5 pour un texte, 3 pour une étoile ou un cadre.
 // Un écran pose une couleur sur un nouveau fond ? Ajouter la paire ici.
-import { type Couleur, PALETTES, SUR_TEINTE, TEINTES } from '@/components/couleurs';
+import { type Couleur, PALETTES } from '@/components/couleurs';
+import { motif, TENUES, visage } from '@/lib/visage';
 
 const FONDS: Couleur[] = ['fond', 'carte', 'haute', 'barre', 'accentFond'];
 const TEXTES: [Couleur, Couleur[]][] = [
   ['texte', [...FONDS, 'erreurFond']], ['doux', FONDS], ['faible', FONDS], ['accent', FONDS], ['ok', FONDS],
-  ['erreur', [...FONDS, 'erreurFond']], ['surAmbre', ['ambre', 'accentSurvol', 'accentPresse']], ['surAccent', ['accent']],
+  ['erreur', [...FONDS, 'erreurFond']], ['surJaune', ['jaune']], ['surBouton', ['bouton', 'boutonSurvol', 'boutonPresse']],
 ];
 const DESSINS: [Couleur, Couleur[]][] = [
   ['bordChamp', ['fond', 'carte']], ['etoileTrait', ['fond', 'carte', 'barre']], ['etoileVide', ['fond', 'carte', 'barre']],
@@ -33,6 +34,15 @@ test.each(Object.entries(PALETTES))('mode %s : textes et dessins se lisent', (_m
   expect(faibles).toEqual([]);
 });
 
-test('le blanc se lit sur chaque pastille de personne', () => {
-  expect(TEINTES.filter((t) => contraste(t, SUR_TEINTE) < 4.5)).toEqual([]);
+test('un nom donne toujours le même visage, avec ou sans @, et aucun fond ne se confond avec le jaune', () => {
+  expect(visage('@Camille')).toEqual(visage('camille '));
+  expect(motif('Camille')).toEqual(motif('Camille'));
+  expect(new Set(['Sacha', 'Inès', 'Léa', 'Hugo', 'Awa'].map((n) => JSON.stringify(visage(n)))).size).toBe(5);
+  expect(TENUES.filter((t) => t.fond === PALETTES.clair.jaune)).toEqual([]);
+});
+
+test('une vraie personne garde son visage, quelle que soit sa note : l’humeur ne change que les yeux et la bouche', () => {
+  const nb = (h?: 'penaud' | 'fier') => visage('Sacha', { humeur: h }).tenue;
+  expect(nb('penaud')).toEqual(nb('fier'));
+  expect(nb()).toEqual(nb('fier'));
 });

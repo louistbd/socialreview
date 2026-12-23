@@ -1,9 +1,10 @@
+import { useContext } from 'react';
 import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
-import { C } from './ui';
+import { C, SurJaune } from './ui';
 
-// Logo Avisé (docs/design/identite-v3.md) : la demi-étoile, moitié ambre (la note donnée), moitié blanc cassé,
-// et le mot « avisé » en Instrument Sans demi-gras dont l'accent est ambre. Tracés générés depuis les SVG de
+// Logo Avisé (docs/design/identite-v3.md) : la demi-étoile, moitié jaune (la note donnée), moitié couleur du texte,
+// et le mot « avisé » en Instrument Sans demi-gras dont l'accent est jaune. Tracés générés depuis les SVG de
 // docs/design/identite-v3/ : ne pas les retoucher à la main.
 const GAUCHE = 'M50 80.59Q48.45 80.59 46.9 81.41L26.36 92.21Q20.61 95.23 21.71 88.82L25.63 65.96Q26.22 62.51 23.72 60.06L7.1 43.87Q2.45 39.33 8.88 38.39L31.84 35.06Q35.31 34.55 36.85 31.42L47.12 10.61Q48.56 7.69 50 7.69Z';
 const DROITE = 'M50 7.69Q51.44 7.69 52.88 10.61L63.15 31.42Q64.69 34.55 68.16 35.06L91.12 38.39Q97.55 39.33 92.9 43.87L76.28 60.06Q73.78 62.51 74.37 65.96L78.29 88.82Q79.39 95.23 73.64 92.21L53.1 81.41Q51.55 80.59 50 80.59Z';
@@ -11,16 +12,19 @@ const MOT = 'M51.10 0L38.50 0Q38-2 37.75-4.40Q37.50-6.80 37.50-10.20L37.10-10.20
 const ACCENT = 'M224.90-74L208.50-58.30L197.20-58.30L207.60-74';
 const LARGEUR_COMPLET = 338.06; // pour une hauteur de 75 (viewBox du logo complet)
 
-// `taille` : hauteur en px (le symbole est carré). `couleur` : version d'une seule couleur (sur l'ambre, sur une
+// `taille` : hauteur en px (le symbole est carré). `couleur` : version d'une seule couleur (sur une couleur, sur une
 // photo, en impression) ; la moitié droite de l'étoile passe alors à 40 % pour garder la demi-étoile lisible.
 export function Logo({ variante = 'complet', taille = 32, couleur }: {
   variante?: 'symbole' | 'complet'; taille?: number; couleur?: string;
 }) {
-  const ambre = couleur ?? C.ambre, clair = couleur ?? C.texte, opacite = couleur ? 0.4 : 1;
+  // Sur le jaune : moitié noire, moitié blanche.
+  const jaune = useContext(SurJaune);
+  const gauche = couleur ?? (jaune ? '#111111' : C.jaune), droite = couleur ?? (jaune ? '#FFFFFF' : C.texte), opacite = couleur ? 0.4 : 1;
+  const mot = couleur ?? (jaune ? '#111111' : C.texte);
   const etoile = (
     <>
-      <Path d={GAUCHE} fill={ambre} />
-      <Path d={DROITE} fill={clair} fillOpacity={opacite} />
+      <Path d={GAUCHE} fill={gauche} />
+      <Path d={DROITE} fill={droite} fillOpacity={opacite} />
     </>
   );
   const complet = variante === 'complet';
@@ -30,8 +34,8 @@ export function Logo({ variante = 'complet', taille = 32, couleur }: {
         <Svg width={(taille * LARGEUR_COMPLET) / 75} height={taille} viewBox={`0 0 ${LARGEUR_COMPLET} 75`}>
           <G transform="translate(-4.6 -6.77) scale(0.8805)">{etoile}</G>
           <G transform="translate(104.36 74)">
-            <Path d={MOT} fill={clair} />
-            <Path d={ACCENT} fill={ambre} />
+            <Path d={MOT} fill={mot} />
+            <Path d={ACCENT} fill={jaune ? '#FFFFFF' : gauche} />
           </G>
         </Svg>
       ) : (

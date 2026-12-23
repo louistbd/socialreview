@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { Icone, type NomIcone } from './Icone';
-import { C, F, Feuille, Groupe, Ligne, T } from './ui';
+import { C, Feuille, Groupe, Ligne, T } from './ui';
 
 // Avisé sur l'écran d'accueil, depuis le site. Une ligne dans Moi, jamais une fenêtre qui s'ouvre toute seule.
 type Invite = Event & { prompt: () => Promise<unknown> };
@@ -64,17 +64,15 @@ export function Installer() {
   return (
     <>
       <Groupe>
-        <Ligne titre="Avisé sur ton écran d'accueil" detail="Il s'ouvre comme une appli, sans rien télécharger."
-          gauche={<Icone nom="plus" couleur={C.accent} />} onPress={() => (etat === 'bouton' ? proposer() : setOuvert(true))} />
+        <Ligne titre="Avisé sur ton écran d'accueil" detail="Il s'ouvre comme une appli, sans rien télécharger." onPress={() => (etat === 'bouton' ? proposer() : setOuvert(true))} />
       </Groupe>
       {etat !== 'bouton' && (
         <Feuille visible={ouvert} onClose={() => setOuvert(false)} titre="Sur ton écran d'accueil">
           {ETAPES[etat].map(([icone, texte], i) => (
-            <View key={texte} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.accentFond, alignItems: 'center', justifyContent: 'center' }}>
-                <Icone nom={icone} taille={20} couleur={C.accent} />
-              </View>
-              <Text style={[T.corps, { flex: 1 }]}><Text style={{ fontFamily: F.demi }}>{i + 1}.</Text> {texte}</Text>
+            <View key={texte} style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
+              <Text style={[T.section, { width: 18 }]}>{i + 1}</Text>
+              <Text style={[T.corps, { flex: 1 }]}>{texte}</Text>
+              <Icone nom={icone} taille={24} couleur={C.texte} />
             </View>
           ))}
         </Feuille>

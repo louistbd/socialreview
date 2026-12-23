@@ -1,13 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { Linking, Pressable, Text } from 'react-native';
 import { Icone } from './Icone';
 import { pays } from '@/lib/aide';
 import { supabase } from '@/lib/supabase';
 import type { Ville } from '@/lib/types';
 import { regionEtPays } from '@/lib/villes';
-import { C, Champ, Feuille, Groupe, Ligne, T } from './ui';
+import { C, Champ, Feuille, Groupe, Ligne, SurJaune, T } from './ui';
 
 // Recherche de ville dès 2 lettres (GeoNames, via la RPC chercher_villes).
 export function useVilles(texte: string, actif = true) {
@@ -80,13 +80,13 @@ export function useVilleAccueil() {
 // La puce « Montréal ⌄ » : la toucher ouvre une feuille de recherche de ville.
 export function PuceVille({ ville, onChoix }: { ville: VilleCourte | null | undefined; onChoix: (v: VilleCourte) => void }) {
   const [ouvert, setOuvert] = useState(false);
+  const encre = useContext(SurJaune) ? '#111111' : C.texte;
   return (
     <>
       <Pressable onPress={() => setOuvert(true)} accessibilityRole="button" accessibilityLabel={`Ville : ${ville?.nom ?? 'partout'}. Changer de ville`}
-        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.carte, borderWidth: 1, borderColor: C.bord, alignSelf: 'flex-start' }, pressed && { backgroundColor: C.haute }]}>
-        <Icone nom="lieu" taille={17} couleur={C.accent} />
-        <Text style={T.label}>{ville === undefined ? '…' : ville?.nom ?? 'Partout'}</Text>
-        <Icone nom="bas" taille={16} couleur={C.doux} />
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' }, pressed && { opacity: 0.6 }]}>
+        <Text style={[T.label, { color: encre, textDecorationLine: 'underline' }]}>{ville === undefined ? '…' : ville?.nom ?? 'Partout'}</Text>
+        <Icone nom="bas" taille={16} couleur={encre} />
       </Pressable>
       <Feuille visible={ouvert} onClose={() => setOuvert(false)} titre="Choisir une ville">
         <ChoixVille onChoix={(v) => { onChoix({ id: v.id, nom: v.nom }); setOuvert(false); }} />

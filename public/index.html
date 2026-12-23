@@ -1,15 +1,15 @@
 <!doctype html>
 <!-- La page web de départ (Expo y ajoute les scripts). Elle s'affiche avant le JavaScript : fond et logo tout de suite,
-     jamais un écran blanc. Les couleurs viennent de src/components/couleurs.ts : fond sombre #0E0E10, clair #F5F5F3. -->
+     jamais un écran blanc. Les couleurs viennent de src/components/couleurs.ts : le jaune #FFCF1A, puis noir ou blanc. -->
 <html lang="%LANG_ISO_CODE%">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>%WEB_TITLE%</title>
-    <meta name="description" content="Coloc, proprio, vendeur : lis les avis avant de dire oui. Des avis signés, et la personne peut répondre." />
+    <meta name="description" content="Regarde comment ça s'est passé avec quelqu'un avant d'emménager, de louer ou d'acheter. Et note ceux que tu connais." />
     <meta property="og:site_name" content="Avisé" />
-    <meta property="og:title" content="Avisé : lis les avis avant de dire oui" />
-    <meta property="og:description" content="Des avis signés sur un coloc, un proprio, un vendeur ou un prestataire. La personne peut répondre." />
+    <meta property="og:title" content="Ton coloc, tu lui mets combien ?" />
+    <meta property="og:description" content="Sur Avisé, on note ses colocs, son proprio, ses vendeurs. Et chaque mois, il y a un podium." />
     <!-- L'aperçu d'un lien envoyé par message. scripts/adresse-apercu.js met l'adresse complète de l'image à la mise en ligne. -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
@@ -17,11 +17,11 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Avisé. Lis les avis avant de dire oui. Coloc, proprio, vendeur." />
+    <meta property="og:image:alt" content="Avisé. Ton coloc, tu lui mets combien ? Trois vignettes avec un visage dessiné et une note." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/apercu.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E0E10" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F5F3" />
+    <!-- Le haut du téléphone : jaune comme le haut des onglets. _layout.tsx le change sur les autres écrans. -->
+    <meta name="theme-color" content="#FFCF1A" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icones/apple-touch.png" />
     <meta name="apple-mobile-web-app-title" content="Avisé" />
@@ -29,25 +29,30 @@
       @font-face { font-family: InstrumentSans_400Regular; src: url(/assets/polices/InstrumentSans-400.woff2) format('woff2'); font-display: swap; }
       @font-face { font-family: InstrumentSans_500Medium; src: url(/assets/polices/InstrumentSans-500.woff2) format('woff2'); font-display: swap; }
       @font-face { font-family: InstrumentSans_600SemiBold; src: url(/assets/polices/InstrumentSans-600.woff2) format('woff2'); font-display: swap; }
+      /* Passion One : les titres. Deux fichiers, le second pour œ, Œ, Ÿ et les langues voisines. */
+      @font-face { font-family: PassionOne_700Bold; src: url(/assets/polices/PassionOne-700-ext.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: PassionOne_700Bold; src: url(/assets/polices/PassionOne-700.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
       html, body { height: 100%; margin: 0; }
-      html { color-scheme: dark; background: #0E0E10; }
+      html { background: #FFCF1A; }
+      /* La page ne bouge pas d'un bloc quand on tire dessus : seuls les écrans défilent. */
+      html, body { overscroll-behavior: none; }
       body { overflow: hidden; }
+      /* Ajouté à l'écran d'accueil : toute la hauteur, jusque sous le trait du bas de l'iPhone. */
+      @media (display-mode: standalone) { html, body { height: 100vh; } }
       #root { display: flex; height: 100%; flex: 1; }
-      #depart { position: fixed; z-index: -1; inset: 0; margin: auto; color: #F3F1EC; }
-      @media (prefers-color-scheme: light) { html { color-scheme: light; background: #F5F5F3; } #depart { color: #17161A; } }
+      #depart { position: fixed; z-index: -1; inset: 0; margin: auto; }
       /* Après 12 s sans rien : quoi faire. Disparaît dès que l'appli dessine (#root n'est plus vide). */
-      #lent { display: none; position: fixed; inset: auto 24px 48px; text-align: center; font: 16px/1.5 system-ui, sans-serif; color: #A5A29A; }
+      #lent { display: none; position: fixed; inset: auto 24px 48px; text-align: center; font: 16px/1.5 system-ui, sans-serif; color: #111111; }
       #root:empty ~ #lent { display: block; visibility: hidden; animation: lent 0s 12s forwards; }
       @keyframes lent { to { visibility: visible; } }
-      @media (prefers-color-scheme: light) { #lent { color: #5F5C55; } }
-      noscript { position: fixed; inset: auto 24px 48px; text-align: center; font: 16px/1.5 system-ui, sans-serif; color: #8A877F; }
+      noscript { position: fixed; inset: auto 24px 48px; text-align: center; font: 16px/1.5 system-ui, sans-serif; color: #111111; }
     </style>
   </head>
   <body>
     <noscript>Avisé a besoin de JavaScript pour fonctionner.</noscript>
     <div id="root"></div>
     <!-- Derrière l'appli : visible tant qu'elle n'a rien dessiné. -->
-    <svg id="depart" aria-hidden="true" width="72" height="72" viewBox="0 0 100 100"><path fill="#F5B53F" d="M50 80.59Q48.45 80.59 46.9 81.41L26.36 92.21Q20.61 95.23 21.71 88.82L25.63 65.96Q26.22 62.51 23.72 60.06L7.1 43.87Q2.45 39.33 8.88 38.39L31.84 35.06Q35.31 34.55 36.85 31.42L47.12 10.61Q48.56 7.69 50 7.69Z" /><path fill="currentColor" d="M50 7.69Q51.44 7.69 52.88 10.61L63.15 31.42Q64.69 34.55 68.16 35.06L91.12 38.39Q97.55 39.33 92.9 43.87L76.28 60.06Q73.78 62.51 74.37 65.96L78.29 88.82Q79.39 95.23 73.64 92.21L53.1 81.41Q51.55 80.59 50 80.59Z" /></svg>
+    <svg id="depart" aria-hidden="true" width="72" height="72" viewBox="0 0 100 100"><path fill="#111111" d="M50 80.59Q48.45 80.59 46.9 81.41L26.36 92.21Q20.61 95.23 21.71 88.82L25.63 65.96Q26.22 62.51 23.72 60.06L7.1 43.87Q2.45 39.33 8.88 38.39L31.84 35.06Q35.31 34.55 36.85 31.42L47.12 10.61Q48.56 7.69 50 7.69Z" /><path fill="#FFFFFF" d="M50 7.69Q51.44 7.69 52.88 10.61L63.15 31.42Q64.69 34.55 68.16 35.06L91.12 38.39Q97.55 39.33 92.9 43.87L76.28 60.06Q73.78 62.51 74.37 65.96L78.29 88.82Q79.39 95.23 73.64 92.21L53.1 81.41Q51.55 80.59 50 80.59Z" /></svg>
     <p id="lent">C'est long… Vérifie ta connexion, puis recharge la page.</p>
   </body>
 </html>
