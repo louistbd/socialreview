@@ -288,7 +288,7 @@ export const retoursOuverts = async (): Promise<boolean> => {
 };
 export const envoyerRetour = async (texte: string, ecran: string, appareil: string): Promise<void> =>
   ok(await supabase.rpc('envoyer_retour', { p_texte: texte, p_ecran: ecran, p_appareil: appareil }));
-export type Retour = { id: string; texte: string; ecran: string | null; appareil: string | null; pseudo: string | null; created_at: string; lu_le: string | null };
+export type Retour = { id: string; texte: string; ecran: string | null; appareil: string | null; pseudo: string; created_at: string; lu_le: string | null };
 // Admin. Les non lus d'abord ; null tant que la fonction n'existe pas.
 export const lireRetours = async (): Promise<{ data: Retour[] | null; error: { message: string } | null }> => {
   const { data, error } = await supabase.rpc('lister_retours');

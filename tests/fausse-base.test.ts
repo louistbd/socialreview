@@ -27,7 +27,7 @@ const V6 = /create table public\.demandes_retrait/.test(sql) ? [] : ['demandes_r
 
 if (!/function public\.mes_fiches/.test(sql)) V6.push('mes_fiches', 'admin_moi', 'fiches.recuperee');
 
-if (!/create table public\.retours/.test(sql)) V6.push('retours', 'envoyer_retour', 'marquer_retour_lu');
+if (!/create table public\.retours/.test(sql)) V6.push('retours', 'envoyer_retour', 'lister_retours', 'marquer_retour_lu');
 
 test('chaque colonne et chaque fonction de la fausse base existent dans les migrations', () => {
   const absentes = Object.entries(COLONNES as Record<string, string[]>)
