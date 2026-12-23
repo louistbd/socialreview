@@ -36,3 +36,7 @@ Chaque pôle ne modifie que ses fichiers. Besoin d'un changement chez un autre p
 
 À la fin : un message au Pilotage, 20 lignes au plus. Ce qui a changé pour l'utilisateur, ce qui est vérifié et comment, ce qui ne l'est
 pas, les migrations à appliquer, les demandes aux autres pôles, les décisions pour Louis.
+
+## Signature
+
+À la demande de Louis (2026-12-23), les modifications ont son compte GitHub pour auteur, avec l'adresse masquée de GitHub.
