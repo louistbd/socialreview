@@ -27,23 +27,31 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
-## v6 prête sur la branche (2026-12-22) : à faire, dans l'ordre
+## Essai avec 10 amis : à faire, dans l'ordre (2026-12-23)
+
+La v6 est dans `main`. La version d'essai (France, « Donner mon avis », v7) est sur la branche de travail : elle attend ton accord.
 
 **L'ordre compte** : l'appli d'abord, la base ensuite. L'ancienne appli ne marche plus avec la base v6. La nouvelle marche avec les deux.
 
-1. **Dis « fusionne la v6 dans main » au Pilotage.** Vercel met en ligne ce qui est dans `main`.
+1. **Crée un courriel réservé à Avisé** : il s'affiche dans les pages légales.
 2. **Mets le site en ligne avec Vercel** (les noms des boutons peuvent changer un peu) :
    - va sur vercel.com/new et connecte-toi avec GitHub ;
    - trouve `socialreview`, puis « Import » ;
    - ne change ni « Build Command » ni « Output Directory » : `vercel.json` s'en occupe ;
    - ouvre « Environment Variables » et recopie les 2 lignes de ton fichier `.env` : `EXPO_PUBLIC_SUPABASE_URL` et
      `EXPO_PUBLIC_SUPABASE_KEY`. **Jamais une clé qui commence par `sb_secret_`** ;
+   - ajoute `EXPO_PUBLIC_RESPONSABLE` (ton nom) et `EXPO_PUBLIC_CONTACT` (le courriel de l'étape 1) ;
    - clique sur « Deploy », attends 2 à 3 minutes, puis donne l'adresse au Pilotage, qui la contrôle.
-3. **Colle `supabase/a-coller/v6.sql` dans Supabase** (SQL Editor, puis Run), une fois le site en ligne. Tu dois lire « C'est bon : la v6 est dans la base. »
-   Les pages déjà ouvertes devront être rechargées.
-4. **Dans Supabase, Authentication** : 8 caractères au minimum pour les mots de passe, et l'adresse du site dans « Site URL » et
-   « Redirect URLs » (sinon le lien « mot de passe oublié » ne revient pas sur l'appli).
-5. **Ne partage pas encore l'adresse** : la suite est dans `docs/juridique/liste-publication.md`, « Ta liste, dans l'ordre ».
+3. **Dis « fusionne l'essai dans main » au Pilotage.** Vercel met le site à jour tout seul.
+4. **Dans Supabase, SQL Editor** : colle `supabase/a-coller/v6.sql`, puis Run. Tu dois lire « C'est bon : la v6 est dans la base. »
+   Fais ensuite la même chose avec `supabase/a-coller/v7.sql`.
+5. **Règle Supabase** : `docs/securite/reglages-essai.md`, environ 10 minutes.
+6. **Supprime les 2 fiches de vraies personnes** et accepte l'entente de Supabase : `docs/juridique/essai-prive.md`.
+7. **Attends le feu vert du Pilotage**, puis invite 2 ou 3 amis. Si tout va bien le lendemain, invite les autres.
+   Le message à leur envoyer est dans `docs/juridique/essai-prive.md`.
+8. **Quand tout le monde est inscrit, ferme les inscriptions** (`docs/securite/reglages-essai.md`).
+
+Pendant l'essai, ouvre Modération chaque jour : les avis de tes amis sur l'appli y arrivent.
 
 **Si Vercel bloque**
 
@@ -63,6 +71,8 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
 
 **Vérifié** : tous les parcours sur un vrai PostgreSQL local, avant et après la v6, et le texte à coller, essayé deux fois de suite.
 **Pas vérifié** : ta vraie base, un vrai téléphone, un vrai courriel, le site chez Vercel.
+
+**Avant d'ouvrir au public** (pas nécessaire pour l'essai) : `docs/juridique/liste-publication.md`, « Ta liste, dans l'ordre ». En France, pas d'ouverture sans l'avis écrit d'un avocat.
 
 ## v4 fusionnée dans `main` (2026-12-19) : on note un rôle, pas une personne
 
