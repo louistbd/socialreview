@@ -8,7 +8,7 @@ import { Icone } from '@/components/Icone';
 import { Signaler } from '@/components/Signaler';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import {
-  Action, Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
+  Action, AuBordDeLaColonne, Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
   T, Vide, virgule,
   NIVEAU_2, Puce, useMarge,
 } from '@/components/ui';
@@ -203,7 +203,7 @@ export default function FichePage() {
       <Stack.Screen options={{
         title: '', headerTitleStyle: { fontFamily: F.demi, fontSize: 17, color: C.texte },
         headerRight: () => (
-          <BoutonIcone nom="plusOptions" label="Options de la fiche" couleur={C.texte} onPress={() => setPanneau({ type: 'fiche' })} />
+          <AuBordDeLaColonne cote="droite"><BoutonIcone nom="plusOptions" label="Options de la fiche" couleur={C.texte} onPress={() => setPanneau({ type: 'fiche' })} /></AuBordDeLaColonne>
         ),
       }} />
 

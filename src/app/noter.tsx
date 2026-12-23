@@ -1,5 +1,5 @@
-import { type Href, Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type Href, Link, router, useLocalSearchParams } from 'expo-router';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvisCard } from '@/components/AvisCard';
@@ -16,6 +16,7 @@ import { garderBrouillon, lireBrouillon } from '@/lib/brouillon';
 import { estCoupure, messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
+import { useEchap } from '@/components/useEchap';
 import { cheminNoter } from '@/lib/recuperation';
 import { nomComplet, ROLES_COMMERCE } from '@/lib/nom';
 import { recupereesSeulement, VERSION_ESSAI } from '@/lib/reglages';
@@ -302,7 +303,7 @@ function Formulaire({ chemin }: { chemin: string }) {
       </ScrollView>
     </Boite>
   );
-  if (!loading && !session) return message(<SansCompte fiche={fiche} suite={cheminNoter(params)} />);
+  if (!loading && !session) return message(<SansCompte fiche={fiche} nom={fiche ? nomDe(fiche) : (params.nom ?? '').slice(0, NOM_MAX).trim() || (params.insta ? `@${params.insta.slice(0, 30)}` : '')} suite={cheminNoter(params)} />);
   if (ko && 'introuvable' in ko) {
     return message(<Vide icone="alerte" titre="Fiche introuvable" texte="Elle n'existe pas ou a été retirée."
       action="Noter quelqu'un d'autre" onAction={() => router.replace('/noter')} />);
@@ -344,7 +345,7 @@ function Formulaire({ chemin }: { chemin: string }) {
           {roleDeCommerce && <Case coche={commerceCoche} onChange={setCommerce} label="C'est le nom d'un commerce" aide="Pour noter un proprio ou un prestataire." />}
         </View>
       )}
-      <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} optionnel={!!nom.trim() && (!nomCourt || commerce)} label="Instagram" />
+      <ChampInsta valeur={insta} onChange={setInsta} norm={instaNorm} invalide={instaInvalide} optionnel={!!nom.trim() && !instaNorm && (!nomCourt || commerce)} label="Instagram" />
       {villeRequise && (
         <View style={{ gap: 8 }}>
           <Text style={T.label}>Ville</Text>
@@ -533,14 +534,7 @@ function Formulaire({ chemin }: { chemin: string }) {
 
 // Sur ordinateur, la feuille est une boîte au centre, sur un voile (le web n'a pas de vraie feuille).
 function Boite({ ordi, children, onFermer }: { ordi: boolean; children: ReactNode; onFermer: () => void }) {
-  // La touche Échap ferme la boîte, sauf si une feuille est ouverte par-dessus (elle se ferme alors toute seule).
-  // En capture : un champ de texte ne laisse pas remonter ses touches.
-  useFocusEffect(useCallback(() => {
-    if (!ordi) return;
-    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) onFermer(); };
-    document.addEventListener('keyup', touche, true);
-    return () => document.removeEventListener('keyup', touche, true);
-  }, [ordi, onFermer]));
+  useEchap(onFermer, ordi);
   if (!ordi) return <View style={{ flex: 1, backgroundColor: C.fond }}>{children}</View>;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: C.voile, alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
@@ -554,19 +548,19 @@ function Boite({ ordi, children, onFermer }: { ordi: boolean; children: ReactNod
 
 // Ouvert sans compte, souvent par un lien « Note-moi » : on dit pourquoi il faut un compte, et `suite` ramène ici après.
 // Un écran plutôt qu'une redirection : celle-ci laissait un écran vide le temps de télécharger Connexion.
-function SansCompte({ fiche, suite }: { fiche: Fiche | null; suite: string }) {
+function SansCompte({ fiche, nom, suite }: { fiche: Fiche | null; nom: string; suite: string }) {
   const versConnexion = (q: string) => router.replace(`/connexion?${q}suite=${encodeURIComponent(suite)}` as Href);
   // Télécharge l'écran d'avance. Pas router.prefetch : il réutiliserait un écran ouvert sans mode=inscription ni suite.
   useEffect(() => { import('./connexion').catch(() => {}); }, []);
   return (
     <View style={{ gap: 20 }}>
       <View style={{ alignItems: 'center', gap: 12 }}>
-        {fiche && <Monogramme nom={nomDe(fiche)} taille={72} />}
+        {!!nom && <Monogramme nom={nom} taille={72} />}
         <Text accessibilityRole="header" style={[T.titre, { textAlign: 'center' }]}>
-          {fiche ? `Tu as eu affaire à ${nomDe(fiche)} ?` : 'Connecte-toi pour noter'}
+          {nom ? `Tu as eu affaire à ${nom} ?` : 'Connecte-toi pour noter'}
         </Text>
         <Text style={[T.corps, { color: C.doux, textAlign: 'center' }]}>
-          {fiche ? "Coloc, vente, service : dis comment ça s'est passé. Il te faut un compte, puis tu reviens ici." : 'Il te faut un compte. Tu reviens ici tout de suite après.'}
+          {nom ? "Coloc, vente, service : dis comment ça s'est passé. Il te faut un compte, puis tu reviens ici." : 'Il te faut un compte. Tu reviens ici tout de suite après.'}
         </Text>
       </View>
       <View style={{ gap: 8 }}>
