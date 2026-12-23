@@ -45,6 +45,7 @@ const MOTIFS: [RegExp, string][] = [
   [/session missing|session_not_found|refresh token|invalid jwt|token is expired/i, 'Ce lien a expiré ou a déjà servi. Demandes-en un nouveau depuis la connexion.'],
   [/Error sending recovery email/i, "Le courriel n'a pas pu être envoyé. Réessaie plus tard."],
   [/Password should be/i, 'Mot de passe trop court (8 caractères minimum).'],
+  [/rate limit \(retour\)/, 'Tu as envoyé 20 avis sur Avisé aujourd\'hui, merci ! Reviens demain pour la suite.'],
   [/rate limit \(retrait\)/, "Trop de demandes envoyées d'ici depuis 24 h. Réessaie demain."],
   [/rate limit \(retrait_general\)/, 'Beaucoup de demandes arrivent en ce moment. Réessaie dans une heure.'],
   [/email rate limit/i, "Trop de courriels envoyés par Avisé en ce moment. Réessaie dans une heure."],
@@ -54,7 +55,7 @@ const MOTIFS: [RegExp, string][] = [
   [/JWT expired/i, 'Ta session a expiré. Reconnecte-toi, puis réessaie.'],
   [/row-level security|permission denied/i, "Tu n'as pas le droit de faire ça."],
   // Supprimé ailleurs pendant qu'on écrivait : la fiche, ou son propre compte (sa session vit encore un peu).
-  [/violates foreign key.*(actions_user_id|fiches_created_by|author_id|reporter_id|bloqueur_id|propose_par|claims_user_id|utiles_user_id)_fkey/i,
+  [/violates foreign key.*(actions_user_id|fiches_created_by|author_id|reporter_id|bloqueur_id|propose_par|claims_user_id|utiles_user_id|retours_user_id)_fkey/i,
     "Ton compte n'existe plus. Ferme cette page, puis crée un nouveau compte pour continuer."],
   [/violates foreign key.*fiche_id_fkey/i, "Cette fiche vient d'être supprimée."],
   [/violates foreign key.*avis_id_fkey/i, "Cet avis vient d'être supprimé."],
@@ -76,13 +77,21 @@ const MOTIFS: [RegExp, string][] = [
   [/motif_contestation_check/i, 'Choisis un motif dans la liste.'],
 ];
 
+// Les refus de l'inscription et des courriels : leur code est stable, leur texte change.
+const CODES: Record<string, string> = {
+  signup_disabled: "Les inscriptions sont fermées pour l'instant.",
+  email_address_not_authorized: "Avisé ne peut pas encore envoyer de courriel. Demande un lien à la personne qui t'a invité.",
+  over_request_rate_limit: 'Trop de tentatives, réessaie dans un moment.',
+  over_email_send_rate_limit: 'Trop de tentatives, réessaie dans un moment.',
+};
+
 // Pendant l'essai privé, une personne a invité les autres. À l'ouverture au public : « à » + le courriel de contact.
 export const A_QUI = "à la personne qui t'a invité";
 // La base est arrêtée ou en panne : elle répond une page web ou une erreur générale.
 const EN_PANNE = /<\/?[a-z!][^>]*>|is not valid JSON|JSON Parse error|JSON\.parse|upstream|gateway|internal( server)?( error)?$|service unavailable|schema cache\. Retrying|connection (slots|to)/i;
 
 export function messageErreur(e: { message: string; code?: string | number }): string {
-  return CONNUES[e.message] ?? MOTIFS.find(([re]) => re.test(e.message))?.[1] 
+  return CODES[e.code ?? ''] ?? CONNUES[e.message] ?? MOTIFS.find(([re]) => re.test(e.message))?.[1]
     ?? (EN_PANNE.test(e.message) ? 'Avisé ne répond pas en ce moment. Réessaie dans quelques minutes.'
       // Le code aide à trouver la cause ; le message de la base, lui, est en anglais et peut citer une donnée.
       : `Quelque chose n'a pas marché. Réessaie ; si ça recommence, envoie une capture d'écran ${A_QUI}. (code ${e.code || (/^\w{3,40}$/.test(e.message) ? e.message : 'inconnu')})`);

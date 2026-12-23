@@ -3,8 +3,10 @@ import { router, useLocalSearchParams, useNavigation, type Href } from 'expo-rou
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ConsigneEssai } from '@/components/Essai';
 import { Logo } from '@/components/Logo';
 import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, MAX_TITRE, T, useMarge } from '@/components/ui';
+import { useEchap } from '@/components/useEchap';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { suiteSure } from '@/lib/recuperation';
@@ -37,6 +39,7 @@ export default function Connexion() {
   const [essaye, setEssaye] = useState(false);
 
   const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  useEchap(fermer);
   const pseudoOk = /^[A-Za-z0-9_.]{3,20}$/.test(pseudo.trim());
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
@@ -80,7 +83,7 @@ export default function Connexion() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: C.fond }}>
-      <View style={{ paddingTop: top + 6, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ paddingTop: top + 6, paddingHorizontal: 8, width: '100%', maxWidth: 600, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <BoutonIcone nom="fermer" label="Fermer" onPress={fermer} />
         <Logo taille={24} />
         <View style={{ width: 44 }} />
@@ -94,6 +97,7 @@ export default function Connexion() {
               {pourNoter ? '' : 'Pour noter, voir toutes les fiches et gérer la tienne.'}
             </Text>
           </View>
+          {inscription && <ConsigneEssai />}
 
           <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.carte, borderRadius: 14, padding: 4 }}>
             {[false, true].map((ins) => (

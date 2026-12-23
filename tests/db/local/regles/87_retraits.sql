@@ -37,14 +37,14 @@ select t.vaut($$select count(*) || '|' || min(nom) || '|' || min(insta) || '|' |
 
 -- Limites
 select pg_temp.vider(); select t.visiteur(); select pg_temp.ip('{"x-forwarded-for":"203.0.113.7, 10.0.0.1"}');
-select pg_temp.dem(x => 'n' || i) from generate_series(1, 5) i;
-select t.refuse($$select pg_temp.dem(x => 'n6')$$, 'rate limit (retrait)', 'cinq envois par origine et par jour');
+select pg_temp.dem(x => 'n' || i) from generate_series(1, 20) i;
+select t.refuse($$select pg_temp.dem(x => 'n21')$$, 'rate limit (retrait)', 'vingt envois par origine et par jour');
 select pg_temp.ip('{"x-forwarded-for":"203.0.113.8"}');
 select t.passe($$select pg_temp.dem(x => 'autre origine')$$, 'une autre origine passe');
 select pg_temp.ip('{"x-forwarded-for":"1.2.3.4","cf-connecting-ip":"2001:db8:1:2::1"}');
-select pg_temp.dem(x => 'v6 ' || i) from generate_series(1, 5) i;
+select pg_temp.dem(x => 'v6 ' || i) from generate_series(1, 20) i;
 select pg_temp.ip('{"x-forwarded-for":"5.6.7.8","cf-connecting-ip":"2001:db8:1:2:ffff::9"}');
-select t.refuse($$select pg_temp.dem(x => 'v6 6')$$, 'rate limit (retrait)', 'ni un en-tête inventé ni une autre adresse du même bloc IPv6 ne contournent la limite');
+select t.refuse($$select pg_temp.dem(x => 'v6 21')$$, 'rate limit (retrait)', 'ni un en-tête inventé ni une autre adresse du même bloc IPv6 ne contournent la limite');
 select pg_temp.ip('{"x-forwarded-for":"n''importe quoi"}');
 select t.passe($$select pg_temp.dem(x => 'origine illisible')$$, 'origine illisible : la demande passe');
 select t.base();

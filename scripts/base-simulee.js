@@ -28,10 +28,11 @@ const COLONNES = {
   expulsions: ['user_id', 'par', 'created_at', 'pseudo'],
   archives: ['id', 'type', 'objet_id', 'contenu', 'signalement', 'retire_par', 'retire_le'],
   demandes_retrait: ['id', 'nom', 'insta', 'lien', 'courriel', 'motif', 'message', 'statut', 'created_at', 'traite_le'],
+  retours: ['id', 'user_id', 'texte', 'ecran', 'appareil', 'created_at', 'lu_le'],
   fiche_stats: ['fiche_id', 'moyenne', 'nb', 'nb_total'],
 };
 // v6_identites : ces colonnes ne sont plus lisibles par personne. creerBase({ avant: true }) rejoue la base d'avant.
-const FERMEES = { profiles: ['is_admin', 'created_at'], fiches: ['owner_id', 'created_by'] };
+const FERMEES = { profiles: ['is_admin', 'created_at'], fiches: ['owner_id', 'created_by'], retours: ['user_id', 'texte', 'ecran', 'appareil', 'created_at', 'lu_le'] };
 const V6_IDENTITES = ['mes_fiches', 'admin_moi'];
 // Calculées par une fonction : lues seulement si on les demande, jamais avec « * ».
 const CALCULEES = { avis: ['nb_utiles', 'mon_utile', 'compte_recent'] };
@@ -151,7 +152,7 @@ function donnees(vide) {
     villes, profiles,
     fiches: [fiche('f1', 'Camille Exemple', 'camille.exemple', 'x', true)],
     avis: [], reponses: [], utiles: [], signalements: [], claims: [], liens: [], blocages: [], palmares: [], expulsions: [], archives: [],
-    instas_bloques: [], emails_bannis: [], exclusions_top: [], actions: [], demandes_retrait: [],
+    instas_bloques: [], emails_bannis: [], exclusions_top: [], actions: [], demandes_retrait: [], retours: [],
     comptes: profiles.map((p) => ({ id: p.id, email: p.id === UID ? 'demo@example.com' : `${p.pseudo}@example.com`, mot_de_passe: MOT_DE_PASSE })),
   };
   if (vide) return tables;
@@ -262,6 +263,7 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, avant = 
     expulsions: (_, uid) => estAdmin(uid),
     archives: (_, uid) => estAdmin(uid),
     demandes_retrait: (_, uid) => estAdmin(uid),
+    retours: () => false, // v7 : seul lister_retours les donne
     fiche_stats: () => true,
   };
   const SANS_COMPTE = ['villes', 'profiles', 'fiches', 'avis', 'reponses', 'palmares', 'fiche_stats'];
@@ -585,12 +587,35 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, avant = 
         liens_proposes: t.liens.filter((l) => l.propose_par === uid).map(sans('propose_par')),
         blocages: t.blocages.filter((b) => b.bloqueur_id === uid).map((b) => ({ pseudo: trouver('profiles', b.bloque_id).pseudo, id: b.bloque_id, cree_le: b.created_at })),
         votes_utile: t.utiles.filter((v) => v.user_id === uid).map((v) => ({ avis_id: v.avis_id, cree_le: v.created_at ?? null })),
+        retours: t.retours.filter((r) => r.user_id === uid).map(sans('user_id')),
         actions_recentes: t.actions.filter((a) => a.user_id === uid).map(garder('action', 'fait_le')),
         archives: { avis_retires: retires.map((a) => date(garder('retire_le', 'note', 'texte', 'role', 'created_at')(a))),
           fiches_retirees: archives('fiche').map(garder('retire_le', 'nom', 'insta')),
           reponses_retirees: archives('reponse').map((r) => date(garder('retire_le', 'avis_id', 'texte', 'created_at')(r))) },
         non_inclus: ['signalements_recus', 'exclusion_du_top', 'demandes_de_retrait', 'journaux_de_connexion'],
       };
+    },
+    // v7_retours
+    envoyer_retour: ({ p_texte, p_ecran = null, p_appareil = null }, { uid }) => {
+      const net = (x) => (x ?? '').replace(/[\u0001-\u001F\u007F-\u009F\u061C\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF]/g, '').slice(0, 100).trim() || null;
+      const texte = (p_texte ?? '').replace(/[\u0001-\u0008\u000B-\u001F\u007F-\u009F\u061C\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF]/g, '').trim();
+      if (t.expulsions.some((e) => e.user_id === uid)) refuser('expulse');
+      if (!texte) refuser('texte_requis');
+      if ([...texte].length > 2000) refuser('texte_trop_long');
+      const ecran = net((p_ecran ?? '').split('?')[0].split('#')[0]);
+      // Un double appui ne compte qu'une fois.
+      if (t.retours.some((r) => r.user_id === uid && r.texte === texte && r.ecran === ecran && Date.now() - new Date(r.created_at) < 600000)) return;
+      limiter(uid, 'retour', 20);
+      t.retours.push({ id: nouvelId(), user_id: uid, texte, ecran, appareil: net(p_appareil), created_at: maintenant(), lu_le: null });
+    },
+    lister_retours: (_, { uid }) => {
+      if (!estAdmin(uid)) refuser('interdit');
+      return t.retours.map(({ user_id, ...r }) => ({ ...r, pseudo: trouver('profiles', user_id).pseudo }))
+        .sort((a, b) => Number(!!a.lu_le) - Number(!!b.lu_le) || b.created_at.localeCompare(a.created_at));
+    },
+    marquer_retour_lu: ({ p_id }, { uid }) => {
+      if (!estAdmin(uid)) refuser('interdit');
+      (trouver('retours', p_id) ?? refuser('introuvable')).lu_le ??= maintenant();
     },
     // v6_identites
     mes_fiches: (_, { uid }) => t.fiches.filter((f) => f.owner_id === uid).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((f) => f.id),

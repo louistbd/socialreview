@@ -3,7 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, Text } from 'react-native';
 import { Icone } from './Icone';
-import { enFrance } from '@/lib/lieu';
+import { pays } from '@/lib/aide';
 import { supabase } from '@/lib/supabase';
 import type { Ville } from '@/lib/types';
 import { regionEtPays } from '@/lib/villes';
@@ -54,7 +54,7 @@ export function ChoixVille({ onChoix, label = 'Ville', aide }: { onChoix: (v: Vi
   );
 }
 
-// La ville de l'accueil et du top : Montréal par défaut (Paris pour un appareil en France), puis la dernière choisie (relue à chaque retour sur l'écran).
+// La ville de l'accueil et du top : Paris en France, Montréal ailleurs, puis la dernière choisie (relue à chaque retour sur l'écran).
 export type VilleCourte = { id: number; nom: string };
 const CLE_VILLE = 'avise.ville-accueil';
 let parDefaut: VilleCourte | null = null;
@@ -65,8 +65,9 @@ export function useVilleAccueil() {
       const gardee = await AsyncStorage.getItem(CLE_VILLE).catch(() => null);
       if (gardee) return setVille((v) => (v && JSON.stringify(v) === gardee ? v : JSON.parse(gardee)));
       if (!parDefaut) {
-        const { data } = await supabase.rpc('chercher_villes', { p_texte: enFrance() ? 'Paris' : 'Montréal' });
-        const v = (data as VilleCourte[] | null)?.[0];
+        const enFrance = pays() === 'FR';
+        const { data } = await supabase.rpc('chercher_villes', { p_texte: enFrance ? 'Paris' : 'Montréal' });
+        const v = (data as Ville[] | null)?.find((x) => x.pays === (enFrance ? 'FR' : 'CA'));
         parDefaut = v ? { id: v.id, nom: v.nom } : null;
       }
       setVille((v) => (v === undefined ? parDefaut : v));

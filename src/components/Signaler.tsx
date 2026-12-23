@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
+import { AIDE, OU, pays, type Pays } from '@/lib/aide';
 import { messageErreur } from '@/lib/erreurs';
-import { enFrance } from '@/lib/lieu';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
-import { Bouton, C, Champ, Erreur, F, Groupe, Info, Puce, T } from './ui';
+import { Action, Bouton, C, Champ, Erreur, F, Groupe, Info, Puce, T } from './ui';
 
 const MOTIFS = {
   harcelement: 'Harcèlement',
@@ -16,34 +16,30 @@ const MOTIFS = {
 } as const;
 type Motif = keyof typeof MOTIFS;
 
-// Québec d'abord (vision), et la France ; à compléter quand on ouvrira d'autres pays.
-const AIDE_QUEBEC: [string, string, string][] = [
-  ['911', 'Urgence : police, ambulance, pompiers', 'tel:911'],
-  ['811', 'Info-Social (option 2) : parler à quelqu’un, 24 h/24', 'tel:811'],
-  ['988', 'Crise suicidaire : appel ou texto, 24 h/24', 'tel:988'],
-  ['1 800 363-9010', 'SOS violence conjugale, 24 h/24', 'tel:18003639010'],
-];
-const AIDE_FRANCE: typeof AIDE_QUEBEC = [
-  ['112', 'Urgence : police, SAMU, pompiers', 'tel:112'],
-  ['114', 'Urgence par SMS, si tu ne peux pas parler', 'sms:114'],
-  ['3114', 'Crise suicidaire, 24 h/24', 'tel:3114'],
-  ['3919', 'Violences Femmes Info, 24 h/24', 'tel:3919'],
-];
-export const numeroUrgence = () => (enFrance() ? '112' : '911');
-
+// Les numéros du pays de la personne, ou des deux si on ne sait pas. L'autre pays reste à une touche : un fuseau peut mentir.
 export function NumerosAide() {
+  const [ici] = useState(pays);
+  const [tous, setTous] = useState(!ici);
+  const autre: Pays = ici === 'FR' ? 'CA' : 'FR';
+  const liste: Pays[] = ici ? (tous ? [ici, autre] : [ici]) : ['FR', 'CA'];
   return (
     <View style={{ gap: 12 }}>
       <Text style={T.corps}>Si quelqu’un est en danger maintenant, appelle{'\u00a0'}:</Text>
-      <Groupe>
-        {(enFrance() ? AIDE_FRANCE : AIDE_QUEBEC).map(([num, quoi, tel]) => (
-          <Pressable key={num} accessibilityRole="link" accessibilityLabel={`${tel.startsWith('sms') ? 'Écrire au' : 'Appeler le'} ${num}, ${quoi}`} onPress={() => Linking.openURL(tel)}
-            style={({ pressed }) => [{ minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center' }, pressed && { backgroundColor: C.haute }]}>
-            <Text style={[T.corps, { fontFamily: F.demi, color: C.accent }]}>{num}</Text>
-            <Text style={T.mention}>{quoi}</Text>
-          </Pressable>
-        ))}
-      </Groupe>
+      {liste.map((p) => (
+        <View key={p} style={{ gap: 8 }}>
+          <Text style={T.label}>{OU[p]}</Text>
+          <Groupe>
+            {AIDE[p].map(([num, quoi, lien]) => (
+              <Pressable key={num} accessibilityRole="link" accessibilityLabel={`${lien.startsWith('sms') ? 'Écrire au' : 'Appeler le'} ${num}, ${quoi}`} onPress={() => Linking.openURL(lien)}
+                style={({ pressed }) => [{ minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center' }, pressed && { backgroundColor: C.haute }]}>
+                <Text style={[T.corps, { fontFamily: F.demi, color: C.accent }]}>{num}</Text>
+                <Text style={T.mention}>{quoi}</Text>
+              </Pressable>
+            ))}
+          </Groupe>
+        </View>
+      ))}
+      {!tous && <Action titre={autre === 'CA' ? 'Je suis au Canada' : 'Je suis en France'} onPress={() => setTous(true)} />}
     </View>
   );
 }

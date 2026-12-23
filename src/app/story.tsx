@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Etoiles } from '@/components/Etoiles';
 import { Logo } from '@/components/Logo';
 import { Bouton, BoutonIcone, C, F, Info, Squelette, T, Vide, virgule } from '@/components/ui';
+import { useEchap } from '@/components/useEchap';
 import { messageErreur } from '@/lib/erreurs';
 import { QUALITES, qualitesDe, ROLES, statsParRole, type Qualite } from '@/lib/api';
 import type { StatRole } from '@/lib/roles';
@@ -55,6 +56,7 @@ export default function Story() {
   const lien = lienNoteMoi(id);
   const largeur = Math.min(width - 48, (height - top - bottom - 220) * 9 / 16, 380);
   const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  useEchap(fermer);
   if (!id || erreur) {
     return (
       <View style={{ flex: 1, backgroundColor: C.fond, paddingTop: top + 8, paddingHorizontal: 24 }}>
@@ -67,7 +69,7 @@ export default function Story() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.fond, paddingTop: top + 8, paddingBottom: bottom + 16, alignItems: 'center' }}>
-      <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12 }}>
+      <View style={{ width: '100%', maxWidth: 600, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12 }}>
         <BoutonIcone nom="fermer" label="Fermer" onPress={fermer} />
         <Text accessibilityRole="header" style={[T.label, { fontFamily: F.demi }]}>{annee ? `Ton année ${annee}` : 'Carte story'}</Text>
         <View style={{ width: 44 }} />

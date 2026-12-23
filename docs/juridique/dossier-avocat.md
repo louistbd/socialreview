@@ -85,6 +85,18 @@ Si le temps manque, repars au moins avec ces réponses.
 15. Que répondre à la police, ou à une personne qui demande l'identité d'un auteur ?
 16. Que faire le jour où arrive une mise en demeure ?
 
+**France et Union européenne** (essai privé avec une dizaine d'adultes en France, voir `rgpd-essai.md`)
+
+20. Le RGPD s'applique-t-il à cet essai ? L'exception « personnelle ou domestique » peut-elle jouer pour un cercle d'amis ?
+21. Où suis-je « établi » au sens du RGPD si je suis en France pendant l'essai ? Faut-il un représentant dans l'Union (art. 27) ?
+22. Pour une ouverture en France : l'intérêt légitime peut-il fonder la notation de particuliers sans leur accord ? En 2008,
+    la CNIL et la justice ont refusé la notation nominative d'enseignants (note2be). Est-ce transposable ?
+23. Faut-il prévenir chaque personne notée dans le mois (art. 14) ? Une analyse d'impact est-elle obligatoire (art. 35) ?
+24. L'entente de Supabase, avec les clauses types de l'UE, suffit-elle pour les États-Unis ? Et celle de Vercel ?
+25. Un particulier qui édite un site sans en faire métier peut-il, en France, ne pas publier son nom et son adresse, alors que
+    le RGPD demande l'identité du responsable ?
+26. En France, quelles règles pour les avis en ligne, l'hébergeur, l'injure et la diffamation ?
+
 **Conditions et structure**
 
 17. Les clauses sur la responsabilité, les modifications et le tribunal (conditions, art. 12, 15 et 16) sont-elles valables
@@ -99,6 +111,7 @@ Si le temps manque, repars au moins avec ces réponses.
 - [ ] Les textes de l'appli : `charte-v3.md`, `conditions-utilisation.md`, `mentions-legales-v3.md`
 - [ ] `risques-v4.md`, l'analyse détaillée, avec les articles cités
 - [ ] `audit-loi.md`, la relecture de l'appli contre la loi
+- [ ] `rgpd-essai.md`, ce qui change avec la France
 - [ ] `moderation.md`, le guide de modération
 - [ ] Le DPA de Supabase
 - [ ] Deux ou trois captures : une fiche, « Noter », « Signaler », avec des personnes **inventées**

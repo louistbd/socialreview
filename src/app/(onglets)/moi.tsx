@@ -3,7 +3,10 @@ import { useCallback, useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
+import { DemanderAvis } from '@/components/DemanderAvis';
+import { DonnerMonAvis } from '@/components/Essai';
 import { Icone } from '@/components/Icone';
+import { Installer } from '@/components/Installer';
 import { SUR_TEINTE } from '@/components/couleurs';
 import { Logo } from '@/components/Logo';
 import {
@@ -21,6 +24,7 @@ import { AVIS_STOCKAGE, stockage } from '@/lib/stockage';
 import { lireFiches, mesFiches } from '@/lib/identite';
 import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
+import { VERSION_ESSAI } from '@/lib/reglages';
 import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 import { derniereVisite } from '@/lib/visites';
@@ -68,6 +72,7 @@ function MoiSansCompte() {
       <Bouton titre="Créer un compte" onPress={() => router.push('/connexion?mode=inscription')} />
       <Bouton titre="Se connecter" variante="secondaire" onPress={() => router.push('/connexion')} />
       <Section titre="À propos" />
+      <Installer />
       <Groupe>
         <Ligne titre="Une fiche parle de moi" detail="Demander son retrait ou une correction, sans compte." onPress={() => router.push('/retrait')} />
         <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
@@ -89,6 +94,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const [nbNouveaux, setNbNouveaux] = useState(0);
   // Le bilan de l'année, en décembre et en janvier, dès qu'il y a de quoi le remplir.
   const [bilan, setBilan] = useState<{ annee: number; nb: number } | null>(null);
+  const [demande, setDemande] = useState(false);
   const donnees = useAction();
   const [suiteDonnees, setSuiteDonnees] = useState<string | null>(null);
   const action = useAction();
@@ -148,7 +154,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
   const partagerLien = async () => {
     if (!fiche) return;
     const url = lienNoteMoi(fiche.id);
-    setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, 'Lien copié. Colle-le dans ta bio, en story ou dans un message.'));
+    setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, VERSION_ESSAI ? 'Lien copié. Envoie-le à un autre testeur.' : 'Lien copié. Colle-le dans ta bio, en story ou dans un message.'));
   };
   const fermer = () => { setPanneau(null); action.oublier(); };
   const telecharger = () => {
@@ -237,6 +243,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
           <Text style={T.section}>Tu as peut-être déjà une fiche</Text>
           <Text style={[T.doux, { color: C.texte }]}>Cherche ton nom ou ton @, puis touche «&nbsp;C'est toi&nbsp;?&nbsp;». Tu pourras répondre aux avis et partager ton lien.</Text>
           <Bouton titre="Chercher ma fiche" variante="secondaire" onPress={() => router.navigate('/chercher')} />
+          <Action titre="Personne ne t'a noté ? Demande un avis" onPress={() => setDemande(true)} />
+          <DemanderAvis visible={demande} onClose={() => setDemande(false)} />
         </View>
       )}
       {demandes.length > 0 && (
@@ -296,6 +304,8 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       )}
 
       <Section titre="Réglages" />
+      <DonnerMonAvis ligne />
+      <Installer />
       <Groupe>
         {admin && <Ligne titre="Modération" detail="Contestations, signalements, récupérations et liens." gauche={<Icone nom="bouclier" couleur={C.accent} />} onPress={() => router.push('/admin')} />}
         <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />

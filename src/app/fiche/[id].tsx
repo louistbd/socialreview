@@ -8,7 +8,7 @@ import { Icone } from '@/components/Icone';
 import { Signaler } from '@/components/Signaler';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import {
-  Action, Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
+  Action, AuBordDeLaColonne, Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, Ligne, Monogramme, Squelette,
   T, Vide, virgule,
   NIVEAU_2, Puce, useMarge,
 } from '@/components/ui';
@@ -28,7 +28,7 @@ import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 import { derniereVisite, estNouveau, marquerVisite } from '@/lib/visites';
 import { lieu } from '@/lib/villes';
-import { recupereesSeulement } from '@/lib/reglages';
+import { recupereesSeulement, VERSION_ESSAI } from '@/lib/reglages';
 
 type Panneau =
   | { type: 'options'; avis: AvisV3 } | { type: 'signaler'; cible: { fiche_id: string } | { avis_id: string }; motif?: 'cest_moi' }
@@ -203,7 +203,7 @@ export default function FichePage() {
       <Stack.Screen options={{
         title: '', headerTitleStyle: { fontFamily: F.demi, fontSize: 17, color: C.texte },
         headerRight: () => (
-          <BoutonIcone nom="plusOptions" label="Options de la fiche" couleur={C.texte} onPress={() => setPanneau({ type: 'fiche' })} />
+          <AuBordDeLaColonne cote="droite"><BoutonIcone nom="plusOptions" label="Options de la fiche" couleur={C.texte} onPress={() => setPanneau({ type: 'fiche' })} /></AuBordDeLaColonne>
         ),
       }} />
 
@@ -216,7 +216,8 @@ export default function FichePage() {
               : merci.quoi === 'relecture' ? 'Une personne de la modération le relit avant que les autres le voient.' : 'Il aidera la prochaine personne. Tu as croisé quelqu\'un d\'autre ?'}
           </Text>
           <Bouton titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
-          {lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
+          {/* L'essai se fait entre invités : on ne partage pas l'adresse. */}
+          {!VERSION_ESSAI && lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
           <Info texte={info} />
           <Bouton titre="Fermer" variante="discret" onPress={finPublie} />
         </View>

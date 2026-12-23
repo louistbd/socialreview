@@ -4,7 +4,7 @@ import { Linking, Text, View } from 'react-native';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { Action, Bouton, C, Carte, Ecran, Erreur, F, Feuille, Groupe, Section, SqueletteLigne, T, Vide } from '@/components/ui';
-import { archives, demandesRetrait, MARQUE_REPONSE, MOTIFS_RETRAIT, type Archive, type DemandeRetrait, type MotifContestation } from '@/lib/api';
+import { archives, demandesRetrait, lireRetours, marquerRetourLu, MARQUE_REPONSE, MOTIFS_RETRAIT, type Archive, type DemandeRetrait, type Retour, type MotifContestation } from '@/lib/api';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import { messageErreur } from '@/lib/erreurs';
 import { escapeLike } from '@/lib/recherche';
@@ -56,6 +56,8 @@ export default function Admin() {
   // La base garde-t-elle la copie des avis signalés ? Rejeter n'a pas le même effet avant et après cette migration.
   const [copies, setCopies] = useState(false);
   const [retraits, setRetraits] = useState<DemandeRetrait[]>([]);
+  const [retours, setRetours] = useState<Retour[] | null>(null);
+  const [lusOuverts, setLusOuverts] = useState(false);
   const [nbRetraits, setNbRetraits] = useState(0);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [liens, setLiens] = useState<Lien[]>([]);
@@ -72,7 +74,7 @@ export default function Admin() {
 
   const charger = useCallback(async () => {
     if (!admin) return;
-    const [s, c, l, v, m, x, d] = await Promise.all([
+    const [s, c, l, v, m, x, d, t] = await Promise.all([
       // 42703 : la colonne n'existe pas encore, on relit sans elle.
       lireFile(`${CHAMPS}, avis_signale`).then(async (r) => (r.error?.code === '42703' ? { ...await lireFile(CHAMPS), copies: false } : { ...r, copies: true })),
       supabase.from('claims').select('id, code, insta, fiche:fiches(id, nom, insta), user:profiles(pseudo)')
@@ -82,9 +84,9 @@ export default function Admin() {
       supabase.from('avis').select(`${SELECT_AVIS}, relation`).is('role', null).order('created_at', { ascending: false }),
       supabase.from('avis').select(SELECT_AVIS).eq('masque', true).not('role', 'is', null).order('created_at', { ascending: false }),
       supabase.from('expulsions').select('user_id'),
-      demandesRetrait(),
+      demandesRetrait(), lireRetours(),
     ]);
-    const e = s.error ?? c.error ?? l.error ?? v.error ?? m.error ?? x.error ?? d.error;
+    const e = s.error ?? c.error ?? l.error ?? v.error ?? m.error ?? x.error ?? d.error ?? t.error;
     setErreur(e ? messageErreur(e) : null);
     if (e) return; // ne jamais afficher « Tout est traité » quand la base n'a pas répondu
     // Triés par la base : priorite 2 (info privée, danger), 1 (contestation), 0 (signalement).
@@ -99,6 +101,7 @@ export default function Admin() {
     const enAttente = new Set(file.map((y) => y.avis?.id));
     const expulses = new Set((x.data ?? []).map((y) => y.user_id));
     setMasques(((m.data ?? []) as unknown as Avis[]).filter((a) => !enAttente.has(a.id)).map((a) => ({ ...a, expulse: expulses.has(a.author_id) })));
+    setRetours(t.data);
     setRetraits(d.data);
     setNbRetraits(d.total);
     setClaims((c.data as unknown as Claim[]) ?? []);
@@ -139,6 +142,7 @@ export default function Admin() {
     : 'Toutes les demandes en attente sur cet avis sont closes aussi, même un « Danger réel ».';
   const contestations = tous?.filter((x) => x.conteste) ?? [];
   const signalements = tous && tous.filter((x) => !x.conteste);
+  const nonLus = (retours ?? []).filter((r) => !r.lu_le);
   const total = nbRetraits + contestations.length + (signalements?.length ?? 0) + claims.length + liens.length;
 
   return (
@@ -309,6 +313,24 @@ export default function Admin() {
             }]} />
           </Carte>
       ))}
+
+      {/* En dernier : personne n'attend de réponse. */}
+      {retours && (
+        <>
+          <Section titre="Retours des testeurs" action={<Compte n={nonLus.length} />} />
+          {nonLus.length === 0 && <Text style={T.doux}>{retours.length ? 'Tout est lu.' : 'Aucun retour pour le moment.'}</Text>}
+          {(lusOuverts ? retours : nonLus).map((r) => (
+            <Carte key={r.id}>
+              <Text style={T.label}>{r.pseudo}, le {new Date(r.created_at).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' })}</Text>
+              <Text style={T.corps}>{r.texte}</Text>
+              <Text style={T.mention}>{[r.ecran && `Écran : ${r.ecran === '/' ? 'accueil' : r.ecran.slice(1)}`, r.appareil].filter(Boolean).join(', ')}</Text>
+              {!r.lu_le && <Action titre={action.enCours ? 'Un instant…' : 'Marquer lu'} onPress={() => action.lancer(async () => { await marquerRetourLu(r.id); await charger(); })} />}
+            </Carte>
+          ))}
+          {!choix && <Erreur texte={action.erreur} />}
+          {retours.length > nonLus.length && <Action titre={lusOuverts ? 'Masquer les retours lus' : `Afficher les retours lus (${retours.length - nonLus.length})`} onPress={() => setLusOuverts(!lusOuverts)} />}
+        </>
+      )}
 
       {/* Toute action admin est définitive : on la confirme (Alert ne marche pas sur le web). */}
       <Feuille visible={!!choix} onClose={fermer} titre={`${choix?.titre ?? ''} ?`}>

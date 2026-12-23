@@ -9,14 +9,14 @@ import { Bouton, C, Ecran, Erreur, F, Groupe, Monogramme, NIVEAU_2, Puce, Sectio
 import { QUALITES, ROLES, topDuMois, type LigneTop, type Role } from '@/lib/api';
 import { estRole, ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
-import { jourDuTop } from '@/lib/lieu';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 
 const qualitesDe = (l: LigneTop, n = 3) => l.qualites.slice(0, n).map((q) => QUALITES[q].toLowerCase()).join(', ');
 
 export default function Top() {
-  const maintenant = jourDuTop();
+  // Le top du mois suit l'heure de Montréal (la base) : à Paris, il ne change de mois qu'au matin du 1er.
+  const maintenant = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' }));
   const MOIS = maintenant.toLocaleDateString('fr-CA', { month: 'long' });
   // Aujourd'hui compris. En jours de calendrier : le jour du changement d'heure n'a pas 24 h.
   const JOURS = new Date(maintenant.getFullYear(), maintenant.getMonth() + 1, 0).getDate() - maintenant.getDate() + 1;
