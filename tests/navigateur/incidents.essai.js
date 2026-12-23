@@ -143,3 +143,17 @@ for (const [quand, attendu] of [['2026-11-01T04:30:00Z', '30 jours en novembre']
     await voir(page, new RegExp(`il reste ${attendu}\\.`));
   });
 }
+
+essai('deux amis créent la même fiche au même instant : l’avis s’ajoute à celle qui existe', { connecte: true }, async (page) => {
+  let envois = 0;
+  await page.route('**/rpc/noter_v4', (route) => (envois++ ? route.fallback() : route.fulfill({
+    status: 409, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({ code: '23505', message: 'duplicate key value violates unique constraint "fiches_insta_key"', details: null, hint: null }),
+  })));
+  await page.goto('/noter?fiche=f1&role=proprio');
+  await donnerNote(page, 4);
+  await avancer(page);
+  await avancer(page, 'Publier mon avis');
+  await allerA(page, /^\/fiche\/f1/);
+  assert.equal(envois, 2);
+});
