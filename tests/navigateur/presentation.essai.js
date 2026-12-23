@@ -69,3 +69,22 @@ essai('un lien reçu s’ouvre directement, sans présentation', NEUF, async (pa
   await bouton(page, 'Retour').click();
   await allerA(page, '/bienvenue');
 });
+
+essai('première visite sur un téléphone lent : du jaune jusqu’à la présentation, ni bout d’accueil ni écran blanc', NEUF, async (page) => {
+  const lent = await page.context().newCDPSession(page).catch(() => null); // Chromium seulement ; ailleurs, à vitesse normale
+  await lent?.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.addInitScript(() => {
+    window.vus = [];
+    const regarder = () => {
+      let e = document.elementFromPoint(innerWidth / 2, 200);
+      while (e && /, 0\)$/.test(getComputedStyle(e).backgroundColor)) e = e.parentElement;
+      if (e) window.vus.push(getComputedStyle(e).backgroundColor);
+      if (/n° 1 du mois|Tu veux noter qui/.test(document.body?.innerText ?? '')) window.vus.push('un bout d’accueil');
+      if (!/tu lui mets combien/.test(document.body?.innerText ?? '')) requestAnimationFrame(regarder);
+    };
+    document.addEventListener('DOMContentLoaded', regarder);
+  });
+  await page.goto('/');
+  await voir(page, /^Ton coloc/);
+  assert.deepEqual([...new Set(await page.evaluate(() => window.vus))], ['rgb(255, 207, 26)']);
+});

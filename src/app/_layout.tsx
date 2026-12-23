@@ -11,6 +11,7 @@ import { POLICES } from '@/components/polices';
 import { poserTitre } from '@/components/useTitre';
 import { AuBordDeLaColonne, BoutonIcone, C, CLAIR, F, T, useMoinsDeMouvement, useOrdi } from '@/components/ui';
 import { noterEcran } from '@/lib/ecran';
+import { presentationVue } from '@/lib/presentation';
 import { CONFIGUREE } from '@/lib/supabase';
 import { SessionProvider } from '@/lib/useSession';
 
@@ -19,7 +20,7 @@ SplashScreen.preventAutoHideAsync();
 // Web : l'anneau de focus au clavier, pas de flash au toucher, pas de mot seul en fin de texte. Les couleurs sont posées par
 // ui.tsx ; la langue, le manifeste, les icônes et la couleur de la barre du téléphone sont dans public/index.html.
 if (typeof document !== 'undefined') {
-  document.documentElement.style.backgroundColor = C.fond;
+  // Le fond jaune du départ reste jusqu'au premier écran (Titres) : blanc plus tôt, on voyait un éclair et une demi-étoile.
   const style = document.head.appendChild(document.createElement('style'));
   style.textContent = '#root [dir=auto]{text-wrap:pretty}@media (min-width:900px){#root h1[dir=auto],#root h2[dir=auto]{text-wrap:balance}}html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     // Un appui un peu long sur un bouton ne sélectionne pas son texte.
@@ -37,6 +38,11 @@ if (typeof document !== 'undefined') {
   document.addEventListener('focusout', () => { setTimeout(recaler, 50); setTimeout(recaler, 400); });
   window.addEventListener('scroll', recaler, { passive: true });
   window.visualViewport?.addEventListener('resize', recaler);
+}
+
+// Première visite : la présentation se télécharge en même temps que l'accueil. Sinon, un téléphone lent montre un écran vide avant elle.
+if (typeof window !== 'undefined' && window.location?.pathname === '/') {
+  presentationVue().then((vue) => { if (!vue) import('./bienvenue').catch(() => {}); });
 }
 
 // La carte story est dessinée sur du noir : son écran reste sombre, même si le téléphone est en mode clair.
@@ -128,7 +134,7 @@ export default function Layout() {
       {/* Noter : une feuille qui monte du bas, avec ses propres en-tête et barre de progression. */}
       <Stack.Screen name="noter" options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'modal', animation: monter, headerShown: false, title: 'Noter' }} />
       <Stack.Screen name="connexion" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Connexion' }} />
-      <Stack.Screen name="bienvenue" options={{ presentation: 'modal', animation: 'fade', headerShown: false, title: 'Comment ça marche' }} />
+      <Stack.Screen name="bienvenue" options={{ presentation: 'modal', animation: 'fade', headerShown: false, title: 'Comment ça marche', contentStyle: { backgroundColor: C.jaune } }} />
       <Stack.Screen name="nouveau-mot-de-passe" options={{ title: 'Mot de passe' }} />
       <Stack.Screen name="story" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Carte story' }} />
       <Stack.Screen name="admin" options={{ title: 'Modération', headerTitle: rien }} />

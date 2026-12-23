@@ -171,6 +171,8 @@ Aucun champ n'a de texte d'exemple : le v2 « ex. Camille Tremblay » est suppri
 - **Hauteur** : `100dvh`, jamais `vh`. Posé sur l'écran d'accueil d'un iPhone, `100vh` compte aussi la barre de l'heure : l'appli dépasse, la barre
   du bas est coupée et tout glisse sous le doigt (WebKit 316008). La page elle-même ne défile jamais ; si le clavier la laisse décalée,
   `_layout.tsx` la remet en place.
+- **À l'ouverture** : du jaune jusqu'au premier écran, jamais du blanc ni un bout d'accueil qui disparaît. À la première visite, la présentation se
+  télécharge en même temps que l'accueil (`_layout.tsx`). Son bouton reste en bas de l'écran, hors du défilement.
 - **Au doigt** : rien à toucher sous 40 × 30 px, aucun texte sous 12 px, « Noter quelqu'un » visible dès l'arrivée. `tests/navigateur/telephone.essai.js`
   le vérifie sur cinq tailles de téléphone.
 - **Titre de l'onglet** : `TITRES` dans `_layout.tsx` ; une fiche pose le sien avec `useTitre`. Tout nouvel écran s'y ajoute.

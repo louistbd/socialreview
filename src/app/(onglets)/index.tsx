@@ -94,7 +94,7 @@ export default function Accueil() {
 
   const bandeau = (
     // Le temps de lire la session, le contenu reste caché : sinon le titre change sous les yeux.
-    <View style={{ gap: petit ? 10 : 16, opacity: loading || !accueilli ? 0 : 1 }}>
+    <View style={{ gap: petit ? 10 : 16, opacity: loading ? 0 : 1 }}>
       {!ordi && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, alignItems: 'center', gap: 10 }}><Logo taille={26} />{width >= 360 && <EtiquetteEssai />}</View>
@@ -107,8 +107,7 @@ export default function Accueil() {
       </Text>
       {visite && (
         <View style={{ gap: 4 }}>
-          {/* La clé : l'éventail s'ouvre quand on le voit, pas derrière la présentation. */}
-          <Eventail key={String(accueilli)} cartes={CARTES} largeur={largeur} hauteur={height - 400} />
+          <Eventail cartes={CARTES} largeur={largeur} hauteur={height - 400} />
           <Text style={[T.mention, { color: C.surJaune, textAlign: 'center' }]}>Exemples inventés.</Text>
         </View>
       )}
@@ -200,6 +199,8 @@ export default function Accueil() {
     </>
   ) : null);
 
+  // Tant qu'on ne sait pas si c'est la première visite : du jaune, comme au départ, et pas un bout d'accueil qui disparaît.
+  if (!accueilli) return <View style={{ flex: 1, backgroundColor: C.jaune }} />;
   return (
     <Ecran plein onRefresh={charger} bandeau={bandeau}>
       <ConsigneEssai />
