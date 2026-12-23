@@ -3,6 +3,7 @@ import { router, useLocalSearchParams, useNavigation, type Href } from 'expo-rou
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ConsigneEssai } from '@/components/Essai';
 import { Logo } from '@/components/Logo';
 import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, MAX_TITRE, T, useMarge } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
@@ -94,6 +95,7 @@ export default function Connexion() {
               {pourNoter ? '' : 'Pour noter, voir toutes les fiches et gérer la tienne.'}
             </Text>
           </View>
+          {inscription && <ConsigneEssai />}
 
           <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.carte, borderRadius: 14, padding: 4 }}>
             {[false, true].map((ins) => (

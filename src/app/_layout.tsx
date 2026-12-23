@@ -8,6 +8,7 @@ import { BarreLaterale } from '@/components/Barres';
 import { POLICES } from '@/components/polices';
 import { poserTitre } from '@/components/useTitre';
 import { BoutonIcone, C, CLAIR, F, T, useMoinsDeMouvement, useOrdi } from '@/components/ui';
+import { noterEcran } from '@/lib/ecran';
 import { CONFIGUREE } from '@/lib/supabase';
 import { SessionProvider } from '@/lib/useSession';
 
@@ -42,6 +43,7 @@ const TITRES: Record<string, string> = {
 };
 function Titres() {
   const chemin = usePathname();
+  useEffect(() => { noterEcran(chemin); }, [chemin]);
   useEffect(() => { if (!chemin.startsWith('/fiche/')) poserTitre(chemin === '/' ? undefined : TITRES[chemin] ?? 'Page introuvable'); }, [chemin]);
   return null;
 }

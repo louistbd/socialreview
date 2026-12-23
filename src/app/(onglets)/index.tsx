@@ -5,6 +5,7 @@ import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
+import { ConsigneEssai, DonnerMonAvis, EtiquetteEssai } from '@/components/Essai';
 import { Icone } from '@/components/Icone';
 import { Logo } from '@/components/Logo';
 import { ICONE_ROLE, TuilesRoles } from '@/components/Roles';
@@ -108,7 +109,7 @@ export default function Accueil() {
     <>
       {!ordi && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-          <Logo taille={26} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Logo taille={26} /><EtiquetteEssai /></View>
           {visite && <Action titre="Se connecter" onPress={() => router.push('/connexion')} />}
         </View>
       )}
@@ -122,6 +123,7 @@ export default function Accueil() {
         {visite && <Text style={[T.corps, { color: C.doux }]}>Ici, on raconte comment ça s'est passé avec quelqu'un. Chaque avis est signé, et la personne peut répondre.</Text>}
       </View>
 
+      <ConsigneEssai />
       <Pressable onPress={() => router.navigate('/chercher?saisir=1')} accessibilityRole="link" accessibilityLabel="Chercher un nom ou un @"
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
           { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 18, borderRadius: 16, backgroundColor: C.carte, borderWidth: 1, borderColor: C.bordChamp },
@@ -189,6 +191,7 @@ export default function Accueil() {
           <View style={{ width: 340, gap: 16 }}>{exemple}{juste}{taFiche}{contact}</View>
         </View>
       ) : <>{principal}{taFiche}{contact}</>}
+      <DonnerMonAvis />
     </Ecran>
   );
 }
