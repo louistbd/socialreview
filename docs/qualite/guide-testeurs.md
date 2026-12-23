@@ -17,7 +17,7 @@ Salut ! Tu veux bien essayer Avisé avec moi ? C'est un site où on laisse un av
 5. **Trouve ta propre page.** Un ami t'a noté ? Cherche ton @ et dis-moi ce que tu ressens en lisant.
 6. **Fais comme si un avis te gênait.** Sans que je t'explique : trouve comment le signaler. Écris « essai » dans le détail.
 7. **Essaie de te perdre.** Reviens en arrière, ferme, rouvre, tourne ton téléphone, touche vite deux fois.
-8. **Efface un avis** depuis « Moi ». Tu peux garder ton compte ou le supprimer.
+8. **Supprime un avis** depuis « Moi ». Tu peux garder ton compte ou le supprimer.
 
 Quelque chose bloque ou te semble bizarre ? Fais une capture d'écran et envoie-la-moi avec une phrase : « je voulais…, et il s'est passé… ». Il n'y a pas de question bête.
 

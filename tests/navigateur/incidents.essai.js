@@ -165,7 +165,7 @@ essai('nouvelle version mise en ligne pendant la visite : la page se recharge et
   await page.route(/\/_expo\/.*\/noter-/, (route) => (absents-- > 0 ? route.fulfill(RIEN) : route.fallback()));
   await bouton(page, "Noter quelqu'un").first().click();
   await voir(page, 'Qui veux-tu noter ?');
-  page.journal.splice(0, Infinity, ...page.journal.filter((l) => !/404 \(|Loading module .*noter-|Error: .*noter-/s.test(l))); // l'absence voulue
+  page.journal.splice(0, Infinity, ...page.journal.filter((l) => !/404 \(|Loading module .*noter-|Error: .*noter-|\/noter Error$/s.test(l))); // l'absence voulue ; Firefox la note « Error », sans détail
 });
 
 essai('un écran qui ne se charge jamais : dit quoi faire, sans recharger sans fin', { connecte: true }, async (page) => {
