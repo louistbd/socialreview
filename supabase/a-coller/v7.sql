@@ -233,6 +233,22 @@ begin
   values (v_nom, v_insta, v_lien, v_courriel, p_motif, v_message);
 end $$;
 
+-- 5. Supprimer son compte : un seul à la fois ------------------------------------------------
+-- Chaque suppression efface aussi des avis d'autres comptes : à plusieurs au même instant, elles se bloquaient entre elles.
+create or replace function public.supprimer_mon_compte() returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then raise exception 'non_connecte'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('supprimer_mon_compte', 0));
+  insert into public.blocked_instas (insta)
+    select insta from public.fiches where owner_id = v_uid and insta is not null
+    on conflict do nothing;
+  delete from public.fiches where owner_id = v_uid;
+  delete from auth.users where id = v_uid;
+end $$;
+
 -- Note cette correction dans l'historique de Supabase, s'il existe, pour qu'elle ne soit pas rejouée.
 do $histo$
 begin
