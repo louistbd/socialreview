@@ -1,9 +1,8 @@
 import { router, type Href } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Platform, Pressable, ScrollView, type ScrollViewInstance, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, type ScrollViewInstance, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { ACCUEIL_ESSAI, consigneVue } from '@/components/Essai';
 import { Etoiles } from '@/components/Etoiles';
 import { Logo } from '@/components/Logo';
 import { ASSIETTE } from '@/components/Objets';
@@ -13,19 +12,18 @@ import { useEchap } from '@/components/useEchap';
 import { Buste, Trombine, Vignette } from '@/components/Visage';
 import { haptique } from '@/lib/haptique';
 import { marquerPresentation } from '@/lib/presentation';
-import { VERSION_ESSAI } from '@/lib/reglages';
 import type { Humeur } from '@/lib/visage';
 import { useSession } from '@/lib/useSession';
 
 // La présentation : on comprend Avisé en s'en servant. En haut la scène, sur le jaune ; en bas le comptoir, noir.
-// Tout est inventé et rien ne part dans la base : ni la note, ni le prénom.
+// Trois écrans, une idée par écran. Tout est inventé et rien ne part dans la base.
 const JAUNE = '#FFCF1A', NOIR = '#111111', BLANC = '#FFFFFF', GRIS = '#C6C6C6';
 const natif = Platform.OS !== 'web';
 
 const ASSIETTES = 9;
 const REPLIQUES = [
-  'La vaisselle date de septembre.', 'Elle trempe. Depuis mardi, elle trempe.', 'Ça va, si tu laves ta fourchette avant de manger.',
-  'Une tasse qui traîne, rien de grave.', 'Fait sa vaisselle, et la mienne. Je ne déménage plus.',
+  'La vaisselle date de septembre.', 'Elle trempe depuis mardi.', 'Fait la vaisselle un jour sur deux.',
+  'Une tasse qui traîne, rien de grave.', 'Fait sa vaisselle, et la mienne.',
 ];
 const HUMEURS: Humeur[] = ['penaud', 'gene', 'neutre', 'content', 'fier'];
 const palier = (note: number) => Math.max(0, Math.ceil(note) - 1);
@@ -41,7 +39,7 @@ export default function Bienvenue() {
   // Sur un petit téléphone, l'étape d'avant a pu être défilée : la suivante commence en haut.
   const page = useRef<ScrollViewInstance>(null);
   useEffect(() => { page.current?.scrollTo({ y: 0, animated: false }); }, [i]);
-  const fermer = () => { if (i === 3) consigneVue(); return router.canGoBack() ? router.back() : router.replace('/'); };
+  const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
   useEchap(fermer);
 
   const largeur = Math.min(width, 480), petit = height < 700;
@@ -50,10 +48,16 @@ export default function Bienvenue() {
   const moyenne = (4 + 4.5 + note) / 3;
   const scenes = [
     { titre: 'Ton coloc, tu lui mets combien\u00a0?', haut: <Cuisine note={note} largeur={largeur} hauteur={place} />, bas: <DonneTaNote note={note} onChange={setNote} largeur={largeur} />, bouton: 'Valider ma note' },
-    { titre: 'Les autres aussi ont noté Sacha.', haut: <Carte note={note} hauteur={place} />, bas: <LesAutres note={note} />, bouton: 'Suite' },
-    { titre: 'Et chaque mois, il y a un podium.', haut: <LePodium moyenne={moyenne} largeur={largeur} />, bas: <Texte>Les mieux notés de ta ville, en coloc, en vente ou comme proprio. Le 1er du mois, tout le monde repart à zéro. Et il n&apos;y a pas de classement des pires.</Texte>, bouton: 'Suite' },
+    { titre: 'Sa note, avec celles des autres.', haut: <Carte note={note} hauteur={place} />, bas: <LesAutres note={note} />, bouton: 'Suite' },
+    { titre: 'Un podium chaque mois.', haut: <LePodium moyenne={moyenne} largeur={largeur} />, bas: <Texte>Les mieux notés de ta ville. Il n&apos;y a pas de classement des pires.</Texte>, bouton: session ? "C'est parti" : 'Créer mon compte' },
   ] as const;
-  const suite = () => { haptique.leger(); setI((n) => n + 1); };
+  const fin = i === 2;
+  const suite = () => {
+    haptique.leger();
+    if (!fin) setI(i + 1);
+    else if (session) fermer();
+    else router.replace('/connexion?mode=inscription' as Href);
+  };
 
   return (
     <ScrollView ref={page} style={{ flex: 1, backgroundColor: JAUNE }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
@@ -62,27 +66,26 @@ export default function Bienvenue() {
           <View style={{ minWidth: 88, alignItems: 'flex-start' }}>
             {i > 0 ? <BoutonIcone nom="retour" label="Revenir en arrière" couleur={NOIR} onPress={() => setI(i - 1)} /> : <View style={{ paddingLeft: 12 }}><Logo taille={24} /></View>}
           </View>
-          <View accessible accessibilityRole="progressbar" accessibilityLabel={`Étape ${i + 1} sur 4`} style={{ flexDirection: 'row', gap: 6 }}>
-            {[0, 1, 2, 3].map((n) => <View key={n} style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: NOIR, backgroundColor: n <= i ? NOIR : 'transparent' }} />)}
+          <View accessible accessibilityRole="progressbar" accessibilityLabel={`Étape ${i + 1} sur 3`} style={{ flexDirection: 'row', gap: 6 }}>
+            {[0, 1, 2].map((n) => <View key={n} style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: NOIR, backgroundColor: n <= i ? NOIR : 'transparent' }} />)}
           </View>
           <View style={{ minWidth: 88, alignItems: 'flex-end' }}>
-            {i < 3 ? <Lien titre="Passer" onPress={() => setI(3)} couleur={NOIR} /> : <BoutonIcone nom="fermer" label="Fermer" couleur={NOIR} onPress={fermer} />}
+            {!fin && <Lien titre="Passer" onPress={fermer} couleur={NOIR} />}
           </View>
         </SurJaune.Provider>
       </View>
 
-      {i < 3 ? (
-        <>
-          <Entree key={`h${i}`} style={{ zIndex: 1, flexGrow: 1, width: '100%', maxWidth: 480, alignSelf: 'center', justifyContent: 'space-between', gap: 16 }}>
-            <Titre petit={petit}>{scenes[i].titre}</Titre>
-            {scenes[i].haut}
-          </Entree>
-          <Comptoir bottom={bottom} haut={petit ? 220 : 268}>
-            <Entree key={`b${i}`} style={{ gap: 14, flexGrow: 1, justifyContent: 'center' }}>{scenes[i].bas}</Entree>
-            <Gros titre={scenes[i].bouton} onPress={suite} />
-          </Comptoir>
-        </>
-      ) : <Toi connecte={!!session} fermer={fermer} bottom={bottom} petit={petit} />}
+      <Entree key={`h${i}`} style={{ zIndex: 1, flexGrow: 1, width: '100%', maxWidth: 480, alignSelf: 'center', justifyContent: 'space-between', gap: 16 }}>
+        <Titre petit={petit}>{scenes[i].titre}</Titre>
+        {scenes[i].haut}
+      </Entree>
+      <Comptoir bottom={bottom} haut={petit ? 220 : 268}>
+        <Entree key={`b${i}`} style={{ gap: 14, flexGrow: 1, justifyContent: 'center' }}>{scenes[i].bas}</Entree>
+        <View style={{ gap: 4 }}>
+          <Gros titre={scenes[i].bouton} onPress={suite} />
+          {fin && !session && <View style={{ alignItems: 'center' }}><Lien titre="Regarder d'abord" onPress={fermer} couleur={BLANC} /></View>}
+        </View>
+      </Comptoir>
     </ScrollView>
   );
 }
@@ -132,7 +135,7 @@ function DonneTaNote({ note, onChange, largeur }: { note: number; onChange: (n: 
     <>
       <View style={{ alignItems: 'center' }}><Etoiles valeur={note} onChange={(n) => { haptique.choix(); onChange(n); }} taille={Math.min(54, (largeur - 88) / 5)} demi noir={false} contour={JAUNE} /></View>
       <Text accessibilityLiveRegion="polite" style={[T.corps, { fontSize: 18, lineHeight: 25, minHeight: 50, color: BLANC, textAlign: 'center' }]}>«&nbsp;{REPLIQUES[palier(note)]}&nbsp;»</Text>
-      <Text style={[T.doux, { color: GRIS, textAlign: 'center' }]}>Fais glisser les étoiles, Sacha n&apos;existe pas.</Text>
+      <Text style={[T.doux, { color: GRIS, textAlign: 'center' }]}>Touche les étoiles. Sacha n&apos;existe pas.</Text>
     </>
   );
 }
@@ -178,7 +181,7 @@ function LesAutres({ note }: { note: number }) {
           <Text style={{ fontFamily: F.gros, fontSize: 24, lineHeight: 26, color: JAUNE }}>{virgule(l.note)}</Text>
         </Arrive>
       ))}
-      <Texte>Avant d&apos;emménager, tu regardes. Pareil pour un proprio, un vendeur ou un déménageur.</Texte>
+      <Texte>À regarder avant d&apos;emménager. Pareil pour un proprio ou un vendeur.</Texte>
     </View>
   );
 }
@@ -208,41 +211,6 @@ function LePodium({ moyenne, largeur }: { moyenne: number; largeur: number }) {
     <View accessible accessibilityRole="image" accessibilityLabel={`Podium d'exemple : ${ordre.map((o, k) => `${k + 1}, ${o.nom}`).join(' ; ')}`} style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center' }}>
       {[2, 1, 3].map((rang) => <Place key={rang} rang={rang} largeur={largeur - 24} p={{ ...ordre[rang - 1], sous: 'Coloc' }} />)}
     </View>
-  );
-}
-
-// ——— 4. Toi ———
-function Toi({ connecte, fermer, bottom, petit }: { connecte: boolean; fermer: () => void; bottom: number; petit: boolean }) {
-  const [prenom, setPrenom] = useState('');
-  const nom = prenom.trim();
-  const pousse = useRebond(nom);
-  return (
-    <>
-      <Entree style={{ zIndex: 1, flexGrow: 1, width: '100%', maxWidth: 480, alignSelf: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <Titre petit={petit}>Et toi, tu as quelle tête&nbsp;?</Titre>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 18, paddingHorizontal: 24 }}>
-          <Animated.View style={{ marginBottom: -28, transform: [{ rotate: '-4deg' }, { scale: pousse.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1] }) }] }}>
-            <Vignette nom={nom || '?'} largeur={petit ? 112 : 142} sous="Ta carte" />
-          </Animated.View>
-          <View style={{ flex: 1, gap: 6, paddingBottom: 20 }}>
-            <Text style={[T.label, { color: NOIR }]}>Ton prénom</Text>
-            <TextInput value={prenom} onChangeText={setPrenom} maxLength={24} accessibilityLabel="Ton prénom" autoCorrect={false} autoComplete="off" autoCapitalize="words" selectionColor={NOIR}
-              style={[{ height: 54, borderWidth: 2, borderColor: NOIR, borderRadius: 10, backgroundColor: BLANC, paddingHorizontal: 14, fontFamily: F.normal, fontSize: 20, color: NOIR, minWidth: 0 }, !natif && ({ outlineStyle: 'none' } as object)]} />
-            <Text style={[T.mention, { color: NOIR }]}>C&apos;est juste pour voir, rien n&apos;est gardé.</Text>
-          </View>
-        </View>
-      </Entree>
-      <Comptoir bottom={bottom}>
-        <View style={{ gap: 12, paddingTop: 28 }}>
-          <Texte>Quelqu&apos;un te note&nbsp;? Tu peux répondre, contester l&apos;avis ou faire retirer ta fiche.</Texte>
-          {VERSION_ESSAI && <Text style={[T.doux, { color: GRIS }]}>{ACCUEIL_ESSAI}</Text>}
-        </View>
-        <View style={{ gap: 4 }}>
-          <Gros titre={connecte ? "C'est parti" : 'Créer mon compte'} onPress={() => { consigneVue(); if (connecte) fermer(); else router.replace('/connexion?mode=inscription' as Href); }} />
-          {!connecte && <View style={{ alignItems: 'center' }}><Lien titre="Regarder d'abord" onPress={fermer} couleur={BLANC} /></View>}
-        </View>
-      </Comptoir>
-    </>
   );
 }
 

@@ -15,12 +15,11 @@ export const EtiquetteEssai = () => (VERSION_ESSAI ? <EtiquetteTexte /> : null);
 const EtiquetteTexte = () => <Text style={[T.mention, { color: useContext(SurJaune) ? '#111111' : C.doux }]}>{"version d'essai"}</Text>;
 
 // Textes du pôle Juridique.
-export const ACCUEIL_ESSAI = "Avisé est en essai privé, entre adultes invités : ne partage pas l'adresse. Note seulement un autre testeur qui t'a dit oui, ou une personne inventée, et sache que tout peut être effacé à la fin.";
+export const ACCUEIL_ESSAI = "Essai privé, entre adultes invités. Note seulement un testeur qui t'a dit oui, ou une personne inventée. Ne partage pas l'adresse. Tout peut être effacé à la fin.";
 export const CONSIGNE = "Pendant l'essai, note seulement un autre testeur qui t'a dit oui, ou une personne inventée.";
 const RETOUR_MAX = 2000;
 const CLE = 'avise.consigne-essai';
-export const consigneVue = () => { stockage.setItem(CLE, 'vue'); };
-// À la première visite, si on a quitté la présentation avant la fin ; fermée, elle ne revient pas sur cet appareil.
+// À la première visite ; fermée, elle ne revient pas sur cet appareil.
 export function ConsigneEssai() {
   const [montree, setMontree] = useState(false);
   useFocusEffect(useCallback(() => {
@@ -30,7 +29,7 @@ export function ConsigneEssai() {
   return (
     <Note>
       <Text style={[T.doux, { color: C.texte }]}>{ACCUEIL_ESSAI}</Text>
-      <Action titre="J'ai compris" onPress={() => { setMontree(false); consigneVue(); }} />
+      <Action titre="J'ai compris" onPress={() => { setMontree(false); stockage.setItem(CLE, 'vue'); }} />
     </Note>
   );
 }

@@ -43,7 +43,7 @@ const versAvis = (a: AvisALaUne): AvisV3 => ({
 export default function Accueil() {
   const { session, loading } = useSession();
   const ordi = useOrdi();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const marge = useMarge();
   const noter = useOuvrirNoter();
   const [ville, choisirVille] = useVilleAccueil();
@@ -89,25 +89,27 @@ export default function Accueil() {
   const desert = charge && !une.length && !numeros1.length;
   const visite = !loading && !session;
   const largeur = Math.min(ordi ? width - 248 : width, 600 + 2 * marge) - 2 * marge;
+  // Petit téléphone : chercher et noter restent visibles sans défiler.
+  const petit = width < 360 || height < 700;
 
   const bandeau = (
     // Le temps de lire la session, le contenu reste caché : sinon le titre change sous les yeux.
-    <View style={{ gap: 16, opacity: loading || !accueilli ? 0 : 1 }}>
+    <View style={{ gap: petit ? 10 : 16, opacity: loading || !accueilli ? 0 : 1 }}>
       {!ordi && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, alignItems: 'center', gap: 10 }}><Logo taille={26} /><EtiquetteEssai /></View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, alignItems: 'center', gap: 10 }}><Logo taille={26} />{width >= 360 && <EtiquetteEssai />}</View>
           {visite && <Action titre="Se connecter" onPress={() => router.push('/connexion')} />}
         </View>
       )}
       <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE}
-        style={[T.grand, { color: C.surJaune }, width < 360 && { fontSize: 36, lineHeight: 36 }]}>
-        {visite ? 'Avant d\'emménager avec Sacha, regarde sa note.' : 'Tu cherches qui\u00a0?'}
+        style={[T.grand, { color: C.surJaune }, petit && { fontSize: 38, lineHeight: 37 }]}>
+        {visite ? 'Ton futur coloc a quelle note\u00a0?' : 'Tu cherches qui\u00a0?'}
       </Text>
       {visite && (
         <View style={{ gap: 4 }}>
           {/* La clé : l'éventail s'ouvre quand on le voit, pas derrière la présentation. */}
-          <Eventail key={String(accueilli)} cartes={CARTES} largeur={largeur} />
-          <Text style={[T.mention, { color: C.surJaune, textAlign: 'center' }]}>Trois personnes inventées. Les vraies notes viennent de gens qui ont connu la personne.</Text>
+          <Eventail key={String(accueilli)} cartes={CARTES} largeur={largeur} hauteur={height - 400} />
+          <Text style={[T.mention, { color: C.surJaune, textAlign: 'center' }]}>Exemples inventés.</Text>
         </View>
       )}
       <View style={{ gap: 10 }}>
@@ -160,20 +162,19 @@ export default function Accueil() {
       <Section titre="Les derniers avis" />
       {(tout ? une : une.slice(0, 4)).map((a) => <AvisCard key={a.id} avis={versAvis(a)} fiche={{ id: a.fiche_id, nom: a.nom, insta: a.insta }} />)}
       {!tout && une.length > 4 && <Bouton titre="Voir plus d'avis" variante="secondaire" onPress={() => setTout(true)} />}
-      <Text style={T.mention}>De bons avis, sur des gens qui ont accepté d'être dans le top.</Text>
+      <Text style={T.mention}>Ces personnes ont accepté d'être dans le top.</Text>
     </>
   ) : visite && (
     <>
-      <Section titre="Un avis, c'est ça" />
+      <Section titre="Exemple d'avis" />
       <AvisCard apercu exemple avis={EXEMPLE} fiche={{ id: '', nom: 'Sacha', insta: null }} />
-      <Text style={T.mention}>Toujours inventé, comme la trompette.</Text>
     </>
   );
 
   const toi = !loading && (visite ? (
     <>
-      <Section titre="Et si on parle de toi ?" />
-      <Text style={T.corps}>Tu peux répondre à chaque avis, le contester ou faire retirer ta fiche. On te note comme coloc ou comme vendeur, jamais sur ta vie privée. Et il n'y a pas de classement des pires.</Text>
+      <Section titre="Quelqu'un t'a noté ?" />
+      <Text style={T.corps}>Tu peux répondre, contester l'avis ou faire retirer ta fiche. On note un rôle, jamais la vie privée.</Text>
       <Bouton titre="Créer mon compte" variante="secondaire" onPress={() => router.push('/connexion?mode=inscription')} />
       {/* Sans compte, la voie pour faire retirer une fiche (Juridique, risques-v3 n° 19). */}
       <Action titre="Faire retirer une fiche qui parle de moi" onPress={() => router.push('/retrait')} />
@@ -181,7 +182,7 @@ export default function Accueil() {
   ) : !aSaFiche && charge ? (
     <>
       <Section titre="Et toi, tu as combien ?" />
-      <Text style={T.corps}>Cherche ton nom. Si quelqu'un t'a noté, la fiche est à toi : tu pourras répondre, contester un avis ou la supprimer.</Text>
+      <Text style={T.corps}>Cherche ton nom et récupère ta fiche.</Text>
       <Bouton titre="Chercher mon nom" variante="secondaire" onPress={() => router.navigate('/chercher?saisir=1')} />
       <Action titre="Demander mon premier avis" onPress={() => setDemande(true)} />
       <DemanderAvis visible={demande} onClose={() => setDemande(false)} />
@@ -190,7 +191,7 @@ export default function Accueil() {
     // Peu de monde ici, et j'ai ma fiche : la suite évidente est de me faire noter.
     <>
       <Section titre="Et toi, tu as combien ?" />
-      <Text style={T.corps}>Envoie ton lien à {VERSION_ESSAI ? 'un autre testeur' : "un coloc ou à quelqu'un à qui tu as vendu"} : il tombe directement sur l'écran pour te noter.</Text>
+      <Text style={T.corps}>Envoie ton lien à {VERSION_ESSAI ? 'un autre testeur' : "un coloc ou à quelqu'un à qui tu as vendu"}.</Text>
       <Bouton titre="Envoyer mon lien" icone="partager" variante="secondaire" onPress={async () => {
         const url = lienNoteMoi(maFiche);
         setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, 'Lien copié. Colle-le dans un message.'));

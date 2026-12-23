@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Text, useWindowDimensions, View, type ScrollView
 import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
-import { Podium } from '@/components/Podium';
+import { hauteurPodium, Podium } from '@/components/Podium';
 import { Bouton, C, Ecran, Erreur, F, Groupe, Puce, Section, T, useMarge, useOrdi, virgule, LARGEUR_BARRE } from '@/components/ui';
 import { Portrait, Trombine } from '@/components/Visage';
 import { QUALITES, ROLES, topDuMois, type LigneTop } from '@/lib/api';
@@ -18,7 +18,6 @@ const qualitesDe = (l: LigneTop, n = 3) => l.qualites.slice(0, n).map((q) => QUA
 export default function Top() {
   // Le top du mois suit l'heure de Montréal (la base) : à Paris, il ne change de mois qu'au matin du 1er.
   const maintenant = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' }));
-  const MOIS = maintenant.toLocaleDateString('fr-CA', { month: 'long' });
   // Aujourd'hui compris. En jours de calendrier : le jour du changement d'heure n'a pas 24 h.
   const JOURS = new Date(maintenant.getFullYear(), maintenant.getMonth() + 1, 0).getDate() - maintenant.getDate() + 1;
   const noter = useOuvrirNoter();
@@ -55,7 +54,7 @@ export default function Top() {
   const bandeau = (
     <View style={{ gap: 14 }}>
       <Text style={[T.corps, { color: C.surJaune }]}>
-        Les mieux notés de la ville. Il reste {JOURS} {JOURS > 1 ? 'jours' : 'jour'} en {MOIS}, après on repart à zéro.
+        Les mieux notés de la ville. Remise à zéro dans {JOURS} {JOURS > 1 ? 'jours' : 'jour'}.
       </Text>
       {ordi ? (
         // À la souris, une liste qui défile de côté est pénible : tout tient sur deux lignes.
@@ -68,7 +67,7 @@ export default function Top() {
       )}
       <PuceVille ville={ville} onChoix={(v) => { setTop(null); choisirVille(v); }} />
       {/* Les marches se posent sur le bord du jaune. */}
-      <View style={{ marginBottom: -24, minHeight: 270, justifyContent: 'flex-end' }}>
+      <View style={{ marginBottom: -24, minHeight: hauteurPodium(largeur), justifyContent: 'flex-end' }}>
         {top === null ? <View accessible accessibilityRole="progressbar" accessibilityLabel="Chargement" /> : <Podium key={`${role} ${ville?.id}`} lignes={podium} largeur={largeur} />}
       </View>
     </View>
@@ -81,7 +80,7 @@ export default function Top() {
       {top && podium.length === 0 && !erreur && (
         <>
           <Section premiere titre="Les trois places sont libres" />
-          <Text style={T.corps}>Personne n'est encore classé {COMME_ROLE[role]} {ville ? `à ${ville.nom}` : ''} en {MOIS}. Voilà comment y entrer.</Text>
+          <Text style={T.corps}>Personne n'est classé {COMME_ROLE[role]} {ville ? `à ${ville.nom} ` : ''}ce mois-ci.</Text>
           <Entrer />
           <Bouton titre={session ? 'Aller à ma fiche' : 'Créer mon compte'} onPress={() => (session ? router.navigate('/moi') : router.push('/connexion?mode=inscription'))} />
           <Bouton titre="Noter quelqu'un" variante="secondaire" onPress={() => noter(undefined, role)} />
@@ -114,8 +113,8 @@ export default function Top() {
 function Entrer() {
   const etapes: [string, string][] = [
     ['Récupère ta fiche', 'Cherche ton nom, puis touche «\u00a0C\'est toi\u00a0?\u00a0».'],
-    ['Dis oui au top', 'Dans Moi, active «\u00a0Apparaître dans le top\u00a0». Sans ça, tu n\'es jamais classé.'],
-    ['Reçois 5 avis dans le mois', 'De 5 personnes différentes, pour le même rôle. Les comptes de moins de 7 jours ne comptent pas.'],
+    ['Dis oui au top', 'Dans Moi, active «\u00a0Apparaître dans le top\u00a0».'],
+    ['Reçois 5 avis dans le mois', 'De 5 personnes, pour le même rôle. Les comptes de moins de 7 jours ne comptent pas.'],
   ];
   return (
     <>
@@ -130,7 +129,7 @@ function Entrer() {
           </View>
         ))}
       </View>
-      <Text style={T.doux}>Il faut 3 personnes classées pour ouvrir le top d'une ville. Et il n'y a pas de classement des pires.</Text>
+      <Text style={T.doux}>Le top d'une ville ouvre à 3 personnes classées. Il n'y a pas de classement des pires.</Text>
     </>
   );
 }

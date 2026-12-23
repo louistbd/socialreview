@@ -75,12 +75,12 @@ export default function Chercher() {
 
       {resultats === null ? (
         cherche ? <Groupe>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</Groupe> : (
-          <Text style={T.corps}>Trois lettres suffisent. Si plusieurs personnes ont le même nom, son @ Instagram est plus sûr. Tu peux aussi coller le lien de son profil.</Text>
+          <Text style={T.corps}>Trois lettres suffisent. Tu peux aussi coller son @ ou le lien de son profil Instagram.</Text>
         )
       ) : resultats.length === 0 ? (
         <>
         <Vide titre="Personne à ce nom"
-          texte={connecte ? "Regarde l'orthographe, ou essaie son @. Tu connais cette personne ? Tu peux laisser le premier avis." : 'Sans compte, tu ne vois pas toutes les fiches. Connecte-toi pour chercher partout, ou pour créer la sienne.'}
+          texte={connecte ? "Vérifie l'orthographe ou essaie son @. Tu peux aussi laisser le premier avis." : 'Sans compte, tu ne vois pas toutes les fiches. Connecte-toi pour chercher partout.'}
           action={recupereesSeulement ? undefined : connecte ? `Noter «\u00a0${tape}\u00a0»` : 'Se connecter'} onAction={creer} />
           {/* On cherche souvent son propre nom en premier : sans ça, la seule suite serait de se noter soi-même. */}
           {connecte && !recupereesSeulement && (
@@ -110,7 +110,7 @@ export default function Chercher() {
       {!connecte && !(resultats && !resultats.length) && (
         <>
           <Section titre="Avec un compte, tu vois tout le monde" />
-          <Text style={T.corps}>Pour l'instant, tu ne vois que les gens qui gèrent eux-mêmes leur fiche.</Text>
+          <Text style={T.corps}>Sans compte, tu vois seulement les gens qui gèrent leur fiche.</Text>
           <Bouton titre="Créer mon compte" onPress={() => router.push('/connexion?mode=inscription')} />
           <Action titre="J'ai déjà un compte" onPress={() => router.push('/connexion')} />
         </>

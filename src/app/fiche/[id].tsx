@@ -136,7 +136,7 @@ export default function FichePage() {
       <Ecran>
         <Stack.Screen options={{ title: '' }} />
         <Vide titre="Connecte-toi pour voir cette fiche"
-          texte="La personne ne l'a pas encore récupérée. En attendant, seuls les membres connectés la voient."
+          texte="Seuls les membres la voient, tant que la personne ne l'a pas récupérée."
           action="Se connecter" onAction={() => router.push('/connexion')} />
         <Action titre="Elle parle de toi ? Demande son retrait" onPress={() => router.push(`/retrait?fiche=${id}`)} />
       </Ecran>
@@ -214,10 +214,11 @@ export default function FichePage() {
           <View accessibilityLiveRegion="polite" style={{ backgroundColor: C.jaune, paddingHorizontal: marge, paddingVertical: 20, alignItems: 'center' }}>
             <View style={{ width: '100%', maxWidth: 600, gap: 12 }}>
               <Text accessibilityRole="header" {...NIVEAU_2} style={[T.titre, { color: C.surJaune }]}>{merci.quoi === 'oui' ? "C'est en ligne, merci" : 'Ton avis est enregistré'}</Text>
-              <Text style={[T.corps, { color: C.surJaune }]}>
-                {merci.quoi === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier."
-                  : merci.quoi === 'relecture' ? 'Quelqu\'un de la modération le relit avant que les autres le voient.' : 'Il y a sûrement quelqu\'un d\'autre à qui tu penses.'}
-              </Text>
+              {merci.quoi !== 'oui' && (
+                <Text style={[T.corps, { color: C.surJaune }]}>
+                  {merci.quoi === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier." : 'La modération le relit avant que les autres le voient.'}
+                </Text>
+              )}
               <Bouton titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
               {/* L'essai se fait entre invités : on ne partage pas l'adresse. */}
               {!VERSION_ESSAI && lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
@@ -274,11 +275,11 @@ export default function FichePage() {
 
       {stats.length === 0 ? (
         proprietaire ? (
-          <Text style={T.corps}>Personne ne t'a encore noté. Envoie ton lien à un ancien coloc, à un client ou à quelqu'un à qui tu as vendu : il ouvre directement le bon écran.</Text>
+          <Text style={T.corps}>Personne ne t'a encore noté. Envoie ton lien à un ancien coloc ou à un client.</Text>
         ) : (
           <View style={{ gap: 8 }}>
             <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Personne n'a encore donné d'avis sur {prenom}</Text>
-            <Text style={T.corps}>Vous avez vécu ensemble ? Tu lui as acheté un truc ? Raconte comment ça s'est passé.</Text>
+            <Text style={T.corps}>Tu connais cette personne ? Donne le premier.</Text>
           </View>
         )
       ) : !statVue ? (

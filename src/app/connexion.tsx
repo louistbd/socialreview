@@ -93,7 +93,7 @@ export default function Connexion() {
         <View style={{ width: '100%', maxWidth: 440, gap: 20 }}>
           <View style={{ gap: 8, paddingTop: 16 }}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>{inscription ? 'Crée ton compte' : 'Connecte-toi'}</Text>
-            {pourNoter && <Text style={T.corps}>Chaque avis est signé d'un pseudo, alors il te faut un compte pour noter.</Text>}
+            {pourNoter && <Text style={T.corps}>Il te faut un compte pour noter.</Text>}
           </View>
           {inscription && <ConsigneEssai />}
 
@@ -115,7 +115,7 @@ export default function Connexion() {
             <View style={{ flexDirection: 'row', gap: 14 }}>
             <View style={{ flex: 1, minWidth: 0 }}>
             <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" autoCorrect={false} maxLength={20} grand onSubmitEditing={valider}
-              valide={pseudoOk} aide={pseudoOk ? `Tes avis seront signés ${pseudo.trim()}.` : 'Il signe tes avis, tout le monde le voit. Au moins 3 lettres ou chiffres.'}
+              valide={pseudoOk} aide={pseudoOk ? `Tes avis seront signés ${pseudo.trim()}.` : 'Tout le monde le voit. Au moins 3 lettres ou chiffres.'}
               erreur={pseudo.length >= 3 && !pseudoOk ? 'Sans espace ni accent : lettres, chiffres, points ou tirets bas.' : null} />
             </View>
             <View style={{ marginTop: 28 }}><Trombine nom={pseudo.trim() || '?'} taille={60} /></View>

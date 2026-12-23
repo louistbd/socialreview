@@ -312,7 +312,7 @@ function Formulaire({ chemin }: { chemin: string }) {
   }
   if (ko) return message(<Vide titre="Ça n'a pas chargé" texte={'reseau' in ko ? ko.reseau : undefined} action="Réessayer" onAction={reessayer} />);
   if (fiche && uid && miennes.includes(fiche.id)) {
-    return message(<Vide titre="C'est ta fiche" texte="On ne se note pas soi-même, ce serait trop facile. Demande plutôt un avis à quelqu'un."
+    return message(<Vide titre="C'est ta fiche" texte="On ne se note pas soi-même. Demande un avis à quelqu'un."
       action="Aller à ma fiche" onAction={() => router.replace(`/fiche/${fiche.id}`)} />);
   }
   if (recupereesSeulement && fiche && !fiche.recuperee) {
@@ -325,7 +325,7 @@ function Formulaire({ chemin }: { chemin: string }) {
 
   // ——— 1. Qui ———
   const qui = fiche ? (
-    <Bloc titre={`Tu notes ${prenom}`} texte={dejaRoles.length ? `Tu as déjà donné ton avis ${listeRoles}. Le même rôle le modifie, un autre rôle en crée un nouveau.` : undefined}>
+    <Bloc titre={`Tu notes ${prenom}`} texte={dejaRoles.length ? `Tu as déjà donné ton avis ${listeRoles}. Reprends le même rôle pour le modifier.` : undefined}>
       <Groupe>
         <Ligne titre={nomDe(fiche)} gauche={<Trombine nom={nomDe(fiche)} />} chevron={false}
           detail={[fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ') || undefined}
@@ -337,13 +337,13 @@ function Formulaire({ chemin }: { chemin: string }) {
       )}
     </Bloc>
   ) : nouvelle ? (
-    <Bloc titre="Nouvelle fiche" texte="Son nom, son @, ou les deux. Pas de photo : Avisé lui dessine une tête.">
+    <Bloc titre="Nouvelle fiche" texte="Son nom, son @, ou les deux.">
       {VERSION_ESSAI && <Text style={T.mention}>{CONSIGNE}</Text>}
       <Champ label="Nom" optionnel={!!instaNorm} value={nom} onChangeText={setNom} maxLength={NOM_MAX}
         autoCapitalize="words" autoComplete="off" autoCorrect={false} textContentType="none" />
       {nomCourt && (
         <Note>
-          <Text style={[T.doux, { color: C.texte }]}>Beaucoup de gens portent ce prénom. Ajoute son nom de famille ou son @, pour ne pas viser la mauvaise personne.</Text>
+          <Text style={[T.doux, { color: C.texte }]}>Beaucoup de gens portent ce prénom. Ajoute son nom de famille ou son @.</Text>
           {roleDeCommerce && <Case coche={commerceCoche} onChange={setCommerce} label="C'est le nom d'un commerce" aide="Pour noter un proprio ou un service." />}
         </Note>
       )}
@@ -352,15 +352,15 @@ function Formulaire({ chemin }: { chemin: string }) {
         <View style={{ gap: 8 }}>
           <Text style={T.label}>Ville</Text>
           <PuceVille ville={ville} onChoix={setVille} />
-          <Text style={T.mention}>Avec un nom seul, la ville évite de confondre deux personnes.</Text>
+          <Text style={T.mention}>La ville évite de confondre deux personnes.</Text>
         </View>
       )}
       <Case coche={adulte} onChange={setAdulte} label="Cette personne a 18 ans ou plus"
-        aide="Avisé est réservé aux adultes. C'est ta déclaration : l'appli ne vérifie pas l'âge." />
+        aide="C'est ta déclaration : l'appli ne vérifie pas l'âge." />
       {!params.nom && !params.insta && <Action titre="Revenir à la recherche" onPress={changerDePersonne} />}
     </Bloc>
   ) : (
-    <Bloc titre="Qui veux-tu noter ?" texte="Quelqu'un que tu connais pour de vrai, et qui a 18 ans ou plus.">
+    <Bloc titre="Qui veux-tu noter ?" texte="Quelqu'un que tu connais, de 18 ans ou plus.">
       <Champ label="Nom ou @" value={recherche} onChangeText={setRecherche} autoCapitalize="none" autoCorrect={false}
         spellCheck={false} autoComplete="off" grand autoFocus={!natif} returnKeyType="search" />
       {erreurRecherche ? (
@@ -389,7 +389,7 @@ function Formulaire({ chemin }: { chemin: string }) {
         <Vignette nom={nomAffiche} largeur={etroit ? 128 : 160} note={note || undefined} sous={role ? ROLES[role] : undefined} style={{ transform: [{ rotate: '-2deg' }] }} />
         <Etoiles valeur={note} onChange={choisirNote} taille={etroit ? 42 : 48} demi />
         <Text accessibilityLiveRegion="polite" style={[T.corps, { fontSize: 18, lineHeight: 25, minHeight: 50, textAlign: 'center' }]}>
-          {note ? `${virgule(note)} sur 5. ${LIBELLES[Math.ceil(note) - 1]}.` : ordi ? 'Clique sur une étoile. Les demi-étoiles comptent.' : 'Touche une étoile ou fais glisser ton doigt.'}
+          {note ? `${virgule(note)} sur 5. ${LIBELLES[Math.ceil(note) - 1]}.` : ordi ? 'Clique sur une étoile.' : 'Touche une étoile.'}
         </Text>
       </View>
     </Bloc>
@@ -436,7 +436,7 @@ function Formulaire({ chemin }: { chemin: string }) {
 
   // ——— 4. Les qualités, un mot, l'aperçu ———
   const leMot = (
-    <Bloc titre="Tu veux raconter ?" texte="Deux phrases suffisent. Tu peux aussi publier juste la note.">
+    <Bloc titre="Tu veux raconter ?" texte="Deux phrases suffisent. Ou publie juste la note.">
       <Info texte={b ? "On a gardé ce que tu avais écrit. Relis, puis publie." : null} />
       {role && (
         <View style={{ gap: 12, marginTop: 12 }}>
@@ -457,7 +457,7 @@ function Formulaire({ chemin }: { chemin: string }) {
           aide={`Seulement son comportement ${role ? COMME_ROLE[role] : 'dans ce rôle'}. Jamais son physique, sa vie amoureuse, sa santé, sa religion, ses origines ni sa famille.`} />
         {/* Une note basse sans un mot n'aide personne, et la personne notée ne peut pas y répondre (idees.md, n° 3). */}
         {note > 0 && note <= 2 && !texte.trim() && (
-          <Text accessibilityLiveRegion="polite" style={[T.doux, { color: C.texte }]}>Dis ce qui s'est passé, avec des faits : ta note aidera plus, et {prenom} pourra te répondre.</Text>
+          <Text accessibilityLiveRegion="polite" style={[T.doux, { color: C.texte }]}>Donne des faits : {prenom} pourra te répondre.</Text>
         )}
         {/* Un avertissement, jamais un refus : la modération tranche (Juridique, risques-v4 n° 8). */}
         {sujetInterdit(texte) && (
@@ -473,7 +473,7 @@ function Formulaire({ chemin }: { chemin: string }) {
             <Note>Un avis à 2 étoiles ou moins est publié 24 h plus tard. D'ici là, tu peux encore le modifier.</Note>
           )}
           <Text style={T.doux}>
-            {prenom} verra ton pseudo, jamais ton courriel, et pourra te répondre ou contester. Tu peux modifier ou supprimer ton avis quand tu veux, depuis Moi. En publiant, tu respectes la{' '}
+            {prenom} verra ton pseudo, jamais ton courriel, et pourra te répondre ou contester. Tu peux modifier ou supprimer ton avis depuis Moi. En publiant, tu respectes la{' '}
             <Link href="/charte" style={{ color: C.texte, fontFamily: F.moyen, textDecorationLine: 'underline' }}>charte de la communauté</Link>.
           </Text>
         </View>
@@ -559,8 +559,8 @@ function SansCompte({ fiche, nom, suite }: { fiche: Fiche | null; nom: string; s
       <View style={{ gap: 10 }}>
         <Text accessibilityRole="header" style={T.titre}>{nom ? `Tu connais ${nom} ?` : 'Connecte-toi pour noter'}</Text>
         <Text style={T.corps}>
-          {nom ? "En coloc, pour une vente, au travail : dis comment ça s'est passé. Il te faut un compte, puis tu reviens ici." : 'Il te faut un compte. Tu reviens ici tout de suite après.'}
-          {' '}Ton avis est signé de ton pseudo, jamais de ton courriel, et tu peux le supprimer quand tu veux.
+          Il te faut un compte. Tu reviens ici juste après.
+          {' '}Ton avis est signé de ton pseudo, jamais de ton courriel.
         </Text>
       </View>
       {AVIS_STOCKAGE && <Note>{AVIS_STOCKAGE}</Note>}

@@ -66,7 +66,7 @@ function MoiSansCompte() {
   return (
     <Ecran plein titre="Moi" bandeau={
       <View style={{ gap: 16 }}>
-        <Text style={[T.corps, { color: C.surJaune }]}>Avec un compte, tu notes les gens que tu connais, tu vois toutes les fiches et tu peux récupérer la tienne.</Text>
+        <Text style={[T.corps, { color: C.surJaune }]}>Avec un compte, tu notes, tu vois toutes les fiches et tu récupères la tienne.</Text>
         <View style={{ gap: 10 }}>
           <Bouton titre="Créer un compte" onPress={() => router.push('/connexion?mode=inscription')} />
           <Bouton titre="Se connecter" variante="secondaire" onPress={() => router.push('/connexion')} />
@@ -215,7 +215,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
           <Groupe>
             <Ligne titre={nomDe(fiche)} onPress={() => router.push(`/fiche/${fiche.id}`)} gauche={<Trombine nom={nomDe(fiche)} />}
               detail={stats.length ? stats.map((x) => `${virgule(x.moyenne)} ${COMME_ROLE[x.role]}, ${x.nb} avis`).join('\n') : 'Pas encore de note'} />
-            <Ligne titre="Demander un avis" detail="Envoie ton lien : il ouvre directement l'écran pour te noter." onPress={partagerLien} />
+            <Ligne titre="Demander un avis" detail="Envoie ton lien, on te note direct." onPress={partagerLien} />
             <Ligne titre="Carte story" detail="Ta note en image, pour ta story."
               onPress={() => router.push(`/story?fiche=${fiche.id}`)} />
             {bilan && bilan.nb >= MIN_BILAN && (
@@ -224,7 +224,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
             )}
             <Ligne titre="Apparaître dans le top"
               detail={<Text style={T.mention}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte.</Text>}
-              droite={<Switch value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
+              droite={<Switch style={{ width: 56, height: 32 }} value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
                 trackColor={{ true: C.ok, false: C.bordChamp }} thumbColor="#FFFFFF" {...({ activeThumbColor: '#FFFFFF' } as object)} />} />
           </Groupe>
           {questionTop && !dansLeTop && (
@@ -240,7 +240,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
         </>
       ) : (
         <>
-          <Text style={T.corps}>Tu en as peut-être déjà une. Cherche ton nom ou ton @, puis touche «&nbsp;C'est toi&nbsp;?&nbsp;» : tu pourras répondre aux avis et partager ton lien.</Text>
+          <Text style={T.corps}>Tu en as peut-être déjà une. Cherche ton nom, puis touche «&nbsp;C'est toi&nbsp;?&nbsp;».</Text>
           <Bouton titre="Chercher ma fiche" onPress={() => router.navigate('/chercher')} />
           <Action titre="Personne ne t'a noté ? Demande un avis" onPress={() => setDemande(true)} />
           <DemanderAvis visible={demande} onClose={() => setDemande(false)} />
@@ -258,7 +258,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
 
       <Section titre="Mes avis" action={avis && avis.length > 0 ? <Text style={T.mention}>{avis.length}</Text> : undefined} />
       {avis === null ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : avis.length === 0 ? (
-        <Vide titre="Tu n'as encore noté personne" texte="Pense à ton dernier coloc, ou à la dernière personne à qui tu as acheté un truc. Ça prend trente secondes."
+        <Vide titre="Tu n'as encore noté personne" texte="Ton dernier coloc, par exemple. Ça prend trente secondes."
           action="Noter quelqu'un" onAction={() => noter()} />
       ) : (<>
       {nbUtiles > 0 && (
