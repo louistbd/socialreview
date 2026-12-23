@@ -50,8 +50,8 @@ const servir = (port = 8099) => new Promise((resolve, reject) => {
 
 // Une erreur qui vient de l'appli ou d'une migration manquante, pas un refus normal (mauvais mot de passe, 2 rôles…).
 // Tant que v6_identites n'est pas appliquée, l'appli essaie le nouveau nom puis revient à l'ancien : prévu (src/lib/identite.ts).
-// De même pour les retours des testeurs : sans leur table, le bouton n'apparaît pas (src/components/Essai.tsx).
-const repli = (r) => /recuperee|mes_fiches|admin_moi|public\.retours/.test(r.corps?.message ?? '');
+// De même pour les retours des testeurs : sans leur migration, le bouton n'apparaît pas (src/components/Essai.tsx).
+const repli = (r) => /recuperee|mes_fiches|admin_moi|envoyer_retour|lister_retours/.test(r.corps?.message ?? '');
 const anormale = (r) => !repli(r) && r.status >= 300 && /^(PGRST(?!116)|42703$|FAUSSE_BASE$)/.test(r.corps?.error_code ?? r.corps?.code ?? '');
 
 // Un navigateur qui ne connaît que localhost : même une requête partie pendant la fermeture d'une page ne sort pas.

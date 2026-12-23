@@ -321,7 +321,7 @@ export default function Admin() {
           {nonLus.length === 0 && <Text style={T.doux}>{retours.length ? 'Tout est lu.' : 'Aucun retour pour le moment.'}</Text>}
           {(lusOuverts ? retours : nonLus).map((r) => (
             <Carte key={r.id}>
-              <Text style={T.label}>{r.pseudo ?? 'Compte supprimé'}, le {new Date(r.created_at).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' })}</Text>
+              <Text style={T.label}>{r.pseudo}, le {new Date(r.created_at).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' })}</Text>
               <Text style={T.corps}>{r.texte}</Text>
               <Text style={T.mention}>{[r.ecran && `Écran : ${r.ecran === '/' ? 'accueil' : r.ecran.slice(1)}`, r.appareil].filter(Boolean).join(', ')}</Text>
               {!r.lu_le && <Action titre={action.enCours ? 'Un instant…' : 'Marquer lu'} onPress={() => action.lancer(async () => { await marquerRetourLu(r.id); await charger(); })} />}

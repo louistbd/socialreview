@@ -60,3 +60,18 @@ essai('télécharger ses données', { connecte: true }, async (page) => {
   assert.equal(JSON.parse(readFileSync(await fichier.path(), 'utf8')).compte.courriel, 'demo@example.com');
   await voir(page, /Fichier enregistré/);
 });
+
+essai('donner son avis sur Avisé : la Modération le lit, une seule fois', { connecte: true }, async (page) => {
+  await page.goto('/moi');
+  await page.getByText('Donner mon avis sur Avisé').click();
+  await champ(page, "Qu'est-ce qui t'a gêné, ou plu ?").fill('Le bouton est trop bas.\nLe reste est clair.');
+  await bouton(page, 'Envoyer').dblclick();
+  await voir(page, "Merci, c'est envoyé.");
+  await page.goto('/admin');
+  await voir(page, /Le bouton est trop bas\./);
+  assert.equal(await page.getByText(/Le bouton est trop bas\./).count(), 1);
+  await bouton(page, 'Marquer lu').click();
+  await voir(page, 'Tout est lu.');
+  await bouton(page, 'Afficher les retours lus (1)').click();
+  await voir(page, /Le bouton est trop bas\./);
+});

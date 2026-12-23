@@ -280,19 +280,18 @@ export const demandesRetrait = async () => {
 
 // Les retours des testeurs sur Avisé (migration v7 de Sécurité) ----------------------------------------
 let retours = false; // une fois ouverts, ils le restent
-// Lire la table dit si elle existe, sans rien envoyer : on ne propose pas d'écrire un texte qui ne partirait pas.
+// Un envoi vide est toujours refusé (texte_requis) : il dit si la fonction existe, sans rien écrire.
 export const retoursOuverts = async (): Promise<boolean> => {
   if (retours) return true;
-  const { error } = await supabase.from('retours').select('id').limit(1);
-  // Refusé (42501) : la table est là, réservée à l'admin.
-  return (retours = !error || error.code === '42501');
+  const { error } = await supabase.rpc('envoyer_retour', { p_texte: '', p_ecran: null, p_appareil: null });
+  return (retours = error?.message === 'texte_requis');
 };
 export const envoyerRetour = async (texte: string, ecran: string, appareil: string): Promise<void> =>
   ok(await supabase.rpc('envoyer_retour', { p_texte: texte, p_ecran: ecran, p_appareil: appareil }));
-export type Retour = { id: string; texte: string; ecran: string | null; appareil: string | null; pseudo: string | null; created_at: string; lu_le: string | null };
-// Admin. null tant que la table n'existe pas.
+export type Retour = { id: string; texte: string; ecran: string | null; appareil: string | null; pseudo: string; created_at: string; lu_le: string | null };
+// Admin : les non lus d'abord. null tant que la migration n'est pas là.
 export const lireRetours = async (): Promise<{ data: Retour[] | null; error: { message: string } | null }> => {
-  const { data, error } = await supabase.from('retours').select('id, texte, ecran, appareil, pseudo, created_at, lu_le').order('created_at', { ascending: false }).limit(200);
-  return pasEncoreEnBase(error) ? { data: null, error: null } : { data, error };
+  const { data, error } = await supabase.rpc('lister_retours');
+  return pasEncoreEnBase(error) ? { data: null, error: null } : { data: data as Retour[] | null, error };
 };
 export const marquerRetourLu = async (id: string): Promise<void> => ok(await supabase.rpc('marquer_retour_lu', { p_id: id }));
