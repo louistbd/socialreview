@@ -146,7 +146,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Les liens que tu proposes entre un nom et un @Instagram | Vérification avant de relier une fiche | L'administration seulement |
 | Ton réglage « Apparaître dans le top » | Respecter ton choix | Ce n'est pas secret : ta présence dans le top est publique, et un membre peut savoir si le réglage est activé |
 | Le nombre de tes actions récentes (avis, signalements, votes…) | Limiter les abus | L'administration, au besoin |
-| Tes retours pendant l'essai privé : ton texte, l'écran où tu étais (donc la fiche, si tu en lisais une), ton type d'appareil et ton navigateur, la date | Corriger et améliorer Avisé | L'administration seulement |
+| Tes retours pendant l'essai privé : ton texte, l'écran où tu étais (sans dire quelle fiche), ton type d'appareil et ton navigateur, la date | Corriger et améliorer Avisé | L'administration seulement |
 | Journaux techniques de nos hébergeurs (adresse IP, date, type d'appareil) | Sécurité et bon fonctionnement | Nos hébergeurs, et l'administration au besoin |
 
 On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de téléphone ni ton vrai nom (sauf
