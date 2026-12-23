@@ -39,4 +39,4 @@ pas, les migrations à appliquer, les demandes aux autres pôles, les décisions
 
 ## Signature
 
-À la demande de Louis (2026-12-23), les modifications ont son compte GitHub pour auteur, avec l'adresse masquée de GitHub.
+À la demande de Louis (2026-12-23), les modifications ont son compte GitHub pour auteur, avec l'adresse masquée de GitHub, et lui seul : aucune ligne « Co-Authored-By ».
