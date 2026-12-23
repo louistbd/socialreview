@@ -52,7 +52,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 
 | Donnée | Pourquoi | Qui la voit |
 |--------|----------|-------------|
-| Courriel | Te connecter, confirmer ton compte, te joindre au sujet de la modération ou de ces textes | Toi et l'administration |
+| Courriel | Te connecter, te joindre au sujet de la modération ou de ces textes | Toi et l'administration |
 | Mot de passe (stocké chiffré, jamais lisible) | Te connecter | Personne |
 | Pseudo | Signer tes avis | Tout le monde |
 | Ta déclaration « J'ai 18 ans ou plus » et ton accord à la charte et aux conditions, avec la version des textes et la date | Respecter l'âge minimum et les règles | Toi, dans la copie de tes données, et l'administration |
@@ -67,16 +67,19 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Les liens que tu proposes entre un nom et un @Instagram | Vérification avant de relier une fiche | L'administration seulement |
 | Ton réglage « Apparaître dans le top » | Respecter ton choix | Ce n'est pas secret : ta présence dans le top est publique, et un membre peut savoir si le réglage est activé |
 | Le nombre de tes actions récentes (avis, signalements, votes…) | Limiter les abus | L'administration, au besoin |
-| Tes retours pendant l'essai privé : ton texte, l'écran où tu étais et ton type d'appareil | Corriger et améliorer Avisé | L'administration seulement |
+| Tes retours pendant l'essai privé : ton texte, l'écran où tu étais (donc la fiche, si tu en lisais une), ton type d'appareil et ton navigateur, la date | Corriger et améliorer Avisé | L'administration seulement |
 | Journaux techniques de nos hébergeurs (adresse IP, date, type d'appareil) | Sécurité et bon fonctionnement | Nos hébergeurs, et l'administration au besoin |
 
 On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de téléphone ni ton vrai nom (sauf
 si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit rien sur toi.
 
 **Sur ton appareil seulement**, l'appli garde ta connexion, la ville choisie pour l'accueil, ta dernière visite sur ta
-fiche et ton « Pas maintenant » au sujet du top. L'avis que tu es en train d'écrire y reste aussi, pour ne pas le perdre :
+fiche, ton « Pas maintenant » au sujet du top et le fait que tu as lu la consigne de l'essai. L'avis que tu es en train d'écrire y reste aussi, pour ne pas le perdre :
 il s'efface quand tu l'envoies, quand tu l'abandonnes, ou quand tu fermes l'onglet ou l'appli. Rien de cela ne sert à la
 publicité. Te déconnecter efface la connexion et l'avis en cours ; désinstaller l'appli ou effacer les données du site efface tout.
+
+L'appli regarde aussi le fuseau horaire et la langue de ton appareil, pour te montrer une ville de départ et les numéros d'aide
+de ton pays. On ne les garde pas.
 
 **Si tu demandes le retrait d'une fiche**, avec ou sans compte, on garde ce que tu écris dans le formulaire : ton
 courriel, le nom, le @Instagram ou le lien de la fiche, le motif et ton message. Seule l'administration le lit, pour

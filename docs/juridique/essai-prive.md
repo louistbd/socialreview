@@ -28,9 +28,9 @@ Garde les réponses : elles prouvent l'accord de chacun. Un testeur qui n'a pas 
 | 2 | Crée un courriel réservé à Avisé, sans ton adresse personnelle | Une boîte que tu lis chaque jour |
 | 3 | Ajoute `EXPO_PUBLIC_RESPONSABLE` (ton nom) et `EXPO_PUBLIC_CONTACT` (ce courriel), puis redéploie | Vercel, réglages du projet, « Environment Variables » |
 | 4 | Accepte l'entente sur les données | [supabase.com/legal/dpa](https://supabase.com/legal/dpa) |
-| 5 | Quand tout le monde est inscrit, ferme les inscriptions | Supabase, Authentication, « Allow new users to sign up » |
+| 5 | Quand tout le monde est inscrit, ferme les inscriptions | `docs/securite/reglages-essai.md`, qui explique tous les réglages de Supabase |
 
-Sans l'action 5, toute personne qui a l'adresse peut s'inscrire : l'essai n'est privé que si personne ne la partage.
+Pendant l'essai, les courriels des comptes ne sont pas vérifiés : regarde que tu reconnais tout le monde. Sans l'action 5, toute personne qui a l'adresse peut s'inscrire : l'essai n'est privé que si personne ne la partage.
 
 ## Pendant
 
