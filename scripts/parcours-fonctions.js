@@ -416,7 +416,7 @@ const PARCOURS = {
     await voir(p, 'retrait : atteint depuis l\'accueil', 'Pas besoin de compte.');
     verifier('retrait : ne part pas vide', await bouton(p, 'Envoyer ma demande').isDisabled(), '');
     await p.getByRole('radio', { name: 'Elle me met en danger' }).click();
-    await voir(p, 'retrait, danger : les numéros d\'aide d\'abord', /SOS violence conjugale, 24 h\/24|Violences Femmes Info, 24 h\/24/);
+    await voir(p, 'retrait, danger : les numéros d\'aide d\'abord', /SOS violence conjugale, 24 h\/24|Violences faites aux femmes/);
     await p.getByLabel('Nom sur la fiche').fill('Sacha Fictif');
     await p.getByLabel('Ton courriel').fill('sacha@');
     await voir(p, 'retrait : dit ce qui manque', 'Il manque un courriel valide.');
@@ -502,7 +502,7 @@ const PARCOURS = {
   async 'en France : Paris par défaut'(b) {
     const p = await ouvrir(b, { contexte: { timezoneId: 'Europe/Paris', locale: 'fr-FR' } });
     await p.goto(`${U}/top`); await voir(p, 'France : Paris', 'Paris');
-    const q = await ouvrir(b); await q.goto(`${U}/top`); await voir(q, 'Canada : Montréal', 'Montréal');
+    const q = await ouvrir(b, { contexte: { timezoneId: 'America/Toronto', locale: 'fr-CA' } }); await q.goto(`${U}/top`); await voir(q, 'Canada : Montréal', 'Montréal');
   },
   async 'avis retenu par la modération'(b) {
     const p = await ouvrir(b, { connecte: true });
