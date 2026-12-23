@@ -38,9 +38,9 @@ const resembleInsta = (t: string) => t.startsWith('@') || t.includes('instagram.
 
 type Params = { fiche?: string; nom?: string; insta?: string; role?: string };
 
-// Un formulaire par compte : après une reconnexion, il repart du brouillon.
 const ecoule = (depuis: number) => Date.now() - depuis;
 
+// Un formulaire par compte : après une reconnexion, il repart du brouillon.
 export default function Noter() {
   const { session } = useSession();
   const chemin = cheminNoter(useLocalSearchParams<Params>());

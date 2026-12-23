@@ -52,6 +52,7 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
 | `socialreview` n'est pas dans la liste | Clique sur le lien qui règle l'accès à GitHub (« Adjust GitHub App Permissions » ou « Install ») et coche ce dépôt |
 | « Deploy » échoue avec du rouge | Copie les dernières lignes du journal au Pilotage |
 | « Il manque le fichier .env » sur le site | Les 2 variables manquent : Settings, Environment Variables, puis redéploie |
+| Après une mise à jour, le site montre l'ancienne version | Redéploie en décochant « Use existing Build Cache » |
 | Le site demande de se connecter à Vercel | Settings, Deployment Protection : prends l'adresse de production, ou retire la protection |
 
 **Ce que la v6 apporte**
