@@ -64,7 +64,9 @@ const TEXTES = [
   ['/retrait', 'Pas besoin de compte.'], ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite'],
 ];
 const CONNECTE = [
-  ['/', 'Les n° 1 du mois'], ['/top', 'Noa Inventé'], ['/top?role=equipe', 'Les trois places sont à prendre'], ['/chercher', 'Trois façons de trouver quelqu\'un'], ['/moi', 'Mes avis'],
+  // Les personnes d'exemple sont à Montréal : en France, l'accueil et le top sont vides.
+  ...(process.env.FUSEAU === 'Europe/Paris' ? [['/', 'Tu as eu affaire à qui ?'], ['/top', 'Les trois places sont à prendre']] : [['/', 'Les n° 1 du mois'], ['/top', 'Noa Inventé']]),
+  ['/top?role=equipe', 'Les trois places sont à prendre'], ['/chercher', 'Trois façons de trouver quelqu\'un'], ['/moi', 'Mes avis'],
   ['/fiche/f1', 'Tous les rôles'], ['/fiche/f1?publie=oui', 'Merci, ton avis est publié'], ['/fiche/f2', 'Fiche créée par un membre'],
   ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations'], ['/noter', 'Qui veux-tu noter ?'],
 ];

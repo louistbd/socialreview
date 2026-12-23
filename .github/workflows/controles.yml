@@ -67,6 +67,8 @@ jobs:
       - run: npm ci
       - name: La fausse base répond comme la vraie
         run: COMMANDE="node scripts/comparer-bases.js" bash tests/db/local/lancer.sh
+      - name: Dix personnes en même temps
+        run: COMMANDE="node tests/db/local/dix-amis.js" bash tests/db/local/lancer.sh
       - run: npx expo export -p web
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
@@ -82,9 +84,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        navigateur: [chromium, webkit, firefox]
+        # Un appareil différent par navigateur : tout est essayé au Québec, en France et en anglais, sans passage de plus.
+        include:
+          - { navigateur: chromium, langue: fr-CA, fuseau: America/Toronto }
+          - { navigateur: webkit, langue: fr-FR, fuseau: Europe/Paris }
+          - { navigateur: firefox, langue: en-US, fuseau: Europe/Paris }
     env:
       NAVIGATEUR: ${{ matrix.navigateur }}
+      LANGUE: ${{ matrix.langue }}
+      FUSEAU: ${{ matrix.fuseau }}
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_SUPABASE_URL: https://exemple.supabase.co
       EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_test

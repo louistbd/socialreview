@@ -24,7 +24,7 @@ essai('une adresse refusée par la base se dit clairement', {}, async (page) => 
 essai('envoyer une demande, la retrouver en tête de la Modération et la traiter', { connecte: true }, async (page) => {
   await page.goto('/retrait?fiche=f2');
   await page.getByRole('radio', { name: 'Elle me met en danger' }).click();
-  await voir(page, /SOS violence conjugale/);
+  await voir(page, /SOS violence conjugale|Violences Femmes Info/);
   await champ(page, '@Instagram').fill('camille.exemple');
   await bouton(page, 'Envoyer ma demande').click(); // le courriel du compte est déjà rempli
   await voir(page, /Ton courriel : demo@example\.com/);

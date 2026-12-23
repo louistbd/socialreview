@@ -47,7 +47,8 @@ async function principal() {
     etape('Tests', [outil('jest', 'bin/jest.js'), '--selectProjects', 'app']),
     ...(finsWindows ? [] : [etape('Textes juridiques', ['docs/juridique/generer-textes.mjs', '--verifier'])]),
     ...(postgres ? [etape('Règles de la base', [REGLES], 'bash'),
-      etape('Fausse base fidèle à la vraie', [REGLES], 'bash', { COMMANDE: 'node scripts/comparer-bases.js' })] : []),
+      etape('Fausse base fidèle à la vraie', [REGLES], 'bash', { COMMANDE: 'node scripts/comparer-bases.js' }),
+      etape('Dix personnes en même temps', [REGLES], 'bash', { COMMANDE: 'node tests/db/local/dix-amis.js' })] : []),
   ]);
   if (finsWindows) console.log('--     Textes juridiques : pas comparés ici (fins de ligne de Windows), GitHub les vérifie à chaque envoi');
   if (!postgres) console.log('--     Règles de la base : pas essayées ici (il faut PostgreSQL), GitHub les vérifie à chaque envoi');
