@@ -3,7 +3,9 @@
 //   node docs/juridique/generer-textes.mjs --verifier échoue si textes.ts n'est pas à jour
 import { readFileSync, writeFileSync } from 'node:fs';
 
+// Le dépôt est public : le nom et le courriel viennent des variables de l'hébergeur du site, jamais d'ici.
 const CONTACT = '[À REMPLIR PAR LOUIS : courriel de contact]';
+const RESPONSABLE = '[À REMPLIR PAR LOUIS : nom du responsable]';
 const SOURCES = {
   CHARTE: 'charte-v3.md', MENTIONS: 'mentions-legales-v3.md', CONDITIONS: 'conditions-utilisation.md',
   SUPPRIMER_COMPTE: 'supprimer-compte.md',
@@ -18,12 +20,15 @@ const corps = (fichier) => {
 };
 // Espaces insécables avant : ; ? ! » et après «, pour qu'aucun signe ne se retrouve seul en début de ligne.
 const insecables = (s) => s.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
-const litteral = (s) => `\`${s.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')}\``;
+const litteral = (s) => `\`${s.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')}\``
+  .replace(/\[À REMPLIR PAR LOUIS\s:\s+courriel\s+de\s+contact\]/g, '${CONTACT}')
+  .replace(/\[À REMPLIR PAR LOUIS\s:\s+nom\s+du\s+responsable\]/g, '${RESPONSABLE}');
 
 const sortie = [
   `// Fichier généré par docs/juridique/generer-textes.mjs : modifie les sources dans docs/juridique, pas ce fichier.
 // Les [À REMPLIR PAR LOUIS] restent visibles tant qu'ils ne sont pas remplis.
-export const CONTACT = '${CONTACT}';`,
+export const CONTACT: string = process.env.EXPO_PUBLIC_CONTACT || '${CONTACT}';
+export const RESPONSABLE: string = process.env.EXPO_PUBLIC_RESPONSABLE || '${RESPONSABLE}';`,
   ...Object.entries(SOURCES).map(([nom, f]) => `export const ${nom} = ${litteral(insecables(corps(f)))};`),
 ].join('\n\n') + '\n';
 

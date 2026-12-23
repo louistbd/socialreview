@@ -1,6 +1,7 @@
 // Fichier généré par docs/juridique/generer-textes.mjs : modifie les sources dans docs/juridique, pas ce fichier.
 // Les [À REMPLIR PAR LOUIS] restent visibles tant qu'ils ne sont pas remplis.
-export const CONTACT = '[À REMPLIR PAR LOUIS : courriel de contact]';
+export const CONTACT: string = process.env.EXPO_PUBLIC_CONTACT || '[À REMPLIR PAR LOUIS : courriel de contact]';
+export const RESPONSABLE: string = process.env.EXPO_PUBLIC_RESPONSABLE || '[À REMPLIR PAR LOUIS : nom du responsable]';
 
 export const CHARTE = `## L'esprit d'Avisé
 
@@ -11,6 +12,13 @@ Tu signes chaque avis avec ton pseudo. Écris seulement ce que tu dirais en face
 
 La personne dont tu parles n'a peut-être pas choisi d'être ici. Elle peut lire ton avis, y répondre, le
 contester ou faire retirer sa fiche. Sois juste.
+
+## Pendant l'essai privé
+
+- Tu notes seulement **un autre testeur qui t'a dit oui**, ou **une personne inventée**.
+- Pour une personne inventée, choisis un nom qui n'est celui de personne que tu connais, et ne mets **pas de
+  @Instagram** : il pourrait appartenir à quelqu'un. Tu peux inventer ton avis. Tout le reste de la charte s'applique.
+- Ne partage pas l'adresse du site. Tout peut être effacé à la fin.
 
 ## Ce qui est permis
 
@@ -98,7 +106,7 @@ Ne l'écris pas dans un avis. Signale-le avec le motif **Danger** : seule la mo
 - Tu peux **bloquer** un auteur : tu ne vois plus ses avis et il ne peut plus noter ta fiche. Les avis
   qu'il y a déjà publiés restent visibles pour les autres : si l'un d'eux enfreint la charte, conteste-le.`;
 
-export const MENTIONS = `Dernière mise à jour : [À REMPLIR PAR LOUIS : date de publication].
+export const MENTIONS = `Dernière mise à jour : 23 décembre 2026, version d'essai privée.
 
 ## En bref
 
@@ -112,13 +120,12 @@ export const MENTIONS = `Dernière mise à jour : [À REMPLIR PAR LOUIS : date
 
 ## 1. Qui est responsable
 
-**Éditeur d'Avisé** : [À REMPLIR PAR LOUIS : nom de l'entreprise ou nom complet si tu publies en ton
-nom], [À REMPLIR PAR LOUIS : adresse postale], Québec, Canada.
+**Éditeur d'Avisé et responsable de tes données** (renseignements personnels) : ${RESPONSABLE}.
 
-**Responsable de la protection des renseignements personnels** : [À REMPLIR PAR LOUIS : prénom et
-nom], [À REMPLIR PAR LOUIS : titre, par exemple « fondateur »].
+Version d'essai privée : l'adresse postale sera affichée avant l'ouverture au public.
+
 Pour toute question, demande ou plainte sur tes renseignements personnels, écris à
-**[À REMPLIR PAR LOUIS : courriel de contact]**.
+**${CONTACT}**.
 
 ## 2. Ce qu'on recueille sur toi, si tu as un compte
 
@@ -227,22 +234,29 @@ demander ton accord.
 
 Si tu penses qu'une de ces mesures est une erreur, écris-nous : une personne te répond.
 
-## 7. Ton consentement
+## 7. Sur quelle base
 
 En créant ton compte, tu acceptes que tes renseignements servent aux fins de la section 6. Tu peux retirer
 ce consentement à tout moment en **supprimant ton compte** (Moi → Supprimer mon compte).
 
-## 8. Hébergement hors du Québec
+**Si tu es dans l'Union européenne**, le règlement européen (RGPD) demande une base pour chaque usage :
 
-Les données sont hébergées par **Supabase Inc.**, sur des serveurs d'Amazon Web Services situés aux
-**États-Unis** (région [À REMPLIR PAR LOUIS : à confirmer dans le tableau de bord Supabase, a priori
-us-east-2, Ohio]). Les courriels de connexion sont envoyés par [À REMPLIR PAR LOUIS : Supabase ou ton
-fournisseur de courriels]. Le site web est hébergé par [À REMPLIR PAR LOUIS : hébergeur du site, a priori
-Vercel].
+| Usage | Base |
+|-------|------|
+| Ton compte et ce que tu publies | Le contrat : les conditions que tu acceptes |
+| Une fiche et des avis sur toi, pendant l'essai privé | Ton accord, donné au testeur qui te note. Tu peux le retirer quand tu veux, et la fiche est retirée. |
+| Apparaître dans le top | Ton accord, avec le réglage dans Moi |
+| Modérer, limiter les abus, garder une archive après un retrait | Notre intérêt légitime : protéger les personnes et pouvoir répondre en justice |
+| Répondre à tes demandes et aux autorités | La loi |
 
-Avant ce transfert, nous avons fait l'**évaluation des facteurs relatifs à la vie privée** que la loi exige,
-le [À REMPLIR PAR LOUIS : date de l'EFVP], et conclu une entente écrite avec Supabase ([À REMPLIR PAR
-LOUIS : « Data Processing Addendum », date d'acceptation]). Aux États-Unis, ces renseignements peuvent être
+## 8. Hébergement aux États-Unis
+
+Les données sont hébergées par **Supabase**, sur des serveurs d'Amazon Web Services situés aux
+**États-Unis**. Le site web est hébergé par **Vercel**, aux États-Unis aussi. En t'inscrivant depuis la France ou le Québec,
+tu envoies donc tes données hors de ton pays.
+
+Version d'essai privée : l'évaluation des risques pour la vie privée et la vérification de nos ententes écrites avec ces hébergeurs
+ne sont pas terminées. Elles le seront avant l'ouverture au public. Si cela ne te convient pas, ne crée pas de compte. Aux États-Unis, ces renseignements peuvent être
 soumis aux lois de ce pays, y compris aux demandes d'accès des autorités américaines.
 
 ## 9. Combien de temps on garde les renseignements
@@ -264,8 +278,8 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 | Un compte expulsé | Désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Une copie de ses avis est gardée **1 an** dans l'archive. Son courriel et son pseudo sont gardés sans limite de durée, même après la suppression du compte, pour empêcher une réinscription et garder la trace de l'expulsion. |
 | Une fiche créée par un membre qui supprime son compte | Elle reste, sans les avis de ce membre. |
 | L'@Instagram d'une fiche retirée | Gardé sans limite de durée, seul, pour empêcher qu'on recrée la fiche. |
-| Copies de sauvegarde de l'hébergeur | [À REMPLIR PAR LOUIS : durée de rétention des sauvegardes de ton forfait Supabase]. |
-| Journaux techniques | [À REMPLIR PAR LOUIS : durée de rétention des journaux de ton forfait Supabase]. |
+| Copies de sauvegarde de l'hébergeur | Version d'essai privée : durée pas encore confirmée, affichée avant l'ouverture au public. |
+| Journaux techniques | Version d'essai privée : durée pas encore confirmée, affichée avant l'ouverture au public. |
 
 ## 10. Tes droits
 
@@ -275,14 +289,14 @@ Que tu aies un compte ou qu'une fiche parle de toi, tu peux :
 - les faire **corriger** s'ils sont inexacts, incomplets ou équivoques ;
 - les faire **supprimer**, ou retirer ton consentement ;
 - demander qu'on **cesse de diffuser** un renseignement sur toi ;
+- **t'opposer** à un usage fondé sur notre intérêt légitime, ou le faire **limiter** le temps d'une vérification ;
 - savoir **d'où vient** un renseignement sur toi.
 
 **Avec un compte**, touche « Télécharger mes données » dans Moi : tu reçois un fichier avec ce qu'on garde sur toi. Il
 ne contient pas les signalements reçus, une exclusion du top, les demandes de retrait, les journaux de connexion, la
 copie des avis que tu as signalés, tes signalements gardés dans l'archive, ni ta réponse à un avis retiré depuis : demande-les-nous, on te dira ce qu'on peut te donner sans nuire à quelqu'un d'autre.
 
-Beaucoup se fait directement dans l'appli. Pour le reste, écris à **[À REMPLIR PAR LOUIS : courriel de
-contact]** en précisant ta demande. On peut te demander de prouver ton identité. On te répond **par écrit
+Beaucoup se fait directement dans l'appli. Pour le reste, écris à **${CONTACT}** en précisant ta demande. On peut te demander de prouver ton identité. On te répond **par écrit
 dans les 30 jours**.
 
 ## 11. Une fiche parle de toi : la faire retirer ou contester un avis
@@ -295,7 +309,7 @@ dans les 30 jours**.
 
 **Tu n'as pas d'Instagram, ou tu ne veux pas créer de compte ?**
 Remplis le formulaire **Une fiche parle de moi** (\`/retrait\` sur le site), sans compte. Tu peux aussi écrire à
-**[À REMPLIR PAR LOUIS : courriel de contact]**, surtout pour faire publier une réponse à un avis. On vérifie que la fiche te concerne, sans te
+**${CONTACT}**, surtout pour faire publier une réponse à un avis. On vérifie que la fiche te concerne, sans te
 demander de pièce d'identité officielle, et on te répond **par écrit dans les 30 jours**.
 Avec un compte, tu peux aussi signaler la fiche avec le motif « C'est moi, je veux la supprimer ».
 
@@ -312,7 +326,8 @@ déjà publiés restent visibles pour les autres : pour les faire retirer, cont
 
 Les échanges entre l'appli et nos serveurs sont chiffrés (HTTPS). La base de données applique elle-même les
 règles d'accès. Si un incident de confidentialité présente un risque de préjudice sérieux, on prévient avec
-diligence les personnes touchées et la Commission d'accès à l'information. Tout incident est noté dans notre
+diligence les personnes touchées et la Commission d'accès à l'information. Si des personnes dans l'Union européenne sont
+touchées, on prévient aussi l'autorité compétente, comme la CNIL en France, en principe dans les 72 heures. Tout incident est noté dans notre
 registre.
 
 ## 13. Âge minimum
@@ -323,7 +338,8 @@ une personne mineure : signale-nous tout compte ou toute fiche qui concerne un 
 ## 14. Plainte
 
 Si notre réponse ne te satisfait pas, tu peux porter plainte auprès de la **Commission d'accès à
-l'information du Québec** : cai.gouv.qc.ca.
+l'information du Québec** : cai.gouv.qc.ca. En France, adresse-toi à la **CNIL** : cnil.fr. Ailleurs dans l'Union
+européenne, à l'autorité de ton pays.
 
 ## 15. Changements
 
@@ -334,12 +350,13 @@ avant qu'elle s'applique.
 
 Données des villes : GeoNames (geonames.org), licence CC BY 4.0.`;
 
-export const CONDITIONS = `Dernière mise à jour : [À REMPLIR PAR LOUIS : date de publication].
+export const CONDITIONS = `Dernière mise à jour : 23 décembre 2026, version d'essai privée.
 
 ## 1. Qui on est
 
-Avisé est édité par [À REMPLIR PAR LOUIS : nom de l'éditeur], [À REMPLIR PAR LOUIS : adresse postale],
-Québec, Canada. Contact : [À REMPLIR PAR LOUIS : courriel de contact].
+Avisé est édité par ${RESPONSABLE}. Contact : ${CONTACT}.
+
+Version d'essai privée : l'adresse postale sera affichée avant l'ouverture au public.
 
 ## 2. Ce que tu acceptes
 
@@ -425,7 +442,7 @@ Selon la gravité, et sans préavis quand c'est grave :
 L'expulsion est immédiate pour une menace, un renseignement privé publié exprès, une accusation de crime
 répétée, un contenu sur un mineur ou un faux compte. Elle l'est aussi au deuxième avertissement.
 
-Si tu penses qu'on s'est trompé, écris à [À REMPLIR PAR LOUIS : courriel de contact] dans les 30 jours : une
+Si tu penses qu'on s'est trompé, écris à ${CONTACT} dans les 30 jours : une
 personne réexamine la décision.
 
 ## 9. Personnes notées
@@ -463,7 +480,7 @@ articles 3 et 8.
 
 ## 14. Propriété
 
-Le nom Avisé, le logo et l'appli appartiennent à [À REMPLIR PAR LOUIS : nom de l'éditeur]. Données des
+Le nom Avisé, le logo et l'appli appartiennent à ${RESPONSABLE}. Données des
 villes : GeoNames, licence CC BY 4.0.
 
 ## 15. Modifications
@@ -474,8 +491,19 @@ compte sans frais avant cette date.
 
 ## 16. Loi applicable
 
-Ces conditions sont régies par les lois du Québec et du Canada qui s'y appliquent. [À REMPLIR PAR LOUIS,
-après avis de l'avocat : tribunal compétent.]`;
+Ces conditions sont régies par les lois du Québec et du Canada qui s'y appliquent. Si tu vis ailleurs, par exemple
+en France, tu gardes la protection que la loi de ton pays t'accorde.
+
+Version d'essai privée : aucun tribunal n'est désigné. La loi décide lequel est compétent.
+
+## 17. L'essai privé
+
+Pendant l'essai, Avisé est réservé aux adultes invités.
+- Tu notes seulement un autre testeur qui t'a dit oui, ou une personne inventée. Pour une personne inventée, tu peux
+  inventer ton avis : la garantie d'une expérience vécue (articles 4 et 5) ne s'applique pas.
+- Tu ne partages pas l'adresse du site.
+- L'essai peut s'arrêter et tout peut être effacé à la fin. On te prévient avant, mais le délai de 30 jours de
+  l'article 11 ne s'applique pas.`;
 
 export const SUPPRIMER_COMPTE = `Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Supprimer mon compte**, et confirme.
 
@@ -514,5 +542,5 @@ courriel dans l'appli, sauf à ton pseudo si ton compte avait été expulsé.
 
 ## Tu n'as plus accès à l'appli ?
 
-Écris à [À REMPLIR PAR LOUIS : courriel de contact] depuis l'adresse de ton compte, en demandant la
+Écris à ${CONTACT} depuis l'adresse de ton compte, en demandant la
 suppression. On la fait et on te le confirme par courriel dans les 30 jours.`;

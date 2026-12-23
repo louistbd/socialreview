@@ -13,12 +13,13 @@
 > v5 (2026-12-22) : plus court, sans point médian, préavis envoyé par courriel (l'appli n'a pas d'écran
 > d'annonce). Après chaque modification : `node docs/juridique/generer-textes.mjs`.
 
-Dernière mise à jour : [À REMPLIR PAR LOUIS : date de publication].
+Dernière mise à jour : 23 décembre 2026, version d'essai privée.
 
 ## 1. Qui on est
 
-Avisé est édité par [À REMPLIR PAR LOUIS : nom de l'éditeur], [À REMPLIR PAR LOUIS : adresse postale],
-Québec, Canada. Contact : [À REMPLIR PAR LOUIS : courriel de contact].
+Avisé est édité par [À REMPLIR PAR LOUIS : nom du responsable]. Contact : [À REMPLIR PAR LOUIS : courriel de contact].
+
+Version d'essai privée : l'adresse postale sera affichée avant l'ouverture au public.
 
 ## 2. Ce que tu acceptes
 
@@ -142,7 +143,7 @@ articles 3 et 8.
 
 ## 14. Propriété
 
-Le nom Avisé, le logo et l'appli appartiennent à [À REMPLIR PAR LOUIS : nom de l'éditeur]. Données des
+Le nom Avisé, le logo et l'appli appartiennent à [À REMPLIR PAR LOUIS : nom du responsable]. Données des
 villes : GeoNames, licence CC BY 4.0.
 
 ## 15. Modifications
@@ -153,5 +154,16 @@ compte sans frais avant cette date.
 
 ## 16. Loi applicable
 
-Ces conditions sont régies par les lois du Québec et du Canada qui s'y appliquent. [À REMPLIR PAR LOUIS,
-après avis de l'avocat : tribunal compétent.]
+Ces conditions sont régies par les lois du Québec et du Canada qui s'y appliquent. Si tu vis ailleurs, par exemple
+en France, tu gardes la protection que la loi de ton pays t'accorde.
+
+Version d'essai privée : aucun tribunal n'est désigné. La loi décide lequel est compétent.
+
+## 17. L'essai privé
+
+Pendant l'essai, Avisé est réservé aux adultes invités.
+- Tu notes seulement un autre testeur qui t'a dit oui, ou une personne inventée. Pour une personne inventée, tu peux
+  inventer ton avis : la garantie d'une expérience vécue (articles 4 et 5) ne s'applique pas.
+- Tu ne partages pas l'adresse du site.
+- L'essai peut s'arrêter et tout peut être effacé à la fin. On te prévient avant, mais le délai de 30 jours de
+  l'article 11 ne s'applique pas.

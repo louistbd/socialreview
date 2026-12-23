@@ -15,6 +15,13 @@ Tu signes chaque avis avec ton pseudo. Écris seulement ce que tu dirais en face
 La personne dont tu parles n'a peut-être pas choisi d'être ici. Elle peut lire ton avis, y répondre, le
 contester ou faire retirer sa fiche. Sois juste.
 
+## Pendant l'essai privé
+
+- Tu notes seulement **un autre testeur qui t'a dit oui**, ou **une personne inventée**.
+- Pour une personne inventée, choisis un nom qui n'est celui de personne que tu connais, et ne mets **pas de
+  @Instagram** : il pourrait appartenir à quelqu'un. Tu peux inventer ton avis. Tout le reste de la charte s'applique.
+- Ne partage pas l'adresse du site. Tout peut être effacé à la fin.
+
 ## Ce qui est permis
 
 - Raconter **ton expérience à toi**, en bien comme en mal, dans le rôle où tu as vraiment côtoyé la
