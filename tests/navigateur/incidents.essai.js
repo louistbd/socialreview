@@ -157,3 +157,32 @@ essai('deux amis créent la même fiche au même instant : l’avis s’ajoute �
   await allerA(page, /^\/fiche\/f1/);
   assert.equal(envois, 2);
 });
+
+const RIEN = { status: 404, contentType: 'text/plain', body: 'The page could not be found' };
+essai('nouvelle version mise en ligne pendant la visite : la page se recharge et l’écran s’ouvre', { connecte: true }, async (page) => {
+  await page.goto('/');
+  let absents = 1;
+  await page.route(/\/_expo\/.*\/noter-/, (route) => (absents-- > 0 ? route.fulfill(RIEN) : route.fallback()));
+  await bouton(page, "Noter quelqu'un").first().click();
+  await voir(page, 'Qui veux-tu noter ?');
+  page.journal.splice(0, Infinity, ...page.journal.filter((l) => !/404 \(|Loading module .*noter-|Error: .*noter-/s.test(l))); // l'absence voulue
+});
+
+essai('un écran qui ne se charge jamais : dit quoi faire, sans recharger sans fin', { connecte: true }, async (page) => {
+  let demandes = 0;
+  await page.route(/\/_expo\/.*\/noter-/, (route) => { demandes++; return route.fulfill(RIEN); });
+  await page.goto('/noter');
+  await voir(page, "Cet écran n'a pas pu s'ouvrir");
+  await voir(page, /Fais une capture de cet écran/);
+  await voir(page, /^Code : /);
+  await page.waitForTimeout(1500);
+  assert.ok(demandes <= 4, `${demandes} chargements`);
+  page.journal.length = 0;
+});
+
+essai('le code principal n’arrive pas : la page dit quoi faire', {}, async (page) => {
+  await page.route(/\/_expo\/.*\/entry-/, (route) => route.fulfill(RIEN));
+  await page.goto('/');
+  await page.getByText("C'est long… Vérifie ta connexion, puis recharge la page.").waitFor({ timeout: 16000 });
+  page.journal.length = 0;
+});

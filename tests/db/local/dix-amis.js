@@ -44,7 +44,7 @@ async function ensemble(etape, demandes) {
     // Supabase cache l'erreur de la base derrière cette phrase à l'inscription.
     const phrase = messageErreur({ message: /^inscription|pseudo/.test(etape) ? 'Database error saving new user' : m });
     console.log(`      ${etape} : refusé ${r.filter((x) => x.erreur === m).length} fois, « ${phrase} »`);
-    if (/Une erreur est survenue|deadlock/.test(`${phrase}${m}`)) verifier(`${etape} : message compréhensible`, false, m);
+    if (/Quelque chose n'a pas marché|deadlock/.test(`${phrase}${m}`)) verifier(`${etape} : message compréhensible`, false, m);
   }
   return r;
 }

@@ -47,6 +47,7 @@ const MOTIFS: [RegExp, string][] = [
   [/Password should be/i, 'Mot de passe trop court (8 caractères minimum).'],
   [/rate limit \(retrait\)/, "Trop de demandes envoyées d'ici depuis 24 h. Réessaie demain."],
   [/rate limit \(retrait_general\)/, 'Beaucoup de demandes arrivent en ce moment. Réessaie dans une heure.'],
+  [/email rate limit/i, "Trop de courriels envoyés par Avisé en ce moment. Réessaie dans une heure."],
   [/rate limit/i, 'Trop de tentatives, réessaie dans un moment.'],
   [/Email address .* is invalid/i, 'Courriel invalide ou refusé. Utilise une vraie adresse.'],
   [/not authorized|Error sending confirmation email/i, "Le courriel de confirmation n'a pas pu être envoyé. Réessaie plus tard."],
@@ -75,6 +76,14 @@ const MOTIFS: [RegExp, string][] = [
   [/motif_contestation_check/i, 'Choisis un motif dans la liste.'],
 ];
 
-export function messageErreur(e: { message: string }): string {
-  return CONNUES[e.message] ?? MOTIFS.find(([re]) => re.test(e.message))?.[1] ?? `Une erreur est survenue (${e.message}).`;
+// Pendant l'essai privé, une personne a invité les autres. À l'ouverture au public : « à » + le courriel de contact.
+export const A_QUI = "à la personne qui t'a invité";
+// La base est arrêtée ou en panne : elle répond une page web ou une erreur générale.
+const EN_PANNE = /<\/?[a-z!][^>]*>|is not valid JSON|JSON Parse error|JSON\.parse|upstream|gateway|internal( server)?( error)?$|service unavailable|schema cache\. Retrying|connection (slots|to)/i;
+
+export function messageErreur(e: { message: string; code?: string | number }): string {
+  return CONNUES[e.message] ?? MOTIFS.find(([re]) => re.test(e.message))?.[1] 
+    ?? (EN_PANNE.test(e.message) ? 'Avisé ne répond pas en ce moment. Réessaie dans quelques minutes.'
+      // Le code aide à trouver la cause ; le message de la base, lui, est en anglais et peut citer une donnée.
+      : `Quelque chose n'a pas marché. Réessaie ; si ça recommence, envoie une capture d'écran ${A_QUI}. (code ${e.code || (/^\w{3,40}$/.test(e.message) ? e.message : 'inconnu')})`);
 }

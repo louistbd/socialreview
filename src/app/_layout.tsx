@@ -34,6 +34,9 @@ function ModeStory() {
   return null;
 }
 
+// Expo Router l'affiche à la place d'un écran qui plante.
+export { Panne as ErrorBoundary } from '@/components/Panne';
+
 // Un titre par écran : l'historique et les lecteurs d'écran s'y retrouvent. Une fiche pose le sien (useTitre).
 const TITRES: Record<string, string> = {
   '/top': 'Top du mois', '/chercher': 'Chercher', '/moi': 'Moi', '/noter': "Noter quelqu'un", '/connexion': 'Connexion',
