@@ -21,8 +21,8 @@ select t.vaut($$select string_agg(p.oid::regprocedure::text, ', ' order by p.oid
 select t.vaut($$select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text) from pg_proc p
   where pronamespace = 'public'::regnamespace and prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
     and not has_function_privilege('anon', p.oid, 'execute')$$,
-  'a_surveiller(), admin_moi(), contester(uuid,text), contester(uuid,text,text), demander_claim(uuid,text), exclure_du_top(uuid,boolean), '
-  || 'expulser(uuid), figer_palmares(date), mes_donnees(), mes_fiches(), noter(uuid,text,text,integer,boolean,numeric,text), '
+  'a_surveiller(), admin_moi(), contester(uuid,text), contester(uuid,text,text), demander_claim(uuid,text), envoyer_retour(text,text,text), exclure_du_top(uuid,boolean), '
+  || 'expulser(uuid), figer_palmares(date), lister_retours(), marquer_retour_lu(uuid), mes_donnees(), mes_fiches(), noter(uuid,text,text,integer,boolean,numeric,text), '
   || 'noter(uuid,text,text,region,boolean,integer,text), noter_v3(uuid,text,text,integer,boolean,numeric,text,text,text[]), '
   || 'noter_v4(uuid,text,text,integer,boolean,numeric,text,text,text[]), purger(), regler_top(uuid,boolean), '
   || 'supprimer_ma_fiche(uuid), supprimer_mon_compte(), traiter_demande_retrait(uuid,text), traiter_signalement(uuid,boolean), utile(uuid,boolean), '
@@ -53,7 +53,7 @@ select t.vaut($$select string_agg(relname, ', ' order by relname) from pg_class 
   'avis, fiche_stats, fiches, palmares, profiles, reponses, villes', 'tables lues sans compte');
 select t.vaut($$select string_agg(relname, ', ' order by relname) from pg_class where relnamespace = 'public'::regnamespace
   and relkind in ('r', 'v') and not has_any_column_privilege('authenticated', oid, 'select')$$,
-  'blocked_instas, emails_bannis, exclusions_top, utiles', 'tables qu''aucun compte ne lit');
+  'blocked_instas, emails_bannis, exclusions_top, retours, utiles', 'tables qu''aucun compte ne lit');
 select t.vaut($$select string_agg(relname, ', ') from pg_class where relnamespace = 'private'::regnamespace and relkind = 'r'
   and (has_any_column_privilege('anon', oid, 'select, insert, update') or has_any_column_privilege('authenticated', oid, 'select, insert, update'))$$,
   null, 'les tables internes sont fermées à tous les comptes');
