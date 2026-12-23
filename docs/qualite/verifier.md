@@ -1,6 +1,6 @@
 # Vérifier Avisé
 
-`npm run verifier` (environ 2 minutes) : types, lint, tests, textes juridiques à jour, règles de la base
+`npm run verifier` (environ 2 minutes et demie) : types, lint, tests, textes juridiques à jour, règles de la base
 (PostgreSQL jetable), fausse base fidèle à la vraie, export web, puis les parcours dans un navigateur, sur une fausse base. Une ligne « -- » : contrôle pas fait sur cet
 ordinateur (Windows, ou pas de PostgreSQL) ; GitHub le fait à chaque envoi.
 
@@ -26,6 +26,9 @@ un, enlever `CONNU(n)` de l'essai (ou la ligne de `CONNUS` dans `mise-en-page.es
 - `scripts/comparer-bases.js` : 336 demandes identiques à la fausse base et à un vrai PostgreSQL avec toutes les migrations. Une migration change une
   règle : ajouter une demande dans ce fichier, l'écart s'affiche tant que `base-simulee.js` ne suit pas.
 - `tests/navigateur/vraie-base.sh` : tous les parcours sur ce vrai PostgreSQL (2 minutes ; GitHub le fait à chaque envoi).
+- `tests/db/local/dix-amis.js` : dix personnes au même instant sur le PostgreSQL jetable (mêmes fiches, avis croisés, réponses, suppressions).
+- Heure et langue : `LANGUE=fr-FR FUSEAU=Europe/Paris node --test tests/navigateur/*.essai.js`. Sur GitHub, Chromium est à Montréal, WebKit en France,
+  Firefox en anglais à Paris. `tests/navigateur/france.essai.js` tourne partout.
 - `tests/navigateur/ancienne-base.sh` : l'appli actuelle sur la base d'AVANT la v6, un passage par personne. À retirer quand la v6 est en ligne.
 - `tests/couleurs.test.ts` : contraste des textes en mode sombre et en mode clair. Nouvelle paire de couleurs : l'ajouter à la liste.
 - `tests/fausse-base.test.ts` : compare noms de tables, colonnes, fonctions et qualités avec les migrations.
