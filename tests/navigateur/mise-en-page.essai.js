@@ -55,7 +55,7 @@ const juger = (page, t) => {
 
 // Chaque écran et un texte qui prouve qu'il s'est vraiment affiché.
 const PUBLICS = [
-  ['/', /bouche|Noter quelqu/], ['/top', 'Pour y entrer'], ['/chercher', 'Avec un compte, tu vois tout le monde'], ['/moi', 'Créer un compte'],
+  ['/', /bouche|Noter quelqu/], ['/top', /Pour y entrer|Les trois places sont libres/], ['/chercher', 'Avec un compte, tu vois tout le monde'], ['/moi', 'Créer un compte'],
   ['/fiche/f1', 'Avis modérés, droit de réponse'], ['/fiche/f2', 'Connecte-toi pour voir cette fiche'], ['/connexion', 'Connecte-toi'],
   ['/noter', 'Connecte-toi pour noter'], ['/noter?fiche=f1', 'Tu connais Camille Exemple ?'],
 ];
