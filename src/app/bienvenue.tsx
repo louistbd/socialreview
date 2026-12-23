@@ -184,13 +184,15 @@ function LesAutres({ note }: { note: number }) {
 }
 
 function Arrive({ la, children }: { la: boolean; children: ReactNode }) {
+  const moins = useMoinsDeMouvement();
   const [x] = useState(() => new Animated.Value(la ? 1 : 0));
   useEffect(() => {
     if (!la) return;
+    if (moins) return x.setValue(1);
     const a = Animated.spring(x, { toValue: 1, speed: 16, bounciness: 8, useNativeDriver: natif });
     a.start();
     return () => a.stop();
-  }, [la, x]);
+  }, [la, moins, x]);
   return (
     <Animated.View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 40, opacity: x.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1] }), transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }}>
       {children}
