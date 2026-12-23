@@ -130,7 +130,7 @@ export default function Accueil() {
     <>
       {!ordi && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Logo taille={26} /><EtiquetteEssai /></View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, alignItems: 'center', gap: 10 }}><Logo taille={26} /><EtiquetteEssai /></View>
           {visite && <Action titre="Se connecter" onPress={() => router.push('/connexion')} />}
         </View>
       )}
