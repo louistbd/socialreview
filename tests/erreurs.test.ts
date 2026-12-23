@@ -25,3 +25,11 @@ test('traduit les erreurs de modération et de villes', () => {
 test('message par défaut, avec la raison technique', () => {
   expect(messageErreur({ message: 'xyz' })).toBe('Une erreur est survenue (xyz).');
 });
+
+test('inscriptions fermées, courriels impossibles, trop de demandes : le code passe avant le texte', () => {
+  expect(messageErreur({ code: 'signup_disabled', message: 'Signups not allowed for this instance' })).toContain('inscriptions sont fermées');
+  expect(messageErreur({ code: 'email_address_not_authorized', message: 'Email address "a@b.c" cannot be used as it is not authorized' })).toContain('Demande un lien');
+  for (const code of ['over_request_rate_limit', 'over_email_send_rate_limit']) expect(messageErreur({ code, message: 'For security purposes, wait 40 seconds' })).toContain('Trop de tentatives');
+  expect(messageErreur({ code: 'P0001', message: 'rate limit (retour)' })).toContain('demain');
+  expect(messageErreur({ code: '23503', message: 'insert on table "retours" violates foreign key constraint "retours_user_id_fkey"' })).toContain("n'existe plus");
+});
