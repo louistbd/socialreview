@@ -48,7 +48,7 @@ export default function Bienvenue() {
   const moyenne = (4 + 4.5 + note) / 3;
   const scenes = [
     { titre: 'Ton coloc, tu lui mets combien\u00a0?', haut: <Cuisine note={note} largeur={largeur} hauteur={place} />, bas: <DonneTaNote note={note} onChange={setNote} largeur={largeur} />, bouton: 'Valider ma note' },
-    { titre: 'Sa note, avec celles des autres.', haut: <Carte note={note} hauteur={place} />, bas: <LesAutres note={note} />, bouton: 'Suite' },
+    { titre: 'Voilà sa note.', haut: <Carte note={note} hauteur={place} />, bas: <LesAutres note={note} />, bouton: 'Suite' },
     { titre: 'Un podium chaque mois.', haut: <LePodium moyenne={moyenne} largeur={largeur} />, bas: <Texte>Les mieux notés de ta ville. Il n&apos;y a pas de classement des pires.</Texte>, bouton: session ? "C'est parti" : 'Créer mon compte' },
   ] as const;
   const fin = i === 2;
@@ -60,7 +60,8 @@ export default function Bienvenue() {
   };
 
   return (
-    <ScrollView ref={page} style={{ flex: 1, backgroundColor: JAUNE }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+    <View style={{ flex: 1, backgroundColor: NOIR }}>
+    <ScrollView ref={page} style={{ flex: 1, backgroundColor: JAUNE }} contentContainerStyle={{ flexGrow: 1 }}>
       <View style={{ paddingTop: top + 8, paddingHorizontal: 12, width: '100%', maxWidth: 600, alignSelf: 'center', minHeight: top + 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <SurJaune.Provider value>
           <View style={{ minWidth: 88, alignItems: 'flex-start' }}>
@@ -79,14 +80,18 @@ export default function Bienvenue() {
         <Titre petit={petit}>{scenes[i].titre}</Titre>
         {scenes[i].haut}
       </Entree>
-      <Comptoir bottom={bottom} haut={petit ? 220 : 268}>
+      <Comptoir style={{ minHeight: petit ? 130 : 180, paddingTop: 20, paddingBottom: 16 }}>
         <Entree key={`b${i}`} style={{ gap: 14, flexGrow: 1, justifyContent: 'center' }}>{scenes[i].bas}</Entree>
-        <View style={{ gap: 4 }}>
-          <Gros titre={scenes[i].bouton} onPress={suite} />
-          {fin && !session && <View style={{ alignItems: 'center' }}><Lien titre="Regarder d'abord" onPress={fermer} couleur={BLANC} /></View>}
-        </View>
       </Comptoir>
     </ScrollView>
+    {/* Hors du défilement : sur un petit téléphone, le bouton reste sous le pouce. */}
+    <Comptoir style={{ paddingTop: 4, paddingBottom: Math.max(bottom, 16) }}>
+      <View style={{ gap: 4 }}>
+        <Gros titre={scenes[i].bouton} onPress={suite} />
+        {fin && !session && <View style={{ alignItems: 'center' }}><Lien titre="Regarder d'abord" onPress={fermer} couleur={BLANC} /></View>}
+      </View>
+    </Comptoir>
+    </View>
   );
 }
 
@@ -215,9 +220,9 @@ function LePodium({ moyenne, largeur }: { moyenne: number; largeur: number }) {
 }
 
 // ——— Le décor ———
-const Comptoir = ({ children, bottom, haut }: { children: ReactNode; bottom: number; haut?: number }) => (
-  <View style={{ backgroundColor: NOIR, minHeight: haut, paddingTop: 20, paddingBottom: Math.max(bottom, 20), paddingHorizontal: 24 }}>
-    <View style={{ width: '100%', maxWidth: 432, alignSelf: 'center', flexGrow: 1, gap: 20, justifyContent: 'space-between' }}>{children}</View>
+const Comptoir = ({ children, style }: { children: ReactNode; style: object }) => (
+  <View style={[{ backgroundColor: NOIR, paddingHorizontal: 24 }, style]}>
+    <View style={{ width: '100%', maxWidth: 432, alignSelf: 'center', flexGrow: 1 }}>{children}</View>
   </View>
 );
 

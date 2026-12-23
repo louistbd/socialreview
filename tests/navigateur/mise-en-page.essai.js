@@ -97,7 +97,7 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
   });
   essai(`${largeur} px : la présentation`, { largeur, presentation: true }, async (page, _, t) => {
     await page.goto('/bienvenue');
-    for (const [titre, suite] of [[/^Ton coloc/, 'Valider ma note'], [/^Sa note, avec/, 'Suite'], [/^Un podium chaque mois/, null]]) {
+    for (const [titre, suite] of [[/^Ton coloc/, 'Valider ma note'], [/^Voilà sa note/, 'Suite'], [/^Un podium chaque mois/, null]]) {
       await voir(page, titre);
       await regarder(page, `présentation, ${titre}`);
       if (suite) await bouton(page, suite).click();

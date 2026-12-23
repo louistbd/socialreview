@@ -66,6 +66,20 @@ for (const t of TELEPHONES) {
   });
 }
 
+// Le navigateur garde ses barres : il reste moins de hauteur que sur l'écran d'accueil.
+for (const [width, height] of [[320, 454], [375, 553], [360, 560], [390, 664]]) {
+  essai(`${width} × ${height}, la présentation : le bouton reste à l'écran à chaque étape`, tel([width, height], { presentation: true }), async (page) => {
+    await page.goto('/bienvenue');
+    for (const nom of ['Valider ma note', 'Suite', 'Créer mon compte']) {
+      await bouton(page, nom).waitFor();
+      await page.waitForTimeout(200);
+      const b = await bouton(page, nom).boundingBox();
+      assert.ok(b.y > 0 && b.y + b.height <= height, `« ${nom} » finit à ${Math.round(b.y + b.height)} px sur ${height}`);
+      await bouton(page, nom).click();
+    }
+  });
+}
+
 // Sur un iPhone, une appli posée sur l'écran d'accueil compte la barre de l'heure dans « 100vh » (WebKit 316008) :
 // l'appli dépasse l'écran, la barre du bas est coupée et tout glisse sous le doigt.
 essai("aucune hauteur en vh dans la page de départ : l'iPhone y compte la barre de l'heure", {}, async (page) => {
