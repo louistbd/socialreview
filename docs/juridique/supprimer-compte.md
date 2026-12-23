@@ -12,8 +12,8 @@ Tu veux garder une copie ? Touche d'abord **Télécharger mes données**, dans *
 ## Ce qui est effacé tout de suite
 
 - ton compte, ton pseudo et ton courriel ;
-- tes avis, tes réponses, tes votes « Utile », tes blocages, tes signalements, tes contestations et tes
-  demandes de récupération ;
+- tes avis, tes réponses, tes votes « Utile », tes blocages, tes signalements, tes contestations, tes
+  demandes de récupération et tes retours de testeur ;
 - ta fiche, si tu l'avais récupérée, avec tous ses avis. Une fiche retirée avec son @Instagram ne peut plus
   être recréée avec ce @.
 

@@ -146,6 +146,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Les liens que tu proposes entre un nom et un @Instagram | Vérification avant de relier une fiche | L'administration seulement |
 | Ton réglage « Apparaître dans le top » | Respecter ton choix | Ce n'est pas secret : ta présence dans le top est publique, et un membre peut savoir si le réglage est activé |
 | Le nombre de tes actions récentes (avis, signalements, votes…) | Limiter les abus | L'administration, au besoin |
+| Tes retours pendant l'essai privé : ton texte, l'écran où tu étais et ton type d'appareil | Corriger et améliorer Avisé | L'administration seulement |
 | Journaux techniques de nos hébergeurs (adresse IP, date, type d'appareil) | Sécurité et bon fonctionnement | Nos hébergeurs, et l'administration au besoin |
 
 On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de téléphone ni ton vrai nom (sauf
@@ -219,7 +220,8 @@ Seulement pour :
 1. faire fonctionner Avisé : aider chacun à savoir, avant un bail, une vente, un service ou un projet
    d'équipe, comment une personne s'est comportée dans ce rôle ;
 2. modérer : appliquer la charte, traiter les signalements et les contestations, prévenir la fraude ;
-3. respecter la loi et répondre aux autorités quand elle l'exige.
+3. respecter la loi et répondre aux autorités quand elle l'exige ;
+4. pendant l'essai privé, corriger et améliorer Avisé grâce aux retours des testeurs.
 
 On ne vend, ne loue ni n'échange aucun renseignement. On ne les utilise à aucune autre fin sans te
 demander ton accord.
@@ -246,7 +248,7 @@ ce consentement à tout moment en **supprimant ton compte** (Moi → Supprimer m
 | Ton compte et ce que tu publies | Le contrat : les conditions que tu acceptes |
 | Une fiche et des avis sur toi, pendant l'essai privé | Ton accord, donné au testeur qui te note. Tu peux le retirer quand tu veux, et la fiche est retirée. |
 | Apparaître dans le top | Ton accord, avec le réglage dans Moi |
-| Modérer, limiter les abus, garder une archive après un retrait | Notre intérêt légitime : protéger les personnes et pouvoir répondre en justice |
+| Lire tes retours de testeur, modérer, limiter les abus, garder une archive après un retrait | Notre intérêt légitime : améliorer Avisé, protéger les personnes et pouvoir répondre en justice |
 | Répondre à tes demandes et aux autorités | La loi |
 
 ## 8. Hébergement aux États-Unis
@@ -272,6 +274,7 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 | Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si cet avis est supprimé ou si son auteur supprime son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Si l'auteur supprime son compte, son identifiant est retiré de la copie. Les durées des deux lignes précédentes s'appliquent, et tout est effacé plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
 | Le nombre de tes actions récentes | Environ 2 jours, sauf la trace de la ligne suivante. |
 | La trace d'un avis masqué que tu supprimes (ton compte et la fiche, sans le texte) | 30 jours, ou jusqu'à la suppression de ton compte. |
+| Tes retours de testeur | **12 mois** au plus, ou jusqu'à la suppression de ton compte. |
 | Une demande de retrait | **12 mois** après son traitement, ou **24 mois** après son envoi si elle n'a jamais été traitée. Elle n'est pas liée à ton compte : elle reste si tu le supprimes. |
 | L'empreinte technique d'une demande sans compte | 2 jours au plus. |
 | Tes demandes de récupération et les liens que tu proposes | Tant que ton compte et la fiche existent. |
@@ -512,8 +515,8 @@ Tu veux garder une copie ? Touche d'abord **Télécharger mes données**, dans 
 ## Ce qui est effacé tout de suite
 
 - ton compte, ton pseudo et ton courriel ;
-- tes avis, tes réponses, tes votes « Utile », tes blocages, tes signalements, tes contestations et tes
-  demandes de récupération ;
+- tes avis, tes réponses, tes votes « Utile », tes blocages, tes signalements, tes contestations, tes
+  demandes de récupération et tes retours de testeur ;
 - ta fiche, si tu l'avais récupérée, avec tous ses avis. Une fiche retirée avec son @Instagram ne peut plus
   être recréée avec ce @.
 
