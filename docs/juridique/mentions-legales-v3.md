@@ -3,7 +3,9 @@
 > Texte affiché tel quel sur l'écran « Confidentialité et mentions légales » (`/legal`), qui sert aussi de
 > page publique de confidentialité pour l'App Store et Google Play.
 > Brouillon de travail du pôle Juridique, pas un avis d'avocat : à faire relire (voir `dossier-avocat.md`).
-> Chaque **[À REMPLIR PAR LOUIS : …]** doit être rempli avant la publication.
+> Essai privé (2026-12-23) : RGPD ajouté (voir `rgpd-essai.md`). Le nom du responsable et le courriel viennent des
+> variables EXPO_PUBLIC_RESPONSABLE et EXPO_PUBLIC_CONTACT, jamais du dépôt, qui est public. Chaque phrase « Version
+> d'essai privée : … » doit être remplacée avant l'ouverture.
 >
 > Base légale, lue le 2026-12-18 sur LégisQuébec (à jour au 15 octobre 2026) : Loi sur la protection des
 > renseignements personnels dans le secteur privé (RLRQ, c. P-39.1), art. 3.1, 3.2, 3.5, 8, 8.2, 9.1, 17,
@@ -25,7 +27,7 @@
 >
 > Après chaque modification : `node docs/juridique/generer-textes.mjs`.
 
-Dernière mise à jour : [À REMPLIR PAR LOUIS : date de publication].
+Dernière mise à jour : 23 décembre 2026, version d'essai privée.
 
 ## En bref
 
@@ -39,11 +41,10 @@ Dernière mise à jour : [À REMPLIR PAR LOUIS : date de publication].
 
 ## 1. Qui est responsable
 
-**Éditeur d'Avisé** : [À REMPLIR PAR LOUIS : nom de l'entreprise ou nom complet si tu publies en ton
-nom], [À REMPLIR PAR LOUIS : adresse postale], Québec, Canada.
+**Éditeur d'Avisé et responsable de tes données** (renseignements personnels) : [À REMPLIR PAR LOUIS : nom du responsable].
 
-**Responsable de la protection des renseignements personnels** : [À REMPLIR PAR LOUIS : prénom et
-nom], [À REMPLIR PAR LOUIS : titre, par exemple « fondateur »].
+Version d'essai privée : l'adresse postale sera affichée avant l'ouverture au public.
+
 Pour toute question, demande ou plainte sur tes renseignements personnels, écris à
 **[À REMPLIR PAR LOUIS : courriel de contact]**.
 
@@ -51,7 +52,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 
 | Donnée | Pourquoi | Qui la voit |
 |--------|----------|-------------|
-| Courriel | Te connecter, confirmer ton compte, te joindre au sujet de la modération ou de ces textes | Toi et l'administration |
+| Courriel | Te connecter, te joindre au sujet de la modération ou de ces textes | Toi et l'administration |
 | Mot de passe (stocké chiffré, jamais lisible) | Te connecter | Personne |
 | Pseudo | Signer tes avis | Tout le monde |
 | Ta déclaration « J'ai 18 ans ou plus » et ton accord à la charte et aux conditions, avec la version des textes et la date | Respecter l'âge minimum et les règles | Toi, dans la copie de tes données, et l'administration |
@@ -66,15 +67,19 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Les liens que tu proposes entre un nom et un @Instagram | Vérification avant de relier une fiche | L'administration seulement |
 | Ton réglage « Apparaître dans le top » | Respecter ton choix | Ce n'est pas secret : ta présence dans le top est publique, et un membre peut savoir si le réglage est activé |
 | Le nombre de tes actions récentes (avis, signalements, votes…) | Limiter les abus | L'administration, au besoin |
+| Tes retours pendant l'essai privé : ton texte, l'écran où tu étais (sans dire quelle fiche), ton type d'appareil et ton navigateur, la date | Corriger et améliorer Avisé | L'administration seulement |
 | Journaux techniques de nos hébergeurs (adresse IP, date, type d'appareil) | Sécurité et bon fonctionnement | Nos hébergeurs, et l'administration au besoin |
 
 On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de téléphone ni ton vrai nom (sauf
 si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit rien sur toi.
 
 **Sur ton appareil seulement**, l'appli garde ta connexion, la ville choisie pour l'accueil, ta dernière visite sur ta
-fiche et ton « Pas maintenant » au sujet du top. L'avis que tu es en train d'écrire y reste aussi, pour ne pas le perdre :
+fiche, ton « Pas maintenant » au sujet du top et le fait que tu as lu la consigne de l'essai. L'avis que tu es en train d'écrire y reste aussi, pour ne pas le perdre :
 il s'efface quand tu l'envoies, quand tu l'abandonnes, ou quand tu fermes l'onglet ou l'appli. Rien de cela ne sert à la
 publicité. Te déconnecter efface la connexion et l'avis en cours ; désinstaller l'appli ou effacer les données du site efface tout.
+
+L'appli regarde aussi le fuseau horaire et la langue de ton appareil, pour te montrer une ville de départ et les numéros d'aide
+de ton pays. On ne les garde pas.
 
 **Si tu demandes le retrait d'une fiche**, avec ou sans compte, on garde ce que tu écris dans le formulaire : ton
 courriel, le nom, le @Instagram ou le lien de la fiche, le motif et ton message. Seule l'administration le lit, pour
@@ -139,7 +144,8 @@ Seulement pour :
 1. faire fonctionner Avisé : aider chacun à savoir, avant un bail, une vente, un service ou un projet
    d'équipe, comment une personne s'est comportée dans ce rôle ;
 2. modérer : appliquer la charte, traiter les signalements et les contestations, prévenir la fraude ;
-3. respecter la loi et répondre aux autorités quand elle l'exige.
+3. respecter la loi et répondre aux autorités quand elle l'exige ;
+4. pendant l'essai privé, corriger et améliorer Avisé grâce aux retours des testeurs.
 
 On ne vend, ne loue ni n'échange aucun renseignement. On ne les utilise à aucune autre fin sans te
 demander ton accord.
@@ -154,22 +160,29 @@ demander ton accord.
 
 Si tu penses qu'une de ces mesures est une erreur, écris-nous : une personne te répond.
 
-## 7. Ton consentement
+## 7. Sur quelle base
 
 En créant ton compte, tu acceptes que tes renseignements servent aux fins de la section 6. Tu peux retirer
 ce consentement à tout moment en **supprimant ton compte** (Moi → Supprimer mon compte).
 
-## 8. Hébergement hors du Québec
+**Si tu es dans l'Union européenne**, le règlement européen (RGPD) demande une base pour chaque usage :
 
-Les données sont hébergées par **Supabase Inc.**, sur des serveurs d'Amazon Web Services situés aux
-**États-Unis** (région [À REMPLIR PAR LOUIS : à confirmer dans le tableau de bord Supabase, a priori
-us-east-2, Ohio]). Les courriels de connexion sont envoyés par [À REMPLIR PAR LOUIS : Supabase ou ton
-fournisseur de courriels]. Le site web est hébergé par [À REMPLIR PAR LOUIS : hébergeur du site, a priori
-Vercel].
+| Usage | Base |
+|-------|------|
+| Ton compte et ce que tu publies | Le contrat : les conditions que tu acceptes |
+| Une fiche et des avis sur toi, pendant l'essai privé | Ton accord, donné au testeur qui te note. Tu peux le retirer quand tu veux, et la fiche est retirée. |
+| Apparaître dans le top | Ton accord, avec le réglage dans Moi |
+| Lire tes retours de testeur, modérer, limiter les abus, garder une archive après un retrait | Notre intérêt légitime : améliorer Avisé, protéger les personnes et pouvoir répondre en justice |
+| Répondre à tes demandes et aux autorités | La loi |
 
-Avant ce transfert, nous avons fait l'**évaluation des facteurs relatifs à la vie privée** que la loi exige,
-le [À REMPLIR PAR LOUIS : date de l'EFVP], et conclu une entente écrite avec Supabase ([À REMPLIR PAR
-LOUIS : « Data Processing Addendum », date d'acceptation]). Aux États-Unis, ces renseignements peuvent être
+## 8. Hébergement aux États-Unis
+
+Les données sont hébergées par **Supabase**, sur des serveurs d'Amazon Web Services situés aux
+**États-Unis**. Le site web est hébergé par **Vercel**, aux États-Unis aussi. En t'inscrivant depuis la France ou le Québec,
+tu envoies donc tes données hors de ton pays.
+
+Version d'essai privée : l'évaluation des risques pour la vie privée et la vérification de nos ententes écrites avec ces hébergeurs
+ne sont pas terminées. Elles le seront avant l'ouverture au public. Si cela ne te convient pas, ne crée pas de compte. Aux États-Unis, ces renseignements peuvent être
 soumis aux lois de ce pays, y compris aux demandes d'accès des autorités américaines.
 
 ## 9. Combien de temps on garde les renseignements
@@ -185,14 +198,15 @@ soumis aux lois de ce pays, y compris aux demandes d'accès des autorités amér
 | Un signalement « Danger » pas encore traité | Il reste, avec la copie de l'avis, **même si cet avis est supprimé ou si son auteur supprime son compte** : la sécurité de quelqu'un peut en dépendre. Seule l'administration le lit. Si l'auteur supprime son compte, son identifiant est retiré de la copie. Les durées des deux lignes précédentes s'appliquent, et tout est effacé plus tôt si la fiche ou le compte de la personne qui a signalé est supprimé. |
 | Le nombre de tes actions récentes | Environ 2 jours, sauf la trace de la ligne suivante. |
 | La trace d'un avis masqué que tu supprimes (ton compte et la fiche, sans le texte) | 30 jours, ou jusqu'à la suppression de ton compte. |
+| Tes retours de testeur | **12 mois** au plus, ou jusqu'à la suppression de ton compte. |
 | Une demande de retrait | **12 mois** après son traitement, ou **24 mois** après son envoi si elle n'a jamais été traitée. Elle n'est pas liée à ton compte : elle reste si tu le supprimes. |
 | L'empreinte technique d'une demande sans compte | 2 jours au plus. |
 | Tes demandes de récupération et les liens que tu proposes | Tant que ton compte et la fiche existent. |
 | Un compte expulsé | Désactivé, avec ses avis masqués, jusqu'à ce que son titulaire le supprime. Une copie de ses avis est gardée **1 an** dans l'archive. Son courriel et son pseudo sont gardés sans limite de durée, même après la suppression du compte, pour empêcher une réinscription et garder la trace de l'expulsion. |
 | Une fiche créée par un membre qui supprime son compte | Elle reste, sans les avis de ce membre. |
 | L'@Instagram d'une fiche retirée | Gardé sans limite de durée, seul, pour empêcher qu'on recrée la fiche. |
-| Copies de sauvegarde de l'hébergeur | [À REMPLIR PAR LOUIS : durée de rétention des sauvegardes de ton forfait Supabase]. |
-| Journaux techniques | [À REMPLIR PAR LOUIS : durée de rétention des journaux de ton forfait Supabase]. |
+| Copies de sauvegarde de l'hébergeur | Version d'essai privée : durée pas encore confirmée, affichée avant l'ouverture au public. |
+| Journaux techniques | Version d'essai privée : durée pas encore confirmée, affichée avant l'ouverture au public. |
 
 ## 10. Tes droits
 
@@ -202,6 +216,7 @@ Que tu aies un compte ou qu'une fiche parle de toi, tu peux :
 - les faire **corriger** s'ils sont inexacts, incomplets ou équivoques ;
 - les faire **supprimer**, ou retirer ton consentement ;
 - demander qu'on **cesse de diffuser** un renseignement sur toi ;
+- **t'opposer** à un usage fondé sur notre intérêt légitime, ou le faire **limiter** le temps d'une vérification ;
 - savoir **d'où vient** un renseignement sur toi.
 
 **Avec un compte**, touche « Télécharger mes données » dans Moi : tu reçois un fichier avec ce qu'on garde sur toi. Il
@@ -239,7 +254,8 @@ déjà publiés restent visibles pour les autres : pour les faire retirer, conte
 
 Les échanges entre l'appli et nos serveurs sont chiffrés (HTTPS). La base de données applique elle-même les
 règles d'accès. Si un incident de confidentialité présente un risque de préjudice sérieux, on prévient avec
-diligence les personnes touchées et la Commission d'accès à l'information. Tout incident est noté dans notre
+diligence les personnes touchées et la Commission d'accès à l'information. Si des personnes dans l'Union européenne sont
+touchées, on prévient aussi l'autorité compétente, comme la CNIL en France, en principe dans les 72 heures. Tout incident est noté dans notre
 registre.
 
 ## 13. Âge minimum
@@ -250,7 +266,8 @@ une personne mineure : signale-nous tout compte ou toute fiche qui concerne un m
 ## 14. Plainte
 
 Si notre réponse ne te satisfait pas, tu peux porter plainte auprès de la **Commission d'accès à
-l'information du Québec** : cai.gouv.qc.ca.
+l'information du Québec** : cai.gouv.qc.ca. En France, adresse-toi à la **CNIL** : cnil.fr. Ailleurs dans l'Union
+européenne, à l'autorité de ton pays.
 
 ## 15. Changements
 
