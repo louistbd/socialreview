@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
+import { DonnerMonAvis } from '@/components/Essai';
 import { Icone } from '@/components/Icone';
 import { SUR_TEINTE } from '@/components/couleurs';
 import { Logo } from '@/components/Logo';
@@ -297,6 +298,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
 
       <Section titre="Réglages" />
       <Groupe>
+        <DonnerMonAvis ligne />
         {admin && <Ligne titre="Modération" detail="Contestations, signalements, récupérations et liens." gauche={<Icone nom="bouclier" couleur={C.accent} />} onPress={() => router.push('/admin')} />}
         <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
         <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />

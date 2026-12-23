@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvisCard } from '@/components/AvisCard';
 import { PuceVille, useVilleAccueil, type VilleCourte } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
+import { CONSIGNE } from '@/components/Essai';
 import { Icone } from '@/components/Icone';
 import {
   Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Feuille, Groupe, Info, Ligne, Monogramme, Puce, Squelette, SqueletteLigne, T, Vide,
@@ -17,7 +18,7 @@ import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
 import { cheminNoter } from '@/lib/recuperation';
 import { nomComplet, ROLES_COMMERCE } from '@/lib/nom';
-import { recupereesSeulement } from '@/lib/reglages';
+import { recupereesSeulement, VERSION_ESSAI } from '@/lib/reglages';
 import { sujetInterdit } from '@/lib/sujets';
 import { AIDE_ROLE, estRole, MAX_ROLES, ORDRE_ROLES, qualitesDuRole } from '@/lib/roles';
 import { escapeLike } from '@/lib/recherche';
@@ -334,6 +335,7 @@ function Formulaire({ chemin }: { chemin: string }) {
     </Bloc>
   ) : nouvelle ? (
     <Bloc titre="Nouvelle fiche" texte="Son nom, son @ ou les deux. Rien d'autre : ni photo, ni adresse.">
+      {VERSION_ESSAI && <Text style={T.mention}>{CONSIGNE}</Text>}
       <Champ label="Nom" optionnel={!!instaNorm} value={nom} onChangeText={setNom} maxLength={NOM_MAX}
         autoCapitalize="words" autoComplete="off" autoCorrect={false} textContentType="none" />
       {nomCourt && (
