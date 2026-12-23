@@ -4,14 +4,16 @@ import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-na
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
+import { DemanderAvis } from '@/components/DemanderAvis';
 import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
 import { Logo } from '@/components/Logo';
 import { ICONE_ROLE, TuilesRoles } from '@/components/Roles';
-import { Action, Bouton, C, Ecran, Erreur, F, Groupe, Ligne, MAX_TITRE, Monogramme, NIVEAU_2, Points, Section, Squelette, T, useMarge, useOrdi, Vide, virgule } from '@/components/ui';
+import { Action, Bouton, C, Ecran, Erreur, F, Groupe, Info, Ligne, MAX_TITRE, Monogramme, NIVEAU_2, Points, Section, Squelette, T, useMarge, useOrdi, Vide, virgule } from '@/components/ui';
 import { aLaUne, ROLES, topDuMois, type AvisALaUne, type AvisV3, type LigneTop, type Role } from '@/lib/api';
 import { ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
+import { lienNoteMoi, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
 import { mesFiches } from '@/lib/identite';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
@@ -20,7 +22,7 @@ import { useSession } from '@/lib/useSession';
 // et c'est écrit au-dessus.
 const EXEMPLE: AvisV3 = {
   id: 'exemple', note: 4.5, texte: 'Un an de coloc sans accroc. Loyer payé le 1er, cuisine toujours propre.', role: 'coloc', relation: 'coloc',
-  qualites: ['propre', 'paie_a_temps'], created_at: '', visible_le: '', author_id: '', fiche_id: '', masque: false, auteur: { pseudo: 'sam_mtl' },
+  qualites: ['propre', 'paie_a_temps'], created_at: '', visible_le: '', author_id: '', fiche_id: '', masque: false, auteur: { pseudo: 'sam_k' },
   nb_utiles: 0, mon_utile: false, compte_recent: false,
 };
 
@@ -43,8 +45,11 @@ export default function Accueil() {
   const [premiers, setPremiers] = useState<{ role: Role; l: LigneTop | null }[] | null>(null);
   const [une, setUne] = useState<AvisALaUne[] | null>(null);
   const [tout, setTout] = useState(false);
+  const [maFiche, setMaFiche] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [aSaFiche, setASaFiche] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [demande, setDemande] = useState(false);
   const uid = session?.user.id;
 
   const charger = useCallback(async () => {
@@ -59,6 +64,7 @@ export default function Accueil() {
     setPremiers(ORDRE_ROLES.map((role, i) => ({ role, l: t[i][0] ?? null })));
     setUne(u);
     setASaFiche(!!f?.data?.length);
+    setMaFiche(f?.data?.[0] ?? null);
   }, [ville, uid]);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
@@ -95,6 +101,20 @@ export default function Accueil() {
       {/* Sans compte, les fiches non récupérées sont invisibles : on passe d'abord par l'inscription. */}
       <Bouton titre={uid ? 'Récupérer ma fiche' : 'Créer mon compte'} variante="secondaire"
         onPress={() => (uid ? router.navigate('/chercher') : router.push('/connexion?mode=inscription'))} />
+      {!!uid && <Action titre="Personne ne t'a noté ? Demande un avis" onPress={() => setDemande(true)} />}
+      <DemanderAvis visible={demande} onClose={() => setDemande(false)} />
+    </View>
+  );
+  // Peu de monde ici, et j'ai ma fiche : la suite évidente est de me faire noter.
+  const monLien = desert && !!uid && !!maFiche && (
+    <View style={{ marginTop: 16, padding: 20, borderRadius: 20, backgroundColor: C.accentFond, gap: 12 }}>
+      <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Et toi, on te note comment ?</Text>
+      <Text style={[T.doux, { color: C.texte }]}>Envoie ton lien à un coloc ou à quelqu'un à qui tu as vendu. Il ouvre directement l'écran pour te noter.</Text>
+      <Bouton titre="Envoyer mon lien" icone="partager" variante="secondaire" onPress={async () => {
+        const url = lienNoteMoi(maFiche);
+        setInfo(suitePartage(await partager(MESSAGE_NOTE_MOI, url), url, 'Lien copié. Colle-le dans un message.'));
+      }} />
+      <Info texte={info} />
     </View>
   );
   // Sans compte, la voie pour faire retirer une fiche (Juridique, risques-v3 n° 19).
@@ -141,6 +161,7 @@ export default function Accueil() {
         <>
           <Section titre="Tu as eu affaire à qui ?" />
           <TuilesRoles onChoix={(r) => noter(undefined, r)} />
+          {monLien}
         </>
       ) : (<>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>

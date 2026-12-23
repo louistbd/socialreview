@@ -1,3 +1,4 @@
+import { DemanderAvis } from '@/components/DemanderAvis';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -53,6 +54,7 @@ export default function Chercher() {
     return () => { perime = true; clearTimeout(t); };
   }, [q, connecte]);
 
+  const [demande, setDemande] = useState(false);
   const tape = q.trim();
   const commeInsta = tape.startsWith('@') || /^[a-z0-9._]+$/.test(tape) && /[._0-9]/.test(tape);
   const creer = () => {
@@ -81,9 +83,18 @@ export default function Chercher() {
           </>
         )
       ) : resultats.length === 0 ? (
+        <>
         <Vide icone="plus" titre="Personne à ce nom pour l'instant"
           texte={connecte ? "Vérifie l'orthographe, ou cherche son @Insta. Tu as eu affaire à elle comme coloc, proprio, vendeur(se) ou prestataire ? Laisse le premier avis." : 'Connecte-toi pour chercher parmi toutes les fiches, ou pour créer la sienne.'}
           action={recupereesSeulement ? undefined : connecte ? `Noter «\u00a0${tape}\u00a0»` : 'Se connecter'} onAction={creer} />
+          {/* On cherche souvent son propre nom en premier : sans ça, la seule suite serait de se noter soi-même. */}
+          {connecte && !recupereesSeulement && (
+            <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+              <Action titre="C'est toi ? Demande ton premier avis" onPress={() => setDemande(true)} />
+              <DemanderAvis visible={demande} onClose={() => setDemande(false)} nomDepart={commeInsta ? '' : tape} />
+            </View>
+          )}
+          </>
       ) : (
         <>
           <Text accessibilityLiveRegion="polite" style={T.mention}>{resultats.length} {resultats.length > 1 ? 'fiches' : 'fiche'}</Text>
