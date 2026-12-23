@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { BarreLaterale } from '@/components/Barres';
+import '@/components/Installer';
 import { POLICES } from '@/components/polices';
 import { poserTitre } from '@/components/useTitre';
 import { BoutonIcone, C, CLAIR, F, T, useMoinsDeMouvement, useOrdi } from '@/components/ui';

@@ -5,6 +5,7 @@ import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { DonnerMonAvis } from '@/components/Essai';
 import { Icone } from '@/components/Icone';
+import { Installer } from '@/components/Installer';
 import { SUR_TEINTE } from '@/components/couleurs';
 import { Logo } from '@/components/Logo';
 import {
@@ -69,6 +70,7 @@ function MoiSansCompte() {
       <Bouton titre="Créer un compte" onPress={() => router.push('/connexion?mode=inscription')} />
       <Bouton titre="Se connecter" variante="secondaire" onPress={() => router.push('/connexion')} />
       <Section titre="À propos" />
+      <Installer />
       <Groupe>
         <Ligne titre="Une fiche parle de moi" detail="Demander son retrait ou une correction, sans compte." onPress={() => router.push('/retrait')} />
         <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
@@ -297,6 +299,7 @@ function MoiConnecte({ uid, pseudo, admin }: { uid: string; pseudo: string; admi
       )}
 
       <Section titre="Réglages" />
+      <Installer />
       <Groupe>
         <DonnerMonAvis ligne />
         {admin && <Ligne titre="Modération" detail="Contestations, signalements, récupérations et liens." gauche={<Icone nom="bouclier" couleur={C.accent} />} onPress={() => router.push('/admin')} />}
