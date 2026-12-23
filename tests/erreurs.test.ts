@@ -22,8 +22,17 @@ test('traduit les erreurs de modération et de villes', () => {
   expect(messageErreur({ message: 'new row for relation "fiches" violates check constraint "fiches_lieu_check"' })).toContain('ville');
 });
 
-test('message par défaut, avec la raison technique', () => {
-  expect(messageErreur({ message: 'xyz' })).toBe('Une erreur est survenue (xyz).');
+test('message par défaut : quoi faire, un code, jamais le message brut', () => {
+  expect(messageErreur({ message: 'xyz' })).toMatch(/Réessaie.*capture d'écran.*\(code xyz\)$/);
+  const brut = messageErreur({ message: 'duplicate key (email)=(camille@example.com)', code: '23505' });
+  expect(brut).toContain('(code 23505)');
+  expect(brut).not.toMatch(/camille|duplicate/);
+});
+
+test('base arrêtée : pas de page web ni d’anglais dans le message', () => {
+  for (const message of ['<html>Project paused</html>', "Unexpected token '<', \"<html>\" is not valid JSON", 'internal', 'upstream connect error']) {
+    expect(messageErreur({ message })).toBe('Avisé ne répond pas en ce moment. Réessaie dans quelques minutes.');
+  }
 });
 
 test('inscriptions fermées, courriels impossibles, trop de demandes : le code passe avant le texte', () => {

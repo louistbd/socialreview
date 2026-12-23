@@ -173,7 +173,7 @@ async function controler(site, { ouvrirPage, ecrans = PAGES } = {}) {
       const texte = await page.locator('body').innerText();
       if (/Il manque le fichier \.env/.test(texte)) soucisEnv.push('le site ne connaît pas sa base : remplis EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_KEY dans Vercel (Settings, Environment Variables), puis redéploie');
       else if (p === PERDUE && !/Cette page n'existe pas/.test(texte)) soucisEcran.push(`${p} devrait dire « Cette page n'existe pas »`);
-      else if (/Impossible de joindre Avisé|Ça n'a pas chargé|Une erreur est survenue/.test(texte)) soucisEcran.push(`${p} affiche une erreur : la base ne répond pas bien`);
+      else if (/Impossible de joindre Avisé|Ça n'a pas chargé|Quelque chose n'a pas marché|Avisé ne répond pas/.test(texte)) soucisEcran.push(`${p} affiche une erreur : la base ne répond pas bien`);
     } catch (e) { soucisEcran.push(`${p} ne s'ouvre pas (${e.message.split('\n')[0].slice(0, 120)})`); }
     await page.context().close();
   });

@@ -32,7 +32,7 @@ essaiAvant('ancienne base, sans compte : lire, chercher, demander un retrait', {
   await bouton(page, 'Envoyer ma demande').click();
   await page.getByRole('alert').filter({ visible: true }).first().waitFor();
   await nePasVoir(page, 'Demande envoyée'); // rien n'est enregistré : ne pas le laisser croire
-  await nePasVoir(page, /Could not find|Une erreur est survenue/);
+  await nePasVoir(page, /Could not find|Quelque chose n'a pas marché|Avisé ne répond pas/);
 });
 
 essaiAvant('ancienne base : créer un compte, noter, modifier, supprimer son compte', {}, async (page) => {
@@ -58,7 +58,7 @@ essaiAvant('ancienne base : créer un compte, noter, modifier, supprimer son com
   await voir(page, 'Répond très vite.');
   await nePasVoir(page, 'Modération');
   await Promise.all([page.waitForResponse(/rpc\/mes_donnees/), page.getByText('Télécharger mes données').click()]);
-  await nePasVoir(page, /Could not find|Une erreur est survenue|Fichier enregistré/);
+  await nePasVoir(page, /Could not find|Quelque chose n'a pas marché|Avisé ne répond pas|Fichier enregistré/);
   await bouton(page, 'Supprimer mon compte').click();
   await bouton(page, 'Supprimer mon compte').last().click();
   await allerA(page, '/');
