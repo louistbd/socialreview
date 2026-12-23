@@ -38,6 +38,20 @@ essai('envoyer une demande, la retrouver en tête de la Modération et la traite
   await page.getByText('Demandes de retrait').waitFor({ state: 'hidden' });
 });
 
+for (const [ou, contexte, present, absent] of [
+  ['en France', { timezoneId: 'Europe/Paris', locale: 'fr-FR' }, ['3114', '112'], ['911']],
+  ['au Canada', { timezoneId: 'America/Toronto', locale: 'fr-CA' }, ['911', '988'], ['3114']],
+  ['ailleurs', { timezoneId: 'Europe/Brussels', locale: 'fr-BE' }, ['112', '911', 'En France', 'Au Canada'], []],
+]) {
+  essai(`en danger ${ou} : les bons numéros d’aide`, { contexte }, async (page) => {
+    await page.goto('/retrait');
+    await page.getByRole('radio', { name: 'Elle me met en danger' }).click();
+    for (const n of present) await page.getByText(n, { exact: true }).waitFor();
+    for (const n of absent) assert.equal(await page.getByText(n, { exact: true }).count(), 0, n);
+    if (ou === 'en France') { await bouton(page, 'Je suis au Canada').click(); await page.getByText('911', { exact: true }).waitFor(); }
+  });
+}
+
 essai('télécharger ses données', { connecte: true }, async (page) => {
   await page.goto('/moi');
   await voir(page, 'Télécharger mes données');
