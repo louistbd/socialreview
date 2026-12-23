@@ -22,14 +22,15 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - contester un avis ;
   - le top du mois avec son palmarès (voir `docs/produit/top-du-mois.md`).
 - **Nom de l'appli : Avisé** (choisi par le pôle Design). Les deux autres pistes étaient Cote (« avoir la cote ») et Noté.
-- **Look** : noir et blanc, étoiles jaune or, police Instrument Sans, mode sombre et clair selon le téléphone.
+- **Look (2026-12-23, après les retours de tes amis)** : jaune, noir et blanc, un visage dessiné pour chaque nom, des vignettes à
+  collectionner, des titres en Passion One. Les règles pour garder cette allure sont dans `DESIGN.md`.
 - **Provisoire, à confirmer** :
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
 ## Essai avec 10 amis : à faire, dans l'ordre (2026-12-23)
 
-La v6 est dans `main`. La version d'essai (France, « Donner mon avis », v7) est sur la branche de travail : elle attend ton accord.
+La v6 et la version d'essai sont dans `main`. Le site est en ligne : https://socialreview.vercel.app (étapes 2 et 3 faites).
 
 **L'ordre compte** : l'appli d'abord, la base ensuite. L'ancienne appli ne marche plus avec la base v6. La nouvelle marche avec les deux.
 
