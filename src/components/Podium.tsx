@@ -7,7 +7,7 @@ import { F, useMoinsDeMouvement, virgule } from './ui';
 import { PlaceLibre, Vignette } from './Visage';
 
 const MARCHE: Record<number, number> = { 1: 84, 2: 56, 3: 36 };
-const ARRIVEE: Record<number, number> = { 3: 0, 2: 140, 1: 280 };
+const ARRIVEE: Record<number, number> = { 3: 200, 2: 380, 1: 620 };
 
 export type SurPodium = { nom: string; note: number; sous?: string };
 
@@ -30,21 +30,21 @@ export function Podium({ lignes, largeur }: { lignes: LigneTop[]; largeur: numbe
   );
 }
 
-// Une marche et sa vignette. La marche monte, puis la vignette se pose dessus : la 3e d'abord, la 1re en dernier.
+// Une marche et sa vignette, qui tombe et se pose dessus : la 3e d'abord, la 1re en dernier.
 export function Place({ rang, largeur, p, libre = true }: { rang: number; largeur: number; p?: SurPodium; libre?: boolean }) {
   const moins = useMoinsDeMouvement();
-  const [monte] = useState(() => new Animated.Value(0));
+  const [pose] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    if (moins) return monte.setValue(1);
-    const a = Animated.spring(monte, { toValue: 1, delay: ARRIVEE[rang], speed: 14, bounciness: 7, useNativeDriver: Platform.OS !== 'web' });
+    if (moins) return pose.setValue(1);
+    const a = Animated.spring(pose, { toValue: 1, delay: ARRIVEE[rang], speed: 14, bounciness: 7, useNativeDriver: Platform.OS !== 'web' });
     a.start();
     return () => a.stop();
-  }, [moins, monte, rang]);
+  }, [moins, pose, rang]);
   const un = rang === 1;
   const colonne = largeur / 3, carte = Math.min(un ? 136 : 116, colonne - 10);
   return (
     <View style={{ width: colonne, alignItems: 'center', justifyContent: 'flex-end' }}>
-      <Animated.View style={{ marginBottom: -4, transform: [{ translateY: monte.interpolate({ inputRange: [0, 1], outputRange: [MARCHE[rang] + 40, 0] }) }, { rotate: rang === 2 ? '-3deg' : rang === 3 ? '3deg' : '0deg' }] }}>
+      <Animated.View style={{ marginBottom: -4, opacity: pose.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }), transform: [{ translateY: pose.interpolate({ inputRange: [0, 1], outputRange: [-110, 0] }) }, { rotate: rang === 2 ? '-3deg' : rang === 3 ? '3deg' : '0deg' }] }}>
         {p ? <Vignette nom={p.nom} note={p.note} sous={p.sous} largeur={carte} couronne={un} /> : libre ? <PlaceLibre largeur={carte - 8} /> : null}
       </Animated.View>
       <View style={{ alignSelf: 'stretch', height: MARCHE[rang], backgroundColor: '#111111', alignItems: 'center', justifyContent: 'center', marginTop: p ? 0 : 14 }}>

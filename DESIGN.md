@@ -148,8 +148,8 @@ Aucun champ n'a de texte d'exemple : le v2 « ex. Camille Tremblay » est suppri
 - **Squelettes** pendant les chargements (`Squelette`, `SqueletteLigne`), **tirer pour rafraîchir** sur les onglets et
   la fiche (`Ecran onRefresh`), rechargement au retour sur un onglet.
 - **États vides qui invitent** (`Vide`) : chaque vide dit quoi faire et propose le bouton qui le fait.
-- **Mouvement** : feuilles et modales qui montent, étapes de Noter qui glissent (220 ms), éventail de l'accueil qui s'ouvre, podium qui
-  monte (3e, 2e, puis 1re), assiettes qui tombent dans la présentation. Tout s'éteint si le système
+- **Mouvement** : feuilles et modales qui montent, étapes de Noter qui glissent (220 ms), éventail de l'accueil qui s'ouvre, vignettes
+  qui se posent sur le podium (3e, 2e, puis 1re), assiettes qui tombent dans la présentation. Tout s'éteint si le système
   demande de réduire les animations (`useMoinsDeMouvement`, et `prefers-reduced-motion` sur le web).
 - **Zones sûres** sur tous les écrans, **cibles de 44 px** au minimum, focus visible au clavier sur le web
   (`:focus-visible`).

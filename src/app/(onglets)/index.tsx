@@ -63,7 +63,7 @@ export default function Accueil() {
   const [accueilli, setAccueilli] = useState(false);
   useFocusEffect(useCallback(() => {
     let ici = true;
-    presentationVue().then((vue) => { if (!ici) return; if (!vue) router.push('/bienvenue'); setAccueilli(true); });
+    presentationVue().then((vue) => { if (!ici) return; if (vue) setAccueilli(true); else router.push('/bienvenue'); });
     return () => { ici = false; };
   }, []));
 
@@ -105,7 +105,8 @@ export default function Accueil() {
       </Text>
       {visite && (
         <View style={{ gap: 4 }}>
-          <Eventail cartes={CARTES} largeur={largeur} />
+          {/* La clé : l'éventail s'ouvre quand on le voit, pas derrière la présentation. */}
+          <Eventail key={String(accueilli)} cartes={CARTES} largeur={largeur} />
           <Text style={[T.mention, { color: C.surJaune, textAlign: 'center' }]}>Trois personnes inventées. Les vraies notes viennent de gens qui ont connu la personne.</Text>
         </View>
       )}
