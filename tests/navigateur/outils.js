@@ -58,5 +58,6 @@ async function donnerNote(page, note) {
 
 // Noter ignore exprès une touche moins de 500 ms après un changement d'étape (double touche) : on attend, comme une personne.
 const avancer = async (page, nom = 'Continuer') => { await page.waitForTimeout(550); await bouton(page, nom).click(); };
+const choisirRole = async (page, nom) => { await page.waitForTimeout(550); await page.getByRole('radio', { name: new RegExp(`^${nom}\\.`) }).click(); };
 
-module.exports = { avancer, assert, preparer, bouton, champ, voir, nePasVoir, chemin, allerA, donnerNote };
+module.exports = { choisirRole, avancer, assert, preparer, bouton, champ, voir, nePasVoir, chemin, allerA, donnerNote };

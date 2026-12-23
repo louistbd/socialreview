@@ -1,11 +1,13 @@
 // Une seule commande pour savoir si Avisé marche : npm run verifier
 // En même temps : types, lint, tests, textes juridiques à jour, règles de la base (toutes les migrations sur un PostgreSQL
-// jetable, s'il y en a un sur l'ordinateur). Puis l'export web avec une fausse base, puis les parcours dans un navigateur.
+// jetable, s'il y en a un sur l'ordinateur), fausse base fidèle à la vraie. Puis l'export web avec une fausse base, puis les parcours dans un navigateur.
 // Aucune clé, aucune connexion à la vraie base. Codes de sortie : 0 tout va bien, 1 quelque chose casse,
 // 2 rien n'est cassé mais les parcours n'ont pas pu tourner (Playwright absent).
 /* eslint-env node */
 const { spawn, spawnSync } = require('child_process');
+const { createHash } = require('crypto');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const racine = path.join(__dirname, '..');
@@ -16,9 +18,9 @@ const env = {
 const outil = (paquet, commande) => path.join(path.dirname(require.resolve(`${paquet}/package.json`, { paths: [racine] })), commande);
 
 // Lance une étape avec Node (pas de npx : la même chose marche sous Windows) et n'affiche sa sortie que si elle échoue.
-const etape = (nom, args, programme = process.execPath) => new Promise((resolve) => {
+const etape = (nom, args, programme = process.execPath, plus = {}) => new Promise((resolve) => {
   const debut = Date.now();
-  const p = spawn(programme, args, { cwd: racine, env });
+  const p = spawn(programme, args, { cwd: racine, env: { ...env, ...plus } });
   let sortie = '';
   p.stdout.on('data', (d) => { sortie += d; });
   p.stderr.on('data', (d) => { sortie += d; });
@@ -44,11 +46,17 @@ async function principal() {
     etape('Lint', [expo, 'lint']),
     etape('Tests', [outil('jest', 'bin/jest.js'), '--selectProjects', 'app']),
     ...(finsWindows ? [] : [etape('Textes juridiques', ['docs/juridique/generer-textes.mjs', '--verifier'])]),
-    ...(postgres ? [etape('Règles de la base', [REGLES], 'bash')] : []),
+    ...(postgres ? [etape('Règles de la base', [REGLES], 'bash'),
+      etape('Fausse base fidèle à la vraie', [REGLES], 'bash', { COMMANDE: 'node scripts/comparer-bases.js' })] : []),
   ]);
   if (finsWindows) console.log('--     Textes juridiques : pas comparés ici (fins de ligne de Windows), GitHub les vérifie à chaque envoi');
   if (!postgres) console.log('--     Règles de la base : pas essayées ici (il faut PostgreSQL), GitHub les vérifie à chaque envoi');
-  const exporte = await etape('Export web', [expo, 'export', '-p', 'web']);
+  // Expo ne vide pas son cache quand app.json change (le plan du site, retiré, y revenait) : un cache par configuration.
+  const config = createHash('md5');
+  for (const f of ['app.json', 'package-lock.json']) config.update(fs.readFileSync(path.join(racine, f)));
+  const cache = path.join(os.tmpdir(), `avise-${config.digest('hex').slice(0, 12)}`);
+  fs.mkdirSync(cache, { recursive: true });
+  const exporte = await etape('Export web', [expo, 'export', '-p', 'web'], process.execPath, { TMPDIR: cache, TEMP: cache, TMP: cache });
   let casse = [...bases, exporte].some((e) => !e.ok);
 
   let playwright = true;
@@ -56,11 +64,12 @@ async function principal() {
   if (exporte.ok && playwright) {
     const dossier = path.join(racine, 'tests/navigateur');
     const essais = fs.readdirSync(dossier).filter((f) => f.endsWith('.essai.js')).map((f) => path.join(dossier, f));
-    const [r, fonctions] = await Promise.all([
+    const [r, fonctions, ancienne] = await Promise.all([
       etape('Parcours dans le navigateur', ['--test', '--test-reporter=spec', ...essais]),
       etape('Parcours Fonctions', ['scripts/parcours-fonctions.js']),
+      postgres ? etape('Appli sur l’ancienne base (avant la v6)', ['tests/navigateur/ancienne-base.sh'], 'bash') : { ok: true },
     ]);
-    casse ||= !r.ok || !fonctions.ok;
+    casse ||= !r.ok || !fonctions.ok || !ancienne.ok;
     const connus = new Set([...r.sortie.matchAll(/# défaut (\d+)|défaut connu (\d+)/g)].map((m) => Number(m[1] ?? m[2])));
     if (connus.size) console.log(`Défauts connus encore là : ${[...connus].sort((a, b) => a - b).join(', ')} (docs/qualite/defauts-v5.md)`);
   }

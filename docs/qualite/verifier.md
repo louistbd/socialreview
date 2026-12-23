@@ -1,7 +1,7 @@
 # Vérifier Avisé
 
-`npm run verifier` (environ 1 minute) : types, lint, tests, textes juridiques à jour, règles de la base
-(PostgreSQL jetable), export web, puis les parcours dans un navigateur, sur une fausse base. Une ligne « -- » : contrôle pas fait sur cet
+`npm run verifier` (environ 2 minutes) : types, lint, tests, textes juridiques à jour, règles de la base
+(PostgreSQL jetable), fausse base fidèle à la vraie, export web, puis les parcours dans un navigateur, sur une fausse base. Une ligne « -- » : contrôle pas fait sur cet
 ordinateur (Windows, ou pas de PostgreSQL) ; GitHub le fait à chaque envoi.
 
 | Code de sortie | Sens | Pour le Pilotage |
@@ -23,6 +23,10 @@ un, enlever `CONNU(n)` de l'essai (ou la ligne de `CONNUS` dans `mise-en-page.es
   vrais droits et les vraies règles (`scripts/vraie-base.js` traduit les requêtes de l'appli). Environ 1 min 15, joué par GitHub à chaque
   envoi. Reste à part : la vraie couche PostgREST et Supabase Auth, qui sont imitées.
 - `scripts/parcours-fonctions.js` : les 66 vérifications du pôle Fonctions (doubles touches, pannes, « Note-moi »).
+- `scripts/comparer-bases.js` : 336 demandes identiques à la fausse base et à un vrai PostgreSQL avec toutes les migrations. Une migration change une
+  règle : ajouter une demande dans ce fichier, l'écart s'affiche tant que `base-simulee.js` ne suit pas.
+- `tests/navigateur/vraie-base.sh` : tous les parcours sur ce vrai PostgreSQL (2 minutes ; GitHub le fait à chaque envoi).
+- `tests/navigateur/ancienne-base.sh` : l'appli actuelle sur la base d'AVANT la v6, un passage par personne. À retirer quand la v6 est en ligne.
 - `tests/couleurs.test.ts` : contraste des textes en mode sombre et en mode clair. Nouvelle paire de couleurs : l'ajouter à la liste.
 - `tests/fausse-base.test.ts` : compare noms de tables, colonnes, fonctions et qualités avec les migrations.
 - `.github/workflows/controles.yml` : les mêmes contrôles à chaque envoi, sans clé. Les parcours y tournent dans Chromium, WebKit (Safari)
@@ -34,22 +38,21 @@ Dans Noter, « Continuer » et « Publier » ignorent exprès une touche moins d
 
 ## Le site en ligne
 
-`node scripts/controle-en-ligne.js https://adresse-du-site` (moins d'une minute, ne modifie rien) : chaque page ouverte directement, réglages de
+`node scripts/controle-en-ligne.js https://adresse-du-site` (moins d'une minute, ne modifie rien) : chaque page ouverte directement, installation sur l'écran d'accueil, réglages de
 `vercel.json`, site caché de Google, cache, secrets oubliés dans le code livré, variables Vercel, base qui répond, erreurs dans le navigateur.
 Une ligne « PROBLÈME » dit quoi faire. Codes : 0 tout va bien, 1 un problème, 2 pas de navigateur (Playwright absent).
 Limites : il regarde sans compte, donc ni connexion ni publication. Une demande qui pourrait écrire est coupée et signalée. Si une nouvelle
 fonction en lecture est appelée sans compte, l'ajouter à `LECTURES` dans le script. `controle-en-ligne.essai.js` l'essaie sur un faux Vercel
-en bon état, puis abîmé de 14 façons.
+en bon état, puis abîmé de 17 façons.
 
 ## Une nouvelle fonction en base
 
 La fausse base refuse, comme la vraie, une fonction ou une colonne qu'elle ne connaît pas, et le parcours échoue. Deux cas :
 - **migration pas encore appliquée** : passer la fonction à l'essai, `ouvrir(b, { rpc: { ma_fonction: (args, { uid, t }) => … } })`,
   et vérifier aussi l'écran sans elle ;
-- **migration appliquée** : l'ajouter à `base-simulee.js`.
+- **migration appliquée** : l'ajouter à `base-simulee.js`, et une demande à `comparer-bases.js`.
 
-## Fidélité, vérifiée le 2026-12-22
+## Fidélité
 
-Les 21 premières migrations (jusqu'à `v5_limites`) ont été jouées sur un PostgreSQL 16 local, avec les mêmes données d'exemple. Sur 192 comparaisons (lectures avec 3 comptes
-et sans compte, refus, écritures, modération), 192 sont identiques. Les limites par jour et le masquage v5 sont recopiés mais pas dans cette comparaison. Supabase Auth n'a pas pu être comparé :
-ses réponses sont écrites d'après sa forme connue.
+Vérifiée à chaque passage par `scripts/comparer-bases.js`. Pas imités par la fausse base : les limites de `/retrait` sans compte (par adresse et par
+heure), la purge quotidienne et les envois simultanés. Supabase Auth ne peut pas être comparé : ses réponses sont écrites d'après sa forme connue.

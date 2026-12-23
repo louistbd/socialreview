@@ -7,8 +7,9 @@ const fs = require('fs');
 const path = require('path');
 
 const INCONNUE = '/fiche/00000000-0000-4000-8000-000000000000';
-const PAGES = ['/', '/noter', '/chercher', '/top', '/moi', '/connexion', '/legal', '/conditions', '/charte', '/supprimer-compte',
-  '/nouveau-mot-de-passe', INCONNUE];
+const PERDUE = '/_sitemap'; // le plan du site d'expo-router, remplacé par « Page introuvable »
+const PAGES = ['/', '/noter', '/chercher', '/top', '/moi', '/connexion', '/legal', '/conditions', '/charte', '/supprimer-compte', '/retrait',
+  '/nouveau-mot-de-passe', INCONNUE, PERDUE];
 // Les fonctions que l'appli appelle sans compte, toutes en lecture (fonctions « stable » des migrations).
 const LECTURES = ['chercher_villes', 'a_la_une', 'top_du_mois', 'stats_par_role', 'qualites_de', 'repartition_de'];
 const SECRETS = [
@@ -61,6 +62,23 @@ async function controler(site, { ouvrirPage, ecrans = PAGES } = {}) {
     else if (!estAppli(r)) soucisPages.push(`${p} ne renvoie pas l'appli`);
   }
   verdict('Pages ouvertes directement', soucisPages);
+
+  // L'installation sur l'écran d'accueil : un fichier de réglages et ses icônes. Absents, Vercel enverrait la page d'accueil à la place.
+  const soucisInstall = [];
+  const lireFichier = async (f) => {
+    try { return await demander(base + f); } catch { return null; }
+  };
+  const manifeste = await lireFichier('/manifest.webmanifest');
+  let reglages = null;
+  try { reglages = JSON.parse(manifeste.corps); } catch { soucisInstall.push('/manifest.webmanifest manque ou n’est pas lisible'); }
+  if (reglages && !/json/.test(manifeste.entetes.get('content-type') ?? '')) soucisInstall.push(`/manifest.webmanifest est envoyé comme « ${manifeste.entetes.get('content-type')} », pas comme du JSON`);
+  const icones = new Set([...(reglages?.icons ?? []).map((i) => i.src), ...[...accueil.corps.matchAll(/<link[^>]+rel="[^"]*icon[^"]*"[^>]*>/g)].map((m) => m[0].match(/href="([^"]+)"/)?.[1])]);
+  if (reglages && !reglages.icons?.length) soucisInstall.push('/manifest.webmanifest ne donne aucune icône');
+  await parPaquets([...icones].filter((i) => i?.startsWith('/')), 4, async (i) => {
+    const r = await lireFichier(i);
+    if (r?.statut !== 200 || !/^image\//.test(r.entetes.get('content-type') ?? '')) soucisInstall.push(`l’icône ${i} manque`);
+  });
+  verdict('Installation sur l’écran d’accueil', soucisInstall);
 
   // 2. Le code livré : tous les morceaux, en suivant les noms cités dans les autres.
   const code = new Map();
@@ -154,6 +172,7 @@ async function controler(site, { ouvrirPage, ecrans = PAGES } = {}) {
       await page.waitForTimeout(1500);
       const texte = await page.locator('body').innerText();
       if (/Il manque le fichier \.env/.test(texte)) soucisEnv.push('le site ne connaît pas sa base : remplis EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_KEY dans Vercel (Settings, Environment Variables), puis redéploie');
+      else if (p === PERDUE && !/Cette page n'existe pas/.test(texte)) soucisEcran.push(`${p} devrait dire « Cette page n'existe pas »`);
       else if (/Impossible de joindre Avisé|Ça n'a pas chargé|Une erreur est survenue/.test(texte)) soucisEcran.push(`${p} affiche une erreur : la base ne répond pas bien`);
     } catch (e) { soucisEcran.push(`${p} ne s'ouvre pas (${e.message.split('\n')[0].slice(0, 120)})`); }
     await page.context().close();

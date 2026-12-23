@@ -125,6 +125,8 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
     if (m.type() !== 'error' || (m.location().url ?? '').startsWith(SUPABASE)) return;
     // Firefox appelle ainsi une demande coupée exprès par un essai (réseau en panne), sans dire d'où elle vient.
     if (MOTEUR === 'firefox' && /^\[JavaScript Error: "Cross-Origin Request Blocked/.test(m.text()) && m.text().includes(SUPABASE)) return;
+    // Firefox : une police interrompue parce qu'on quitte la page (2152398850 = NS_BINDING_ABORTED). Une police absente a un autre code.
+    if (MOTEUR === 'firefox' && /downloadable font: download failed.*status=2152398850/s.test(m.text())) return;
     noter(`console ${page.url()} ${m.text().slice(0, 200)}`);
   });
   return page;

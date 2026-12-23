@@ -49,6 +49,31 @@ jobs:
         if: ${{ hashFiles('tests/db/local/lancer.sh') != '' }}
         run: bash tests/db/local/lancer.sh
 
+  # La fausse base comparée à ce PostgreSQL, puis l'appli sur la base d'avant la v6 (toutes les migrations : avec Chromium, plus bas).
+  ancienne-base:
+    name: Ancienne base et fausse base fidèle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_SUPABASE_URL: https://exemple.supabase.co
+      EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: La fausse base répond comme la vraie
+        run: COMMANDE="node scripts/comparer-bases.js" bash tests/db/local/lancer.sh
+      - run: npx expo export -p web
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - name: Base d'avant la v6
+        if: ${{ !cancelled() }}
+        run: bash tests/navigateur/ancienne-base.sh
+
   # Chromium (Chrome, Android), WebKit (Safari, iPhone) et Firefox jouent les mêmes parcours.
   navigateur:
     name: Parcours dans ${{ matrix.navigateur }}

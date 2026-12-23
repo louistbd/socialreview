@@ -3,8 +3,10 @@
 // node scripts/parcours-fonctions.js [dossier des captures] [clair]
 /* eslint-env node */
 /* eslint-disable import/no-unresolved */
+const { AsyncLocalStorage } = require('async_hooks');
 const { servir, lancerNavigateur, ouvrir: ouvrirBase, journal } = require('./fausse-base');
-const ouvrir = async (...a) => { const p = await ouvrirBase(...a); await p.emulateMedia({ colorScheme: clair ? 'light' : 'dark' }); return p; };
+const enCours = new AsyncLocalStorage(); // les pages de chaque parcours, pour dire où il s'est arrêté
+const ouvrir = async (...a) => { const p = await ouvrirBase(...a); enCours.getStore()?.push(p); await p.emulateMedia({ colorScheme: clair ? 'light' : 'dark' }); return p; };
 const PORT = 8111 + (process.argv[3] ? 1 : 0), U = `http://localhost:${PORT}`, captures = process.argv[2], clair = process.argv[3] === 'clair';
 const MOI = '00000000-0000-4000-8000-000000000001';
 const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' };
@@ -110,7 +112,7 @@ const PARCOURS = {
     await p.goto(`${U}/fiche/f1`);
     for (const fois of ['1re', '2e']) {
       await bouton(p, /^Noter Camille|^Modifier mon avis/).click();
-      await p.getByRole('radio', { name: /^Coloc\./ }).click();
+      await p.waitForTimeout(550); await p.getByRole('radio', { name: /^Coloc\./ }).click();
       await p.getByRole('slider').press('End'); await p.waitForTimeout(550);
       await bouton(p, 'Continuer').click(); await p.waitForTimeout(550);
       await bouton(p, /^(Publier|Mettre à jour) mon avis$/).click();
@@ -139,7 +141,7 @@ const PARCOURS = {
   async 'ordinateur : Échap'(b) {
     const p = await ouvrir(b, { connecte: true, largeur: 1280 });
     await p.goto(`${U}/fiche/f1`); await bouton(p, 'Noter Camille').click();
-    await p.getByRole('radio', { name: /^Coloc\./ }).click(); await voir(p, 'ordinateur : parle de cliquer', 'Clique sur une étoile.');
+    await p.waitForTimeout(550); await p.getByRole('radio', { name: /^Coloc\./ }).click(); await voir(p, 'ordinateur : parle de cliquer', 'Clique sur une étoile.');
     await p.getByRole('slider').press('End'); await p.waitForTimeout(550); await bouton(p, 'Continuer').click();
     await p.locator('textarea').fill('Répond vite.');
     await p.keyboard.press('Escape'); await voir(p, 'Échap avec un texte : on demande', 'Quitter sans publier ?');
@@ -272,7 +274,8 @@ const PARCOURS = {
     await voir(p, 'action faite : la file se met à jour', '5 demandes à traiter');
     verifier('Modération, double touche : une seule action', compte(1, appels, 'POST', 'traiter_signalement'), JSON.stringify(appels));
     for (const [titre, nom] of [['Relier', 'valider_lien'], ['Valider', 'valider_claim'], ['Expulser test_1', 'expulser']]) {
-      await bouton(p, titre).click(); await p.waitForTimeout(400); await bouton(p, titre).click(); await p.waitForTimeout(700);
+      await bouton(p, titre).click(); await p.waitForTimeout(400); await bouton(p, titre).click();
+      await p.locator('[aria-modal="true"]').waitFor({ state: 'detached' }); // la feuille partie, sinon elle prend le toucher suivant
       verifier(`Modération : ${titre}`, compte(1, appels, 'POST', nom), JSON.stringify(appels));
     }
     await bouton(p, 'Afficher').click();
@@ -464,8 +467,11 @@ const PARCOURS = {
     for (const [refus, reste] of [[true, true], [false, false]]) {
       const p = await ouvrir(b, { connecte: true });
       await base(p, { profiles: () => [], admin_moi: () => (refus ? { erreur: 'permission denied for function admin_moi', code: '42501' } : false) });
-      await p.goto(`${U}/moi`); await p.waitForTimeout(1500);
-      const garde = await p.evaluate(() => !!localStorage.getItem('sb-exemple-auth-token'));
+      await Promise.all([p.waitForResponse(/rpc\/admin_moi/), p.goto(`${U}/moi`)]);
+      const jeton = () => !!localStorage.getItem('sb-exemple-auth-token');
+      if (!reste) await p.waitForFunction(() => !localStorage.getItem('sb-exemple-auth-token'), null, { timeout: 8000 }).catch(() => {});
+      else await p.waitForTimeout(1500); // rester connecté : laisser le temps de se tromper
+      const garde = await p.evaluate(jeton);
       verifier(reste ? 'jeton non renouvelé : on reste connecté' : 'compte supprimé ailleurs : déconnecté', garde === reste, `session gardée : ${garde}`);
     }
   },
@@ -630,7 +636,16 @@ const PARCOURS = {
 (async () => {
   const srv = await servir(PORT), b = await lancerNavigateur();
   const file = Object.entries(PARCOURS);
-  const travailler = async () => { for (let x; (x = file.shift());) await x[1](b).catch((e) => verifier(x[0], false, e.message.slice(0, 400))); };
+  const travailler = async () => { for (let x; (x = file.shift());) {
+    const pages = [];
+    await enCours.run(pages, () => x[1](b)).catch(async (e) => {
+      const p = pages.at(-1);
+      const ou = p ? `\n  écran : ${p.url()} ${(await texte(p).catch(() => '(illisible)')).slice(0, 300) || '(vide)'}\n  journal : ${p.journal.join(' | ').slice(0, 400) || 'vide'}` : '';
+      verifier(x[0], false, e.message.slice(0, 400) + ou);
+    });
+    // Fermées au fur et à mesure : accumulées, elles étouffent la machine (WebKit mettait plus de 30 s à montrer /legal).
+    for (const p of pages) await p.context().close().catch(() => {});
+  } };
   await Promise.all([1, 2, 3, 4].map(travailler)); // quatre parcours à la fois
   await b.close(); srv.close();
   const erreurs = journal.filter((l) => l.startsWith('ERR')); // les « console » sont les pannes et refus voulus
