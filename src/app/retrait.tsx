@@ -9,13 +9,13 @@ import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
 import { lienFiche } from '@/lib/lien';
-import { CONTACT } from '@/lib/textes';
+import { COURRIEL } from '@/lib/textes';
 import { useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 
-const PAS_ENCORE = CONTACT.startsWith('[')
+const PAS_ENCORE = !COURRIEL
   ? "Ce formulaire n'est pas encore ouvert : ta demande n'est pas partie. Avec un compte, tu peux déjà signaler la fiche avec le motif «\u00a0C'est moi, je veux la supprimer\u00a0»."
-  : `Ce formulaire n'est pas encore ouvert : ta demande n'est pas partie. Écris-nous à ${CONTACT}.`;
+  : `Ce formulaire n'est pas encore ouvert : ta demande n'est pas partie. Écris-nous à ${COURRIEL}.`;
 
 // Page publique, sans compte : faire retirer sa fiche ou corriger ce qui y est dit (politique de confidentialité, section 11).
 // La base ne dit jamais si une fiche existe : cet écran non plus.
@@ -71,7 +71,7 @@ export default function Retrait() {
   return (
     <Ecran key="saisie" titre="Une fiche parle de moi">
       <Text style={T.corps}>Demande son retrait ou une correction. Pas besoin de compte.</Text>
-      {!CONTACT.startsWith('[') && <Text style={T.doux} selectable>Tu peux aussi écrire à {CONTACT}.</Text>}
+      {COURRIEL && <Text style={T.doux} selectable>Tu peux aussi écrire à {COURRIEL}.</Text>}
 
       <Section titre="Pourquoi ?" />
       <View accessibilityRole="radiogroup" accessibilityLabel="Pourquoi ?" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

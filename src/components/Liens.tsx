@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CONTACT } from '@/lib/textes';
+import { COURRIEL } from '@/lib/textes';
 import { Groupe, Ligne } from './ui';
 
 // Les pages d'explication et les textes juridiques, au même endroit dans Moi (sans compte) et dans Réglages.
@@ -11,6 +11,6 @@ export const APropos = ({ retrait }: { retrait?: boolean }) => (
     <Ligne titre="Charte de la communauté" onPress={() => router.push('/charte')} />
     <Ligne titre="Confidentialité et mentions légales" onPress={() => router.push('/legal')} />
     <Ligne titre="Conditions d'utilisation" onPress={() => router.push('/conditions')} />
-    {!CONTACT.startsWith('[') && <Ligne titre="Nous écrire" detail={CONTACT} />}
+    {COURRIEL && <Ligne titre="Nous écrire" detail={COURRIEL} />}
   </Groupe>
 );

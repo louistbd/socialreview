@@ -139,3 +139,11 @@ essai('mot de passe oublié : le compte ouvert doit être celui affiché', {}, a
   await voir(page, 'Ce lien ne marche plus');
   assert.equal(await page.evaluate(() => localStorage.getItem('sb-exemple-auth-token')), null, 'personne n\'est connecté');
 });
+
+essai('textes légaux : jamais un trou à remplir, on sait à qui écrire', {}, async (page) => {
+  for (const adresse of ['/legal', '/conditions']) {
+    await page.goto(adresse);
+    await voir(page, /la personne qui t'a envoyé le lien/);
+    assert.equal(await page.getByText(/REMPLIR/).count(), 0, adresse);
+  }
+});

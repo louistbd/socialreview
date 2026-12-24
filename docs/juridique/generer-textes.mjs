@@ -26,9 +26,14 @@ const litteral = (s) => `\`${s.replace(/\\/g, '\\\\').replace(/`/g, '\\`').repla
 
 const sortie = [
   `// Fichier généré par docs/juridique/generer-textes.mjs : modifie les sources dans docs/juridique, pas ce fichier.
-// Les [À REMPLIR PAR LOUIS] restent visibles tant qu'ils ne sont pas remplis.
-export const CONTACT: string = process.env.EXPO_PUBLIC_CONTACT || '${CONTACT}';
-export const RESPONSABLE: string = process.env.EXPO_PUBLIC_RESPONSABLE || '${RESPONSABLE}';`,
+import { VERSION_ESSAI } from './reglages';
+
+// Pendant l'essai entre amis, chacun a reçu le lien de quelqu'un qu'il connaît : c'est à cette personne qu'on écrit. À l'ouverture
+// au public (VERSION_ESSAI à false), les [À REMPLIR PAR LOUIS] reviennent tant que les deux variables ne sont pas remplies.
+const INVITE = "la personne qui t'a envoyé le lien";
+export const COURRIEL: string | null = process.env.EXPO_PUBLIC_CONTACT || null;
+export const CONTACT: string = COURRIEL ?? (VERSION_ESSAI ? INVITE : '${CONTACT}');
+export const RESPONSABLE: string = process.env.EXPO_PUBLIC_RESPONSABLE || (VERSION_ESSAI ? INVITE : '${RESPONSABLE}');`,
   ...Object.entries(SOURCES).map(([nom, f]) => `export const ${nom} = ${litteral(insecables(corps(f)))};`),
 ].join('\n\n') + '\n';
 

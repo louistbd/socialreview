@@ -13,13 +13,13 @@ import { enregistrerFichier } from '@/lib/fichier';
 import { haptique } from '@/lib/haptique';
 import { lireMaFiche, type MaFiche } from '@/lib/maFiche';
 import { supabase } from '@/lib/supabase';
-import { CONTACT } from '@/lib/textes';
+import { COURRIEL } from '@/lib/textes';
 import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
 
 type Bloque = { bloque_id: string; bloque: { pseudo: string } | null };
-const DONNEES_PAS_ENCORE = CONTACT.startsWith('[') ? "Le téléchargement n'est pas encore ouvert. Réessaie dans quelques jours."
-  : `Le téléchargement n'est pas encore ouvert. Écris-nous à ${CONTACT} : on t'envoie tes données dans les 30 jours.`;
+const DONNEES_PAS_ENCORE = !COURRIEL ? "Le téléchargement n'est pas encore ouvert. Réessaie dans quelques jours."
+  : `Le téléchargement n'est pas encore ouvert. Écris-nous à ${COURRIEL} : on t'envoie tes données dans les 30 jours.`;
 
 // Ouvert depuis Moi : tout ce qu'on règle une fois et qu'on oublie.
 export default function Reglages() {
