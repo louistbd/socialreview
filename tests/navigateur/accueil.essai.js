@@ -48,7 +48,8 @@ essai('avec un compte : le fil tout de suite, et la barre mène partout', { conn
     await barre.getByRole('tab', { name: nom }).click();
     await allerA(page, ou);
   }
-  await bouton(page, "Noter quelqu'un").click();
+  // Celui de la barre : un top encore vide a aussi le sien, et il reste chargé derrière (inerte).
+  await barre.getByRole('button', { name: "Noter quelqu'un" }).click();
   await voir(page, 'Qui veux-tu noter ?');
 });
 

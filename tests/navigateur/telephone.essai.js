@@ -6,9 +6,10 @@ const { essai } = preparer();
 const TELEPHONES = [[320, 548, 0], [360, 616, 0], [375, 647, 0], [390, 797, 34], [440, 894, 34]];
 const tel = ([width, height], plus) => ({ largeur: width, contexte: { viewport: { width, height } }, ...plus });
 const bandeDuBas = async (page, bottom) => {
-  if (!bottom || process.env.NAVIGATEUR && process.env.NAVIGATEUR !== 'chromium') return;
+  if (!bottom || process.env.NAVIGATEUR && process.env.NAVIGATEUR !== 'chromium') return 0;
   const c = await page.context().newCDPSession(page);
   await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom, bottomMax: bottom } });
+  return bottom;
 };
 
 // Ce qui se touche mal ou se lit mal sur l'écran affiché.
@@ -57,7 +58,7 @@ for (const t of TELEPHONES) {
     });
   }
   essai(`${t[0]} × ${t[1]} : chercher et noter sont visibles dès l'arrivée`, tel(t), async (page) => {
-    await bandeDuBas(page, t[2]);
+    const bande = await bandeDuBas(page, t[2]);
     await page.goto('/');
     await voir(page, 'Lis les avis avant de dire oui');
     await page.waitForTimeout(300);
@@ -65,7 +66,7 @@ for (const t of TELEPHONES) {
     assert.ok(Math.abs(cadre.y + cadre.height - t[1]) < 1, 'la barre du bas est posée en bas de l’écran');
     for (const e of [barre.getByRole('tab', { name: 'Chercher' }), barre.getByRole('button', { name: "Noter quelqu'un" })]) {
       const b = await e.boundingBox();
-      assert.ok(b.y >= 0 && b.y + b.height <= t[1] - t[2] + 1, `le bouton va de ${Math.round(b.y)} à ${Math.round(b.y + b.height)} px`);
+      assert.ok(b.y >= 0 && b.y + b.height <= t[1] - bande + 1, `le bouton va de ${Math.round(b.y)} à ${Math.round(b.y + b.height)} px`);
     }
     const compte = await bouton(page, 'Créer un compte').boundingBox();
     assert.ok(compte.y + compte.height <= cadre.y, `« Créer un compte » finit à ${Math.round(compte.y + compte.height)} px, la barre commence à ${Math.round(cadre.y)} px`);
