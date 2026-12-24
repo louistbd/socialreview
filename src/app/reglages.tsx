@@ -7,6 +7,7 @@ import { APropos } from '@/components/Liens';
 import { Action, Bouton, C, Ecran, Erreur, Feuille, Groupe, Info, Ligne, Section, SqueletteLigne, T } from '@/components/ui';
 import { mesDonnees, pasEncoreEnBase, reglerTop } from '@/lib/api';
 import { garderBrouillon } from '@/lib/brouillon';
+import { effacerVues } from '@/lib/vues';
 import { messageErreur } from '@/lib/erreurs';
 import { enregistrerFichier } from '@/lib/fichier';
 import { haptique } from '@/lib/haptique';
@@ -72,7 +73,7 @@ function Contenu({ uid, admin }: { uid: string; admin: boolean }) {
     });
   };
   // L'accueil d'abord : sinon cet écran, sans compte, renverrait vers Moi au passage.
-  const sortir = async () => { garderBrouillon(null); router.dismissTo('/'); await supabase.auth.signOut({ scope: 'local' }); };
+  const sortir = async () => { garderBrouillon(null); effacerVues(uid); router.dismissTo('/'); await supabase.auth.signOut({ scope: 'local' }); };
   const supprimerCompte = async () => {
     if (await action.lancer(() => sansErreur(supabase.rpc('supprimer_mon_compte')))) { setQuitter(false); await sortir(); }
   };

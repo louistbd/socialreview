@@ -1,7 +1,7 @@
 // Chaque texte reste lisible en mode sombre et en mode clair (WCAG AA) : 4,5 pour un texte, 3 pour un cadre.
 // Un écran pose une couleur sur un nouveau fond ? Ajouter la paire ici. Les étoiles n'y sont pas : la note est toujours écrite à côté.
 import { type Couleur, PALETTES } from '@/components/couleurs';
-import { COULEURS_AVATAR } from '@/lib/avatar';
+import { COULEUR_ROLE, COULEURS_AVATAR } from '@/lib/avatar';
 
 const FONDS: Couleur[] = ['fond', 'feuille', 'haute'];
 const TEXTES: [Couleur, Couleur[]][] = [
@@ -32,7 +32,7 @@ test.each(Object.entries(PALETTES))('mode %s : textes et dessins se lisent', (_m
   expect(faibles).toEqual([]);
 });
 
-test('du blanc se lit sur chaque avatar et sur la pastille', () => {
-  const faibles = [...COULEURS_AVATAR, PALETTES.clair.pastille, PALETTES.sombre.pastille].filter((c) => contraste('#FFFFFF', c) < 4.5);
+test('du blanc se lit sur chaque avatar, chaque tuile de rôle et sur la pastille', () => {
+  const faibles = [...COULEURS_AVATAR, ...Object.values(COULEUR_ROLE), PALETTES.clair.pastille, PALETTES.sombre.pastille].filter((c) => contraste('#FFFFFF', c) < 4.5);
   expect(faibles).toEqual([]);
 });

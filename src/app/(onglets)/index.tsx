@@ -4,23 +4,20 @@ import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
+import { DemanderAvis } from '@/components/DemanderAvis';
 import { ConsigneEssai, DonnerMonAvis, EtiquetteEssai } from '@/components/Essai';
 import { Logo } from '@/components/Logo';
 import { TuLesConnais, useSuggestions } from '@/components/Suggestions';
-import { Bouton, BoutonIcone, C, DeuxBoutons, Ecran, Erreur, Groupe, Ligne, MAX_TITRE, Section, Squelette, SqueletteLigne, T, Vide, useMarge, useOrdi, virgule } from '@/components/ui';
+import { TuilesRoles } from '@/components/TuilesRoles';
+import { Bouton, BoutonIcone, C, DeuxBoutons, Ecran, Erreur, Groupe, Ligne, MAX_TITRE, Section, Squelette, SqueletteLigne, T, useMarge, useOrdi, virgule } from '@/components/ui';
 import { aLaUne, ROLES, topDuMois, type AvisALaUne, type AvisV3, type LigneTop, type Role } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
+import { EXEMPLES } from '@/lib/exemples';
 import { mesFiches } from '@/lib/identite';
+import { recupereesSeulement } from '@/lib/reglages';
 import { ORDRE_ROLES, PLURIEL_ROLE } from '@/lib/roles';
 import { nomDe } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
-
-// Un avis inventé, et c'est écrit au-dessus : à quoi ça ressemble, tant qu'il n'y a rien à lire.
-const EXEMPLE: AvisV3 = {
-  id: 'exemple', note: 4.5, texte: 'Un an ensemble. Loyer payé le 1er, et la vaisselle faite avant que j’en parle. Par contre, trompette le dimanche.', role: 'coloc', relation: 'coloc',
-  qualites: ['propre', 'paie_a_temps'], created_at: '', visible_le: '', author_id: '', fiche_id: '', masque: false, auteur: { pseudo: 'sam_k' },
-  nb_utiles: 0, mon_utile: false, compte_recent: false,
-};
 
 // « À la une » arrive à plat ; la carte d'avis attend la forme d'un avis.
 const versAvis = (a: AvisALaUne): AvisV3 => ({
@@ -40,6 +37,7 @@ export default function Accueil() {
   const gens = useSuggestions();
   const [une, setUne] = useState<AvisALaUne[] | null>(null);
   const [aSaFiche, setASaFiche] = useState(true);
+  const [demande, setDemande] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const uid = session?.user.id;
 
@@ -113,26 +111,31 @@ export default function Accueil() {
             </View>
             <Text style={T.mention}>Ces personnes ont accepté d&apos;apparaître ici.</Text>
           </>
-        ) : visite ? (
-          <View>
-            <Section titre="Exemple d'avis" />
-            <AvisCard exemple avis={EXEMPLE} fiche={{ id: '', nom: 'Sacha', insta: null }} />
-          </View>
-        ) : !erreur && !loading && (
-          <View>
-            {gens && <TuLesConnais gens={gens} />}
-            <Vide titre="Rien à lire pour l'instant" texte="Commence par quelqu'un que tu connais : ton dernier coloc, un vendeur, ton proprio."
-              action="Noter quelqu'un" onAction={() => noter()} />
-          </View>
-        )}
+        ) : !visite && !loading && gens && <TuLesConnais gens={gens} />}
+
+      {/* Les premiers jours, il y a peu ou rien à lire : de quoi commencer, puis des exemples, marqués comme tels. */}
+      {une && !visite && !loading && une.length < 3 && (
+        <View style={{ gap: 8 }}>
+          <Section premiere titre="Note quelqu'un que tu connais" />
+          <TuilesRoles noter label="Noter quelqu'un, par rôle" onRole={(r) => noter(undefined, r)} />
+        </View>
+      )}
+      {une?.length === 0 && !loading && (
+        <View>
+          <Section titre="Exemples d'avis" />
+          {(['coloc', 'vendeur', 'proprio'] as const).map((r) => <AvisCard key={r} exemple avis={EXEMPLES[r].avis} fiche={{ id: '', nom: EXEMPLES[r].prenom, insta: null }} />)}
+        </View>
+      )}
 
       <Groupe style={{ marginTop: 8 }}>
         {!visite && !aSaFiche && une && <Ligne titre="Quelqu'un t'a noté ?" detail="Cherche ton nom et récupère ta fiche." onPress={() => router.navigate('/chercher?saisir=1')} />}
+        {!visite && !aSaFiche && une && !recupereesSeulement && <Ligne titre="Demander un avis à un ami" detail="Envoie-lui un lien, ton nom y est déjà." onPress={() => setDemande(true)} />}
         {visite && <Ligne titre="Comment ça marche" onPress={() => router.push('/bienvenue')} />}
         {/* Sans compte, la voie pour faire retirer une fiche (Juridique, risques-v3 n° 19). */}
         {visite && <Ligne titre="Une fiche parle de moi" detail="La faire corriger ou retirer, sans compte." onPress={() => router.push('/retrait')} />}
       </Groupe>
       <DonnerMonAvis />
+      <DemanderAvis visible={demande} onClose={() => setDemande(false)} />
     </Ecran>
   );
 }

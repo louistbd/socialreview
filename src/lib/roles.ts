@@ -16,6 +16,17 @@ export const PHRASE_ROLE: Record<Role, string> = {
   equipe: 'On était dans la même équipe',
 };
 
+// Ce qu'on veut savoir avant de dire oui : sur les tuiles de Chercher.
+export const QUESTION_ROLE: Record<Role, string> = {
+  coloc: 'Propre ? Paie à temps ?', proprio: 'Répare vite ?', vendeur: "Comme sur l'annonce ?",
+  acheteur: 'Paie comme convenu ?', prestataire: 'Travail soigné ?', equipe: 'Fait sa part ?',
+};
+// Le titre de Noter une fois le rôle touché.
+export const QUI_ROLE: Record<Role, string> = {
+  coloc: "Ton coloc, c'est qui ?", proprio: "Ton proprio, c'est qui ?", vendeur: "Qui t'a vendu un truc ?", acheteur: "Qui t'a acheté un truc ?",
+  prestataire: 'Qui a travaillé pour toi ?', equipe: 'Qui était dans ton équipe ?',
+};
+
 // « 4,6 en coloc », « Avis comme proprio ».
 export const COMME_ROLE: Record<Role, string> = {
   coloc: 'en coloc', proprio: 'comme proprio', vendeur: 'pour ses ventes', acheteur: 'pour ses achats', prestataire: 'pour son travail', equipe: 'en équipe',

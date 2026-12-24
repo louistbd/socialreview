@@ -71,9 +71,9 @@ démarrage clair à `expo-splash-screen`, puis essayer sur un iPhone et un Andro
 
 | Écran | Fichier | L'essentiel |
 |---|---|---|
-| Accueil | `(onglets)/index.tsx` | Sans compte, à quoi ça sert d'abord : « Des avis sur les gens, comme sur les restos », une phrase, « Créer un compte » et « Se connecter ». Puis, pour tout le monde : les mieux notés du moment en rangée d'avatars (comme des stories), et « Avis à lire », le fil. Avec un compte, « Tu les connais ? » est glissé après le 2e avis : des gens à noter (`components/Suggestions.tsx`), seulement ceux qui ont dit oui, sans soi ni ceux qu'on a déjà notés. Le fil prend toutes les villes : trier par ville le viderait. Rien à lire : un exemple annoncé comme tel, ou « Noter quelqu'un ». |
-| Chercher | `(onglets)/chercher.tsx` | Un champ fixe en haut, une liste. Rien de tapé : des suggestions, les mêmes que sur l'accueil. Sans compte, seulement les fiches récupérées, et on le dit. Pas de résultat : on propose de noter la personne. |
-| Top | `(onglets)/top.tsx` | « Top du moment » : un onglet par rôle, une liste numérotée, à jour à chaque avis. Partout au départ, une ville si on veut. Le nombre d'avis est écrit, parce qu'il compte dans l'ordre. « Comment y entrer ? » ouvre les trois conditions. Jamais de classement des pires. |
+| Accueil | `(onglets)/index.tsx` | Sans compte, à quoi ça sert d'abord : « Des avis sur les gens, comme sur les restos », une phrase, « Créer un compte » et « Se connecter ». Puis, pour tout le monde : les mieux notés du moment en rangée d'avatars (comme des stories), et « Avis à lire », le fil. Avec un compte, « Tu les connais ? » est glissé après le 2e avis : des gens à noter (`components/Suggestions.tsx`), seulement ceux qui ont dit oui, sans soi ni ceux qu'on a déjà notés. Le fil prend toutes les villes : trier par ville le viderait. **Jamais d'écran vide** : à moins de 3 avis à lire, les six tuiles de rôle pour noter ; sans aucun avis, trois avis inventés, chacun avec son étiquette « Exemple » (`lib/exemples.ts`). |
+| Chercher | `(onglets)/chercher.tsx` | Un champ fixe en haut, une liste. Rien de tapé : « Vus récemment » (5 fiches, sur l'appareil, effaçables), des suggestions, puis les six tuiles de rôle, qui mènent au top. Sans compte, seulement les fiches récupérées, et on le dit. Pas de résultat : on propose de noter la personne. |
+| Top | `(onglets)/top.tsx` | « Top du moment » : un onglet par rôle, une liste numérotée, à jour à chaque avis. Partout au départ, une ville si on veut. Le nombre d'avis est écrit, parce qu'il compte dans l'ordre. Moins de 3 personnes : les rangs qui restent disent « Place à prendre » ; personne : un avis d'exemple du rôle dessous. « Comment y entrer ? » ouvre les trois conditions. Jamais de classement des pires. |
 | Moi | `(onglets)/moi.tsx` | Mon profil : avatar, avis donnés, fois utile ; ma fiche, puis mes avis. La question du top est posée une fois. En décembre et en janvier, « Ton année ». |
 | Réglages | `reglages.tsx` | L'icône menu de Moi. Le top (coupé par défaut), modération, installer, donner son avis, les textes, comptes bloqués, mes données, déconnexion, suppression. |
 | Fiche | `fiche/[id].tsx` | Un profil : avatar, nom, ville, qui gère la fiche ; Noter et « C'est toi ? » ; une rangée de notes, une par rôle, qui sert aussi de filtre. **Jamais de moyenne tous rôles confondus.** Puis les avis. Signaler et Bloquer sont dans « ··· ». |
@@ -95,11 +95,14 @@ démarrage clair à `expo-splash-screen`, puis essayer sur un iPhone et un Andro
 **Règle de visibilité** : sans compte, une fiche non récupérée affiche « Connecte-toi pour voir cette fiche », et la
 recherche ne montre que les fiches récupérées.
 
+**Les tuiles de rôle** (`components/TuilesRoles.tsx`) : un aplat de couleur, le rôle, une phrase. Ni icône ni dessin. Les couleurs sont celles
+des avatars. Elles grandissent avec le téléphone quand elles sont seules à l'écran.
+
 ## Noter en quatre étapes
 
 Des traits de progression en haut, le bouton toujours en bas de l'écran, au-dessus du clavier.
 
-1. **Qui veux-tu noter ?** Un seul champ « Nom ou @ ». On touche une fiche, ou « Créer la fiche de « x » » : le nom, l'Instagram, la ville
+1. **Qui veux-tu noter ?** Un seul champ « Nom ou @ », et dessous les six tuiles de rôle : en toucher une change la question (« Ton coloc, c'est qui ? »), met le curseur dans le champ et saute l'étape 2. On touche une fiche, ou « Créer la fiche de « x » » : le nom, l'Instagram, la ville
    si on n'a pas d'@, et la case « Cette personne a 18 ans ou plus ». Étape sautée si on vient d'une fiche qui a déjà son @.
 2. **Tu as connu Sacha comment ?** Les six rôles en liste, une phrase chacun ; toucher passe à la suite. Étape sautée si on vient avec un rôle.
 3. **Sacha en coloc, c'était comment ?** Cinq grandes étoiles, au demi près. Le libellé décrit ce qui s'est passé, jamais la personne.

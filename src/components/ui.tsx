@@ -218,8 +218,8 @@ export function Champ({
   valide?: boolean; chargement?: boolean; max?: number;
   // Un champ de recherche : gris, sans titre au-dessus (son nom est écrit dedans), avec une croix pour effacer.
   recherche?: boolean; onEffacer?: () => void;
-  // Passe à vrai : le curseur va dans le champ.
-  viser?: boolean;
+  // Passe à vrai, ou change de nombre : le curseur va dans le champ.
+  viser?: boolean | number;
 }) {
   const [focus, setFocus] = useState(false);
   const [hauteur, setHauteur] = useState(0);

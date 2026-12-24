@@ -2,7 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { DemanderAvis } from '@/components/DemanderAvis';
-import { LignePersonne, useSuggestions, type Personne } from '@/components/Suggestions';
+import { LignePersonne, useSuggestions, useVusRecemment, type Personne } from '@/components/Suggestions';
+import { TuilesRoles } from '@/components/TuilesRoles';
 import { Action, Champ, Ecran, Erreur, Section, SqueletteLigne, T, Vide } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
@@ -22,6 +23,8 @@ export default function Chercher() {
   const [erreur, setErreur] = useState<string | null>(null);
   const connecte = !!session;
   const suggestions = useSuggestions();
+  const { vus, effacer } = useVusRecemment();
+  const proposes = (suggestions ?? []).filter((f) => !vus.some((v) => v.id === f.id));
   // Venu du champ de l'accueil : on tape tout de suite, sans toucher un deuxième champ.
   const { saisir } = useLocalSearchParams<{ saisir?: string }>();
 
@@ -74,16 +77,28 @@ export default function Chercher() {
       <Erreur texte={erreur} />
 
       {resultats === null ? (
-        cherche || !suggestions ? <View>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</View> : suggestions.length > 0 ? (
-          <View>
-            <Section premiere titre="Suggestions" />
-            {suggestions.map((f) => <LignePersonne key={f.id} f={f} court />)}
+        cherche || !suggestions ? <View>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</View> : (
+          // Rien d'écrit : les gens d'abord, puis les six rôles. Jamais un écran blanc.
+          <>
+            {vus.length > 0 && (
+              <View>
+                <Section premiere titre="Vus récemment" action={<Action titre="Effacer" onPress={effacer} />} />
+                {vus.map((f) => <LignePersonne key={f.id} f={f} court />)}
+              </View>
+            )}
+            {proposes.length > 0 && (
+              <View>
+                <Section premiere titre="Suggestions" />
+                {proposes.map((f) => <LignePersonne key={f.id} f={f} court />)}
+              </View>
+            )}
+            <View style={{ gap: 8 }}>
+              <Section premiere titre="Les mieux notés par rôle" />
+              <TuilesRoles haut={!vus.length && !proposes.length} label="Les mieux notés, par rôle" onRole={(r) => router.navigate(`/top?role=${r}`)} />
+            </View>
+            {/* Règle de visibilité : dite en clair, sans le mot « récupérée » qu'on ne connaît pas à la première visite. */}
             {!connecte && <Action titre="Avec un compte, tu vois tout le monde" onPress={() => router.push('/connexion?mode=inscription')} />}
-          </View>
-        ) : (
-          // Règle de visibilité : dite en clair, sans le mot « récupérée » qu'on ne connaît pas à la première visite.
-          <Vide titre="Tu cherches qui ?" texte={connecte ? 'Écris son nom, son @, ou colle le lien de son Instagram.' : 'Sans compte, tu vois seulement les gens qui gèrent leur fiche.'}
-            action={connecte ? undefined : 'Créer un compte'} onAction={() => router.push('/connexion?mode=inscription')} />
+          </>
         )
       ) : resultats.length === 0 ? (
         <View>

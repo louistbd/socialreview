@@ -25,6 +25,7 @@ import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
 import { sansErreur, useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
+import { garderVue } from '@/lib/vues';
 import { derniereVisite, estNouveau, marquerVisite } from '@/lib/visites';
 import { lieu } from '@/lib/villes';
 import { recupereesSeulement, VERSION_ESSAI } from '@/lib/reglages';
@@ -83,6 +84,7 @@ export default function FichePage() {
     const laFiche = f.data as unknown as Fiche | null;
     const mienne = !!m.data?.includes(id);
     setFiche(laFiche);
+    if (uid && laFiche && !mienne) garderVue(uid, id);
     setProprietaire(mienne);
     setStats(s as StatRole[]);
     // « Utile » fait remonter les meilleurs avis. Les avis à 2 ★ ou moins restent cachés 24 h, sauf pour leur auteur.

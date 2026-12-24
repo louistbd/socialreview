@@ -73,10 +73,10 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de téléphone ni ton vrai nom (sauf
 si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit rien sur toi.
 
-**Sur ton appareil seulement**, l'appli garde ta connexion, la dernière ville choisie, ta dernière visite sur ta
-fiche, ton « Pas maintenant » au sujet du top et le fait que tu as lu la consigne de l'essai. L'avis que tu es en train d'écrire y reste
+**Sur ton appareil seulement**, l'appli garde ta connexion, la dernière ville choisie, les 5 dernières fiches que tu as ouvertes (« Vus récemment », tu peux
+les effacer dans Chercher), ta dernière visite sur ta fiche, ton « Pas maintenant » au sujet du top et le fait que tu as lu la consigne de l'essai. L'avis que tu es en train d'écrire y reste
 aussi, pour ne pas le perdre : il s'efface quand tu l'envoies, quand tu l'abandonnes, ou quand tu fermes l'onglet ou l'appli. Rien de cela ne sert à la
-publicité. Te déconnecter efface la connexion et l'avis en cours ; désinstaller l'appli ou effacer les données du site efface tout.
+publicité. Te déconnecter efface la connexion, l'avis en cours et ces 5 fiches ; désinstaller l'appli ou effacer les données du site efface tout.
 
 L'appli regarde aussi le fuseau horaire et la langue de ton appareil, pour te montrer une ville de départ et les numéros d'aide
 de ton pays. On ne les garde pas.

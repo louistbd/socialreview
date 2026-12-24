@@ -65,11 +65,12 @@ const TEXTES = [
 ];
 const CONNECTE = [
   ['/', 'Les mieux notés en ce moment'], ['/top', 'Noa Inventé'],
-  ['/top?role=equipe', 'Personne dans le top'], ['/chercher', 'Suggestions'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'],
+  ['/top?role=equipe', 'Place à prendre'], ['/chercher', 'Suggestions'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'],
   ['/fiche/f1', 'Cette personne gère elle-même sa fiche.'], ['/fiche/f1?publie=oui', "C'est en ligne, merci"], ['/fiche/f2', /^Fiche créée par un membre/],
   ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations'], ['/noter', 'Qui veux-tu noter ?'],
 ];
 // Les textes les plus longs que la base accepte.
+const personneADecouvrir = ({ tables: t }) => t.fiches.forEach((f) => { f.dans_le_top = false; });
 const allonger = ({ tables: t }) => {
   t.fiches.forEach((f) => { if (f.nom) f.nom = 'Maximilienne-Alexandrine de la Rochefoucauld-Montmorency Tes'; if (f.insta) f.insta = `${f.id}.maximilienne_alexandrine.x`; });
   t.profiles.forEach((p, i) => { p.pseudo = `UN_PSEUDO_TRES_LON_${String.fromCharCode(65 + i)}`; });
@@ -88,7 +89,11 @@ for (const largeur of [320, 390, 820, 1280]) describe(`${largeur} px`, { concurr
   };
   essai(`${largeur} px : sans compte`, { largeur }, (page, _, t) => visiter(page, PUBLICS, t));
   essai(`${largeur} px : sans compte, inscription et textes`, { largeur }, (page, _, t) => visiter(page, TEXTES, t));
-  essai(`${largeur} px : sans compte, base vide`, { largeur, vide: true }, (page, _, t) => visiter(page, [['/', "Exemple d'avis"], ['/top', 'Personne dans le top'], ['/fiche/f1', "Pas encore d'avis"]], t));
+  essai(`${largeur} px : sans compte, base vide`, { largeur, vide: true }, (page, _, t) => visiter(page, [['/', "Exemples d'avis"], ['/top', 'Place à prendre'], ['/chercher', 'Les mieux notés par rôle'], ['/fiche/f1', "Pas encore d'avis"]], t));
+  essai(`${largeur} px : avec un compte, base vide`, { largeur, vide: true, connecte: true }, async (page, _, t) => {
+    personneADecouvrir(page.base);
+    await visiter(page, [['/', "Note quelqu'un que tu connais"], ['/chercher', 'Les mieux notés par rôle'], ['/noter', 'Qui veux-tu noter ?'], ['/noter?role=vendeur', "Qui t'a vendu un truc ?"], ['/top?role=equipe', "Exemple d'avis"], ['/moi', 'Mes avis']], t);
+  });
   essai(`${largeur} px : avec un compte`, { largeur, connecte: true }, (page, _, t) => visiter(page, CONNECTE, t));
   essai(`${largeur} px : avec les textes les plus longs`, { largeur, connecte: true }, async (page, _, t) => {
     allonger(page.base);

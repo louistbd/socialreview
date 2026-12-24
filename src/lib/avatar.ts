@@ -1,6 +1,12 @@
+import type { Role } from './api';
+
 // L'avatar d'une personne : ses initiales sur une couleur. Les deux sortent du nom et de rien d'autre : pas de photo,
 // rien à deviner sur la vraie personne. Texte blanc dessus : toutes les couleurs ont un contraste d'au moins 4,5.
 export const COULEURS_AVATAR = ['#B23A16', '#B3265C', '#7D3FA8', '#3257C4', '#0B7285', '#1D7A46', '#8A5A00', '#5B6470'];
+// Les tuiles des rôles, dans les mêmes couleurs.
+export const COULEUR_ROLE: Record<Role, string> = {
+  coloc: '#3257C4', proprio: '#1D7A46', vendeur: '#B23A16', acheteur: '#8A5A00', prestataire: '#7D3FA8', equipe: '#0B7285',
+};
 
 const net = (nom: string) => nom.trim().replace(/^@/, '').toLocaleLowerCase('fr').normalize('NFC');
 

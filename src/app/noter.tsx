@@ -5,10 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
 import { PuceVille, useVilleProposee, type VilleCourte } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
+import { useSuggestions } from '@/components/Suggestions';
+import { TuilesRoles } from '@/components/TuilesRoles';
 import { CONSIGNE } from '@/components/Essai';
 import { Icone } from '@/components/Icone';
 import {
-  Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Feuille, Groupe, Info, Ligne, Note, Puce, Squelette, SqueletteLigne, T, Vide,
+  Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Feuille, Groupe, Info, Ligne, Note, Puce, Section, Squelette, SqueletteLigne, T, Vide,
   useMarge, useMoinsDeMouvement, useOrdi, virgule,
 } from '@/components/ui';
 import { enAttente, ficheDejaCreee, MAX_QUALITES, noterV4, QUALITES, ROLES, SELECT_AVIS_V3, type AvisV3, type Qualite, type Role } from '@/lib/api';
@@ -21,7 +23,7 @@ import { cheminNoter } from '@/lib/recuperation';
 import { nomComplet, ROLES_COMMERCE } from '@/lib/nom';
 import { recupereesSeulement, VERSION_ESSAI } from '@/lib/reglages';
 import { sujetInterdit } from '@/lib/sujets';
-import { COMME_ROLE, estRole, MAX_ROLES, ORDRE_ROLES, PHRASE_ROLE, qualitesDuRole, questionNote } from '@/lib/roles';
+import { COMME_ROLE, estRole, MAX_ROLES, ORDRE_ROLES, PHRASE_ROLE, qualitesDuRole, questionNote, QUI_ROLE } from '@/lib/roles';
 import { escapeLike } from '@/lib/recherche';
 import { AVIS_STOCKAGE } from '@/lib/stockage';
 import { lireFiches, mesFiches } from '@/lib/identite';
@@ -93,6 +95,10 @@ function Formulaire({ chemin }: { chemin: string }) {
   const [chargesDe, setChargesDe] = useState<string | null>(null);
   const [chargeDe, setChargeDe] = useState<Role | null>(b?.chargeDe ?? null);
   const [i, setI] = useState(b?.i ?? 0);
+  // Le rôle connu avant le nom : par le lien (/noter?role=proprio) ou touché dans les tuiles. L'étape du rôle est alors sautée.
+  const [voulu, setVoulu] = useState<Role | null>(b?.voulu ?? (estRole(params.role) ? params.role : null));
+  const [viser, setViser] = useState(0);
+  const gens = useSuggestions();
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState<'non' | 'en_cours' | 'publie'>('non');
   const [retenu, setRetenu] = useState(false); // masqué dès l'envoi : la modération le relit
@@ -106,7 +112,7 @@ function Formulaire({ chemin }: { chemin: string }) {
 
   // Fiche passée en lien : on la charge, même sans compte (son nom sert à l'invitation ; la base ne montre alors que les
   // fiches récupérées). `uid` et non `session` : un jeton renouvelé ne doit rien recharger.
-  const { fiche: ficheLien, role: roleLien } = params;
+  const { fiche: ficheLien } = params;
   useEffect(() => {
     if (!ficheLien || loading) return;
     let perime = false;
@@ -136,11 +142,11 @@ function Formulaire({ chemin }: { chemin: string }) {
       for (const a of (data ?? []) as unknown as AvisV3[]) if (a.role) parRole[a.role] = a;
       setMesAvis(parRole);
       setChargesDe(ficheId);
-      const deja = !b && estRole(roleLien) ? parRole[roleLien] : undefined;
+      const deja = !b && voulu ? parRole[voulu] : undefined;
       if (deja) { setNote(Number(deja.note)); setTexte(deja.texte ?? ''); setQualites(deja.qualites); setChargeDe(deja.role ?? null); }
     });
     return () => { perime = true; };
-  }, [ficheId, uid, roleLien, essai, b]);
+  }, [ficheId, uid, voulu, essai, b]);
 
   // Une seule recherche « Nom ou @ » : on touche une fiche existante, sinon on crée la fiche.
   useEffect(() => {
@@ -174,7 +180,7 @@ function Formulaire({ chemin }: { chemin: string }) {
   const prenom = fiche?.nom?.split(' ')[0] ?? (fiche ? nomAffiche : nom.trim().split(' ')[0] || nomAffiche);
   const villeRequise = !fiche && !instaNorm;
   const nomCourt = !fiche && !instaNorm && !!nom.trim() && !nomComplet(nom);
-  const roleDeCommerce = !estRole(params.role) || ROLES_COMMERCE.includes(params.role);
+  const roleDeCommerce = !voulu || ROLES_COMMERCE.includes(voulu);
   const commerce = nomCourt && commerceCoche && roleDeCommerce;
 
   const dejaRoles = ORDRE_ROLES.filter((r) => mesAvis[r]);
@@ -185,7 +191,7 @@ function Formulaire({ chemin }: { chemin: string }) {
 
   // Venue d'une fiche qui a déjà son @ : on saute « Qui ». Venu avec un rôle (« Note ton proprio ») : on saute le rôle,
   // sauf si la limite de 2 rôles l'interdit.
-  const roleImpose = estRole(params.role) && !bloque(params.role);
+  const roleImpose = !!voulu && !bloque(voulu);
   const etapes: Etape[] = [...(params.fiche && fiche?.insta ? [] : ['qui' as const]), ...(roleImpose ? [] : ['role' as const]), 'note', 'mot'];
   const etape = etapes[Math.min(i, etapes.length - 1)];
 
@@ -214,8 +220,8 @@ function Formulaire({ chemin }: { chemin: string }) {
   const texteInitial = (chargeDe && mesAvis[chargeDe]?.texte) || '';
   useEffect(() => {
     if (!uid || envoi === 'publie' || !texte.trim() || texte === texteInitial) return;
-    garderBrouillon({ uid, chemin, fiche, nouvelle, retrouvee, nom, insta, ville: villeChoisie, adulte, commerce: commerceCoche, note, role, qualites, texte, chargeDe, i });
-  }, [uid, chemin, envoi, fiche, nouvelle, retrouvee, nom, insta, villeChoisie, adulte, commerceCoche, note, role, qualites, texte, texteInitial, chargeDe, i]);
+    garderBrouillon({ uid, chemin, fiche, nouvelle, retrouvee, nom, insta, ville: villeChoisie, adulte, commerce: commerceCoche, note, role, qualites, texte, chargeDe, i, voulu });
+  }, [uid, chemin, envoi, fiche, nouvelle, retrouvee, nom, insta, villeChoisie, adulte, commerceCoche, note, role, qualites, texte, texteInitial, chargeDe, i, voulu]);
   // Un texte écrit ne se perd pas sur une touche à côté.
   const fermer = () => (envoi === 'non' && !!texte.trim() && texte !== texteInitial ? setQuitter(true) : partir());
   const reessayer = () => { setKo(null); setEssai((n) => n + 1); };
@@ -224,6 +230,12 @@ function Formulaire({ chemin }: { chemin: string }) {
     haptique.choix(); setFiche(f); setResultats(null);
     if (f.insta) aller(i + 1); // rien d'autre à demander
   };
+  // Une tuile : le rôle d'abord, puis le nom. La retoucher l'enlève.
+  const choisirTuile = (r: Role) => {
+    const nouveau = r === voulu ? null : r;
+    setVoulu(nouveau); setRole(nouveau);
+    if (nouveau) { setQualites((l) => l.filter((q) => qualitesDuRole(nouveau).includes(q))); setViser((n) => n + 1); }
+  };
   const creer = () => {
     const t = recherche.trim();
     if (resembleInsta(t)) { setInsta(normalizeInsta(t) ?? t.replace(/^@/, '')); setNom(''); } else { setNom(t.slice(0, NOM_MAX)); setInsta(''); }
@@ -231,7 +243,7 @@ function Formulaire({ chemin }: { chemin: string }) {
   };
   const changerDePersonne = () => {
     setFiche(null); setNouvelle(false); setRetrouvee(false); setMesAvis({}); setInsta(params.insta ?? '');
-    setChargesDe(null); setChargeDe(null); setRole(estRole(params.role) ? params.role : null);
+    setChargesDe(null); setChargeDe(null); setRole(voulu);
     if (dejaRoles.length) { setNote(0); setTexte(''); setQualites([]); }
   };
 
@@ -358,13 +370,25 @@ function Formulaire({ chemin }: { chemin: string }) {
       {!params.nom && !params.insta && <Action titre="Revenir à la recherche" onPress={changerDePersonne} />}
     </Bloc>
   ) : (
-    <Bloc titre="Qui veux-tu noter ?" texte="Quelqu'un que tu connais, de 18 ans ou plus.">
+    <Bloc titre={voulu ? QUI_ROLE[voulu] : 'Qui veux-tu noter ?'} texte="Quelqu'un que tu connais, de 18 ans ou plus.">
       <Champ recherche label="Nom ou @" value={recherche} onChangeText={setRecherche} onEffacer={() => setRecherche('')} autoCapitalize="none" autoCorrect={false}
-        spellCheck={false} autoComplete="off" autoFocus={!natif} returnKeyType="search" />
+        spellCheck={false} autoComplete="off" autoFocus={ordi} viser={viser} returnKeyType="search" />
       {erreurRecherche ? (
         <View style={{ gap: 4 }}><Erreur texte={erreurRecherche} /><Action titre="Réessayer" onPress={() => setEssai((n) => n + 1)} /></View>
       ) : resultats === null ? (
-        recherche.trim().length >= 3 ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : null
+        recherche.trim().length >= 3 ? <Groupe><SqueletteLigne /><SqueletteLigne /></Groupe> : (
+          <>
+            <TuilesRoles haut={!gens?.length} noter label="Tu l'as connu comment ?" choisi={voulu} onRole={choisirTuile} />
+            {!!gens?.length && (
+              <View>
+                <Section premiere titre="Tu les connais ?" />
+                {gens.slice(0, 5).map((f) => (
+                  <Ligne key={f.id} gros titre={nomDe(f)} gauche={<Avatar nom={nomDe(f)} />} label={`Noter ${nomDe(f)}`} chevron={false} detail={f.ville?.nom} onPress={() => choisirFiche(f)} />
+                ))}
+              </View>
+            )}
+          </>
+        )
       ) : (
         <Groupe>
           {resultats.map((f) => (

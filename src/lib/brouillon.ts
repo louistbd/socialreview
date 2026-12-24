@@ -10,6 +10,7 @@ export type Brouillon = {
   uid: string; chemin: string; // l'adresse de Noter, avec sa fiche et son rôle
   fiche: Fiche | null; nouvelle: boolean; retrouvee: boolean; nom: string; insta: string; ville: VilleCourte | null; adulte: boolean; commerce: boolean;
   note: number; role: Role | null; qualites: Qualite[]; texte: string; chargeDe: Role | null; i: number;
+  voulu?: Role | null; // le rôle touché avant le nom : il retire l'étape du rôle
 };
 const CLE = 'avise.brouillon';
 let enMemoire: string | null = null;

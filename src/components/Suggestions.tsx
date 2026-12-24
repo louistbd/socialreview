@@ -5,10 +5,12 @@ import { Avatar } from './Avatar';
 import { useOuvrirNoter } from './Barres';
 import { Bouton, C, Ligne, Section, T, useMarge } from './ui';
 import { lireFiches, mesFiches } from '@/lib/identite';
+import { recupereesSeulement } from '@/lib/reglages';
 import { supabase } from '@/lib/supabase';
 import { nomDe, type Fiche } from '@/lib/types';
 import { useSession } from '@/lib/useSession';
 import { lieu } from '@/lib/villes';
+import { effacerVues, fichesVues } from '@/lib/vues';
 
 export type Personne = Fiche & { nb?: number };
 
@@ -35,6 +37,29 @@ export function useSuggestions() {
     return () => { perime = true; };
   }, [uid, loading]));
   return gens;
+}
+
+// Les dernières fiches ouvertes, relues dans la base : une fiche retirée n'y est plus.
+export function useVusRecemment() {
+  const { session } = useSession();
+  const uid = session?.user.id;
+  const [vus, setVus] = useState<Personne[]>([]);
+  useFocusEffect(useCallback(() => {
+    if (!uid) return;
+    let perime = false;
+    (async () => {
+      const ids = await fichesVues(uid);
+      if (!ids.length) return void (!perime && setVus([]));
+      const [lues, stats] = await Promise.all([
+        lireFiches((select, recuperees) => { const r = supabase.from('fiches').select(select).in('id', ids); return recupereesSeulement ? recuperees(r) : r; }),
+        supabase.from('fiche_stats').select('fiche_id, nb').in('fiche_id', ids),
+      ]);
+      const fiches = (lues.data ?? []) as unknown as Fiche[];
+      if (!perime) setVus(ids.flatMap((id) => fiches.find((f) => f.id === id) ?? []).map((f) => ({ ...f, nb: stats.data?.find((s) => s.fiche_id === f.id)?.nb })));
+    })();
+    return () => { perime = true; };
+  }, [uid]));
+  return { vus: uid ? vus : [], effacer: () => { setVus([]); if (uid) effacerVues(uid); } };
 }
 
 const combien = (nb?: number) => (nb ? `${nb} avis` : 'Nouveau');

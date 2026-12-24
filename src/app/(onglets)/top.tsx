@@ -2,12 +2,15 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
+import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, type VilleCourte } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
-import { Action, Bouton, C, Ecran, Erreur, Feuille, Onglets, SqueletteLigne, T, Vide, virgule } from '@/components/ui';
+import { PlaceLibre } from '@/components/TuilesRoles';
+import { Action, Bouton, C, Ecran, Erreur, Feuille, Onglets, Section, SqueletteLigne, T, virgule } from '@/components/ui';
 import { QUALITES, ROLES, topDuMois, type LigneTop } from '@/lib/api';
 import { COMME_ROLE, estRole, ORDRE_ROLES } from '@/lib/roles';
+import { EXEMPLES } from '@/lib/exemples';
 import { messageErreur } from '@/lib/erreurs';
 import { nomDe } from '@/lib/types';
 
@@ -36,16 +39,28 @@ export default function Top() {
       <Erreur texte={erreur} />
 
       {top === null ? <View>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</View> : top.length > 0 ? (
-        <View>{top.map((l) => <Rang key={l.fiche_id} l={l} />)}</View>
+        <View>
+          {top.map((l) => <Rang key={l.fiche_id} l={l} />)}
+          {[1, 2, 3].slice(top.length).map((r) => <PlaceLibre key={r} rang={r} />)}
+        </View>
       ) : !erreur && (
-        <Vide titre="Personne dans le top" texte={`Dès 2 avis ${COMME_ROLE[role]}, on y entre avec 4 sur 5 ou plus.`}
-          action="Noter quelqu'un" onAction={() => noter(undefined, role)} />
+        <View style={{ gap: 12 }}>
+          <View>{[1, 2, 3].map((r) => <PlaceLibre key={r} rang={r} />)}</View>
+          <Text style={T.doux}>Dès 2 avis {COMME_ROLE[role]}, on y entre avec 4 sur 5 ou plus.</Text>
+          <Bouton titre="Noter quelqu'un" onPress={() => noter(undefined, role)} />
+        </View>
       )}
 
       {top && (
-        <View style={top.length ? undefined : { alignItems: 'center' }}>
+        <View>
           {top.length > 0 && <Text style={T.mention}>Mis à jour à chaque avis. Le nombre d&apos;avis compte aussi.</Text>}
-          <View><Action titre="Comment y entrer ?" onPress={() => setRegles(true)} /></View>
+          <Action titre="Comment y entrer ?" onPress={() => setRegles(true)} />
+        </View>
+      )}
+      {top?.length === 0 && !erreur && (
+        <View style={{ marginTop: -16 }}>
+          <Section titre="Exemple d'avis" />
+          <AvisCard exemple avis={EXEMPLES[role].avis} fiche={{ id: '', nom: EXEMPLES[role].prenom, insta: null }} />
         </View>
       )}
       <Feuille visible={regles} onClose={() => setRegles(false)} titre="Entrer dans le top"><Entrer onFini={() => setRegles(false)} /></Feuille>

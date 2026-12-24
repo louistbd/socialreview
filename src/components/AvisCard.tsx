@@ -21,7 +21,7 @@ export function quandPublie(visibleLe: string, maintenant = new Date()) {
 }
 
 // Un avis, comme une publication. Avec `fiche` (accueil, Moi), la personne notée est en tête et l'auteur signe au début du texte.
-// Sans (sur la fiche elle-même), c'est l'auteur qui est en tête. `exemple` : l'avis inventé de l'accueil, qui ne mène nulle part.
+// Sans (sur la fiche elle-même), c'est l'auteur qui est en tête. `exemple` : un avis inventé (exemples.ts), marqué comme tel, qui ne mène nulle part.
 export function AvisCard({ avis, fiche, ou, moi, onOptions, pied, exemple }: {
   avis: AvisV3; fiche?: Pick<Fiche, 'id' | 'nom' | 'insta'> | null; ou?: string | null; moi?: string | null; onOptions?: () => void; pied?: ReactNode; exemple?: boolean;
 }) {
@@ -59,6 +59,7 @@ export function AvisCard({ avis, fiche, ou, moi, onOptions, pied, exemple }: {
           <Pressable onPress={() => router.push(`/fiche/${fiche.id}`)} accessibilityRole="link" accessibilityLabel={`Voir la fiche de ${nom}`}
             style={({ pressed }) => [rangee, { minHeight: 44 }, pressed && { opacity: 0.6 }]}>{tete}</Pressable>
         ) : <View style={rangee}>{tete}</View>}
+        {exemple && <Text style={[T.mention, { borderWidth: 1, borderColor: C.bord, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }]}>Exemple</Text>}
         {onOptions && <View style={{ marginRight: -10 }}><BoutonIcone nom="plusOptions" label={`Options de l'avis de ${avis.auteur?.pseudo ?? 'compte supprimé'}`} onPress={onOptions} /></View>}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
