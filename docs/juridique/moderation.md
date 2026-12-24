@@ -248,7 +248,8 @@ Exemples inventés, pour s'entraîner.
 
 La base a contenu des avis de test sur deux vraies personnes, appelées ici **personne A** et **personne B**. Ils
 étaient moqueurs ou insultants. D'après `docs/pilotage/retour-louis.md` (2026-12-19), **les avis sont supprimés,
-mais les deux fiches existent encore**, sans avis. La base n'a pas été relue depuis.
+mais les deux fiches existent encore**, sans avis. **Le 2026-12-24, Louis dit avoir supprimé les deux fiches** (non contrôlé :
+la base n'est pas accessible au Pilotage).
 
 | Fiche | Décision recommandée | Pourquoi |
 |-------|----------------------|----------|

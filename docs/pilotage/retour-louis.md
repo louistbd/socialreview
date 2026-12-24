@@ -35,7 +35,9 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
 ## Essai avec 10 amis : à faire, dans l'ordre (2026-12-23)
 
 La v6 et la version d'essai sont dans `main`. Le site est en ligne : https://socialreview.vercel.app (étapes 2 à 5 faites ; v6, v7 et v8
-collées par Louis, la v8 le 2026-12-24, non contrôlé d'ici). Reste : les étapes 6 à 8.
+collées par Louis, la v8 le 2026-12-24, non contrôlé d'ici). Les 2 fiches de vraies personnes sont
+supprimées (dit par Louis le 2026-12-24). Le nom et le courriel attendent l'ouverture au public. Reste : l'entente de Supabase, les
+invitations, puis fermer les inscriptions.
 
 **L'ordre compte** : l'appli d'abord, la base ensuite. L'ancienne appli ne marche plus avec la base v6. La nouvelle marche avec les deux.
 

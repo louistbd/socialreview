@@ -24,7 +24,7 @@ Garde les réponses : elles prouvent l'accord de chacun. Un testeur qui n'a pas 
 
 | # | Une action | Où |
 |---|------------|----|
-| 1 | Supprime les 2 fiches de vraies personnes | `moderation.md`, section 7 |
+| 1 | (Fait, dit par Louis le 2026-12-24) Supprime les 2 fiches de vraies personnes | `moderation.md`, section 7 |
 | 2 | Crée un courriel réservé à Avisé, sans ton adresse personnelle | Une boîte que tu lis chaque jour |
 | 3 | (Reporté par Louis le 2026-12-24 ; à faire avant l'ouverture au public. D'ici là, les textes disent d'écrire à « la personne qui t'a envoyé le lien ».) Ajoute `EXPO_PUBLIC_RESPONSABLE` (ton nom) et `EXPO_PUBLIC_CONTACT` (ce courriel), puis redéploie | Vercel, réglages du projet, « Environment Variables » |
 | 4 | Accepte l'entente sur les données | [supabase.com/legal/dpa](https://supabase.com/legal/dpa) |
