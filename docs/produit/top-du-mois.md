@@ -1,5 +1,10 @@
 # Top du mois — conception (pôle Produit, 2026-12-16)
 
+> **Depuis la v8 (2026-12-24, demande de Louis)** : l'écran Top montre un classement **en direct**, sur tous les avis, et ne repart
+> plus de zéro. On y entre avec les avis de 2 personnes et 4 sur 5 de moyenne, partout ou dans une ville. Les règles ci-dessous
+> (5 avis dans le mois, comptes de 7 jours, pas de notes croisées, 3 fiches par ville) ne servent plus qu'au **palmarès** du 1er du
+> mois et à ses badges. L'interrupteur est coupé par défaut (Loi 25).
+
 Le classement des personnes les mieux notées du mois, remis à zéro le 1er. Pas de
 classement des pires (vision). Dépend du chantier Cœur v2 (villes, demi-étoiles, avis masqués).
 

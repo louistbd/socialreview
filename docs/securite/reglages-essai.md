@@ -65,6 +65,12 @@ Un projet gratuit peu utilisé pendant 7 jours est **mis en pause**. Le site aff
 - Tu as 1 an pour le faire. Au-delà, il ne reste qu'une sauvegarde à télécharger.
 - La formule gratuite ne fait pas de sauvegarde automatique.
 
+## Avant d'ouvrir au public : le top
+
+Pendant l'essai, 2 avis suffisent pour entrer dans le top, et un compte créé le jour même compte. Entre amis invités, ça va. En
+public, une seule personne avec deux faux comptes ferait monter n'importe qui. Avant d'ouvrir : remettre 5 avis et des comptes de
+7 jours dans `top_du_mois` (`supabase/migrations/20261225100000_v8_top_direct.sql`).
+
 ## Vérifie à la fin
 
 - [ ] Sur ton téléphone, en navigation privée : crée un compte d'essai avec une autre adresse que la tienne. Tu entres tout de suite.

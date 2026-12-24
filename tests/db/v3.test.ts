@@ -533,7 +533,7 @@ describe('top du mois', () => {
   });
 
   const top = async (p: Record<string, unknown> = { p_ville_id: ville }) => {
-    const { data, error } = await anonClient().rpc('top_du_mois', { p_role: 'coloc', ...p });
+    const { data, error } = await anonClient().rpc('top_du_mois', { p_role: 'coloc', p_mois: moisCourant(), ...p });
     if (error) throw error;
     return data as Ligne[];
   };

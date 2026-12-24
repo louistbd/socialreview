@@ -513,17 +513,18 @@ function creerBase({ vide = false, confirmerCourriel = false, rpc = {}, avant = 
 
   function topDuMois({ p_role, p_ville_id, p_mois }) {
     if (!p_role) refuser('role_requis');
+    const direct = !p_mois; // v8 : sans mois, tous les avis publiés, dès 2 personnes et 4 ★ de moyenne
     const mois = (p_mois ?? debutDuMois()).slice(0, 7);
     const fiches = t.fiches.filter((f) => f.owner_id && f.dans_le_top && (!p_ville_id || f.ville_id === p_ville_id)
       && !t.exclusions_top.some((e) => e.fiche_id === f.id && e.mois === mois));
-    const compte = (a) => a.role === p_role && publie(a) && debutDuMois(new Date(a.updated_at)).startsWith(mois)
-      && new Date(a.updated_at) - new Date(trouver('profiles', a.author_id).created_at) >= 7 * JOUR;
+    const compte = (a) => a.role === p_role && publie(a) && (direct || (debutDuMois(new Date(a.updated_at)).startsWith(mois)
+      && new Date(a.updated_at) - new Date(trouver('profiles', a.author_id).created_at) >= 7 * JOUR));
     const classes = fiches.map((f) => ({ f, l: t.avis.filter((a) => a.fiche_id === f.id && compte(a)) }))
-      .filter(({ l }) => new Set(l.map((a) => a.author_id)).size >= 5)
+      .filter(({ l }) => new Set(l.map((a) => a.author_id)).size >= (direct ? 2 : 5) && (!direct || moyenne(l.map((a) => a.note)) >= 4))
       // 5 avis fictifs à 3,5 ★ évitent qu'une fiche peu notée passe devant.
       .map((x) => ({ ...x, score: (5 * 3.5 + x.l.reduce((s, a) => s + a.note, 0)) / (5 + x.l.length) }))
       .sort((a, b) => b.score - a.score || b.l.length - a.l.length);
-    if (p_ville_id && classes.length < 3) return [];
+    if (!direct && p_ville_id && classes.length < 3) return [];
     return classes.slice(0, 10).map(({ f, l, score }, i) => {
       const m = l.find((a) => a.note >= 4 && a.texte);
       return {

@@ -10,13 +10,14 @@ const noter = (uid, o) => [uid, 'rpc/noter_v4', avis(o)];
 const retrait = (uid, o) => [uid, 'rpc/demander_retrait', { p_nom: 'Sacha Fictif', p_insta: null, p_lien: null, p_courriel: 'sacha@example.com', p_motif: 'faux', p_message: null, ...o }];
 const signaler = (uid, avis_id, motif = 'faux') => [uid, 'signalements', { avis_id, reporter_id: uid, motif, detail: null }];
 const inscrire = (pseudo, plus = {}) => [null, 'auth/signup', { email: `${pseudo.replace(/\W/g, '')}@example.com`, password: 'secret123', data: { pseudo, majeur: true, charte: true, version_textes: '2026-12-22', ...plus } }];
+const MOIS = `${new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(new Date()).slice(0, 7)}-01`;
 const LECTURES = [null, 'a1', ALEX, 'x'].flatMap((uid) => [
   ...['fiches?select=id,nom,insta,ville_id,dans_le_top,recuperee', 'fiches?select=*', 'fiches?select=id&recuperee=is.true', 'fiches?select=id,owner_id', 'fiches?select=id&owner_id=not.is.null',
     'profiles?select=id,pseudo', 'profiles?select=is_admin', 'profiles?select=id,created_at', 'avis?select=id,note,texte,role,masque,nb_utiles,mon_utile,compte_recent,auteur:profiles!avis_author_id_fkey(pseudo),reponse:reponses(texte)',
     'reponses?select=*', 'signalements?select=*', 'claims?select=*', 'liens?select=*', 'blocages?select=*', 'palmares?select=mois,rang,fiche_id,role', 'archives?select=*', 'expulsions?select=*',
     'demandes_retrait?select=*', 'retours?select=id', 'retours?select=*', 'fiches?select=photo', 'photos?select=*'].map((q) => [uid, q]),
   ...['f1', 'f4'].flatMap((f) => [[uid, 'rpc/stats_par_role', { p_fiche_id: f }], [uid, 'rpc/qualites_de', { p_fiche_id: f, p_role: null }], [uid, 'rpc/repartition_de', { p_fiche_id: f, p_role: 'coloc' }]]),
-  [uid, 'rpc/a_la_une', { p_ville_id: 1 }], [uid, 'rpc/top_du_mois', { p_role: 'coloc', p_ville_id: 1, p_mois: null }], [uid, 'rpc/chercher_villes', { p_texte: 'qu' }],
+  [uid, 'rpc/a_la_une', { p_ville_id: 1 }], [uid, 'rpc/top_du_mois', { p_role: 'coloc', p_ville_id: 1, p_mois: null }], [uid, 'rpc/top_du_mois', { p_role: 'coloc', p_ville_id: null, p_mois: null }], [uid, 'rpc/top_du_mois', { p_role: 'coloc', p_ville_id: 1, p_mois: MOIS }], [uid, 'rpc/chercher_villes', { p_texte: 'qu' }],
   [uid, 'rpc/mes_fiches', {}], [uid, 'rpc/admin_moi', {}], [uid, 'rpc/mes_donnees', {}], [uid, 'rpc/lister_retours', {}],
 ]);
 const ECRITURES = [
