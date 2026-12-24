@@ -138,7 +138,7 @@ conditions ne limite les droits que te donne la loi.
 
 ## 13. Fin de ton compte
 
-Tu peux supprimer ton compte à tout moment : Moi → Supprimer mon compte. On peut y mettre fin selon les
+Tu peux supprimer ton compte à tout moment : Moi → Réglages → Supprimer mon compte. On peut y mettre fin selon les
 articles 3 et 8.
 
 ## 14. Propriété

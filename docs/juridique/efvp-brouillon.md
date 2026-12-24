@@ -216,7 +216,7 @@ du Québec », mais réglerait la question du droit américain en partie seuleme
 
 | Droit | Comment | Délai annoncé |
 |-------|---------|---------------|
-| Accès et copie | « Télécharger mes données » dans Moi ; le reste par courriel (`moderation.md`, 4.4) | 30 jours |
+| Accès et copie | « Télécharger mes données » dans Réglages ; le reste par courriel (`moderation.md`, 4.4) | 30 jours |
 | Correction | Ses avis dans l'appli ; le reste par courriel | 30 jours |
 | Retrait d'une fiche | Dans l'appli une fois récupérée, ou par le formulaire `/retrait`, sans compte | 30 jours au plus, 7 visés |
 | Retrait du consentement | Supprimer son compte | Immédiat |

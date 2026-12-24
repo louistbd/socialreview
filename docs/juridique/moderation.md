@@ -10,7 +10,7 @@
 
 ## 1. La routine
 
-- **Chaque jour** : ouvrir Moi → Modération et vider la file, dans cet ordre : Danger, contestations,
+- **Chaque jour** : ouvrir Moi → Réglages → Modération et vider la file, dans cet ordre : Danger, contestations,
   Mineur, Harcèlement, Faux, C'est moi, Autre, puis récupérations et liens.
 - **Chaque jour** : lire la boîte courriel de contact.
 - **Tenir un journal** (un tableau suffit) : date, fiche, motif, décision, raison. La base garde 1 an une
@@ -203,7 +203,7 @@ retrait de la fiche, ou de l'avis s'il enfreint la charte.
 ### 4.4 Demandes d'accès, de rectification, de copie
 
 Réponds par écrit **dans les 30 jours** (Loi 25, art. 32 : sans réponse dans ce délai, la demande est
-réputée refusée). Avec un compte, la personne peut toucher « Télécharger mes données » dans Moi.
+réputée refusée). Avec un compte, la personne peut toucher « Télécharger mes données » dans Réglages.
 Le fichier ne contient pas les signalements reçus, l'exclusion du top, les demandes de retrait, les journaux, la copie
 des avis qu'elle a signalés, ses signalements gardés dans l'archive, ni sa réponse à un avis retiré depuis (elle est dans
 l'archive de cet avis : donne-la à la main). **Dis-le dans ta réponse.** Si elle les demande, ne donne jamais

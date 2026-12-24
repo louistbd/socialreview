@@ -242,7 +242,7 @@ Si tu penses qu'une de ces mesures est une erreur, écris-nous : une personne t
 ## 7. Sur quelle base
 
 En créant ton compte, tu acceptes que tes renseignements servent aux fins de la section 6. Tu peux retirer
-ce consentement à tout moment en **supprimant ton compte** (Moi → Supprimer mon compte).
+ce consentement à tout moment en **supprimant ton compte** (Moi → Réglages → Supprimer mon compte).
 
 **Si tu es dans l'Union européenne**, le règlement européen (RGPD) demande une base pour chaque usage :
 
@@ -250,7 +250,7 @@ ce consentement à tout moment en **supprimant ton compte** (Moi → Supprimer m
 |-------|------|
 | Ton compte et ce que tu publies | Le contrat : les conditions que tu acceptes |
 | Une fiche et des avis sur toi, pendant l'essai privé | Ton accord, donné au testeur qui te note. Tu peux le retirer quand tu veux, et la fiche est retirée. |
-| Apparaître dans le top | Ton accord, avec le réglage dans Moi |
+| Apparaître dans le top | Ton accord, dans Réglages |
 | Lire tes retours de testeur, modérer, limiter les abus, garder une archive après un retrait | Notre intérêt légitime : améliorer Avisé, protéger les personnes et pouvoir répondre en justice |
 | Répondre à tes demandes et aux autorités | La loi |
 
@@ -298,7 +298,7 @@ Que tu aies un compte ou qu'une fiche parle de toi, tu peux :
 - **t'opposer** à un usage fondé sur notre intérêt légitime, ou le faire **limiter** le temps d'une vérification ;
 - savoir **d'où vient** un renseignement sur toi.
 
-**Avec un compte**, touche « Télécharger mes données » dans Moi : tu reçois un fichier avec ce qu'on garde sur toi. Il
+**Avec un compte**, touche « Télécharger mes données » dans Réglages : tu reçois un fichier avec ce qu'on garde sur toi. Il
 ne contient pas les signalements reçus, une exclusion du top, les demandes de retrait, les journaux de connexion, la
 copie des avis que tu as signalés, tes signalements gardés dans l'archive, ni ta réponse à un avis retiré depuis : demande-les-nous, on te dira ce qu'on peut te donner sans nuire à quelqu'un d'autre.
 
@@ -481,7 +481,7 @@ conditions ne limite les droits que te donne la loi.
 
 ## 13. Fin de ton compte
 
-Tu peux supprimer ton compte à tout moment : Moi → Supprimer mon compte. On peut y mettre fin selon les
+Tu peux supprimer ton compte à tout moment : Moi → Réglages → Supprimer mon compte. On peut y mettre fin selon les
 articles 3 et 8.
 
 ## 14. Propriété
@@ -511,9 +511,10 @@ Pendant l'essai, Avisé est réservé aux adultes invités.
 - L'essai peut s'arrêter et tout peut être effacé à la fin. On te prévient avant, mais le délai de 30 jours de
   l'article 11 ne s'applique pas.`;
 
-export const SUPPRIMER_COMPTE = `Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Supprimer mon compte**, et confirme.
+export const SUPPRIMER_COMPTE = `Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Réglages** (en haut à droite), touche
+**Supprimer mon compte**, et confirme.
 
-Tu veux garder une copie ? Touche d'abord **Télécharger mes données**, dans **Moi**.
+Tu veux garder une copie ? Touche d'abord **Télécharger mes données**, au même endroit.
 
 ## Ce qui est effacé tout de suite
 

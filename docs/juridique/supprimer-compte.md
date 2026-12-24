@@ -5,9 +5,10 @@
 > Brouillon de travail du pôle Juridique, pas un avis d'avocat.
 > Après chaque modification : `node docs/juridique/generer-textes.mjs`.
 
-Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Supprimer mon compte**, et confirme.
+Dans l'appli Avisé ou sur le site, ouvre **Moi**, puis **Réglages** (en haut à droite), touche
+**Supprimer mon compte**, et confirme.
 
-Tu veux garder une copie ? Touche d'abord **Télécharger mes données**, dans **Moi**.
+Tu veux garder une copie ? Touche d'abord **Télécharger mes données**, au même endroit.
 
 ## Ce qui est effacé tout de suite
 

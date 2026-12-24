@@ -207,7 +207,7 @@ photos, messages privés (il n'y en a pas), informations financières, santé, i
 - Les données sont-elles chiffrées en transit ? **Oui** (HTTPS).
 - Les utilisateurs peuvent-ils demander la suppression de leurs données ? **Oui**.
 - **Lien web de suppression du compte** (obligatoire) : [À REMPLIR PAR LOUIS : URL de la page web qui
-  explique comment supprimer son compte : dans l'appli (Moi → Supprimer mon compte), sur le site web, ou
+  explique comment supprimer son compte : dans l'appli (Moi → Réglages → Supprimer mon compte), sur le site web, ou
   par courriel. C'est l'adresse du site suivie de `/supprimer-compte`]. La page cite le nom « Avisé » et dit ce qui est
   effacé et ce qui est gardé (source : `supprimer-compte.md`).
 - Engagement envers la politique Familles : non applicable (18+).
@@ -277,7 +277,7 @@ MONTHLY TOP
 - No ads, no analytics, no tracking.
 
 ACCOUNT DELETION
-Me (Moi) → "Supprimer mon compte" deletes the account, its reviews and its claimed profile.
+Me (Moi) → Settings (Réglages) → "Supprimer mon compte" deletes the account, its reviews and its claimed profile.
 
 DEMO ACCOUNTS (all content on them is fictional)
 - Member: [demo e-mail] / [password]. Can search, review, report, block, mark reviews as useful.
