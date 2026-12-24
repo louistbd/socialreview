@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
+import { PALETTES } from './couleurs';
 import { C } from './ui';
 
 // Logo Avisé (docs/design/identite-v3.md) : la demi-étoile, moitié jaune (la note donnée), moitié couleur du texte,
@@ -11,23 +12,24 @@ const MOT = 'M51.10 0L38.50 0Q38-2 37.75-4.40Q37.50-6.80 37.50-10.20L37.10-10.20
 const ACCENT = 'M224.90-74L208.50-58.30L197.20-58.30L207.60-74';
 const LARGEUR_COMPLET = 338.06; // pour une hauteur de 75 (viewBox du logo complet)
 
-// `taille` : hauteur en px (le symbole est carré). `couleur` : version d'une seule couleur (sur une couleur, sur une
-// photo, en impression) ; la moitié droite de l'étoile passe alors à 40 % pour garder la demi-étoile lisible.
-export function Logo({ variante = 'complet', taille = 32, couleur }: {
-  variante?: 'symbole' | 'complet'; taille?: number; couleur?: string;
+// `taille` : hauteur en px (le symbole est carré). `surNoir` : posé sur du noir quel que soit le mode (la carte story).
+export function Logo({ variante = 'complet', taille = 32, surNoir }: {
+  variante?: 'symbole' | 'complet'; taille?: number; surNoir?: boolean;
 }) {
-  const gauche = couleur ?? C.jaune, droite = couleur ?? C.texte, opacite = couleur ? 0.4 : 1;
+  const gauche = surNoir ? PALETTES.sombre.jaune : C.jaune, droite = surNoir ? PALETTES.sombre.texte : C.texte;
   const etoile = (
     <>
       <Path d={GAUCHE} fill={gauche} />
-      <Path d={DROITE} fill={droite} fillOpacity={opacite} />
+      <Path d={DROITE} fill={droite} />
     </>
   );
   const complet = variante === 'complet';
+  // Une hauteur à virgule, et le navigateur coupe le bas de l'étoile et des lettres.
+  const haut = Math.round(taille);
   return (
     <View accessible accessibilityRole="image" accessibilityLabel="Avisé">
       {complet ? (
-        <Svg width={(taille * LARGEUR_COMPLET) / 75} height={taille} viewBox={`0 0 ${LARGEUR_COMPLET} 75`}>
+        <Svg width={(haut * LARGEUR_COMPLET) / 75} height={haut} style={{ overflow: 'visible' }} viewBox={`0 0 ${LARGEUR_COMPLET} 75`}>
           <G transform="translate(-4.6 -6.77) scale(0.8805)">{etoile}</G>
           <G transform="translate(104.36 74)">
             <Path d={MOT} fill={droite} />
