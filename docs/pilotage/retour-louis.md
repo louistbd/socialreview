@@ -22,8 +22,8 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
   - contester un avis ;
   - le top du mois avec son palmarès (voir `docs/produit/top-du-mois.md`).
 - **Nom de l'appli : Avisé** (choisi par le pôle Design). Les deux autres pistes étaient Cote (« avoir la cote ») et Noté.
-- **Look (2026-12-23, après les retours de tes amis)** : jaune, noir et blanc, un visage dessiné pour chaque nom, des vignettes à
-  collectionner, des titres en Passion One. Les règles pour garder cette allure sont dans `DESIGN.md`.
+- **Look (v7, 2026-12-23, à ta demande)** : proche d'Instagram. Blanc ou noir, un rond à initiales par personne, cinq icônes, peu de
+  texte. Plus de personnages dessinés ni de grands fonds jaunes. Les règles sont dans `DESIGN.md`.
 - **Provisoire, à confirmer** :
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
