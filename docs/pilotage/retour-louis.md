@@ -24,13 +24,18 @@ toi seul peux trancher. Tenu à jour par le pôle Pilotage.
 - **Nom de l'appli : Avisé** (choisi par le pôle Design). Les deux autres pistes étaient Cote (« avoir la cote ») et Noté.
 - **Look (v7, 2026-12-23, à ta demande)** : proche d'Instagram. Blanc ou noir, un rond à initiales par personne, cinq icônes, peu de
   texte. Plus de personnages dessinés ni de grands fonds jaunes. Les règles sont dans `DESIGN.md`.
+- **Écrans pleins (2026-12-24, à ta demande)** : six tuiles de rôle dans l'accueil, Chercher et Noter, des places à prendre dans le
+  top, et des avis inventés, toujours marqués « Exemple », tant qu'il n'y en a pas de vrais.
+- **Top en direct (2026-12-24, à ta demande)** : dès 2 avis et 4 sur 5, sans attendre la fin du mois. À resserrer avant d'ouvrir au
+  public (`docs/securite/reglages-essai.md`).
 - **Provisoire, à confirmer** :
   - la récupération d'une fiche met dans le top par défaut, avec un interrupteur pour en sortir ;
   - le lancement se fait dans les universités et chez les amis majeurs, pas dans les cégeps (17 ans).
 
 ## Essai avec 10 amis : à faire, dans l'ordre (2026-12-23)
 
-La v6 et la version d'essai sont dans `main`. Le site est en ligne : https://socialreview.vercel.app (étapes 2 et 3 faites).
+La v6 et la version d'essai sont dans `main`. Le site est en ligne : https://socialreview.vercel.app (étapes 2 à 5 faites ; v6, v7 et v8
+collées par Louis, la v8 le 2026-12-24, non contrôlé d'ici). Reste : les étapes 6 à 8.
 
 **L'ordre compte** : l'appli d'abord, la base ensuite. L'ancienne appli ne marche plus avec la base v6. La nouvelle marche avec les deux.
 
