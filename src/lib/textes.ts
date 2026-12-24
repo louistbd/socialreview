@@ -153,8 +153,8 @@ On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de t�
 si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit rien sur toi.
 
 **Sur ton appareil seulement**, l'appli garde ta connexion, la ville choisie pour l'accueil, ta dernière visite sur ta
-fiche, ton « Pas maintenant » au sujet du top et le fait que tu as vu la présentation et lu la consigne de l'essai. L'avis que tu es en train d'écrire y reste aussi, pour ne pas le perdre :
-il s'efface quand tu l'envoies, quand tu l'abandonnes, ou quand tu fermes l'onglet ou l'appli. Rien de cela ne sert à la
+fiche, ton « Pas maintenant » au sujet du top et le fait que tu as lu la consigne de l'essai. L'avis que tu es en train d'écrire y reste
+aussi, pour ne pas le perdre : il s'efface quand tu l'envoies, quand tu l'abandonnes, ou quand tu fermes l'onglet ou l'appli. Rien de cela ne sert à la
 publicité. Te déconnecter efface la connexion et l'avis en cours ; désinstaller l'appli ou effacer les données du site efface tout.
 
 L'appli regarde aussi le fuseau horaire et la langue de ton appareil, pour te montrer une ville de départ et les numéros d'aide
