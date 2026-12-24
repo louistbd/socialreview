@@ -62,7 +62,8 @@ essai('base vide : l’accueil donne par où commencer, et les exemples ne mène
   assert.equal(await page.getByRole('link', { name: /^Voir la fiche de/ }).filter({ visible: true }).count(), 0);
   await bouton(page, /^Demander un avis à un ami/).click();
   await voir(page, 'Demande ton premier avis');
-  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).last().click();
+  await nePasVoir(page, 'Demande ton premier avis');
   await bouton(page, 'Vente. Je lui ai acheté un truc').click();
   await allerA(page, /^\/noter\?role=vendeur/);
   await voir(page, "Qui t'a vendu un truc ?");

@@ -169,12 +169,13 @@ essai('Avisé ouvert pile pendant une mise en ligne : la page se redemande toute
 });
 
 essai('les fichiers de départ ne reviennent jamais : trois essais, puis on arrête', {}, async (page) => {
-  let demandes = 0;
-  await page.route(/\/_expo\/.*\/entry-/, (route) => { demandes++; return route.fulfill(RIEN); });
+  let ouvertures = 0; // les pages, pas les fichiers : Firefox redemande deux fois un fichier absent
+  page.on('request', (r) => { if (r.isNavigationRequest()) ouvertures++; });
+  await page.route(/\/_expo\/.*\/entry-/, (route) => route.fulfill(RIEN));
   await page.goto('/');
   await page.getByText("C'est long… Vérifie ta connexion, puis recharge la page.").waitFor({ timeout: 11000 }); // après 1 s, 2 s, puis 3 s
   await page.waitForTimeout(1500);
-  assert.equal(demandes, 4);
+  assert.equal(ouvertures, 4);
   page.journal.length = 0;
 });
 
