@@ -7,11 +7,18 @@ essai('Moi : ma fiche, le top, mes avis', { connecte: true }, async (page) => {
   await voir(page, 'Alex Démo');
   await voir(page, 'Déménagement rapide et soigné.');
   await voir(page, 'On te met dans le top de ta ville ?');
-  await page.getByRole('switch', { name: 'Apparaître dans le top' }).click();
+  await bouton(page, 'Oui, mets-moi dans le top').click();
   await nePasVoir(page, 'On te met dans le top de ta ville ?');
+  // Le même choix se change dans Réglages, et il tient.
+  await bouton(page, 'Réglages').click();
+  const top = page.getByRole('switch', { name: 'Apparaître dans le top' });
+  await top.waitFor();
+  assert.ok(await top.isChecked());
+  await Promise.all([page.waitForResponse(/rest\/v1\//), top.click()]);
   await page.reload();
-  await voir(page, 'Alex Démo');
-  assert.ok(await page.getByRole('switch', { name: 'Apparaître dans le top' }).isChecked());
+  await top.waitFor();
+  assert.equal(await top.isChecked(), false);
+  await page.goto('/moi');
 
   await bouton(page, 'Supprimer').click();
   await bouton(page, "Supprimer l'avis").click();
@@ -23,6 +30,7 @@ essai('Moi : ma fiche, le top, mes avis', { connecte: true }, async (page) => {
 essai('Moi : supprimer son compte efface tout', { connecte: 'x' }, async (page) => {
   await page.goto('/moi');
   await voir(page, 'Camille Exemple');
+  await bouton(page, 'Réglages').click();
   await bouton(page, 'Supprimer mon compte').click();
   await voir(page, 'Supprimer ton compte ?');
   await bouton(page, 'Supprimer mon compte').last().click();
@@ -45,7 +53,7 @@ essai('Modération : traiter toute la file', { connecte: true }, async (page) =>
     await voir(page, `${nom} ?`);
     await Promise.all([page.waitForResponse(/rest\/v1\/rpc/), bouton(page, nom).last().click()]);
   };
-  await page.goto('/moi');
+  await page.goto('/reglages');
   await bouton(page, /^Modération/).click();
   await allerA(page, '/admin');
   await voir(page, '5 demandes à traiter');

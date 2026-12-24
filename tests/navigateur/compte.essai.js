@@ -73,6 +73,8 @@ essai('se connecter, rester connecté après un rechargement, se déconnecter', 
   await voir(page, 'alex_demo');
   await page.reload();
   await voir(page, 'alex_demo');
+  await bouton(page, 'Réglages').click();
+  await allerA(page, '/reglages');
   await bouton(page, 'Se déconnecter').click();
   await allerA(page, '/');
   await page.goto('/moi');
@@ -111,6 +113,7 @@ essai('mot de passe oublié : du lien reçu au nouveau mot de passe', {}, async 
   await champ(page, 'Nouveau mot de passe').fill('tout-nouveau');
   await bouton(page, 'Enregistrer').click();
   await allerA(page, '/moi');
+  await bouton(page, 'Réglages').click();
   await bouton(page, 'Se déconnecter').click();
   await allerA(page, '/');
   await page.goto('/connexion');

@@ -1,10 +1,10 @@
-// À 320, 390 et 1280 px : chaque écran a son contenu, rien ne déborde, aucune erreur dans la console.
+// Petit téléphone, téléphone, tablette, ordinateur : chaque écran a son contenu, rien ne déborde, aucune erreur dans la console.
 const { describe } = require('node:test');
 const { choisirRole, avancer, assert, preparer, bouton, champ, voir, donnerNote } = require('./outils');
 const { essai } = preparer();
 
 // Les éléments visibles qui sortent de l'écran, ou dont le texte sort du bouton.
-// Une rangée qui défile de côté (rôles, tops de l'accueil) a le droit de dépasser.
+// Une rangée qui défile de côté (les rôles, les n° 1 du mois) a le droit de dépasser.
 const debordements = (page) => page.evaluate(() => {
   const defile = (e) => {
     for (let p = e.parentElement; p; p = p.parentElement) {
@@ -55,7 +55,7 @@ const juger = (page, t) => {
 
 // Chaque écran et un texte qui prouve qu'il s'est vraiment affiché.
 const PUBLICS = [
-  ['/', /bouche|Noter quelqu/], ['/top', /Pour y entrer|Les trois places sont libres/], ['/chercher', 'Avec un compte, tu vois tout le monde'], ['/moi', 'Créer un compte'],
+  ['/', 'Lis les avis avant de dire oui'], ['/top', 'Comment y entrer ?'], ['/chercher', 'Tu cherches qui ?'], ['/moi', 'Créer un compte'], ['/bienvenue', 'On note un rôle, pas une vie'],
   ['/fiche/f1', 'Avis modérés, droit de réponse'], ['/fiche/f2', 'Connecte-toi pour voir cette fiche'], ['/connexion', 'Connecte-toi'],
   ['/noter', 'Connecte-toi pour noter'], ['/noter?fiche=f1', 'Tu connais Camille Exemple ?'],
 ];
@@ -64,10 +64,10 @@ const TEXTES = [
   ['/retrait', 'Pas besoin de compte.'], ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite'],
 ];
 const CONNECTE = [
-  // Les personnes d'exemple sont à Montréal : en France, l'accueil et le top sont vides.
-  ...(process.env.FUSEAU === 'Europe/Paris' ? [['/', 'Tu veux noter qui ?'], ['/top', 'Les trois places sont libres']] : [['/', 'Les n° 1 du mois'], ['/top', 'Noa Inventé']]),
-  ['/top?role=equipe', 'Les trois places sont libres'], ['/chercher', /^Trois lettres suffisent/], ['/moi', 'Mes avis'],
-  ['/fiche/f1', 'Tous les rôles'], ['/fiche/f1?publie=oui', "C'est en ligne, merci"], ['/fiche/f2', /^Fiche créée par un membre/],
+  // Les personnes d'exemple sont à Montréal : en France, le top de la ville est vide.
+  ['/', 'Les n° 1 du mois'], ['/top', process.env.FUSEAU === 'Europe/Paris' ? 'Personne dans le top' : 'Noa Inventé'],
+  ['/top?role=equipe', 'Personne dans le top'], ['/chercher', 'Tu cherches qui ?'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'],
+  ['/fiche/f1', 'Cette personne gère elle-même sa fiche.'], ['/fiche/f1?publie=oui', "C'est en ligne, merci"], ['/fiche/f2', /^Fiche créée par un membre/],
   ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations'], ['/noter', 'Qui veux-tu noter ?'],
 ];
 // Les textes les plus longs que la base accepte.
@@ -78,7 +78,7 @@ const allonger = ({ tables: t }) => {
   t.villes.forEach((v) => { v.nom = 'Sainte-Marguerite-du-Lac-Masson'; });
 };
 
-for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency: 4 }, () => {
+for (const largeur of [320, 390, 820, 1280]) describe(`${largeur} px`, { concurrency: 4 }, () => {
   const visiter = async (page, ecrans, t) => {
     for (const [adresse, texte] of ecrans) {
       await page.goto(adresse);
@@ -89,20 +89,11 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
   };
   essai(`${largeur} px : sans compte`, { largeur }, (page, _, t) => visiter(page, PUBLICS, t));
   essai(`${largeur} px : sans compte, inscription et textes`, { largeur }, (page, _, t) => visiter(page, TEXTES, t));
-  essai(`${largeur} px : sans compte, base vide`, { largeur, vide: true }, (page, _, t) => visiter(page, [['/', "Exemple d'avis"], ['/top', 'Les trois places sont libres'], ['/fiche/f1', /Personne n'a encore donné d'avis/]], t));
+  essai(`${largeur} px : sans compte, base vide`, { largeur, vide: true }, (page, _, t) => visiter(page, [['/', "Exemple d'avis"], ['/top', 'Personne dans le top'], ['/fiche/f1', "Pas encore d'avis"]], t));
   essai(`${largeur} px : avec un compte`, { largeur, connecte: true }, (page, _, t) => visiter(page, CONNECTE, t));
   essai(`${largeur} px : avec les textes les plus longs`, { largeur, connecte: true }, async (page, _, t) => {
     allonger(page.base);
-    await visiter(page, [['/', 'Les n° 1 du mois'], ['/top', 'Pour y entrer'], ['/moi', 'Mes avis'], ['/fiche/f1', 'Tous les rôles'], ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations']], t);
-  });
-  essai(`${largeur} px : la présentation`, { largeur, presentation: true }, async (page, _, t) => {
-    await page.goto('/bienvenue');
-    for (const [titre, suite] of [[/^Ton coloc/, 'Valider ma note'], [/^Voilà sa note/, 'Suite'], [/^Un podium chaque mois/, null]]) {
-      await voir(page, titre);
-      await regarder(page, `présentation, ${titre}`);
-      if (suite) await bouton(page, suite).click();
-    }
-    juger(page, t);
+    await visiter(page, [['/', 'Les n° 1 du mois'], ['/top', 'Comment y entrer ?'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'], ['/fiche/f1', 'Cette personne gère elle-même sa fiche.'], ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations']], t);
   });
   essai(`${largeur} px : les étapes de Noter et les feuilles`, { largeur, connecte: true }, async (page, _, t) => {
     await page.goto('/noter');
@@ -121,8 +112,8 @@ for (const largeur of [320, 390, 1280]) describe(`${largeur} px`, { concurrency:
     await donnerNote(page, 1.5);
     await regarder(page, 'note');
     await avancer(page);
-    await voir(page, 'Aperçu');
-    await regarder(page, 'aperçu');
+    await voir(page, 'Tu veux raconter ?');
+    await regarder(page, 'le mot');
     await page.goto('/fiche/f2');
     await bouton(page, /^C'est toi \?/).click();
     await voir(page, 'Recevoir mon code');

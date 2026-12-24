@@ -101,7 +101,7 @@ essai('session expirée pendant un avis : on se reconnecte et on le retrouve', {
 essai('deux onglets : déconnecté dans l’un, l’autre le voit et ne garde rien', { connecte: true }, async (page) => {
   await ecrire(page, 'Répond vite.');
   const second = await page.context().newPage();
-  await second.goto('/moi');
+  await second.goto('/reglages');
   await bouton(second, 'Se déconnecter').click();
   await bouton(page, "J'ai déjà un compte").waitFor();
   await nePasVoir(page, 'Répond vite.');

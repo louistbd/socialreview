@@ -68,8 +68,7 @@ const lancerNavigateur = () => require('playwright')[MOTEUR].launch(MOTEUR === '
 // - base : une base déjà ouverte (page.base), pour voir la même chose depuis deux comptes
 // - avant : la base d'avant la migration v6_identites (AVISE_AVANT=1 pour rejouer tous les parcours ainsi)
 // - rpc, confirmerCourriel : voir creerBase ; contexte : options Playwright en plus
-// - presentation : laisser la présentation s'ouvrir, comme à une vraie première visite
-async function ouvrir(navigateur, { connecte = false, vide = false, appareil = 'iPhone 13', largeur, base, rpc, avant, confirmerCourriel, presentation = false, contexte } = {}) {
+async function ouvrir(navigateur, { connecte = false, vide = false, appareil = 'iPhone 13', largeur, base, rpc, avant, confirmerCourriel, contexte } = {}) {
   const { devices } = require('playwright');
   const { defaultBrowserType, ...telephone } = devices[appareil];
   const taille = largeur && (largeur < 900
@@ -85,8 +84,6 @@ async function ouvrir(navigateur, { connecte = false, vide = false, appareil = '
   const aMoi = []; // les erreurs de cette page seulement
   const noter = (ligne) => { journal.push(ligne); aMoi.push(ligne); };
 
-  // La présentation s'ouvre à la toute première visite. Ailleurs que dans son essai, on la dit déjà vue.
-  if (!presentation) await c.addInitScript(() => localStorage.setItem('avise.presentation', 'vue'));
   if (connecte) {
     const session = b.session(connecte === true ? UID : connecte);
     // Une seule fois par onglet : après une déconnexion, recharger la page ne reconnecte pas.

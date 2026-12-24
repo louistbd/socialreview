@@ -1,16 +1,14 @@
-// Chaque texte reste lisible en mode sombre et en mode clair (WCAG AA) : 4,5 pour un texte, 3 pour une étoile ou un cadre.
-// Un écran pose une couleur sur un nouveau fond ? Ajouter la paire ici.
+// Chaque texte reste lisible en mode sombre et en mode clair (WCAG AA) : 4,5 pour un texte, 3 pour un cadre.
+// Un écran pose une couleur sur un nouveau fond ? Ajouter la paire ici. Les étoiles n'y sont pas : la note est toujours écrite à côté.
 import { type Couleur, PALETTES } from '@/components/couleurs';
-import { motif, TENUES, visage } from '@/lib/visage';
+import { COULEURS_AVATAR } from '@/lib/avatar';
 
-const FONDS: Couleur[] = ['fond', 'carte', 'haute', 'barre', 'accentFond'];
+const FONDS: Couleur[] = ['fond', 'feuille', 'haute'];
 const TEXTES: [Couleur, Couleur[]][] = [
-  ['texte', [...FONDS, 'erreurFond']], ['doux', FONDS], ['faible', FONDS], ['accent', FONDS], ['ok', FONDS],
-  ['erreur', [...FONDS, 'erreurFond']], ['surJaune', ['jaune']], ['surBouton', ['bouton', 'boutonSurvol', 'boutonPresse']],
+  ['texte', [...FONDS, 'erreurFond', 'bord']], ['doux', FONDS], ['faible', FONDS], ['ok', FONDS],
+  ['erreur', [...FONDS, 'erreurFond']], ['surBouton', ['bouton', 'boutonSurvol']],
 ];
-const DESSINS: [Couleur, Couleur[]][] = [
-  ['bordChamp', ['fond', 'carte']], ['etoileTrait', ['fond', 'carte', 'barre']], ['etoileVide', ['fond', 'carte', 'barre']],
-];
+const DESSINS: [Couleur, Couleur[]][] = [['bordChamp', ['fond', 'feuille']]];
 
 const clarte = (hex: string) => {
   if (!/^#[0-9A-F]{6}$/i.test(hex)) throw new Error(`couleur illisible : ${hex}`);
@@ -34,15 +32,7 @@ test.each(Object.entries(PALETTES))('mode %s : textes et dessins se lisent', (_m
   expect(faibles).toEqual([]);
 });
 
-test('un nom donne toujours le même visage, avec ou sans @, et aucun fond ne se confond avec le jaune', () => {
-  expect(visage('@Camille')).toEqual(visage('camille '));
-  expect(motif('Camille')).toEqual(motif('Camille'));
-  expect(new Set(['Sacha', 'Inès', 'Léa', 'Hugo', 'Awa'].map((n) => JSON.stringify(visage(n)))).size).toBe(5);
-  expect(TENUES.filter((t) => t.fond === PALETTES.clair.jaune)).toEqual([]);
-});
-
-test('une vraie personne garde son visage, quelle que soit sa note : l’humeur ne change que les yeux et la bouche', () => {
-  const nb = (h?: 'penaud' | 'fier') => visage('Sacha', { humeur: h }).tenue;
-  expect(nb('penaud')).toEqual(nb('fier'));
-  expect(nb()).toEqual(nb('fier'));
+test('du blanc se lit sur chaque avatar et sur la pastille', () => {
+  const faibles = [...COULEURS_AVATAR, PALETTES.clair.pastille, PALETTES.sombre.pastille].filter((c) => contraste('#FFFFFF', c) < 4.5);
+  expect(faibles).toEqual([]);
 });

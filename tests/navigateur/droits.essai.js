@@ -53,7 +53,7 @@ for (const [ou, contexte, present, absent] of [
 }
 
 essai('télécharger ses données', { connecte: true }, async (page) => {
-  await page.goto('/moi');
+  await page.goto('/reglages');
   await voir(page, 'Télécharger mes données');
   const [fichier] = await Promise.all([page.waitForEvent('download'), page.getByText('Télécharger mes données').click()]);
   assert.match(fichier.suggestedFilename(), /^mes-donnees-avise-\d{4}-\d\d-\d\d\.json$/);
@@ -62,7 +62,7 @@ essai('télécharger ses données', { connecte: true }, async (page) => {
 });
 
 essai('donner son avis sur Avisé : la Modération le lit, une seule fois', { connecte: true }, async (page) => {
-  await page.goto('/moi');
+  await page.goto('/reglages');
   await page.getByText('Donner mon avis sur Avisé').click();
   await champ(page, "Qu'est-ce qui t'a gêné, ou plu ?").fill('Le bouton est trop bas.\nLe reste est clair.');
   await bouton(page, 'Envoyer').dblclick();

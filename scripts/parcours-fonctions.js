@@ -23,7 +23,7 @@ const photo = (p, nom) => captures && p.waitForTimeout(450).then(() => p.screens
 const bouton = (p, nom) => p.getByRole('button', { name: nom, exact: typeof nom === 'string' }).filter({ visible: true }).last();
 
 // La feuille est arrivée et la précédente est partie (0,25 s) : avant, l'ancienne garde le curseur et Échap ne fait rien.
-const posee = (p) => p.waitForFunction(() => { const m = document.querySelectorAll('[aria-modal="true"]'); return m.length === 1 && m[0].getAttribute('role') === 'dialog'; });
+const posee = (p) => p.waitForFunction(() => { const m = document.querySelectorAll('[aria-modal="true"]:not([data-ecran])'); return m.length === 1 && m[0].getAttribute('role') === 'dialog'; });
 
 // Remplace la réponse de la fausse base pour une table ou une fonction. reponse(corps, url, methode) : données, ou { erreur }, ou
 // 'panne' (réseau coupé), ou undefined (laisser la fausse base répondre). `appels` garde les écritures.
@@ -89,7 +89,7 @@ const PARCOURS = {
     await p.goto(`${U}/noter?fiche=f1&role=proprio`);
     await p.getByRole('slider').press('ArrowRight');
     await bouton(p, 'Continuer').dblclick();
-    await voir(p, 'double touche : l\'aperçu reste affiché', 'Aperçu');
+    await voir(p, 'double touche : le mot reste affiché', 'Tu veux raconter ?');
     verifier('double touche sur Continuer : rien n\'est publié', compte(0, appels, 'POST', 'noter_v4'), JSON.stringify(appels));
     await p.locator('textarea').fill('Répond vite.');
     await photo(p, 'noter-apercu');
@@ -244,7 +244,7 @@ const PARCOURS = {
     await photo(p, 'recuperer-code');
     verifier('récupérer, double touche : une seule demande', compte(1, appels, 'POST', 'demander_claim'), JSON.stringify(appels));
     await p.goto(`${U}/moi`);
-    await voir(p, 'Moi : demande en attente', 'En attente de vérification');
+    await voir(p, 'Moi : demande en attente', /^En attente/);
     etat = 'rejete'; await p.reload();
     await voir(p, 'Moi : demande refusée, sans redonner le code', "Refusée : le code n'a pas été trouvé");
   },
@@ -275,7 +275,7 @@ const PARCOURS = {
     verifier('Modération, double touche : une seule action', compte(1, appels, 'POST', 'traiter_signalement'), JSON.stringify(appels));
     for (const [titre, nom] of [['Relier', 'valider_lien'], ['Valider', 'valider_claim'], ['Expulser test_1', 'expulser']]) {
       await bouton(p, titre).click(); await p.waitForTimeout(400); await bouton(p, titre).click();
-      await p.locator('[aria-modal="true"]').waitFor({ state: 'detached' }); // la feuille partie, sinon elle prend le toucher suivant
+      await p.locator('[aria-modal="true"]:not([data-ecran])').waitFor({ state: 'detached' }); // la feuille partie, sinon elle prend le toucher suivant
       verifier(`Modération : ${titre}`, compte(1, appels, 'POST', nom), JSON.stringify(appels));
     }
     await bouton(p, 'Afficher').click();
@@ -412,7 +412,7 @@ const PARCOURS = {
   async 'retrait sans compte'(b) {
     const p = await ouvrir(b);
     await p.goto(U);
-    await p.getByRole('button', { name: 'Faire retirer une fiche qui parle de moi' }).click();
+    await p.getByRole('button', { name: /^Une fiche parle de moi/ }).click();
     await voir(p, 'retrait : atteint depuis l\'accueil', 'Pas besoin de compte.');
     verifier('retrait : ne part pas vide', await bouton(p, 'Envoyer ma demande').isDisabled(), '');
     await p.getByRole('radio', { name: 'Elle me met en danger' }).click();
@@ -442,7 +442,7 @@ const PARCOURS = {
       const p = await ouvrir(b, { connecte: true, avant }), quand = avant ? 'avant' : 'après';
       const lus = []; p.on('request', (q) => { if (/owner_id|is_admin|created_by/.test(q.url())) lus.push(q.url()); });
       await p.goto(`${U}/moi`);
-      await voir(p, `${quand} v6 : Moi montre ma fiche`, 'Carte story'); await voir(p, `${quand} v6 : l'admin voit Modération`, 'Modération');
+      await voir(p, `${quand} v6 : Moi montre ma fiche`, 'Carte story'); await p.goto(`${U}/reglages`); await voir(p, `${quand} v6 : l'admin voit Modération`, 'Modération');
       await p.goto(`${U}/fiche/f3`); await voir(p, `${quand} v6 : ma fiche est la mienne`, 'Demander un avis');
       await p.goto(`${U}/noter?fiche=f3`); await voir(p, `${quand} v6 : je ne me note pas`, "C'est ta fiche");
       await p.goto(`${U}/chercher`); await p.getByLabel(/nom/i).first().fill('Camille'); await voir(p, `${quand} v6 : la recherche répond`, 'Camille Exemple');
@@ -479,10 +479,10 @@ const PARCOURS = {
     const p = await ouvrir(b, { connecte: true });
     await p.goto(`${U}/`);
     await voir(p, 'essai : la consigne à la première visite', /^Essai privé, entre adultes invités/); await voir(p, 'essai : l\'étiquette', "Version d'essai"); await photo(p, 'essai-accueil');
-    await bouton(p, "J'ai compris").click(); await p.reload(); await voir(p, 'essai : accueil relu', "Noter quelqu'un"); await p.waitForTimeout(500);
+    await bouton(p, "J'ai compris").click(); await p.reload(); await voir(p, 'essai : accueil relu', 'Les n° 1 du mois'); await p.waitForTimeout(500);
     verifier('essai : la consigne fermée ne revient pas', !(await texte(p)).includes('Essai privé'), '');
     await p.goto(`${U}/fiche/f1`); await voir(p, 'essai : une fiche', 'Camille Exemple');
-    await p.goto(`${U}/moi`); await p.getByText('Donner mon avis sur Avisé').click();
+    await p.goto(`${U}/reglages`); await p.getByText('Donner mon avis sur Avisé').click();
     await p.getByLabel(/Qu'est-ce qui t'a gêné/).fill('Le bouton est trop bas.'); await photo(p, 'essai-retour');
     await bouton(p, 'Envoyer').dblclick(); await voir(p, 'retour : envoyé', "Merci, c'est envoyé.");
     const [r, ...autres] = p.base.tables.retours;
@@ -493,7 +493,7 @@ const PARCOURS = {
     const q = await ouvrir(b, { connecte: true });
     const absente = () => ({ code: 'PGRST202', erreur: 'Could not find the function' });
     await base(q, { retours: () => ({ code: 'PGRST205', erreur: 'Could not find the table' }), lister_retours: absente });
-    await q.goto(`${U}/moi`); await voir(q, 'sans la migration : Moi', 'Télécharger mes données'); await q.waitForTimeout(700);
+    await q.goto(`${U}/reglages`); await voir(q, 'sans la migration : Réglages', 'Télécharger mes données'); await q.waitForTimeout(700);
     verifier('sans la migration : pas de bouton', !(await texte(q)).includes('Donner mon avis sur Avisé'), '');
     await q.goto(`${U}/admin`); await voir(q, 'sans la migration : la Modération marche', 'Récupérations de fiche');
     const i = await ouvrir(b); await i.goto(`${U}/connexion?mode=inscription`);
@@ -515,7 +515,7 @@ const PARCOURS = {
     await p.goto(`${U}/fiche/f2`); await bouton(p, /^C'est toi \?/).click();
     await voir(p, 'récupérer : dit que la fiche se lira sans compte', /tout le monde puisse la lire avec ses avis, même sans compte/);
     await photo(p, 'recuperer-accord');
-    await p.goto(`${U}/moi`); await p.getByText('Supprimer mon compte').first().click();
+    await p.goto(`${U}/reglages`); await p.getByText('Supprimer mon compte').first().click();
     await voir(p, 'supprimer son compte : dit que des traces restent', /Quelques traces restent un temps limité/);
     await p.waitForTimeout(400); await photo(p, 'supprimer-traces');
     await bouton(p, 'Vois lesquelles').click();
@@ -585,7 +585,7 @@ const PARCOURS = {
     const p = await ouvrir(b, { connecte: true });
     let absente = true;
     await base(p, { mes_donnees: () => (absente ? { erreur: 'Could not find the function', code: 'PGRST202' } : undefined) });
-    await p.goto(`${U}/moi`);
+    await p.goto(`${U}/reglages`);
     await p.getByText('Télécharger mes données').click();
     await voir(p, 'mes données, avant la migration : le dit', /Le téléchargement n'est pas encore ouvert/);
     absente = false;
@@ -626,7 +626,7 @@ const PARCOURS = {
       qualites: i < 3 ? ['propre'] : [], created_at: `${annee}-0${i + 1}-10T12:00:00Z`, visible_le: `${annee}-0${i + 1}-10T12:00:00Z` }));
     p.base.tables.avis.push({ ...modele, id: '49', fiche_id: 'f3', author_id: 'v5', note: 1, created_at: `${annee - 1}-06-10T12:00:00Z`, visible_le: `${annee - 1}-06-10T12:00:00Z` });
     await p.goto(`${U}/moi`);
-    await voir(p, 'Moi : les avis trouvés utiles', 'Tes avis ont été trouvés utiles 3 fois.');
+    await p.getByLabel('Tes avis ont été trouvés utiles 3 fois', { exact: true }).waitFor({ timeout: 6000 }).then(() => verifier('Moi : les avis trouvés utiles', true), () => verifier('Moi : les avis trouvés utiles', false, 'le nombre manque'));
     await voir(p, 'Moi en décembre : ton année', `Ton année ${annee}`);
     await photo(p, 'moi-annee');
     await p.getByText(`Ton année ${annee}`).click();

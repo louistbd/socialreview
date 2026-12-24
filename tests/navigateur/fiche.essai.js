@@ -43,12 +43,14 @@ essai('une fiche avec un compte : la note de chaque rôle', { connecte: true }, 
   await page.goto('/fiche/f2');
   await voir(page, 'Fiche créée par un membre');
   await page.goto('/fiche/f1');
-  await bouton(page, 'Vente : 4,5 sur 5, 1 avis. Voir le détail').waitFor();
-  await bouton(page, 'Coloc : 4,5 sur 5, 2 avis. Voir le détail').click();
-  await voir(page, "Ce qu'on en dit");
+  const role = (nom) => page.getByRole('tab', { name: nom });
+  await role('Vente : 4,5 sur 5, 1 avis. Voir le détail').waitFor();
+  await role('Coloc : 4,5 sur 5, 2 avis. Voir le détail').click();
+  await voir(page, /^2 avis en coloc\. On dit souvent : /);
   await nePasVoir(page, 'Vélo conforme à l’annonce, remise à l’heure.');
-  await page.getByLabel(/^Répartition des notes : 4 étoiles, 1 ; 5 étoiles, 1/).waitFor();
   await bouton(page, 'Noter Camille en coloc').waitFor();
+  await role('Tous les rôles').click();
+  await voir(page, 'Vélo conforme à l’annonce, remise à l’heure.');
 });
 
 essai('une fiche qui n’existe pas', { connecte: true }, async (page) => {

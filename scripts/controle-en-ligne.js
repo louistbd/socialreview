@@ -8,7 +8,7 @@ const path = require('path');
 
 const INCONNUE = '/fiche/00000000-0000-4000-8000-000000000000';
 const PERDUE = '/_sitemap'; // le plan du site d'expo-router, remplacé par « Page introuvable »
-const PAGES = ['/', '/noter', '/chercher', '/top', '/moi', '/connexion', '/legal', '/conditions', '/charte', '/supprimer-compte', '/retrait',
+const PAGES = ['/', '/noter', '/chercher', '/top', '/moi', '/connexion', '/legal', '/conditions', '/charte', '/supprimer-compte', '/retrait', '/bienvenue',
   '/nouveau-mot-de-passe', INCONNUE, PERDUE];
 // Les fonctions que l'appli appelle sans compte, toutes en lecture (fonctions « stable » des migrations).
 const LECTURES = ['chercher_villes', 'a_la_une', 'top_du_mois', 'stats_par_role', 'qualites_de', 'repartition_de'];

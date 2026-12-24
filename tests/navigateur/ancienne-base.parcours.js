@@ -56,6 +56,8 @@ essaiAvant('ancienne base : créer un compte, noter, modifier, supprimer son com
   await page.goto('/moi');
   await voir(page, 'nouvelle_test');
   await voir(page, 'Répond très vite.');
+  await page.goto('/reglages');
+  await voir(page, 'Télécharger mes données');
   await nePasVoir(page, 'Modération');
   await Promise.all([page.waitForResponse(/rpc\/mes_donnees/), page.getByText('Télécharger mes données').click()]);
   await nePasVoir(page, /Could not find|Quelque chose n'a pas marché|Avisé ne répond pas|Fichier enregistré/);
@@ -87,6 +89,7 @@ essaiAvant('ancienne base : la personne notée répond et conteste', { connecte:
 essaiAvant('ancienne base : la Modération s’ouvre et traite', { connecte: true }, async (page) => {
   await page.goto('/moi');
   await voir(page, 'Alex Démo');
+  await bouton(page, 'Réglages').click();
   await bouton(page, /^Modération/).click(); // admin reconnu sans admin_moi()
   await allerA(page, '/admin');
   await voir(page, '5 demandes à traiter');
