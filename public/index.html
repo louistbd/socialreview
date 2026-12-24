@@ -24,6 +24,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <script src="/relance.js"></script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icones/apple-touch.png" />
     <meta name="apple-mobile-web-app-title" content="Avisé" />
@@ -44,6 +45,7 @@
       /* Après 12 s sans rien : quoi faire. Disparaît dès que l'appli dessine (#root n'est plus vide). */
       #lent { display: none; position: fixed; inset: auto 24px 48px; text-align: center; font: 16px/1.5 system-ui, sans-serif; }
       #root:empty ~ #lent { display: block; visibility: hidden; animation: lent 0s 12s forwards; }
+      .absent #root:empty ~ #lent { visibility: visible; animation: none; }
       @keyframes lent { to { visibility: visible; } }
       noscript { position: fixed; inset: auto 24px 48px; text-align: center; font: 16px/1.5 system-ui, sans-serif; }
     </style>

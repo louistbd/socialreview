@@ -160,6 +160,24 @@ essai('nouvelle version mise en ligne pendant la visite : la page se recharge et
   page.journal.splice(0, Infinity, ...page.journal.filter((l) => !/404 \(|Loading module .*noter-|Error: .*noter-|\/noter Error$/s.test(l))); // l'absence voulue ; Firefox la note « Error », sans détail
 });
 
+essai('Avisé ouvert pile pendant une mise en ligne : la page se redemande toute seule', {}, async (page) => {
+  let absents = 2;
+  await page.route(/\/_expo\/.*\/entry-/, (route) => (absents-- > 0 ? route.fulfill(RIEN) : route.fallback()));
+  await page.goto('/');
+  await voir(page, 'Des avis sur les gens, comme sur les restos');
+  page.journal.splice(0, Infinity, ...page.journal.filter((l) => !/404 \(|entry-|MIME/s.test(l))); // l'absence voulue
+});
+
+essai('les fichiers de départ ne reviennent jamais : trois essais, puis on arrête', {}, async (page) => {
+  let demandes = 0;
+  await page.route(/\/_expo\/.*\/entry-/, (route) => { demandes++; return route.fulfill(RIEN); });
+  await page.goto('/');
+  await page.getByText("C'est long… Vérifie ta connexion, puis recharge la page.").waitFor({ timeout: 11000 }); // après 1 s, 2 s, puis 3 s
+  await page.waitForTimeout(1500);
+  assert.equal(demandes, 4);
+  page.journal.length = 0;
+});
+
 essai('un écran qui ne se charge jamais : dit quoi faire, sans recharger sans fin', { connecte: true }, async (page) => {
   let demandes = 0;
   await page.route(/\/_expo\/.*\/noter-/, (route) => { demandes++; return route.fulfill(RIEN); });
