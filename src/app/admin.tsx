@@ -265,7 +265,7 @@ export default function Admin() {
         return (
           <Carte key={c.id}>
             <Text style={T.label}>{c.user?.pseudo ?? '?'} dit être {c.fiche ? nomDe(c.fiche) : '?'}</Text>
-            <Text style={T.doux}>Code attendu dans la bio : <Text style={{ fontFamily: F.demi, color: C.accent }}>{c.code}</Text></Text>
+            <Text style={T.doux}>Code attendu dans la bio : <Text style={{ fontFamily: F.demi, color: C.texte }}>{c.code}</Text></Text>
             {c.insta && <Text style={T.mention}>La fiche n'a pas d'@ : valider la reliera à @{c.insta}, et la fusionnera avec sa fiche s'il en a une.</Text>}
             {insta && <Action titre={`Vérifier la bio de @${insta}`} onPress={() => Linking.openURL(`https://instagram.com/${insta}`)} />}
             <Boutons options={[
@@ -347,7 +347,7 @@ export default function Admin() {
 const ARCHIVES: Record<Archive['type'], string> = { avis: 'Avis retiré', fiche: 'Fiche retirée', reponse: 'Réponse retirée' };
 const Rien = () => (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-    <Icone nom="coche" taille={18} couleur={C.accent} />
+    <Icone nom="coche" taille={18} couleur={C.texte} />
     <Text style={T.doux}>Rien à traiter</Text>
   </View>
 );
@@ -417,7 +417,7 @@ function AvisVise({ s, avis }: { s: Signalement; avis: NonNullable<Signalement['
   if (!avant || (avant.texte === avis.texte && Number(avant.note) === Number(avis.note))) return cite;
   return (
     <>
-      <Text style={[T.label, { color: C.accent }]}>Modifié depuis le signalement</Text>
+      <Text style={[T.label, { color: C.texte }]}>Modifié depuis le signalement</Text>
       <Text style={T.mention}>Au moment du signalement :</Text>
       <AvisCite note={avant.note} texte={avant.texte} />
       <Text style={T.mention}>Maintenant :</Text>

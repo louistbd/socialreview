@@ -1,9 +1,9 @@
 import { useState, useSyncExternalStore } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { Icone, type NomIcone } from './Icone';
-import { C, Feuille, Groupe, Ligne, T } from './ui';
+import { C, Feuille, Ligne, T } from './ui';
 
-// Avisé sur l'écran d'accueil, depuis le site. Une ligne dans Moi, jamais une fenêtre qui s'ouvre toute seule.
+// Avisé sur l'écran d'accueil, depuis le site. Une ligne dans Moi ou Réglages, jamais une fenêtre qui s'ouvre toute seule.
 type Invite = Event & { prompt: () => Promise<unknown> };
 let invite: Invite | null = null;
 let installee = false;
@@ -11,7 +11,7 @@ const abonnes = new Set<() => void>();
 const prevenir = () => abonnes.forEach((f) => f());
 const surWeb = Platform.OS === 'web' && typeof window !== 'undefined';
 
-// Le navigateur ne propose l'installation qu'une fois, au chargement : on la garde pour la ligne de Moi (importé par _layout.tsx).
+// Le navigateur ne propose l'installation qu'une fois, au chargement : on la garde pour cette ligne (importé par _layout.tsx).
 if (surWeb) {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); invite = e as Invite; prevenir(); });
   window.addEventListener('appinstalled', () => { invite = null; installee = true; prevenir(); });
@@ -53,7 +53,7 @@ const ETAPES: Record<'iphone' | 'android' | 'ailleurs', [NomIcone, string][]> = 
   ailleurs: [
     ['plusOptions', 'Ouvre le menu de cette page.'],
     ['lien', 'Choisis «\u00a0Ouvrir dans le navigateur\u00a0».'],
-    ['moi', 'Reviens ici, dans Moi : la suite sera indiquée.'],
+    ['moi', 'Reviens au même endroit : la suite sera indiquée.'],
   ],
 };
 
@@ -63,9 +63,7 @@ export function Installer() {
   if (etat === 'rien') return null;
   return (
     <>
-      <Groupe>
-        <Ligne titre="Avisé sur ton écran d'accueil" detail="Il s'ouvre comme une appli, sans rien télécharger." onPress={() => (etat === 'bouton' ? proposer() : setOuvert(true))} />
-      </Groupe>
+      <Ligne titre="Avisé sur ton écran d'accueil" detail="Il s'ouvre comme une appli, sans rien télécharger." onPress={() => (etat === 'bouton' ? proposer() : setOuvert(true))} />
       {etat !== 'bouton' && (
         <Feuille visible={ouvert} onClose={() => setOuvert(false)} titre="Sur ton écran d'accueil">
           {ETAPES[etat].map(([icone, texte], i) => (

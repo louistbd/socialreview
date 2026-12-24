@@ -2,31 +2,28 @@ import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 import { Platform, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BarreLaterale } from '@/components/Barres';
-import { PALETTES } from '@/components/couleurs';
 import '@/components/Installer';
 import { POLICES } from '@/components/polices';
 import { poserTitre } from '@/components/useTitre';
 import { AuBordDeLaColonne, BoutonIcone, C, CLAIR, F, T, useMoinsDeMouvement, useOrdi } from '@/components/ui';
 import { noterEcran } from '@/lib/ecran';
-import { presentationVue } from '@/lib/presentation';
 import { CONFIGUREE } from '@/lib/supabase';
 import { SessionProvider } from '@/lib/useSession';
 
 SplashScreen.preventAutoHideAsync();
 
 // Web : l'anneau de focus au clavier, pas de flash au toucher, pas de mot seul en fin de texte. Les couleurs sont posées par
-// ui.tsx ; la langue, le manifeste, les icônes et la couleur de la barre du téléphone sont dans public/index.html.
+// ui.tsx ; la langue, le manifeste, les icônes, le fond de départ et la couleur de la barre du téléphone sont dans public/index.html.
 if (typeof document !== 'undefined') {
-  // Le fond jaune du départ reste jusqu'au premier écran (Titres) : blanc plus tôt, on voyait un éclair et une demi-étoile.
   const style = document.head.appendChild(document.createElement('style'));
-  style.textContent = '#root [dir=auto]{text-wrap:pretty}@media (min-width:900px){#root h1[dir=auto],#root h2[dir=auto]{text-wrap:balance}}html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+  style.textContent = '#root [dir=auto]{text-wrap:pretty}@media (min-width:768px){#root h1[dir=auto],#root h2[dir=auto]{text-wrap:balance}}html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     // Un appui un peu long sur un bouton ne sélectionne pas son texte.
     '[role=button],[role=link],[role=tab],[role=radio],[role=checkbox]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
-    // Jaune puis noir : l'anneau se voit sur le blanc, sur le noir et sur le jaune.
-    `[tabindex]:not([role=slider]):focus-visible,a:focus-visible{outline:2px solid ${PALETTES.clair.jaune};outline-offset:2px;box-shadow:0 0 0 6px ${PALETTES.clair.surJaune}}` +
+    `[tabindex]:not([role=slider]):focus-visible,a:focus-visible{outline:2px solid ${C.texte};outline-offset:2px}` +
     '@media (prefers-reduced-motion: reduce){*{animation-duration:0s!important;transition-duration:0s!important}}';
   // La page elle-même ne défile jamais, seuls les écrans défilent. Mais en se fermant, le clavier de l'iPhone la laisse parfois
   // décalée, et le doigt tombe à côté des boutons (WebKit 254861) : dès qu'on n'écrit plus, on la remet en place.
@@ -40,43 +37,18 @@ if (typeof document !== 'undefined') {
   window.visualViewport?.addEventListener('resize', recaler);
 }
 
-// Première visite : la présentation se télécharge en même temps que l'accueil. Sinon, un téléphone lent montre un écran vide avant elle.
-if (typeof window !== 'undefined' && window.location?.pathname === '/') {
-  presentationVue().then((vue) => { if (!vue) import('./bienvenue').catch(() => {}); });
-}
-
-// La carte story est dessinée sur du noir : son écran reste sombre, même si le téléphone est en mode clair.
-function ModeStory() {
-  const story = usePathname() === '/story';
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (story) document.documentElement.dataset.mode = 'sombre';
-    else delete document.documentElement.dataset.mode;
-  }, [story]);
-  return null;
-}
-
 // Expo Router l'affiche à la place d'un écran qui plante.
 export { Panne as ErrorBoundary } from '@/components/Panne';
 
 // Un titre par écran : l'historique et les lecteurs d'écran s'y retrouvent. Une fiche pose le sien (useTitre).
 const TITRES: Record<string, string> = {
-  '/top': 'Top du mois', '/bienvenue': 'Comment ça marche', '/chercher': 'Chercher', '/moi': 'Moi', '/noter': "Noter quelqu'un", '/connexion': 'Connexion',
+  '/top': 'Top du mois', '/bienvenue': 'Comment ça marche', '/chercher': 'Chercher', '/moi': 'Moi', '/reglages': 'Réglages', '/noter': "Noter quelqu'un", '/connexion': 'Connexion',
   '/nouveau-mot-de-passe': 'Nouveau mot de passe', '/story': 'Carte story', '/admin': 'Modération', '/legal': 'Mentions légales',
   '/charte': 'Charte', '/conditions': 'Conditions', '/supprimer-compte': 'Supprimer ton compte', '/retrait': 'Une fiche parle de moi',
 };
 function Titres() {
   const chemin = usePathname();
   useEffect(() => { noterEcran(chemin); }, [chemin]);
-  // Le haut du téléphone (heure, batterie) : jaune au-dessus d'un haut d'écran jaune, sinon comme la page.
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const jaune = ['/', '/top', '/chercher', '/moi', '/bienvenue'].includes(chemin);
-    const mode = document.documentElement.dataset.mode === 'sombre' || !window.matchMedia('(prefers-color-scheme: light)').matches ? 'sombre' : 'clair';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', jaune ? PALETTES.clair.jaune : PALETTES[mode].fond);
-    // Si le téléphone laisse voir un bout de page sous l'appli, il a la couleur du bas de l'écran.
-    document.documentElement.style.backgroundColor = chemin === '/bienvenue' ? PALETTES.clair.surJaune : C.fond;
-  }, [chemin]);
   useEffect(() => { if (!chemin.startsWith('/fiche/')) poserTitre(chemin === '/' ? undefined : TITRES[chemin] ?? 'Page introuvable'); }, [chemin]);
   return null;
 }
@@ -93,12 +65,13 @@ function Indexation() {
   return null;
 }
 
-// La présentation prend toute la fenêtre.
-const Laterale = () => (usePathname() === '/bienvenue' ? null : <BarreLaterale />);
-
 // Un lien ouvert directement (/fiche/…, carte story, « Note-moi ») garde l'Accueil sous lui :
 // la flèche de retour y mène, au lieu de laisser l'écran sans retour ni onglets.
 export const unstable_settings = { anchor: '(onglets)' };
+
+// Web : expo-router 58 annonce des marges à zéro (SafeAreaProvider), alors la barre du bas passait sous le trait de l'iPhone.
+// On les mesure nous-mêmes. Sur iOS et Android, expo-router le fait déjà.
+const Marges = Platform.OS === 'web' ? SafeAreaProvider : Fragment;
 
 // Ces écrans ont déjà leur grand titre : le répéter dans l'en-tête fait doublon, à l'œil comme au lecteur d'écran.
 const rien = () => null;
@@ -134,7 +107,8 @@ export default function Layout() {
       {/* Noter : une feuille qui monte du bas, avec ses propres en-tête et barre de progression. */}
       <Stack.Screen name="noter" options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'modal', animation: monter, headerShown: false, title: 'Noter' }} />
       <Stack.Screen name="connexion" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Connexion' }} />
-      <Stack.Screen name="bienvenue" options={{ presentation: 'modal', animation: 'fade', headerShown: false, title: 'Comment ça marche', contentStyle: { backgroundColor: C.jaune } }} />
+      <Stack.Screen name="bienvenue" options={{ title: 'Comment ça marche', headerTitle: rien }} />
+      <Stack.Screen name="reglages" options={{ title: 'Réglages', headerTitle: rien }} />
       <Stack.Screen name="nouveau-mot-de-passe" options={{ title: 'Mot de passe' }} />
       <Stack.Screen name="story" options={{ presentation: 'modal', animation: monter, headerShown: false, title: 'Carte story' }} />
       <Stack.Screen name="admin" options={{ title: 'Modération', headerTitle: rien }} />
@@ -147,17 +121,18 @@ export default function Layout() {
   );
 
   return (
-    <SessionProvider>
-      <StatusBar style={CLAIR ? 'dark' : 'light'} />
-      <ModeStory />
-      <Indexation />
-      <Titres />
-      {ordi ? (
-        <View style={{ flex: 1, flexDirection: 'row', backgroundColor: C.fond }}>
-          <Laterale />
-          <View style={{ flex: 1 }}>{pile}</View>
-        </View>
-      ) : pile}
-    </SessionProvider>
+    <Marges>
+      <SessionProvider>
+        <StatusBar style={CLAIR ? 'dark' : 'light'} />
+        <Indexation />
+        <Titres />
+        {ordi ? (
+          <View style={{ flex: 1, flexDirection: 'row', backgroundColor: C.fond }}>
+            <BarreLaterale />
+            <View style={{ flex: 1 }}>{pile}</View>
+          </View>
+        ) : pile}
+      </SessionProvider>
+    </Marges>
   );
 }

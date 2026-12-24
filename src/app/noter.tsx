@@ -2,7 +2,7 @@ import { type Href, Link, router, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AvisCard } from '@/components/AvisCard';
+import { Avatar } from '@/components/Avatar';
 import { PuceVille, useVilleAccueil, type VilleCourte } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { CONSIGNE } from '@/components/Essai';
@@ -11,8 +11,6 @@ import {
   Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Feuille, Groupe, Info, Ligne, Note, Puce, Squelette, SqueletteLigne, T, Vide,
   useMarge, useMoinsDeMouvement, useOrdi, virgule,
 } from '@/components/ui';
-import { Objet } from '@/components/Objets';
-import { Trombine, Vignette } from '@/components/Visage';
 import { enAttente, ficheDejaCreee, MAX_QUALITES, noterV4, QUALITES, ROLES, SELECT_AVIS_V3, type AvisV3, type Qualite, type Role } from '@/lib/api';
 import { garderBrouillon, lireBrouillon } from '@/lib/brouillon';
 import { estCoupure, messageErreur } from '@/lib/erreurs';
@@ -23,7 +21,7 @@ import { cheminNoter } from '@/lib/recuperation';
 import { nomComplet, ROLES_COMMERCE } from '@/lib/nom';
 import { recupereesSeulement, VERSION_ESSAI } from '@/lib/reglages';
 import { sujetInterdit } from '@/lib/sujets';
-import { COMME_ROLE, estRole, EXEMPLE_ROLE, MAX_ROLES, ORDRE_ROLES, PHRASE_ROLE, qualitesDuRole, questionNote } from '@/lib/roles';
+import { COMME_ROLE, estRole, MAX_ROLES, ORDRE_ROLES, PHRASE_ROLE, qualitesDuRole, questionNote } from '@/lib/roles';
 import { escapeLike } from '@/lib/recherche';
 import { AVIS_STOCKAGE } from '@/lib/stockage';
 import { lireFiches, mesFiches } from '@/lib/identite';
@@ -57,7 +55,7 @@ function Formulaire({ chemin }: { chemin: string }) {
   const { top, bottom } = useSafeAreaInsets();
   const marge = useMarge();
   const ordi = useOrdi();
-  const etroit = useWindowDimensions().width < 360;
+  const etroit = useWindowDimensions().width < 340;
   const moins = useMoinsDeMouvement();
   const [villeDefaut] = useVilleAccueil();
   const uid = session?.user.id;
@@ -320,14 +318,14 @@ function Formulaire({ chemin }: { chemin: string }) {
       action="Fermer" onAction={partir} />);
   }
   if (loading || (params.fiche && !fiche)) {
-    return <Boite ordi={ordi} onFermer={partir}><View accessibilityLabel="Chargement" style={{ padding: 24, paddingTop: top + 80, gap: 16 }}><Squelette h={32} l="70%" /><Squelette h={56} rond={14} /></View></Boite>;
+    return <Boite ordi={ordi} onFermer={partir}><View accessibilityLabel="Chargement" style={{ padding: 24, paddingTop: top + 80, gap: 16 }}><Squelette h={28} l="70%" /><Squelette h={48} /></View></Boite>;
   }
 
   // ——— 1. Qui ———
   const qui = fiche ? (
     <Bloc titre={`Tu notes ${prenom}`} texte={dejaRoles.length ? `Tu as déjà donné ton avis ${listeRoles}. Reprends le même rôle pour le modifier.` : undefined}>
       <Groupe>
-        <Ligne titre={nomDe(fiche)} gauche={<Trombine nom={nomDe(fiche)} />} chevron={false}
+        <Ligne gros titre={nomDe(fiche)} gauche={<Avatar nom={nomDe(fiche)} />}
           detail={[fiche.nom && fiche.insta && `@${fiche.insta}`, lieu(fiche)].filter(Boolean).join(', ') || undefined}
           droite={!params.fiche ? <Action titre="Changer" onPress={changerDePersonne} /> : undefined} />
       </Groupe>
@@ -361,8 +359,8 @@ function Formulaire({ chemin }: { chemin: string }) {
     </Bloc>
   ) : (
     <Bloc titre="Qui veux-tu noter ?" texte="Quelqu'un que tu connais, de 18 ans ou plus.">
-      <Champ label="Nom ou @" value={recherche} onChangeText={setRecherche} autoCapitalize="none" autoCorrect={false}
-        spellCheck={false} autoComplete="off" grand autoFocus={!natif} returnKeyType="search" />
+      <Champ recherche label="Nom ou @" value={recherche} onChangeText={setRecherche} onEffacer={() => setRecherche('')} autoCapitalize="none" autoCorrect={false}
+        spellCheck={false} autoComplete="off" autoFocus={!natif} returnKeyType="search" />
       {erreurRecherche ? (
         <View style={{ gap: 4 }}><Erreur texte={erreurRecherche} /><Action titre="Réessayer" onPress={() => setEssai((n) => n + 1)} /></View>
       ) : resultats === null ? (
@@ -370,12 +368,12 @@ function Formulaire({ chemin }: { chemin: string }) {
       ) : (
         <Groupe>
           {resultats.map((f) => (
-            <Ligne key={f.id} titre={nomDe(f)} gauche={<Trombine nom={nomDe(f)} />} label={`Noter ${nomDe(f)}`}
+            <Ligne key={f.id} gros titre={nomDe(f)} gauche={<Avatar nom={nomDe(f)} />} label={`Noter ${nomDe(f)}`} chevron={false}
               detail={[f.nom && f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ') || undefined}
               onPress={() => choisirFiche(f)} />
           ))}
-          {!recupereesSeulement && <Ligne titre={`Créer la fiche de « ${recherche.trim()} »`} detail={resultats.length ? 'Ce n’est personne de cette liste.' : 'Personne ne porte ce nom ici pour l’instant.'}
-            gauche={<View style={s.plus}><Icone nom="plus" taille={22} couleur={C.surJaune} /></View>} onPress={creer} />}
+          {!recupereesSeulement && <Ligne gros chevron={false} titre={`Créer la fiche de « ${recherche.trim()} »`} detail={resultats.length ? 'Ce n’est personne de cette liste.' : 'Personne ne porte ce nom ici pour l’instant.'}
+            gauche={<View style={s.plus}><Icone nom="plus" taille={22} couleur={C.texte} /></View>} onPress={creer} />}
         </Groupe>
       )}
     </Bloc>
@@ -384,45 +382,35 @@ function Formulaire({ chemin }: { chemin: string }) {
   // ——— 3. La note ———
   const laNote = (
     <Bloc titre={role ? questionNote(role, prenom) : `Ça s'est passé comment avec ${prenom} ?`} texte={dejaNote && role ? `Tu modifies ton avis ${COMME_ROLE[role]}.` : undefined}>
-      <View style={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 20 }}>
-        {/* Sa vignette, avec ta note dessus : la même qu'elle aura sur sa fiche. */}
-        <Vignette nom={nomAffiche} largeur={etroit ? 128 : 160} note={note || undefined} sous={role ? ROLES[role] : undefined} style={{ transform: [{ rotate: '-2deg' }] }} />
-        <Etoiles valeur={note} onChange={choisirNote} taille={etroit ? 42 : 48} demi />
-        <Text accessibilityLiveRegion="polite" style={[T.corps, { fontSize: 18, lineHeight: 25, minHeight: 50, textAlign: 'center' }]}>
+      <View style={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 20, paddingBottom: 40 }}>
+        <Avatar nom={nomAffiche} taille={88} />
+        <Etoiles valeur={note} onChange={choisirNote} taille={etroit ? 40 : 46} demi />
+        <Text accessibilityLiveRegion="polite" style={[T.corps, { minHeight: 46, textAlign: 'center' }]}>
           {note ? `${virgule(note)} sur 5. ${LIBELLES[Math.ceil(note) - 1]}.` : ordi ? 'Clique sur une étoile.' : 'Touche une étoile.'}
         </Text>
       </View>
     </Bloc>
   );
 
-  // L'aperçu exact de l'avis, montré à la dernière étape.
-  const apercu: AvisV3 = {
-    id: 'apercu', note, texte: texte.trim() || null, created_at: new Date().toISOString(), visible_le: new Date().toISOString(),
-    author_id: uid ?? '', fiche_id: '', masque: false, auteur: { pseudo: profil?.pseudo ?? 'toi' }, role: role ?? 'coloc', relation: 'autre', qualites, // affiché seulement avec un rôle
-    nb_utiles: 0, mon_utile: false, compte_recent: false,
-  };
   // ——— 2. À quel titre ———
   const leTitre = (
     <Bloc titre={`Tu as connu ${prenom} comment ?`} texte={retrouvee && fiche ? `@${fiche.insta} a déjà une fiche : ${nomDe(fiche)}. On la reprend.` : undefined}>
       <View accessibilityRole="radiogroup" accessibilityLabel={`Tu as connu ${prenom} comment ?`}>
-        {ORDRE_ROLES.map((r, k) => {
+        {ORDRE_ROLES.map((r) => {
           const choisi = role === r, off = !charges || bloque(r) || horsCommerce(r);
           return (
-            <View key={r} style={k > 0 && { borderTopWidth: 1, borderTopColor: C.bord }}>
-            <Pressable onPress={() => choisirRole(r)} disabled={off} accessibilityRole="radio" accessibilityState={{ selected: choisi, disabled: off }} aria-checked={choisi}
+            <Pressable key={r} onPress={() => choisirRole(r)} disabled={off} accessibilityRole="radio" accessibilityState={{ selected: choisi, disabled: off }} aria-checked={choisi}
               accessibilityLabel={`${ROLES[r]}. ${PHRASE_ROLE[r]}`}
               style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-                { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 72, paddingVertical: 8, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: 10 },
-                (pressed || hovered) && { backgroundColor: C.haute }, choisi && { backgroundColor: C.haute }, off && { opacity: 0.35 },
+                { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: 8 },
+                (hovered || choisi) && { backgroundColor: C.haute }, pressed && { opacity: 0.6 }, off && { opacity: 0.35 },
               ]}>
-              <Objet role={r} taille={52} />
-              <View style={{ flex: 1, gap: 1 }}>
-                <Text style={[T.corps, { fontFamily: F.demi, fontSize: 17 }]}>{PHRASE_ROLE[r]}</Text>
-                <Text style={T.doux}>{EXEMPLE_ROLE[r]}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={T.nom}>{ROLES[r]}</Text>
+                <Text style={T.doux}>{PHRASE_ROLE[r]}</Text>
               </View>
-              {choisi && <Icone nom="coche" couleur={C.texte} />}
+              <Icone nom={choisi ? 'coche' : 'chevron'} taille={choisi ? 22 : 18} couleur={choisi ? C.texte : C.faible} />
             </Pressable>
-            </View>
           );
         })}
       </View>
@@ -434,25 +422,22 @@ function Formulaire({ chemin }: { chemin: string }) {
     </Bloc>
   );
 
-  // ——— 4. Les qualités, un mot, l'aperçu ———
+  // ——— 4. Un mot, les qualités ———
   const leMot = (
     <Bloc titre="Tu veux raconter ?" texte="Deux phrases suffisent. Ou publie juste la note.">
       <Info texte={b ? "On a gardé ce que tu avais écrit. Relis, puis publie." : null} />
-      {role && (
-        <View style={{ gap: 12, marginTop: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-            <Text accessibilityRole="header" style={[T.section, { flexShrink: 1 }]}>Coche ce qui est vrai</Text>
-            <Text style={T.mention} accessibilityLiveRegion="polite">{qualites.length} sur {MAX_QUALITES}</Text>
-          </View>
-          <View style={s.puces}>
-            {qualitesDuRole(role).map((q) => (
-              <Puce key={q} titre={QUALITES[q]} choisie={qualites.includes(q)} onPress={() => basculerQualite(q)} />
-            ))}
+      {/* Ce qui va être publié, en une ligne. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Avatar nom={nomAffiche} />
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text style={T.nom} numberOfLines={1}>{nomAffiche}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 }}>
+            <Etoiles valeur={note} taille={16} />
+            <Text style={T.doux}>{virgule(note)}{role && ` ${COMME_ROLE[role]}`}</Text>
           </View>
         </View>
-      )}
-
-      <View style={{ marginTop: 12, gap: 10 }}>
+      </View>
+      <View style={{ gap: 10 }}>
         <Champ label="Ce qui s'est passé" optionnel multiline max={1000} value={texte} onChangeText={setTexte}
           aide={`Seulement son comportement ${role ? COMME_ROLE[role] : 'dans ce rôle'}. Jamais son physique, sa vie amoureuse, sa santé, sa religion, ses origines ni sa famille.`} />
         {/* Une note basse sans un mot n'aide personne, et la personne notée ne peut pas y répondre (idees.md, n° 3). */}
@@ -464,26 +449,29 @@ function Formulaire({ chemin }: { chemin: string }) {
           <Note>Ton avis semble parler d'un sujet interdit : il doit parler seulement du rôle.</Note>
         )}
       </View>
-
-      {note > 0 && role && (
-        <View style={{ gap: 12, marginTop: 12 }}>
-          <Text accessibilityRole="header" style={T.section}>Aperçu</Text>
-          <AvisCard apercu avis={apercu} fiche={fiche ? { id: fiche.id, nom: fiche.nom, insta: fiche.insta } : { id: '', nom: nom.trim() || null, insta: instaNorm }} />
-          {attendra && (
-            <Note>Un avis à 2 étoiles ou moins est publié 24 h plus tard. D'ici là, tu peux encore le modifier.</Note>
-          )}
-          <Text style={T.doux}>
-            {prenom} verra ton pseudo, jamais ton courriel, et pourra te répondre ou contester. Tu peux modifier ou supprimer ton avis depuis Moi. En publiant, tu respectes la{' '}
-            <Link href="/charte" style={{ color: C.texte, fontFamily: F.moyen, textDecorationLine: 'underline' }}>charte de la communauté</Link>.
-          </Text>
+      {role && (
+        <View style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+            <Text style={[T.label, { flexShrink: 1 }]}>Coche ce qui est vrai</Text>
+            <Text style={T.mention} accessibilityLiveRegion="polite">{qualites.length} sur {MAX_QUALITES}</Text>
+          </View>
+          <View style={s.puces}>
+            {qualitesDuRole(role).map((q) => (
+              <Puce key={q} titre={QUALITES[q]} choisie={qualites.includes(q)} onPress={() => basculerQualite(q)} />
+            ))}
+          </View>
         </View>
       )}
+      {note > 0 && attendra && <Note>Un avis à 2 étoiles ou moins est publié 24 h plus tard. D'ici là, tu peux encore le modifier.</Note>}
+      <Text style={T.mention}>
+        Signé {profil?.pseudo ?? 'de ton pseudo'}. {prenom} pourra te répondre ou contester. En publiant, tu respectes la{' '}
+        <Link href="/charte" style={{ color: C.texte, fontFamily: F.moyen, textDecorationLine: 'underline' }}>charte de la communauté</Link>.
+      </Text>
     </Bloc>
   );
 
   const contenu: Record<Etape, ReactNode> = { qui, role: leTitre, note: laNote, mot: leMot };
   const dernier = etape === 'mot';
-  const progres = (i + 1) / etapes.length;
   // On choisit dans la liste ou parmi les rôles, et ça avance tout seul : un « Continuer » grisé ferait croire à un oubli.
   const sansBouton = (etape === 'qui' && !fiche && !nouvelle) || (etape === 'role' && !role && !erreur);
 
@@ -495,14 +483,13 @@ function Formulaire({ chemin }: { chemin: string }) {
           {i > 0 ? <BoutonIcone nom="retour" label="Étape précédente" onPress={() => aller(i - 1)} /> : <View style={{ width: 44 }} />}
           <View accessibilityRole="progressbar" accessibilityLabel={`Étape ${i + 1} sur ${etapes.length}`}
             accessibilityValue={{ min: 1, max: etapes.length, now: i + 1 }} style={s.progres}>
-            <View style={[s.rempli, { width: `${progres * 100}%` },
-              !moins && Platform.OS === 'web' && ({ transitionProperty: 'width', transitionDuration: '220ms' } as object)]} />
+            {etapes.map((e, k) => <View key={e} style={[s.trait, k <= i && { backgroundColor: C.texte }]} />)}
           </View>
           <BoutonIcone nom="fermer" label="Fermer sans publier" onPress={fermer} />
         </View>
 
         <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode={natif ? 'on-drag' : 'none'}
-          contentContainerStyle={{ paddingHorizontal: marge, paddingTop: 20, paddingBottom: 24, alignItems: 'center', flexGrow: 1 }}>
+          contentContainerStyle={{ paddingHorizontal: marge, paddingTop: 12, paddingBottom: 24, alignItems: 'center', flexGrow: 1 }}>
           <Animated.View style={{ width: '100%', maxWidth: 520, flexGrow: 1, opacity: entree,
             transform: [{ translateX: entree.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }}>
             {contenu[etape]}
@@ -533,14 +520,18 @@ function Formulaire({ chemin }: { chemin: string }) {
   );
 }
 
+// Noter recouvre l'écran d'où il s'ouvre : les lecteurs d'écran l'ignorent tant qu'il est là. `ecran` : ce n'est pas une
+// feuille posée sur Noter (voir useEchap).
+const DIALOGUE = { role: 'dialog', 'aria-modal': true, 'aria-label': "Noter quelqu'un", dataSet: { ecran: 'noter' } } as object;
+
 // Sur ordinateur, la feuille est une boîte au centre, sur un voile (le web n'a pas de vraie feuille).
 function Boite({ ordi, children, onFermer }: { ordi: boolean; children: ReactNode; onFermer: () => void }) {
   useEchap(onFermer, ordi);
-  if (!ordi) return <View style={{ flex: 1, backgroundColor: C.fond }}>{children}</View>;
+  if (!ordi) return <View {...DIALOGUE} style={{ flex: 1, backgroundColor: C.fond }}>{children}</View>;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: C.voile, alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
       <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Fermer" onPress={onFermer} />
-      <View accessibilityViewIsModal style={{ width: 600, maxWidth: '100%', height: '100%', maxHeight: 820, backgroundColor: C.fond, borderRadius: 14, overflow: 'hidden', paddingTop: 14 }}>
+      <View {...DIALOGUE} style={{ width: 520, maxWidth: '100%', height: '100%', maxHeight: 720, backgroundColor: C.fond, borderRadius: 16, overflow: 'hidden', paddingTop: 8 }}>
         {children}
       </View>
     </View>
@@ -555,12 +546,11 @@ function SansCompte({ fiche, nom, suite }: { fiche: Fiche | null; nom: string; s
   useEffect(() => { import('./connexion').catch(() => {}); }, []);
   return (
     <View style={{ gap: 20 }}>
-      {!!nom && <Vignette nom={nom} largeur={150} style={{ alignSelf: 'center', transform: [{ rotate: '-3deg' }], marginBottom: 8 }} />}
+      {!!nom && <Avatar nom={nom} taille={76} />}
       <View style={{ gap: 10 }}>
         <Text accessibilityRole="header" style={T.titre}>{nom ? `Tu connais ${nom} ?` : 'Connecte-toi pour noter'}</Text>
         <Text style={T.corps}>
           Il te faut un compte. Tu reviens ici juste après.
-          {' '}Ton avis est signé de ton pseudo, jamais de ton courriel.
         </Text>
       </View>
       {AVIS_STOCKAGE && <Note>{AVIS_STOCKAGE}</Note>}
@@ -576,9 +566,9 @@ function SansCompte({ fiche, nom, suite }: { fiche: Fiche | null; nom: string; s
 function Bloc({ titre, texte, children }: { titre: string; texte?: string; children: ReactNode }) {
   return (
     <View style={{ gap: 20, flexGrow: 1 }}>
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: 4 }}>
         <Text accessibilityRole="header" style={T.titre}>{titre}</Text>
-        {texte && <Text style={[T.corps, { color: C.doux }]}>{texte}</Text>}
+        {texte && <Text style={T.doux}>{texte}</Text>}
       </View>
       {children}
     </View>
@@ -597,8 +587,8 @@ function ChampInsta({ valeur, onChange, norm, invalide, optionnel = true, aide, 
 }
 
 const s = StyleSheet.create({
-  puces: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  progres: { flex: 1, height: 8, borderRadius: 4, backgroundColor: C.haute, overflow: 'hidden' },
-  rempli: { height: 8, borderRadius: 4, backgroundColor: C.jaune },
-  plus: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.jaune, alignItems: 'center', justifyContent: 'center' },
+  puces: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  progres: { flex: 1, flexDirection: 'row', gap: 4 },
+  trait: { flex: 1, height: 3, borderRadius: 2, backgroundColor: C.bord },
+  plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.haute, alignItems: 'center', justifyContent: 'center' },
 });

@@ -32,7 +32,7 @@ export function NumerosAide() {
             {AIDE[p].map(([num, quoi, lien]) => (
               <Pressable key={num} accessibilityRole="link" accessibilityLabel={`${lien.startsWith('sms') ? 'Écrire au' : 'Appeler le'} ${num}, ${quoi}`} onPress={() => Linking.openURL(lien)}
                 style={({ pressed }) => [{ minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center' }, pressed && { backgroundColor: C.haute }]}>
-                <Text style={[T.corps, { fontFamily: F.demi, color: C.accent }]}>{num}</Text>
+                <Text style={[T.corps, { fontFamily: F.demi, color: C.texte, textDecorationLine: 'underline' }]}>{num}</Text>
                 <Text style={T.mention}>{quoi}</Text>
               </Pressable>
             ))}

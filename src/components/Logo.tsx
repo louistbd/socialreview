@@ -1,7 +1,6 @@
-import { useContext } from 'react';
 import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
-import { C, SurJaune } from './ui';
+import { C } from './ui';
 
 // Logo Avisé (docs/design/identite-v3.md) : la demi-étoile, moitié jaune (la note donnée), moitié couleur du texte,
 // et le mot « avisé » en Instrument Sans demi-gras dont l'accent est jaune. Tracés générés depuis les SVG de
@@ -17,10 +16,7 @@ const LARGEUR_COMPLET = 338.06; // pour une hauteur de 75 (viewBox du logo compl
 export function Logo({ variante = 'complet', taille = 32, couleur }: {
   variante?: 'symbole' | 'complet'; taille?: number; couleur?: string;
 }) {
-  // Sur le jaune : moitié noire, moitié blanche.
-  const jaune = useContext(SurJaune);
-  const gauche = couleur ?? (jaune ? '#111111' : C.jaune), droite = couleur ?? (jaune ? '#FFFFFF' : C.texte), opacite = couleur ? 0.4 : 1;
-  const mot = couleur ?? (jaune ? '#111111' : C.texte);
+  const gauche = couleur ?? C.jaune, droite = couleur ?? C.texte, opacite = couleur ? 0.4 : 1;
   const etoile = (
     <>
       <Path d={GAUCHE} fill={gauche} />
@@ -34,8 +30,8 @@ export function Logo({ variante = 'complet', taille = 32, couleur }: {
         <Svg width={(taille * LARGEUR_COMPLET) / 75} height={taille} viewBox={`0 0 ${LARGEUR_COMPLET} 75`}>
           <G transform="translate(-4.6 -6.77) scale(0.8805)">{etoile}</G>
           <G transform="translate(104.36 74)">
-            <Path d={MOT} fill={mot} />
-            <Path d={ACCENT} fill={jaune ? '#FFFFFF' : gauche} />
+            <Path d={MOT} fill={droite} />
+            <Path d={ACCENT} fill={gauche} />
           </G>
         </Svg>
       ) : (

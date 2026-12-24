@@ -1,19 +1,15 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Avatar } from '@/components/Avatar';
 import { useOuvrirNoter } from '@/components/Barres';
 import { PuceVille, useVilleAccueil } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
-import { hauteurPodium, Podium } from '@/components/Podium';
-import { Bouton, C, Ecran, Erreur, F, Groupe, Puce, Section, T, useMarge, useOrdi, virgule, LARGEUR_BARRE } from '@/components/ui';
-import { Portrait, Trombine } from '@/components/Visage';
+import { Action, Bouton, C, Ecran, Erreur, Feuille, Onglets, SqueletteLigne, T, Vide, virgule } from '@/components/ui';
 import { QUALITES, ROLES, topDuMois, type LigneTop } from '@/lib/api';
 import { COMME_ROLE, estRole, ORDRE_ROLES } from '@/lib/roles';
 import { messageErreur } from '@/lib/erreurs';
 import { nomDe } from '@/lib/types';
-import { useSession } from '@/lib/useSession';
-
-const qualitesDe = (l: LigneTop, n = 3) => l.qualites.slice(0, n).map((q) => QUALITES[q].toLowerCase()).join(', ');
 
 export default function Top() {
   // Le top du mois suit l'heure de Montréal (la base) : à Paris, il ne change de mois qu'au matin du 1er.
@@ -21,17 +17,13 @@ export default function Top() {
   // Aujourd'hui compris. En jours de calendrier : le jour du changement d'heure n'a pas 24 h.
   const JOURS = new Date(maintenant.getFullYear(), maintenant.getMonth() + 1, 0).getDate() - maintenant.getDate() + 1;
   const noter = useOuvrirNoter();
-  const { session } = useSession();
-  const marge = useMarge();
-  const ordi = useOrdi();
-  // Le rôle est dans l'adresse (/top?role=vendeur) : l'accueil y mène directement.
+  // Le rôle est dans l'adresse (/top?role=vendeur) : un lien peut y mener directement.
   const params = useLocalSearchParams<{ role?: string }>();
   const role = estRole(params.role) ? params.role : 'coloc';
   const [ville, choisirVille] = useVilleAccueil();
-  // Venu de l'accueil avec un rôle du bout de la liste : la puce choisie doit être visible.
-  const puces = useRef<ScrollViewInstance>(null);
   const [top, setTop] = useState<LigneTop[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [regles, setRegles] = useState(false);
 
   const charger = useCallback(async () => {
     if (ville === undefined) return;
@@ -39,121 +31,74 @@ export default function Top() {
   }, [ville, role]);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
-  const podium = (top ?? []).slice(0, 3);
-  const reste = (top ?? []).slice(3);
-  const meilleur = podium[0]?.meilleur_avis;
-
-  const choix = ORDRE_ROLES.map((r) => (
-    <View key={r} onLayout={(e) => { if (r === role) puces.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - marge), animated: false }); }}>
-      <Puce titre={ROLES[r]} seule choisie={r === role} onPress={() => { if (r !== role) { setTop(null); router.setParams({ role: r }); } }} />
-    </View>
-  ));
-
-  const { width } = useWindowDimensions();
-  const largeur = Math.min(ordi ? width - LARGEUR_BARRE : width, 600 + 2 * marge) - 2 * marge;
-  const bandeau = (
-    <View style={{ gap: 14 }}>
-      <Text style={[T.corps, { color: C.surJaune }]}>
-        Les mieux notés de la ville. Remise à zéro dans {JOURS} {JOURS > 1 ? 'jours' : 'jour'}.
-      </Text>
-      {ordi ? (
-        // À la souris, une liste qui défile de côté est pénible : tout tient sur deux lignes.
-        <View accessibilityRole="radiogroup" accessibilityLabel="Rôle du top" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{choix}</View>
-      ) : (
-        <ScrollView ref={puces} horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="Rôle du top"
-          style={{ marginHorizontal: -marge, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: marge }}>
-          {choix}
-        </ScrollView>
-      )}
-      <PuceVille ville={ville} onChoix={(v) => { setTop(null); choisirVille(v); }} />
-      {/* Les marches se posent sur le bord du jaune. */}
-      <View style={{ marginBottom: -24, minHeight: hauteurPodium(largeur), justifyContent: 'flex-end' }}>
-        {top === null ? <View accessible accessibilityRole="progressbar" accessibilityLabel="Chargement" /> : <Podium key={`${role} ${ville?.id}`} lignes={podium} largeur={largeur} />}
-      </View>
-    </View>
-  );
-
   return (
-    <Ecran plein titre="Top du mois" onRefresh={charger} bandeau={bandeau}>
+    <Ecran tete="Top du mois" droite={<PuceVille ville={ville} onChoix={(v) => { setTop(null); choisirVille(v); }} />} onRefresh={charger}>
+      <View style={{ marginTop: -16 }}>
+        <Onglets label="Rôle du top" choisi={role} onChoix={(r) => { setTop(null); router.setParams({ role: r }); }}
+          choix={ORDRE_ROLES.map((r) => ({ cle: r, titre: ROLES[r] }))} />
+      </View>
       <Erreur texte={erreur} />
 
-      {top && podium.length === 0 && !erreur && (
-        <>
-          <Section premiere titre="Les trois places sont libres" />
-          <Text style={T.corps}>Personne n'est classé {COMME_ROLE[role]} {ville ? `à ${ville.nom} ` : ''}ce mois-ci.</Text>
-          <Entrer />
-          <Bouton titre={session ? 'Aller à ma fiche' : 'Créer mon compte'} onPress={() => (session ? router.navigate('/moi') : router.push('/connexion?mode=inscription'))} />
-          <Bouton titre="Noter quelqu'un" variante="secondaire" onPress={() => noter(undefined, role)} />
-        </>
+      {top === null ? <View>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</View> : top.length > 0 ? (
+        <View>{top.map((l) => <Rang key={l.fiche_id} l={l} />)}</View>
+      ) : !erreur && (
+        <Vide titre="Personne dans le top" texte={`Il ouvre dès que 3 personnes sont classées ${COMME_ROLE[role]}${ville ? ` à ${ville.nom}` : ''}.`}
+          action="Noter quelqu'un" onAction={() => noter(undefined, role)} />
       )}
 
-      {podium.length > 0 && (
-        <>
-          {meilleur?.texte && (
-            <Pressable onPress={ouvrir(podium[0])} accessibilityRole="link" accessibilityLabel={`Avis sur ${nomDe(podium[0])} : ${meilleur.texte}. Signé ${meilleur.pseudo}`}
-              style={({ pressed }) => [{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }, pressed && { opacity: 0.7 }]}>
-              <Portrait nom={nomDe(podium[0])} largeur={72} />
-              <View style={{ flex: 1, gap: 6 }}>
-                <Text style={[T.corps, { fontSize: 19, lineHeight: 26 }]} numberOfLines={5}>«&nbsp;{meilleur.texte}&nbsp;»</Text>
-                <Text style={T.doux}>{meilleur.pseudo}, à propos de {nomDe(podium[0])}</Text>
-              </View>
-            </Pressable>
-          )}
-          {reste.length > 0 && <Groupe>{reste.map((l) => <Rang key={l.fiche_id} l={l} />)}</Groupe>}
-          <Section titre="Pour y entrer" />
-          <Entrer />
-          {!ordi && <Bouton titre="Noter quelqu'un" onPress={() => noter(undefined, role)} />}
-        </>
+      {top && (
+        <View style={top.length ? undefined : { alignItems: 'center' }}>
+          <Text style={T.mention}>Remise à zéro dans {JOURS} {JOURS > 1 ? 'jours' : 'jour'}.</Text>
+          <Action titre="Comment y entrer ?" onPress={() => setRegles(true)} />
+        </View>
       )}
+      <Feuille visible={regles} onClose={() => setRegles(false)} titre="Entrer dans le top"><Entrer onFini={() => setRegles(false)} /></Feuille>
     </Ecran>
   );
 }
 
 // Les trois conditions, dans l'ordre où on les remplit.
-function Entrer() {
+function Entrer({ onFini }: { onFini: () => void }) {
   const etapes: [string, string][] = [
     ['Récupère ta fiche', 'Cherche ton nom, puis touche «\u00a0C\'est toi\u00a0?\u00a0».'],
-    ['Dis oui au top', 'Dans Moi, active «\u00a0Apparaître dans le top\u00a0».'],
+    ['Dis oui au top', 'Dans Réglages, active «\u00a0Apparaître dans le top\u00a0».'],
     ['Reçois 5 avis dans le mois', 'De 5 personnes, pour le même rôle. Les comptes de moins de 7 jours ne comptent pas.'],
   ];
   return (
     <>
-      <View style={{ gap: 16 }}>
-        {etapes.map(([titre, detail], i) => (
-          <View key={titre} style={{ flexDirection: 'row', gap: 16 }}>
-            <Text style={{ width: 24, textAlign: 'center', fontFamily: F.gros, fontSize: 38, lineHeight: 40, color: C.texte }}>{i + 1}</Text>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[T.corps, { fontFamily: F.demi }]}>{titre}</Text>
-              <Text style={T.doux}>{detail}</Text>
-            </View>
+      {etapes.map(([titre, detail], i) => (
+        <View key={titre} style={{ flexDirection: 'row', gap: 12 }}>
+          <Text style={[T.section, { width: 18 }]}>{i + 1}</Text>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={T.nom}>{titre}</Text>
+            <Text style={T.doux}>{detail}</Text>
           </View>
-        ))}
-      </View>
-      <Text style={T.doux}>Le top d'une ville ouvre à 3 personnes classées. Il n'y a pas de classement des pires.</Text>
+        </View>
+      ))}
+      <Text style={T.doux}>Il n&apos;y a pas de classement des pires.</Text>
+      <Bouton titre="Chercher ma fiche" onPress={() => { onFini(); router.navigate('/chercher?saisir=1'); }} />
     </>
   );
 }
 
-const ouvrir = (l: LigneTop) => () => router.push(`/fiche/${l.fiche_id}`);
-const label = (l: LigneTop) => `${l.rang}e place : ${nomDe(l)}, ${virgule(l.moyenne)} sur 5, ${l.nb} avis`;
-
 function Rang({ l }: { l: LigneTop }) {
   const nom = nomDe(l);
   return (
-    <Pressable onPress={ouvrir(l)} accessibilityRole="link" accessibilityLabel={label(l)}
+    <Pressable onPress={() => router.push(`/fiche/${l.fiche_id}`)} accessibilityRole="link"
+      accessibilityLabel={`${l.rang}${l.rang === 1 ? 're' : 'e'} place : ${nom}, ${virgule(l.moyenne)} sur 5, ${l.nb} avis`}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-        { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 8, marginHorizontal: -8, paddingVertical: 10, minHeight: 64, borderRadius: 8 },
-        (pressed || hovered) && { backgroundColor: C.haute },
+        { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginHorizontal: -8, paddingVertical: 8, minHeight: 68, borderRadius: 8 },
+        hovered && { backgroundColor: C.haute }, pressed && { opacity: 0.6 },
       ]}>
-      <Text style={{ width: 26, textAlign: 'center', fontFamily: F.gros, fontSize: 24, color: C.texte }}>{l.rang}</Text>
-      <Trombine nom={nom} taille={44} />
-      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-        <Text style={[T.label, { fontFamily: F.demi }]} numberOfLines={1}>{nom}</Text>
-        <Text style={T.mention} numberOfLines={1}>{[`${l.nb} avis`, qualitesDe(l, 2)].filter(Boolean).join(', ')}</Text>
+      <Text style={[T.section, { width: 24, textAlign: 'center' }]}>{l.rang}</Text>
+      <View style={{ width: 54, alignItems: 'center' }}><Avatar nom={nom} taille={44} anneau={l.rang === 1} /></View>
+      <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+        <Text style={T.nom} numberOfLines={1}>{nom}</Text>
+        <Text style={T.mention} numberOfLines={1}>{l.qualites.length ? l.qualites.slice(0, 2).map((q) => QUALITES[q]).join(', ') : `${l.nb} avis`}</Text>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-        <Text style={{ fontFamily: F.gros, fontSize: 24, color: C.texte }}>{virgule(l.moyenne)}</Text>
-        <Etoiles valeur={l.moyenne} taille={16} seule />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+        <Text style={T.section}>{virgule(l.moyenne)}</Text>
+        <Etoiles valeur={5} taille={16} seule />
       </View>
     </Pressable>
   );

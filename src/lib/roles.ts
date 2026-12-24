@@ -15,14 +15,6 @@ export const PHRASE_ROLE: Record<Role, string> = {
   prestataire: "J'ai payé pour son travail",
   equipe: 'On était dans la même équipe',
 };
-export const EXEMPLE_ROLE: Record<Role, string> = {
-  coloc: 'En coloc, même pour un été',
-  proprio: 'Un appart, une chambre, un garage',
-  vendeur: 'Un vélo, un canapé, un téléphone',
-  acheteur: 'Venue au rendez-vous ou pas, prix discuté dix fois ou non',
-  prestataire: 'Déménagement, ménage, cours, plomberie',
-  equipe: 'Un projet, des études, un club de sport',
-};
 
 // « 4,6 en coloc », « Avis comme proprio ».
 export const COMME_ROLE: Record<Role, string> = {

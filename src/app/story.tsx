@@ -2,9 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar } from '@/components/Avatar';
+import { Etoiles } from '@/components/Etoiles';
 import { Logo } from '@/components/Logo';
-import { Bouton, BoutonIcone, C, F, Info, Squelette, SurJaune, T, Vide, virgule } from '@/components/ui';
-import { Vignette } from '@/components/Visage';
+import { Bouton, BoutonIcone, C, F, Info, Squelette, T, Vide, virgule } from '@/components/ui';
 import { useEchap } from '@/components/useEchap';
 import { messageErreur } from '@/lib/erreurs';
 import { QUALITES, qualitesDe, ROLES, statsParRole, type Qualite } from '@/lib/api';
@@ -55,6 +56,8 @@ export default function Story() {
 
   const lien = lienNoteMoi(id);
   const largeur = Math.min(width - 48, (height - top - bottom - 220) * 9 / 16, 380);
+  // Des textes à la taille de la carte, toujours blancs sur noir.
+  const mot = (part: number) => ({ fontFamily: F.normal, fontSize: largeur * part, lineHeight: largeur * part * 1.2, color: '#FFFFFF', textAlign: 'center' as const });
   const fermer = () => (router.canGoBack() ? router.back() : router.replace('/'));
   useEchap(fermer);
   if (!id || erreur) {
@@ -77,28 +80,29 @@ export default function Story() {
 
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <View accessible accessibilityLabel={fiche ? `${nomDe(fiche)}, ${noteLisible ? `${virgule(stats.moyenne)} sur 5 ${COMME_ROLE[stats.role]}, ${stats.nb} avis` : 'pas encore de note'}` : 'Chargement'}
-          style={{ width: largeur, aspectRatio: 9 / 16, backgroundColor: C.jaune, padding: largeur * 0.08, justifyContent: 'space-between', overflow: 'hidden' }}>
-          <SurJaune.Provider value>
-            <View style={{ gap: largeur * 0.05 }}>
-              <Logo taille={largeur * 0.075} />
-              <Text style={{ fontFamily: F.gros, fontSize: largeur * 0.135, lineHeight: largeur * 0.135, color: C.surJaune }}>
-                {annee ? `Mon année ${annee}` : noteLisible ? `Et toi, tu me mets combien\u00a0?` : 'Tu me mets combien\u00a0?'}
-              </Text>
-            </View>
-          </SurJaune.Provider>
+          style={{ width: largeur, aspectRatio: 9 / 16, backgroundColor: '#000000', borderRadius: 16, borderWidth: 1, borderColor: C.bord, padding: largeur * 0.08, justifyContent: 'space-between', alignItems: 'center', overflow: 'hidden' }}>
+          <Logo taille={largeur * 0.075} couleur="#FFFFFF" />
           {fiche ? (
             <View style={{ alignItems: 'center', gap: largeur * 0.05 }}>
-              <Vignette nom={nomDe(fiche)} largeur={largeur * (noteLisible ? 0.6 : 0.7)} note={noteLisible ? stats.moyenne : undefined} sous={noteLisible ? `${ROLES[stats.role]}, ${stats.nb} avis` : undefined}
-                style={{ transform: [{ rotate: '-4deg' }] }} />
+              <Avatar nom={nomDe(fiche)} taille={Math.round(largeur * 0.32)} />
+              <Text style={[mot(0.075), { fontFamily: F.demi }]} numberOfLines={2}>{nomDe(fiche)}</Text>
+              {noteLisible && (
+                <View style={{ alignItems: 'center', gap: largeur * 0.02 }}>
+                  <Text style={[mot(0.24), { fontFamily: F.demi }]}>{virgule(stats.moyenne)}</Text>
+                  <Etoiles valeur={stats.moyenne} taille={largeur * 0.09} />
+                  <Text style={mot(0.05)}>{ROLES[stats.role]}, {stats.nb} avis</Text>
+                </View>
+              )}
               {qualites.length > 0 && (
-                <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.05, lineHeight: largeur * 0.066, color: C.surJaune, textAlign: 'center' }}>
-                  {qualites.map((q) => QUALITES[q].toLowerCase()).join(', ').replace(/^./, (c) => c.toUpperCase())}
-                </Text>
+                <Text style={[mot(0.05), { color: '#C4C4C4' }]}>{qualites.map((q) => QUALITES[q].toLowerCase()).join(', ').replace(/^./, (c) => c.toUpperCase())}</Text>
               )}
             </View>
-          ) : <View style={{ alignItems: 'center' }}><Squelette h={largeur * 0.7} l="60%" /></View>}
+          ) : <Squelette h={largeur * 0.32} l={largeur * 0.32} rond={largeur * 0.16} />}
           {/* Le lien se colle en sticker dans la story : sur la capture, seul ce qu'on peut taper à la main. */}
-          <Text style={{ fontFamily: F.demi, fontSize: largeur * 0.05, lineHeight: largeur * 0.066, color: C.surJaune }}>{fiche ? `Cherche ${fiche.insta ? `@${fiche.insta}` : nomDe(fiche)} sur Avisé` : 'Avisé'}</Text>
+          <View style={{ alignItems: 'center', gap: largeur * 0.015 }}>
+            <Text style={[mot(0.06), { fontFamily: F.demi }]}>{annee ? `Mon année ${annee}` : noteLisible ? 'Et toi, tu me mets combien\u00a0?' : 'Tu me mets combien\u00a0?'}</Text>
+            <Text style={[mot(0.045), { color: '#C4C4C4' }]}>{fiche ? `Cherche ${fiche.insta ? `@${fiche.insta}` : nomDe(fiche)} sur Avisé` : 'Avisé'}</Text>
+          </View>
         </View>
       </View>
 

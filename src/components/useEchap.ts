@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 export function useEchap(fermer: () => void, actif = true) {
   useFocusEffect(useCallback(() => {
     if (!actif || Platform.OS !== 'web') return;
-    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role="dialog"][aria-modal="true"]')) fermer(); };
+    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role="dialog"][aria-modal="true"]:not([data-ecran])')) fermer(); };
     document.addEventListener('keyup', touche, true);
     return () => document.removeEventListener('keyup', touche, true);
   }, [actif, fermer]));

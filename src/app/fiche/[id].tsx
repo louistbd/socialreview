@@ -1,25 +1,22 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
-import { Etoiles } from '@/components/Etoiles';
 import { Icone } from '@/components/Icone';
+import { Principe } from '@/components/Principe';
+import { Colonnes, Profil, type Colonne } from '@/components/Profil';
 import { Signaler } from '@/components/Signaler';
 import { MOTIFS_CONTESTES } from '@/lib/motifs';
 import {
-  Action, AuBordDeLaColonne, Bouton, BoutonIcone, C, Champ, Ecran, Erreur, Etiquette, F, Feuille, Groupe, Info, LARGEUR_BARRE, Ligne, MAX_TITRE, Squelette, SurJaune,
-  T, Vide, virgule,
-  NIVEAU_2, Puce, useMarge, useOrdi,
+  Action, AuBordDeLaColonne, Bouton, BoutonIcone, C, Champ, DeuxBoutons, Ecran, Erreur, F, Feuille, Groupe, Info, Ligne, NIVEAU_2, Note, Puce, Squelette, T, Vide, virgule,
 } from '@/components/ui';
-import { Buste, Motif } from '@/components/Visage';
 import { useTitre } from '@/components/useTitre';
 import {
-  contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, repartitionDe, ROLES, SELECT_AVIS_V3, signalerReponse, statsParRole,
+  contester, MOTIFS_CONTESTATION, type MotifContestation, palmaresDe, QUALITES, qualitesDe, ROLES, SELECT_AVIS_V3, signalerReponse, statsParRole,
   type AvisV3, type Badge, type Qualite, type Role,
 } from '@/lib/api';
 import { COMME_ROLE, PLURIEL_ROLE, type StatRole } from '@/lib/roles';
-import { encreSur, tenueDe } from '@/lib/visage';
 import { messageErreur } from '@/lib/erreurs';
 import { normalizeInsta } from '@/lib/insta';
 import { lienFiche, lienNoteMoi, lienSite, MESSAGE_NOTE_MOI, partager, suitePartage } from '@/lib/lien';
@@ -44,15 +41,11 @@ const rang = (n: number) => (n === 1 ? '1re place' : `${n}e place`);
 export default function FichePage() {
   const { id, publie } = useLocalSearchParams<{ id: string; publie?: string }>();
   const { session, profil, loading } = useSession();
-  const fenetre = useWindowDimensions().width;
-  const largeur = useOrdi() ? fenetre - LARGEUR_BARRE : fenetre;
-  const marge = useMarge();
   const noter = useOuvrirNoter();
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
   // v4 : une note par rôle, jamais de moyenne globale (une note de coloc ne dit rien d'une vendeuse).
   const [stats, setStats] = useState<StatRole[]>([]);
   const [filtre, setFiltre] = useState<Role | null>(null);
-  const [repartition, setRepartition] = useState<{ note: number; nb: number }[]>([]);
   const [avis, setAvis] = useState<AvisV3[]>([]);
   const [qualites, setQualites] = useState<{ qualite: Qualite; nb: number }[]>([]);
   const [badges, setBadges] = useState<Badge[]>([]);
@@ -110,22 +103,12 @@ export default function FichePage() {
   }, [id, uid]);
 
   useFocusEffect(useCallback(() => { if (!loading) charger(); }, [charger, loading]));
-  // Le haut du téléphone (heure, batterie) prend aussi la couleur de l'affiche.
-  const couleurHaut = fiche ? tenueDe(nomDe(fiche)).fond : null;
-  useFocusEffect(useCallback(() => {
-    if (couleurHaut && typeof document !== 'undefined') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', couleurHaut);
-  }, [couleurHaut]));
-
-  // Le rôle affiché : celui choisi, sinon le seul qui a des avis. Ses qualités et son histogramme suivent.
+  // Le rôle affiché : celui choisi, sinon le seul qui a des avis. Ses qualités suivent.
   const roleVu = filtre ?? (stats.length === 1 ? stats[0].role : null);
   useEffect(() => {
     if (!roleVu) return;
     let perime = false;
-    Promise.all([qualitesDe(id, roleVu).catch(() => []), repartitionDe(id, roleVu).catch(() => [])]).then(([q, r]) => {
-      if (perime) return;
-      setQualites(q.slice(0, 3));
-      setRepartition(r.map((x) => ({ note: Number(x.note), nb: x.nb })));
-    });
+    qualitesDe(id, roleVu).catch(() => []).then((q) => { if (!perime) setQualites(q.slice(0, 3)); });
     return () => { perime = true; };
   }, [id, roleVu, stats]);
 
@@ -138,7 +121,7 @@ export default function FichePage() {
         <Vide titre="Connecte-toi pour voir cette fiche"
           texte="Seuls les membres la voient, tant que la personne ne l'a pas récupérée."
           action="Se connecter" onAction={() => router.push('/connexion')} />
-        <Action titre="Elle parle de toi ? Demande son retrait" onPress={() => router.push(`/retrait?fiche=${id}`)} />
+        <View style={{ alignItems: 'center' }}><Action titre="Elle parle de toi ? Demande son retrait" onPress={() => router.push(`/retrait?fiche=${id}`)} /></View>
       </Ecran>
     );
   }
@@ -146,8 +129,11 @@ export default function FichePage() {
     return (
       <Ecran>
         {erreur ? <Vide titre="Ça n'a pas chargé" texte={erreur} action="Réessayer" onAction={() => { setErreur(null); charger(); }} /> : (
-          <View style={{ gap: 14, paddingTop: 12 }} accessibilityLabel="Chargement de la fiche">
-            <Squelette h={200} rond={0} /><Squelette h={34} l="65%" /><Squelette h={14} l="35%" />
+          <View style={{ gap: 20 }} accessibilityLabel="Chargement de la fiche">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+              <Squelette h={76} l={76} rond={38} /><View style={{ flex: 1, gap: 8 }}><Squelette h={22} l="65%" /><Squelette h={14} l="35%" /></View>
+            </View>
+            <Squelette h={64} /><Squelette h={40} />
           </View>
         )}
       </Ecran>
@@ -200,158 +186,92 @@ export default function FichePage() {
   const neufs = proprietaire ? avisVus.filter((a) => nouveaux.includes(a.id)) : [];
   const autres = avisVus.filter((a) => !neufs.includes(a));
   const carte = (a: AvisV3) => (
-    <AvisCard key={a.id} plat avis={a} moi={uid} onOptions={session ? () => setPanneau({ type: 'options', avis: a }) : undefined} />
+    <AvisCard key={a.id} avis={a} moi={uid} onOptions={session ? () => setPanneau({ type: 'options', avis: a }) : undefined} />
   );
 
-  // L'en-tête : une vignette de bord à bord, aux couleurs de la personne.
-  const { fond } = tenueDe(nom);
-  const hauteur = largeur < 700 ? 210 : 240;
-  const affiche = (
-    <View>
-      {/* En premier : plus bas, il faudrait défiler pour savoir que l'avis est parti. */}
-      {!!merci.quoi && !!uid && (
-        <SurJaune.Provider value>
-          <View accessibilityLiveRegion="polite" style={{ backgroundColor: C.jaune, paddingHorizontal: marge, paddingVertical: 20, alignItems: 'center' }}>
-            <View style={{ width: '100%', maxWidth: 600, gap: 12 }}>
-              <Text accessibilityRole="header" {...NIVEAU_2} style={[T.titre, { color: C.surJaune }]}>{merci.quoi === 'oui' ? "C'est en ligne, merci" : 'Ton avis est enregistré'}</Text>
-              {merci.quoi !== 'oui' && (
-                <Text style={[T.corps, { color: C.surJaune }]}>
-                  {merci.quoi === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier." : 'La modération le relit avant que les autres le voient.'}
-                </Text>
-              )}
-              <Bouton titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
-              {/* L'essai se fait entre invités : on ne partage pas l'adresse. */}
-              {!VERSION_ESSAI && lienSite() && <Bouton titre="Inviter un ami" icone="partager" variante="secondaire" onPress={inviter} />}
-              <Info texte={info} />
-              <Bouton titre="Fermer" variante="discret" onPress={finPublie} />
-            </View>
-          </View>
-        </SurJaune.Provider>
-      )}
-      <View style={{ height: hauteur, overflow: 'hidden', backgroundColor: fond, alignItems: 'center' }}>
-        <Motif nom={nom} largeur={largeur} hauteur={Math.max(hauteur, largeur * 1.3)} />
-        <View style={{ position: 'absolute', bottom: -8 }}><Buste nom={nom} taille={hauteur - 4} /></View>
-        {/* Une note par rôle : celle du rôle affiché, ou rien quand il y en a plusieurs. */}
-        {statVue && (
-          <View style={{ position: 'absolute', left: Math.max(0, (largeur - 648) / 2), top: 0, paddingLeft: marge, paddingRight: 18, paddingBottom: 4, backgroundColor: C.jaune, borderBottomRightRadius: 16 }}>
-            <View accessible accessibilityLabel={`${virgule(statVue.moyenne)} sur 5`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Text allowFontScaling={false} style={{ fontFamily: F.gros, fontSize: 64, lineHeight: 68, color: C.surJaune }}>{virgule(statVue.moyenne)}</Text>
-              <Etoiles valeur={5} taille={30} seule noir />
-            </View>
-          </View>
-        )}
-      </View>
-      <View style={{ backgroundColor: '#111111', paddingHorizontal: marge, paddingVertical: 14, alignItems: 'center' }}>
-        <View style={{ width: '100%', maxWidth: 600, gap: 2 }}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={[T.titre, { color: '#FFFFFF' }, { overflowWrap: 'anywhere' } as object]}>{nom}</Text>
-          {!!sousTitre && <Text style={[T.doux, { color: '#D6D6D6' }]}>{sousTitre}</Text>}
-          {fiche.recuperee && <Text style={[T.doux, { color: '#D6D6D6' }]}>{proprietaire ? 'C\'est ta fiche.' : 'Cette personne gère elle-même sa fiche.'}</Text>}
-        </View>
-      </View>
-    </View>
-  );
+  const nbAvis = stats.reduce((n, x) => n + x.nb, 0);
+  const plusieurs = stats.length > 1;
+  // Une note par rôle, jamais de moyenne globale. Un seul rôle : sa note et le nombre d'avis, sans rien à toucher.
+  const parRole: Colonne<Role | 'tous'>[] = stats.map((x) => ({
+    cle: x.role, haut: virgule(x.moyenne), etoile: true, bas: ROLES[x.role],
+    label: `${ROLES[x.role]} : ${virgule(x.moyenne)} sur 5, ${x.nb} avis${plusieurs ? '. Voir le détail' : ''}`,
+  }));
+  const tous: Colonne<Role | 'tous'> = { cle: 'tous', haut: String(nbAvis), bas: 'avis', label: plusieurs ? 'Tous les rôles' : `${nbAvis} avis` };
 
   return (
-    <Ecran key={merci.tour} onRefresh={charger} affiche={affiche}>
+    <Ecran key={merci.tour} onRefresh={charger}>
       <Stack.Screen options={{
-        title: '', headerTitleStyle: { fontFamily: F.demi, fontSize: 17, color: C.texte },
-        // L'en-tête prend la couleur de l'affiche, sans couture entre les deux.
-        headerStyle: { backgroundColor: fond }, headerTintColor: encreSur(fond),
-        ...(Platform.OS === 'web' && { headerLeft: () => (
-          <AuBordDeLaColonne cote="gauche"><BoutonIcone fond nom="retour" label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /></AuBordDeLaColonne>
-        ) }),
+        title: '',
         headerRight: () => (
-          <AuBordDeLaColonne cote="droite"><BoutonIcone fond={Platform.OS === 'web'} nom="plusOptions" label="Options de la fiche" couleur={encreSur(fond)} onPress={() => setPanneau({ type: 'fiche' })} /></AuBordDeLaColonne>
+          <AuBordDeLaColonne cote="droite"><BoutonIcone nom="plusOptions" label="Options de la fiche" onPress={() => setPanneau({ type: 'fiche' })} /></AuBordDeLaColonne>
         ),
       }} />
 
-      {stats.length >= 2 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel="Voir les avis d'un rôle"
-          style={{ marginHorizontal: -marge, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: marge }}>
-          <Puce titre="Tous les rôles" seule choisie={!filtre} onPress={() => setFiltre(null)} />
-          {stats.map((x) => <Puce key={x.role} titre={ROLES[x.role]} seule choisie={filtre === x.role} onPress={() => setFiltre(x.role)} />)}
-        </ScrollView>
+      {/* En premier : plus bas, il faudrait défiler pour savoir que l'avis est parti. */}
+      {!!merci.quoi && !!uid && (
+        <Note>
+          <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>{merci.quoi === 'oui' ? "C'est en ligne, merci" : 'Ton avis est enregistré'}</Text>
+          {merci.quoi !== 'oui' && (
+            <Text style={T.doux}>
+              {merci.quoi === 'attente' ? "Les autres le verront dans 24 h. D'ici là, tu peux encore le modifier." : 'La modération le relit avant que les autres le voient.'}
+            </Text>
+          )}
+          <DeuxBoutons>
+            <Bouton petit titre="Noter quelqu'un d'autre" onPress={() => { finPublie(); noter(); }} />
+            {/* L'essai se fait entre invités : on ne partage pas l'adresse. */}
+            {!VERSION_ESSAI && lienSite() && <Bouton petit titre="Inviter un ami" variante="discret" onPress={inviter} />}
+            <Bouton petit titre="Fermer" variante="discret" onPress={finPublie} />
+          </DeuxBoutons>
+        </Note>
       )}
 
-      {stats.length === 0 ? (
-        proprietaire ? (
-          <Text style={T.corps}>Personne ne t'a encore noté. Envoie ton lien à un ancien coloc ou à un client.</Text>
+      <Profil nom={nom}>
+        {!!sousTitre && <Text style={T.doux}>{sousTitre}</Text>}
+        <Text style={T.mention}>{proprietaire ? "C'est ta fiche." : fiche.recuperee ? 'Cette personne gère elle-même sa fiche.' : 'Fiche créée par un membre.'}</Text>
+      </Profil>
+
+      <Info texte={info} />
+      <Erreur texte={erreur} />
+      <DeuxBoutons>
+        {proprietaire ? (
+          <Bouton petit titre="Demander un avis" onPress={demanderAvis} />
         ) : (
-          <View style={{ gap: 8 }}>
-            <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>Personne n'a encore donné d'avis sur {prenom}</Text>
-            <Text style={T.corps}>Tu connais cette personne ? Donne le premier.</Text>
-          </View>
-        )
-      ) : !statVue ? (
-        // Plusieurs rôles : une ligne par rôle, à toucher pour le détail.
-        <View>
-          {stats.map((x, i) => (
-            <Pressable key={x.role} onPress={() => setFiltre(x.role)} accessibilityRole="button"
-              accessibilityLabel={`${ROLES[x.role]} : ${virgule(x.moyenne)} sur 5, ${x.nb} avis. Voir le détail`}
-              style={({ pressed }) => [{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 6 },
-                i > 0 && { borderTopWidth: 1, borderTopColor: C.bord }, pressed && { opacity: 0.7 }]}>
-              <Text style={{ fontFamily: F.gros, fontSize: 40, lineHeight: 44, minWidth: 58, color: C.texte }}>{virgule(x.moyenne)}</Text>
-              <View style={{ flex: 1, minWidth: 120, gap: 2 }}>
-                <Text style={[T.corps, { fontFamily: F.demi }]}>{ROLES[x.role]}</Text>
-                <Etoiles valeur={x.moyenne} taille={15} />
-              </View>
-              <Text style={[T.doux, { fontVariant: ['tabular-nums'] }]}>{x.nb} avis</Text>
-              <Icone nom="chevron" taille={18} couleur={C.faible} />
-            </Pressable>
-          ))}
-        </View>
-      ) : (
-        <View style={{ gap: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 20 }}>
-            <View style={{ gap: 6 }}>
-              <Etoiles valeur={statVue.moyenne} taille={26} />
-              <Text style={T.corps}>{statVue.nb} avis {comme}</Text>
-            </View>
-            {repartition.some((x) => x.nb > 0) && <Histogramme repartition={repartition} />}
-          </View>
-          {qualites.length > 0 && (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityLabel={`Qualités les plus citées : ${qualites.map((q) => QUALITES[q.qualite]).join(', ')}`}>
-              {qualites.map((q) => <Etiquette key={q.qualite}>{QUALITES[q.qualite]} {q.nb}</Etiquette>)}
-            </View>
-          )}
-        </View>
+          <Bouton petit titre={monAvis ? 'Modifier mon avis' : `Noter ${prenom}`} label={monAvis ? `Modifier mon avis ${comme}` : comme ? `Noter ${prenom} ${comme}` : undefined}
+            onPress={() => noter(fiche.id, roleVu ?? undefined)} />
+        )}
+        {proprietaire && <Bouton petit titre="Carte story" variante="secondaire" onPress={() => router.push(`/story?fiche=${fiche.id}`)} />}
+        {!fiche.recuperee && (
+          <Bouton petit titre="C'est toi ?" label="C'est toi ? Récupère cette fiche, ou demande son retrait" variante="secondaire"
+            onPress={() => (session ? setPanneau({ type: 'recuperer' }) : router.push('/connexion'))} />
+        )}
+      </DeuxBoutons>
+
+      {stats.length > 0 && (plusieurs
+        ? <Colonnes label="Voir les avis d'un rôle" colonnes={[tous, ...parRole]} choisie={filtre ?? 'tous'} onChoix={(k) => setFiltre(k === 'tous' ? null : k)} />
+        : <Colonnes colonnes={[...parRole, tous]} />)}
+      {statVue && (plusieurs || (statVue.nb > 1 && qualites.length > 0)) && (
+        <Text style={T.doux} accessibilityLiveRegion="polite">
+          {[plusieurs && `${statVue.nb} avis ${comme}.`, statVue.nb > 1 && qualites.length > 0 && `On dit souvent : ${qualites.map((q) => QUALITES[q.qualite].toLowerCase()).join(', ')}.`].filter(Boolean).join(' ')}
+        </Text>
       )}
       {badgesVus.map((b) => (
-        <View key={`${b.mois}${b.ville}${b.role}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ minWidth: 40, height: 40, paddingHorizontal: 8, backgroundColor: C.jaune, alignItems: 'center', justifyContent: 'center', borderRadius: 4 }}>
-            <Text allowFontScaling={false} style={{ fontFamily: F.gros, fontSize: 28, lineHeight: 30, color: C.surJaune }}>{b.rang}</Text>
-          </View>
-          <Text style={[T.corps, { flex: 1 }]}>{rang(b.rang)}{b.role ? ` des ${PLURIEL_ROLE[b.role]}` : ''} {b.ville ? `à ${b.ville}` : 'dans le monde'}, {MOIS(b.mois)}</Text>
+        <View key={`${b.mois}${b.ville}${b.role}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Icone nom="trophee" couleur={C.texte} />
+          <Text style={[T.doux, { flex: 1 }]}>{rang(b.rang)}{b.role ? ` des ${PLURIEL_ROLE[b.role]}` : ''} {b.ville ? `à ${b.ville}` : 'dans le monde'}, {MOIS(b.mois)}</Text>
         </View>
       ))}
 
-      {!(merci.quoi && uid) && <Info texte={info} />}
-      <Erreur texte={erreur} />
-
-      {proprietaire ? (
-        <Bouton titre="Demander un avis" icone="partager" onPress={demanderAvis} />
-      ) : merci.quoi && uid ? null : (
-        <Bouton titre={monAvis ? `Modifier mon avis ${comme}` : comme ? `Noter ${prenom} ${comme}` : `Noter ${prenom}`}
-          onPress={() => noter(fiche.id, roleVu ?? undefined)} />
-      )}
-
-      {!fiche.recuperee && (
-        <Groupe>
-          <Ligne titre="C'est toi ?" detail="Fiche créée par un membre. Récupère-la, ou demande son retrait."
-            onPress={() => (session ? setPanneau({ type: 'recuperer' }) : router.push('/connexion'))} />
-        </Groupe>
+      {stats.length === 0 && (
+        <Vide titre={proprietaire ? "Personne ne t'a encore noté" : 'Pas encore d\'avis'}
+          texte={proprietaire ? 'Envoie ton lien à un ancien coloc ou à un client.' : `Tu connais ${prenom} ? Donne le premier.`} />
       )}
 
       {neufs.length > 0 && <Avis titre="Nouveau depuis ta dernière visite">{neufs.map(carte)}</Avis>}
-      {autres.length > 0 && <Avis titre={neufs.length ? 'Déjà vus' : 'Ce qu\'on en dit'}>{autres.map(carte)}</Avis>}
+      {autres.length > 0 && (neufs.length ? <Avis titre="Déjà vus">{autres.map(carte)}</Avis> : <View style={{ marginTop: -8 }}>{autres.map(carte)}</View>)}
 
       <Action titre="Avis modérés, droit de réponse" label="Comment ça marche : avis modérés et droit de réponse" onPress={() => setPanneau({ type: 'confiance' })} />
 
-      {proprietaire && (
-        <View style={{ marginTop: 24 }}>
-          <Bouton titre="Supprimer ma fiche" variante="danger" onPress={() => setPanneau({ type: 'supprimer' })} />
-        </View>
-      )}
+      {proprietaire && <Bouton titre="Supprimer ma fiche" variante="danger" onPress={() => setPanneau({ type: 'supprimer' })} />}
 
       {/* ——— Feuilles ——— */}
       <Feuille visible={panneau?.type === 'options'} onClose={fermer} titre="Cet avis">
@@ -383,10 +303,7 @@ export default function FichePage() {
       </Feuille>
 
       <Feuille visible={panneau?.type === 'confiance'} onClose={fermer} titre="Comment ça marche">
-        <Text style={T.corps}>Sur Avisé, on note quelqu'un dans un rôle : en coloc, comme proprio, pour une vente, un achat, un service, ou en équipe. Chaque rôle a sa propre note.</Text>
-        <Text style={T.corps}>Chaque avis est signé d'un pseudo et ne parle que du comportement dans ce rôle, jamais de la vie privée.</Text>
-        <Text style={T.corps}>Un avis à 2 étoiles ou moins attend 24 h avant d'être publié. Un avis d'un compte de moins de 7 jours porte la mention « Nouveau compte ».</Text>
-        <Text style={T.corps}>La personne peut récupérer sa fiche, répondre à chaque avis, en contester un ou faire retirer sa fiche. Tout le monde peut signaler : la modération relit selon la charte.</Text>
+        <Principe />
         <Bouton titre="Lire la charte" variante="secondaire" onPress={() => { fermer(); router.push('/charte'); }} />
       </Feuille>
 
@@ -397,7 +314,7 @@ export default function FichePage() {
       <Feuille visible={panneau?.type === 'bloquer'} onClose={fermer} titre="Bloquer ce compte ?">
         {panneau?.type === 'bloquer' && (
           <>
-            <Text style={T.corps}>Tu ne verras plus les avis de {panneau.avis.auteur?.pseudo ?? 'ce compte'}, et ce compte ne pourra plus noter ta fiche. Tu peux le débloquer depuis Moi.
+            <Text style={T.corps}>Tu ne verras plus les avis de {panneau.avis.auteur?.pseudo ?? 'ce compte'}, et ce compte ne pourra plus noter ta fiche. Tu peux le débloquer dans Réglages.
               {proprietaire && ' Ses avis déjà publiés sur ta fiche restent visibles pour les autres. Pour en faire retirer un, conteste-le.'}</Text>
             <Erreur texte={action.erreur} />
             <Bouton titre="Bloquer" variante="danger" chargement={action.enCours} onPress={() => bloquer(panneau.avis.author_id)} />
@@ -447,29 +364,10 @@ export default function FichePage() {
   );
 }
 
-// Répartition des notes, de ½ à 5 étoiles, comme Letterboxd : la forme compte plus que les chiffres.
-function Histogramme({ repartition }: { repartition: { note: number; nb: number }[] }) {
-  const max = Math.max(...repartition.map((x) => x.nb), 1);
-  return (
-    <View accessibilityLabel={`Répartition des notes : ${repartition.filter((x) => x.nb).map((x) => `${virgule(x.note)} étoiles, ${x.nb}`).join(' ; ')}`}
-      style={{ flex: 1, maxWidth: 220, gap: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 56 }}>
-        {repartition.map((x) => (
-          <View key={x.note} style={{ flex: 1, height: Math.max(3, (x.nb / max) * 56), backgroundColor: x.nb ? C.texte : C.bord }} />
-        ))}
-      </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={T.mention}>½</Text>
-        <Text style={T.mention}>5 ★</Text>
-      </View>
-    </View>
-  );
-}
-
 function Avis({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <View>
-      <Text accessibilityRole="header" {...NIVEAU_2} style={[T.section, { marginTop: 20, marginBottom: 12 }]}>{titre}</Text>
+      <Text accessibilityRole="header" {...NIVEAU_2} style={T.section}>{titre}</Text>
       {children}
     </View>
   );
@@ -550,9 +448,9 @@ function Recuperer({ fiche, onRetrait, onSansInsta }: { fiche: Fiche; onRetrait:
     return (
       <>
         <Text style={T.corps}>Mets ce code dans la bio de @{instaNorm}, puis attends notre vérification. Tu pourras l'enlever ensuite.</Text>
-        <View style={{ alignItems: 'center', padding: 20, borderRadius: 10, backgroundColor: C.jaune }}>
+        <View style={{ alignItems: 'center', padding: 20, borderRadius: 10, backgroundColor: C.haute }}>
           <Text selectable accessibilityLabel={`Ton code : ${code.split('').join(' ')}`}
-            style={{ fontFamily: F.demi, fontSize: 32, letterSpacing: 4, color: C.surJaune }}>{code}</Text>
+            style={{ fontFamily: F.demi, fontSize: 32, letterSpacing: 4, color: C.texte }}>{code}</Text>
         </View>
         <Bouton titre={`Ouvrir @${instaNorm}`} variante="secondaire" onPress={() => Linking.openURL(`https://instagram.com/${instaNorm}`)} />
         <Text style={T.mention}>Tu retrouves ce code et l'état de ta demande dans Moi.</Text>

@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useContext, useState } from 'react';
-import { Text } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Text, View } from 'react-native';
 import { envoyerRetour, retoursOuverts } from '@/lib/api';
 import { ecranDOuJeViens, monAppareil } from '@/lib/ecran';
 import { haptique } from '@/lib/haptique';
@@ -8,11 +8,10 @@ import { VERSION_ESSAI } from '@/lib/reglages';
 import { stockage } from '@/lib/stockage';
 import { useAction } from '@/lib/useAction';
 import { useSession } from '@/lib/useSession';
-import { Action, Bouton, C, Champ, Erreur, Feuille, Groupe, Info, Ligne, Note, SurJaune, T } from './ui';
+import { Action, Bouton, C, Champ, Erreur, Feuille, Info, Ligne, Note, T } from './ui';
 
 // La version d'essai, pour quelques amis. Tout disparaît avec VERSION_ESSAI (reglages.ts).
-export const EtiquetteEssai = () => (VERSION_ESSAI ? <EtiquetteTexte /> : null);
-const EtiquetteTexte = () => <Text style={[T.mention, { color: useContext(SurJaune) ? '#111111' : C.doux }]}>{"version d'essai"}</Text>;
+export const EtiquetteEssai = () => (VERSION_ESSAI ? <Text style={T.mention}>{"version d'essai"}</Text> : null);
 
 // Textes du pôle Juridique.
 export const ACCUEIL_ESSAI = "Essai privé, entre adultes invités. Note seulement un testeur qui t'a dit oui, ou une personne inventée. Ne partage pas l'adresse. Tout peut être effacé à la fin.";
@@ -29,7 +28,7 @@ export function ConsigneEssai() {
   return (
     <Note>
       <Text style={[T.doux, { color: C.texte }]}>{ACCUEIL_ESSAI}</Text>
-      <Action titre="J'ai compris" onPress={() => { setMontree(false); stockage.setItem(CLE, 'vue'); }} />
+      <View style={{ marginVertical: -8 }}><Action titre="J'ai compris" onPress={() => { setMontree(false); stockage.setItem(CLE, 'vue'); }} /></View>
     </Note>
   );
 }
@@ -59,7 +58,7 @@ export function DonnerMonAvis({ ligne }: { ligne?: boolean }) {
   };
   return (
     <>
-      {ligne ? <Groupe><Ligne titre="Donner mon avis sur Avisé" detail="Ce qui te bloque, ce qui te plaît." onPress={ouvrir} /></Groupe>
+      {ligne ? <Ligne titre="Donner mon avis sur Avisé" detail="Ce qui te bloque, ce qui te plaît." onPress={ouvrir} />
         : <Bouton titre="Donner mon avis sur Avisé" variante="secondaire" onPress={ouvrir} />}
       <Feuille visible={ouvert} onClose={fermer} titre="Ton retour sur l'essai">
         {merci ? (

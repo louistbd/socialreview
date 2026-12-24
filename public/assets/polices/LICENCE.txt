@@ -91,10 +91,3 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-
------------------------------------------------------------
-Passion One (PassionOne-700.woff2, PassionOne-700-ext.woff2)
-Copyright (c) 2011 Fontstage (info@fontstage.com), with Reserved Font Names, 'Passion'
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-Même licence que ci-dessus : SIL Open Font License 1.1.

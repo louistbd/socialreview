@@ -1,21 +1,21 @@
-import { useContext, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Animated, GestureResponderEvent, Platform, View } from 'react-native';
 import Svg, { ClipPath, Defs, Path, Rect } from 'react-native-svg';
-import { C, SurJaune, useMoinsDeMouvement } from './ui';
+import { C, useMoinsDeMouvement } from './ui';
 
 // L'étoile Avisé : cinq branches, angles adoucis par un trait arrondi.
 const ETOILE = 'M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.12L12 16.88l-5.5 2.89 1.05-6.12L3.1 9.3l6.15-.9z';
 const natif = Platform.OS !== 'web';
 
-// Une étoile remplie à `part` (0 à 1) : contour vide, et le jaune coupé à la bonne largeur par-dessus.
-function Etoile({ part, taille, noir }: { part: number; taille: number; noir?: boolean }) {
+// Une étoile remplie à `part` (0 à 1) : grise, et le jaune coupé à la bonne largeur par-dessus.
+// Le jaune sur du blanc se voit mal pour certains yeux : la note est toujours écrite en chiffres à côté.
+function Etoile({ part, taille }: { part: number; taille: number }) {
   const id = useId().replace(/:/g, '');
-  const trait = taille >= 28 ? 1.4 : 1.8;
   return (
     <Svg width={taille} height={taille} viewBox="0 0 24 24">
       <Defs><ClipPath id={id}><Rect x={0} y={0} width={24 * part} height={24} /></ClipPath></Defs>
-      <Path d={ETOILE} fill={noir ? '#FFFFFF' : 'none'} stroke={noir ? '#111111' : C.etoileVide} strokeWidth={trait} strokeLinejoin="round" />
-      {part > 0 && <Path d={ETOILE} fill={noir ? '#111111' : C.etoile} stroke={noir ? '#111111' : C.etoileTrait} strokeWidth={trait} strokeLinejoin="round" clipPath={`url(#${id})`} />}
+      {part < 1 && <Path d={ETOILE} fill={C.etoileVide} stroke={C.etoileVide} strokeWidth={1.4} strokeLinejoin="round" />}
+      {part > 0 && <Path d={ETOILE} fill={C.jaune} stroke={C.jaune} strokeWidth={1.4} strokeLinejoin="round" clipPath={`url(#${id})`} />}
     </Svg>
   );
 }
@@ -26,24 +26,22 @@ const remplissage = (valeur: number, n: number) => Math.max(0, Math.min(1, valeu
 // Lecture seule sans onChange (au dixième : 4,6 remplit 60 % de la 5e étoile).
 // Avec onChange : toucher, glisser le doigt, flèches du clavier, ou balayage du lecteur d'écran.
 // `demi` : pas de 0,5 (moitié gauche d'une étoile = n − 0,5).
-// `seule` : une seule étoile pleine, à côté d'une note écrite en chiffres. Sur le jaune, les étoiles sont noires.
-export function Etoiles({ valeur, onChange, taille = 18, demi, seule, noir: force, contour }: {
-  valeur: number; onChange?: (n: number) => void; taille?: number; demi?: boolean; seule?: boolean; noir?: boolean; contour?: string;
+// `seule` : une seule étoile pleine, à côté d'une note écrite en chiffres.
+export function Etoiles({ valeur, onChange, taille = 18, demi, seule }: {
+  valeur: number; onChange?: (n: number) => void; taille?: number; demi?: boolean; seule?: boolean;
 }) {
-  const jaune = useContext(SurJaune);
-  const noir = force ?? jaune;
-  if (seule) return <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Etoile part={1} taille={taille} noir={noir} /></View>;
+  if (seule) return <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Etoile part={1} taille={taille} /></View>;
   if (!onChange) {
     return (
       <View accessible accessibilityRole="image" accessibilityLabel={`${virgule(valeur)} sur 5`} style={{ flexDirection: 'row', gap: taille / 8 }}>
-        {[1, 2, 3, 4, 5].map((n) => <Etoile key={n} part={remplissage(valeur, n)} taille={taille} noir={noir} />)}
+        {[1, 2, 3, 4, 5].map((n) => <Etoile key={n} part={remplissage(valeur, n)} taille={taille} />)}
       </View>
     );
   }
-  return <Saisie valeur={valeur} onChange={onChange} taille={taille} pas={demi ? 0.5 : 1} noir={noir} contour={contour} />;
+  return <Saisie valeur={valeur} onChange={onChange} taille={taille} pas={demi ? 0.5 : 1} />;
 }
 
-function Saisie({ valeur, onChange, taille, pas, noir, contour }: { valeur: number; onChange: (n: number) => void; taille: number; pas: number; noir: boolean; contour?: string }) {
+function Saisie({ valeur, onChange, taille, pas }: { valeur: number; onChange: (n: number) => void; taille: number; pas: number }) {
   const moins = useMoinsDeMouvement();
   const [focus, setFocus] = useState(false);
   const case_ = taille + Math.round(taille * 0.3); // largeur d'une étoile et de son espace : zone tactile ≥ 44 px
@@ -102,13 +100,13 @@ function Saisie({ valeur, onChange, taille, pas, noir, contour }: { valeur: numb
       onBlur={() => setFocus(false)}
       {...({ onKeyDown: clavier } as object)}
       style={[
-        { flexDirection: 'row', borderRadius: 12, borderWidth: 2, borderColor: focus ? contour ?? (noir ? '#111111' : C.accent) : 'transparent' },
+        { flexDirection: 'row', borderRadius: 12, borderWidth: 2, borderColor: focus ? C.texte : 'transparent' },
         Platform.OS === 'web' && ({ outlineWidth: 0, cursor: 'pointer', touchAction: 'pan-y', userSelect: 'none' } as object),
       ]}>
       {[1, 2, 3, 4, 5].map((n, i) => (
         <Animated.View key={n} pointerEvents="none"
           style={{ width: case_, height: case_, alignItems: 'center', justifyContent: 'center', transform: [{ scale: echelles[i] }] }}>
-          <Etoile part={remplissage(valeur, n)} taille={taille} noir={noir} />
+          <Etoile part={remplissage(valeur, n)} taille={taille} />
         </Animated.View>
       ))}
     </View>

@@ -7,10 +7,10 @@ import { derniereVisite } from '@/lib/visites';
 
 // Le nombre d'avis arrivés sur ma fiche depuis ma dernière visite, pour la pastille de l'onglet Moi (même calcul que
 // l'écran Moi). Relu à chaque changement d'écran : en quittant sa fiche, la pastille s'éteint.
-export function useNouveauxAvis(): number {
+export function useNouveauxAvis(actif = true): number {
   const { session } = useSession();
   const chemin = usePathname();
-  const uid = session?.user.id;
+  const uid = actif ? session?.user.id : undefined;
   const [compte, setCompte] = useState<{ uid: string; nb: number } | null>(null);
 
   useEffect(() => {

@@ -2,14 +2,13 @@ import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { QUALITES, ROLES, utile, type AvisV3 } from '@/lib/api';
-import { COMME_ROLE } from '@/lib/roles';
 import { haptique } from '@/lib/haptique';
 import { ilYa } from '@/lib/recherche';
 import { nomDe, type Fiche } from '@/lib/types';
+import { Avatar } from './Avatar';
 import { Etoiles } from './Etoiles';
 import { Icone } from './Icone';
-import { BoutonIcone, C, Carte, F, Note, T } from './ui';
-import { Portrait, Trombine } from './Visage';
+import { BoutonIcone, C, F, Note, T, virgule } from './ui';
 
 // « Publié demain à 14 h » : le délai de 24 h des avis à 2 ★ ou moins.
 export function quandPublie(visibleLe: string, maintenant = new Date()) {
@@ -21,16 +20,20 @@ export function quandPublie(visibleLe: string, maintenant = new Date()) {
   return `Publié ${jour} à ${heure}`;
 }
 
-// `exemple` : l'avis inventé de l'accueil, sans date. `plat` : une ligne séparée par un filet (fiche, accueil), sinon une carte (aperçu, Moi).
-export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat, exemple }: {
-  avis: AvisV3; fiche?: Pick<Fiche, 'id' | 'nom' | 'insta'> | null; moi?: string | null; onOptions?: () => void; apercu?: boolean; pied?: ReactNode;
-  plat?: boolean; exemple?: boolean;
+// Un avis, comme une publication. Avec `fiche` (accueil, Moi), la personne notée est en tête et l'auteur signe au début du texte.
+// Sans (sur la fiche elle-même), c'est l'auteur qui est en tête. `exemple` : l'avis inventé de l'accueil, qui ne mène nulle part.
+export function AvisCard({ avis, fiche, ou, moi, onOptions, pied, exemple }: {
+  avis: AvisV3; fiche?: Pick<Fiche, 'id' | 'nom' | 'insta'> | null; ou?: string | null; moi?: string | null; onOptions?: () => void; pied?: ReactNode; exemple?: boolean;
 }) {
   const [vote, setVote] = useState({ oui: avis.mon_utile, nb: avis.nb_utiles });
   const enAttente = new Date(avis.visible_le) > new Date();
   const mien = !!moi && moi === avis.author_id;
-  const quand = apercu ? "à l'instant" : ilYa(avis.created_at);
-  const meta = [avis.role && ROLES[avis.role], quand].filter(Boolean).join(', ');
+  const auteur = avis.auteur?.pseudo ?? 'Compte supprimé';
+  const quand = exemple ? null : ilYa(avis.created_at);
+  // Pilotage : l'avis d'un compte de moins de 7 jours compte dans la moyenne, on le signale juste.
+  const neuf = avis.compte_recent && !mien && 'nouveau compte';
+  const nom = fiche ? nomDe(fiche) : auteur;
+  const sous = [avis.role && ROLES[avis.role], ou, !fiche && quand, !fiche && neuf].filter(Boolean).join(', ');
 
   const voter = async () => {
     const oui = !vote.oui;
@@ -39,70 +42,55 @@ export function AvisCard({ avis, fiche, moi, onOptions, apercu, pied, plat, exem
     try { await utile(avis.id, oui); } catch { haptique.erreur(); setVote((v) => ({ oui: !oui, nb: v.nb + (oui ? -1 : 1) })); }
   };
 
-  const Cadre = plat ? View : Carte;
-  return (
-    <Cadre style={plat ? { gap: 12, paddingVertical: 18, borderTopWidth: 1, borderTopColor: C.bord } : { gap: 12 }}>
-      {/* Avec la personne notée en tête, l'auteur signe en bas : on ne confond pas les deux noms. */}
-      {fiche ? (
-        <Pressable disabled={apercu} onPress={() => router.push(`/fiche/${fiche.id}`)} accessibilityRole={apercu ? undefined : 'link'} accessibilityLabel={`Voir la fiche de ${nomDe(fiche)}`}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14 }, pressed && { opacity: 0.7 }]}>
-          <Portrait nom={nomDe(fiche)} largeur={64} />
-          <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-            <Text style={[T.section, { fontSize: 22, lineHeight: 24 }]} numberOfLines={2}>{nomDe(fiche)}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2 }}>
-              <Etoiles valeur={avis.note} taille={17} />
-              {avis.role && <Text style={T.doux}>{COMME_ROLE[avis.role]}</Text>}
-            </View>
-          </View>
-        </Pressable>
-      ) : (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Trombine nom={avis.auteur?.pseudo ?? 'Compte supprimé'} taille={40} />
-        <View style={{ flex: 1, gap: 1, minWidth: 0 }}>
-          <Text style={[T.label, { fontFamily: F.demi }]} numberOfLines={1}>{avis.auteur?.pseudo ?? 'Compte supprimé'}</Text>
-          {/* Pilotage : l'avis compte dans la moyenne, on signale juste un compte de moins de 7 jours. */}
-          <Text style={T.mention}>{meta}{avis.compte_recent && !mien ? ', nouveau compte' : ''}</Text>
-        </View>
-        <Etoiles valeur={avis.note} taille={17} />
+  const tete = (
+    <>
+      <Avatar nom={nom} taille={40} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={T.nom} numberOfLines={1}>{nom}</Text>
+        {!!sous && <Text style={T.mention}>{sous}</Text>}
       </View>
-      )}
+    </>
+  );
+  const rangee = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, flex: 1, minWidth: 0 };
+  return (
+    <View style={{ gap: 10, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: C.bord }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {fiche && !exemple ? (
+          <Pressable onPress={() => router.push(`/fiche/${fiche.id}`)} accessibilityRole="link" accessibilityLabel={`Voir la fiche de ${nom}`}
+            style={({ pressed }) => [rangee, { minHeight: 44 }, pressed && { opacity: 0.6 }]}>{tete}</Pressable>
+        ) : <View style={rangee}>{tete}</View>}
+        {onOptions && <View style={{ marginRight: -10 }}><BoutonIcone nom="plusOptions" label={`Options de l'avis de ${avis.auteur?.pseudo ?? 'compte supprimé'}`} onPress={onOptions} /></View>}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Etoiles valeur={avis.note} taille={20} />
+        <Text aria-hidden style={T.nom}>{virgule(avis.note)}</Text>
+      </View>
       {avis.masque && <Text style={T.mention}>Masqué : en attente de vérification par la modération.</Text>}
-      {mien && enAttente && (
-        <Note>{`${quandPublie(avis.visible_le)}. Tu peux encore le modifier.`}</Note>
-      )}
-      {avis.texte && <Text style={T.corps}>{avis.texte}</Text>}
-      {avis.qualites.length > 0 && (
-        <Text style={T.doux}>{avis.qualites.map((q) => QUALITES[q]).join(', ')}</Text>
-      )}
-      {fiche && (
-        <Text style={T.mention}>
-          Signé <Text style={{ fontFamily: F.demi, color: C.doux }}>{avis.auteur?.pseudo ?? 'compte supprimé'}</Text>
-          {avis.compte_recent && !mien ? ' (nouveau compte)' : ''}{exemple ? '' : `, ${quand}`}
+      {mien && enAttente && <Note>{`${quandPublie(avis.visible_le)}. Tu peux encore le modifier.`}</Note>}
+      {(avis.texte || fiche) && (
+        <Text style={T.corps}>
+          {fiche && <Text style={{ fontFamily: F.demi }}>{auteur}{avis.texte ? ' ' : ''}</Text>}{avis.texte}
         </Text>
       )}
+      {avis.qualites.length > 0 && <Text style={T.doux}>{avis.qualites.map((q) => QUALITES[q]).join(', ')}</Text>}
+      {fiche && !exemple && <Text style={T.mention}>{[quand, neuf].filter(Boolean).join(', ')}</Text>}
       {avis.reponse && (
-        <View style={{ marginLeft: 20, padding: 12, borderRadius: 12, borderTopLeftRadius: 0, backgroundColor: C.haute, gap: 2 }}>
-          <Text style={[T.mention, { color: C.doux, fontFamily: F.demi }]}>Réponse de la personne</Text>
+        <View style={{ marginLeft: 16, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: C.bord, gap: 2 }}>
+          <Text style={T.nom}>Réponse de la personne</Text>
           <Text style={T.corps}>{avis.reponse.texte}</Text>
         </View>
       )}
-      {!apercu && (onOptions || moi !== undefined) && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: -6, marginHorizontal: -6 }}>
-          {mien || !moi ? (
-            vote.nb > 0 ? <Text style={[T.mention, { paddingHorizontal: 6 }]}>{vote.nb} {vote.nb > 1 ? 'personnes ont' : 'personne a'} trouvé cet avis utile</Text> : <View />
-          ) : (
-            <Pressable onPress={voter} accessibilityRole="button" accessibilityState={{ selected: vote.oui }} {...({ 'aria-pressed': vote.oui } as object)}
-              accessibilityLabel={`Utile${vote.nb ? `, ${vote.nb}` : ''}`}
-              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 10, borderRadius: 8 },
-                vote.oui && { backgroundColor: C.accentFond }, pressed && { opacity: 0.7 }]}>
-              <Icone nom="utile" taille={18} couleur={vote.oui ? C.accent : C.doux} plein={vote.oui} />
-              <Text style={[T.doux, { fontFamily: F.moyen, color: vote.oui ? C.accent : C.doux }]}>Utile{vote.nb ? ` ${vote.nb}` : ''}</Text>
-            </Pressable>
-          )}
-          {onOptions && <BoutonIcone nom="plusOptions" label={`Options de l'avis de ${avis.auteur?.pseudo ?? 'compte supprimé'}`} onPress={onOptions} couleur={C.doux} />}
-        </View>
-      )}
+      {moi !== undefined && (mien || !moi ? (
+        vote.nb > 0 && <Text style={T.mention}>{vote.nb} {vote.nb > 1 ? 'personnes ont' : 'personne a'} trouvé cet avis utile</Text>
+      ) : (
+        <Pressable onPress={voter} accessibilityRole="button" accessibilityState={{ selected: vote.oui }} {...({ 'aria-pressed': vote.oui } as object)}
+          accessibilityLabel={`Utile${vote.nb ? `, ${vote.nb}` : ''}`}
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 44, minWidth: 72, marginVertical: -8 }, pressed && { opacity: 0.6 }]}>
+          <Icone nom="utile" taille={22} couleur={C.texte} plein={vote.oui} />
+          <Text style={vote.oui ? T.nom : T.label}>Utile{vote.nb ? ` ${vote.nb}` : ''}</Text>
+        </Pressable>
+      ))}
       {pied}
-    </Cadre>
+    </View>
   );
 }

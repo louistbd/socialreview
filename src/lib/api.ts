@@ -13,14 +13,14 @@
 //   raison obligatoire seulement pour « autre ».
 // - Demandes du Pilotage après le contrat : `compte_recent` sur l'avis (compte de moins de 7 jours : afficher
 //   « Nouveau compte » ; ces avis comptent dans la moyenne de la fiche mais pas dans le top du mois),
-//   repartitionDe(ficheId), `nb_total` dans fiche_stats (égal à `nb`).
+//   `nb_total` dans fiche_stats (égal à `nb`). La fonction repartition_de (histogramme des notes) existe en base ; l'appli ne l'affiche plus.
 // - Arbitrages juridiques : `date` et `ex` remplacés par `perso` ; fiches.dans_le_top vaut false par défaut,
 //   y compris à la récupération (la personne l'active avec reglerTop) ; expulser(userId) et expulses() (admin) ;
 //   un courriel expulsé ne peut plus servir à s'inscrire ; archives() (admin) : retraits de la modération, gardés 1 an.
 //
 // v4 (docs/produit/v4-roles.md) : on note quelqu'un dans un rôle. Écarts au contrat v4 :
 // - Formes v3 gardées pour que l'interface actuelle compile : topDuMois(villeId?, mois?) (dépréciée, top des colocs),
-//   qualitesDe(ficheId) et repartitionDe(ficheId) sans rôle (tous les avis qui ont un rôle). Le rôle y est facultatif.
+//   qualitesDe(ficheId) sans rôle (tous les avis qui ont un rôle). Le rôle y est facultatif.
 // - Qualite et QUALITES couvrent les codes v3 et v4 (libellés pour l'affichage) ; pour choisir, QUALITES_PAR_ROLE.
 // - noterV3, RELATIONS et les messages de relation sont retirés (relecture v4) : on note avec noterV4.
 // - 2 rôles au plus par auteur et par fiche (erreur trop_de_roles) ; l'auteur lit et supprime ses anciens avis sans rôle.
@@ -202,10 +202,6 @@ export const statsParRole = async (ficheId: string): Promise<{ role: Role; moyen
 // Qualités les plus citées dans un rôle (sans rôle : dans tous les rôles).
 export const qualitesDe = async (ficheId: string, role?: Role): Promise<{ qualite: Qualite; nb: number }[]> =>
   ok(await supabase.rpc('qualites_de', { p_fiche_id: ficheId, p_role: role ?? null }));
-
-// Les 10 demi-étoiles (0,5 à 5) avec leur nombre d'avis visibles dans un rôle, 0 compris : pour l'histogramme.
-export const repartitionDe = async (ficheId: string, role?: Role): Promise<{ note: number; nb: number }[]> =>
-  ok(await supabase.rpc('repartition_de', { p_fiche_id: ficheId, p_role: role ?? null }));
 
 // Admin ------------------------------------------------------------------------------------------
 export type ASurveiller = {

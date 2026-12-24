@@ -2,12 +2,12 @@ import { Platform } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { C } from './ui';
 
-// Le minimum d'icônes, là où un mot ne suffit pas : fermer, revenir, partager… Même trait que les visages.
-// Pas d'icône à côté d'un titre ou d'une phrase pour faire joli : un dessin (Visage, Objets) ou rien.
+// Les icônes : la barre de navigation, et les gestes que tout le monde connaît (fermer, revenir, partager…).
+// Pas d'icône à côté d'un titre ou d'une phrase pour faire joli.
 export type NomIcone =
   | 'retour' | 'lieu' | 'coche' | 'alerte' | 'bouclier' | 'accueil' | 'chercher' | 'plus' | 'moi' | 'fermer'
   | 'chevron' | 'partager' | 'utile' | 'plusOptions' | 'drapeau' | 'bloquer' | 'trophee' | 'lien' | 'bas' | 'repondre'
-  | 'balance';
+  | 'balance' | 'creer' | 'menu';
 
 // Décoratives : les lecteurs d'écran les ignorent (le texte à côté dit tout).
 const cache = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
@@ -35,26 +35,23 @@ export function Icone({ nom, taille = 20, couleur = C.doux, plein }: { nom: NomI
         </>
       )}
       {nom === 'bouclier' && <Path d="M12 3l7 3v5.5c0 4.4-3 8.2-7 9.5-4-1.3-7-5.1-7-9.5V6l7-3z" {...trait} />}
-      {/* La demi-étoile d'Avisé : l'accueil. */}
-      {nom === 'accueil' && (
-        <>
-          <Path d="M12 2.6l2.85 5.85 6.4.9-4.65 4.5 1.1 6.35L12 17.2l-5.7 3 1.1-6.35-4.65-4.5 6.4-.9z" {...trait} />
-          <Path d={plein ? 'M12 2.6l2.85 5.85 6.4.9-4.65 4.5 1.1 6.35L12 17.2l-5.7 3 1.1-6.35-4.65-4.5 6.4-.9z' : 'M12 2.6V17.2l-5.7 3 1.1-6.35-4.65-4.5 6.4-.9z'} fill={couleur} />
-        </>
-      )}
+      {nom === 'accueil' && <Path d="M4 10.6L12 4l8 6.6V19a1.5 1.5 0 0 1-1.5 1.5h-3.8v-5.6H9.3v5.6H5.5A1.5 1.5 0 0 1 4 19z" {...rempli} />}
       {nom === 'chercher' && (
         <>
-          <Circle cx={10.75} cy={10.75} r={6.25} {...trait} strokeWidth={plein ? 2.4 : 1.9} />
-          <Path d="M15.5 15.5L20 20" {...trait} strokeWidth={plein ? 2.4 : 1.9} />
+          <Circle cx={10.75} cy={10.75} r={6.25} {...trait} strokeWidth={plein ? 3 : 2.1} />
+          <Path d="M15.5 15.5L20 20" {...trait} strokeWidth={plein ? 3 : 2.1} />
         </>
       )}
       {nom === 'plus' && <Path d="M12 5v14M5 12h14" {...trait} strokeWidth={2.4} />}
+      {/* Noter : un plus dans un carré arrondi, comme « Créer » ailleurs. */}
+      {nom === 'creer' && <Path d="M8.5 3.8h7a4.7 4.7 0 0 1 4.7 4.7v7a4.7 4.7 0 0 1-4.7 4.7h-7a4.7 4.7 0 0 1-4.7-4.7v-7a4.7 4.7 0 0 1 4.7-4.7zM12 8.2v7.6M8.2 12h7.6" {...trait} />}
       {nom === 'moi' && (
         <>
-          <Circle cx={12} cy={12} r={9} {...rempli} />
-          <Path d="M9 9.8v1M15 9.8v1M8.3 14.6q3.7 3.4 7.4 0" {...trait} stroke={plein ? C.barre : couleur} />
+          <Circle cx={12} cy={8.2} r={4.1} {...rempli} />
+          <Path d="M4.4 20.2c.7-3.7 3.6-5.9 7.6-5.9s6.9 2.2 7.6 5.9z" {...rempli} />
         </>
       )}
+      {nom === 'menu' && <Path d="M4 7h16M4 12h16M4 17h16" {...trait} />}
       {nom === 'fermer' && <Path d="M6.5 6.5l11 11M17.5 6.5l-11 11" {...trait} strokeWidth={2.1} />}
       {nom === 'partager' && (
         <>
@@ -79,8 +76,12 @@ export function Icone({ nom, taille = 20, couleur = C.doux, plein }: { nom: NomI
           <Path d="M6 6l12 12" {...trait} />
         </>
       )}
-      {/* Un podium. */}
-      {nom === 'trophee' && <Path d="M9 20.5V6.5h6v14M9 11.5H3v9h18V14.5h-6" {...rempli} />}
+      {nom === 'trophee' && (
+        <>
+          <Path d="M7.4 3.8h9.2v5.9a4.6 4.6 0 0 1-9.2 0z" {...rempli} />
+          <Path d="M7.4 5.6H4.1v1.2a3.8 3.8 0 0 0 3.6 3.8M16.6 5.6h3.3v1.2a3.8 3.8 0 0 1-3.6 3.8M12 14.4v5.4M8.2 20.2h7.6" {...trait} />
+        </>
+      )}
       {nom === 'lien' && (
         <>
           <Path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L11.6 6.7" {...trait} />

@@ -5,8 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConsigneEssai } from '@/components/Essai';
 import { Logo } from '@/components/Logo';
-import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, F, Info, MAX_TITRE, Note, T, useMarge } from '@/components/ui';
-import { Trombine } from '@/components/Visage';
+import { Action, Bouton, BoutonIcone, C, Case, Champ, Erreur, Info, MAX_TITRE, Note, Onglets, T, useMarge } from '@/components/ui';
 import { useEchap } from '@/components/useEchap';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
@@ -90,36 +89,23 @@ export default function Connexion() {
         <View style={{ width: 44 }} />
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: marge, paddingBottom: 32 + bottom, alignItems: 'center' }}>
-        <View style={{ width: '100%', maxWidth: 440, gap: 20 }}>
-          <View style={{ gap: 8, paddingTop: 16 }}>
+        <View style={{ width: '100%', maxWidth: 400, gap: 16 }}>
+          <View style={{ gap: 4, paddingTop: 16 }}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>{inscription ? 'Crée ton compte' : 'Connecte-toi'}</Text>
-            {pourNoter && <Text style={T.corps}>Il te faut un compte pour noter.</Text>}
+            {pourNoter && <Text style={T.doux}>Il te faut un compte pour noter.</Text>}
           </View>
           {inscription && <ConsigneEssai />}
 
-          <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderBottomWidth: 1.5, borderBottomColor: C.bord }}>
-            {[false, true].map((ins) => (
-              <Pressable key={String(ins)} accessibilityRole="tab" accessibilityState={{ selected: inscription === ins }} aria-selected={inscription === ins}
-                onPress={() => { setInscription(ins); setErreur(null); setInfo(null); }}
-                style={{ flex: 1, minHeight: 48, marginBottom: -1.5, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderBottomColor: inscription === ins ? C.texte : 'transparent' }}>
-                <Text style={[T.label, { fontFamily: inscription === ins ? F.demi : F.moyen, color: inscription === ins ? C.texte : C.doux }]}>
-                  {ins ? 'Créer un compte' : 'Se connecter'}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+          <Onglets label="Se connecter ou créer un compte" choisi={inscription ? 'inscription' : 'connexion'}
+            onChoix={(m) => { setInscription(m === 'inscription'); setErreur(null); setInfo(null); }}
+            choix={[{ cle: 'connexion', titre: 'Se connecter' }, { cle: 'inscription', titre: 'Créer un compte' }]} />
 
           {AVIS_STOCKAGE && <Note>{AVIS_STOCKAGE}</Note>}
-          {/* Le pseudo d'abord : c'est la seule chose qu'on choisit, le reste est de la plomberie. Il dessine déjà sa tête. */}
+          {/* Le pseudo d'abord : c'est la seule chose qu'on choisit, le reste est de la plomberie. */}
           {inscription && (
-            <View style={{ flexDirection: 'row', gap: 14 }}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-            <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" autoCorrect={false} maxLength={20} grand onSubmitEditing={valider}
+            <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} autoCapitalize="none" autoCorrect={false} maxLength={20} onSubmitEditing={valider}
               valide={pseudoOk} aide={pseudoOk ? `Tes avis seront signés ${pseudo.trim()}.` : 'Tout le monde le voit. Au moins 3 lettres ou chiffres.'}
               erreur={pseudo.length >= 3 && !pseudoOk ? 'Sans espace ni accent : lettres, chiffres, points ou tirets bas.' : null} />
-            </View>
-            <View style={{ marginTop: 28 }}><Trombine nom={pseudo.trim() || '?'} taille={60} /></View>
-            </View>
           )}
           <Champ label="Courriel" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" onSubmitEditing={valider}
             aide={inscription ? 'Il reste privé.' : undefined} />
@@ -133,7 +119,7 @@ export default function Connexion() {
                 {/* Une seule case pour les deux textes ; la clé `charte: true` du contrat vaut pour les deux. */}
                 <Case coche={charte} onChange={setCharte} label="J'ai lu et j'accepte la charte et les conditions d'utilisation" />
                 {/* Hors de la case : un lien dans une case à cocher est invisible pour un lecteur d'écran. */}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, paddingLeft: 38, marginTop: -6 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, paddingLeft: 36, marginTop: -6 }}>
                   <Lien titre="Lire la charte" vers="/charte" />
                   <Lien titre="Lire les conditions" vers="/conditions" />
                 </View>

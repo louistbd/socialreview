@@ -22,8 +22,8 @@ export function Markdown({ texte }: { texte: string }) {
             <View key={i} style={{ gap: 8 }}>
               {itemsListe(b).map((it, k) => (
                 <View key={k} style={{ flexDirection: 'row', gap: 12, marginLeft: it.niveau * 17 }}>
-                  <View style={[{ width: 5, height: 5, borderRadius: 3, backgroundColor: C.accent, marginTop: 9 },
-                    it.niveau > 0 && { backgroundColor: 'transparent', borderWidth: 1, borderColor: C.accent }]} />
+                  <View style={[{ width: 5, height: 5, borderRadius: 3, backgroundColor: C.texte, marginTop: 9 },
+                    it.niveau > 0 && { backgroundColor: 'transparent', borderWidth: 1, borderColor: C.texte }]} />
                   <Text style={[T.corps, { flex: 1 }]}>{gras(it.texte)}</Text>
                 </View>
               ))}
@@ -46,7 +46,7 @@ function Tableau({ lignes }: { lignes: string[] }) {
       {corps.map((l, i) => {
         const c = cellules(l);
         return (
-          <View key={i} style={{ backgroundColor: C.carte, borderRadius: 14, padding: 14, gap: 4 }}>
+          <View key={i} style={{ borderWidth: 1, borderColor: C.bord, borderRadius: 12, padding: 14, gap: 4 }}>
             <Text style={[T.corps, { fontFamily: F.demi }]}>{gras(c[0])}</Text>
             {c.slice(1).map((v, k) => (
               <Text key={k} style={T.doux}><Text style={{ color: C.faible }}>{titres[k + 1]} : </Text>{gras(v)}</Text>
