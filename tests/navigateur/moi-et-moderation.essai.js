@@ -6,12 +6,12 @@ essai('Moi : ma fiche, le top, mes avis', { connecte: true }, async (page) => {
   await page.goto('/moi');
   await voir(page, 'Alex Démo');
   await voir(page, 'Déménagement rapide et soigné.');
-  await voir(page, 'On te met dans le top de ta ville ?');
+  await voir(page, 'On te montre dans le top et les suggestions ?');
   await bouton(page, 'Oui, mets-moi dans le top').click();
-  await nePasVoir(page, 'On te met dans le top de ta ville ?');
+  await nePasVoir(page, 'On te montre dans le top et les suggestions ?');
   // Le même choix se change dans Réglages, et il tient.
   await bouton(page, 'Réglages').click();
-  const top = page.getByRole('switch', { name: 'Apparaître dans le top' });
+  const top = page.getByRole('switch', { name: 'Apparaître dans le top et les suggestions' });
   await top.waitFor();
   assert.ok(await top.isChecked());
   await Promise.all([page.waitForResponse(/rest\/v1\//), top.click()]);

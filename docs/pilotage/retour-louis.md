@@ -45,7 +45,7 @@ La v6 et la version d'essai sont dans `main`. Le site est en ligne : https://soc
    - clique sur « Deploy », attends 2 à 3 minutes, puis donne l'adresse au Pilotage, qui la contrôle.
 3. **Dis « fusionne l'essai dans main » au Pilotage.** Vercel met le site à jour tout seul.
 4. **Dans Supabase, SQL Editor** : colle `supabase/a-coller/v6.sql`, puis Run. Tu dois lire « C'est bon : la v6 est dans la base. »
-   Fais ensuite la même chose avec `supabase/a-coller/v7.sql`.
+   Fais ensuite la même chose avec `supabase/a-coller/v7.sql`, puis `supabase/a-coller/v8.sql` (le top en direct, 2026-12-24).
 5. **Règle Supabase** : `docs/securite/reglages-essai.md`, environ 10 minutes.
 6. **Supprime les 2 fiches de vraies personnes** et accepte l'entente de Supabase : `docs/juridique/essai-prive.md`.
 7. **Attends le feu vert du Pilotage**, puis invite 2 ou 3 amis. Si tout va bien le lendemain, invite les autres.

@@ -1,11 +1,12 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { Fragment, useCallback, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { AvisCard } from '@/components/AvisCard';
 import { useOuvrirNoter } from '@/components/Barres';
 import { ConsigneEssai, DonnerMonAvis, EtiquetteEssai } from '@/components/Essai';
 import { Logo } from '@/components/Logo';
+import { TuLesConnais, useSuggestions } from '@/components/Suggestions';
 import { Bouton, BoutonIcone, C, DeuxBoutons, Ecran, Erreur, Groupe, Ligne, MAX_TITRE, Section, Squelette, SqueletteLigne, T, Vide, useMarge, useOrdi, virgule } from '@/components/ui';
 import { aLaUne, ROLES, topDuMois, type AvisALaUne, type AvisV3, type LigneTop, type Role } from '@/lib/api';
 import { messageErreur } from '@/lib/erreurs';
@@ -28,14 +29,15 @@ const versAvis = (a: AvisALaUne): AvisV3 => ({
   nb_utiles: 0, mon_utile: false, compte_recent: false,
 });
 
-// L'accueil : un fil d'avis, et au-dessus les n° 1 du mois. Sans compte, d'abord à quoi sert Avisé, en une phrase.
+// L'accueil : à quoi sert Avisé (sans compte), les mieux notés du moment, puis un fil d'avis à lire, avec des gens à noter au milieu.
 export default function Accueil() {
   const { session, loading } = useSession();
   const ordi = useOrdi();
   const marge = useMarge();
   const noter = useOuvrirNoter();
-  // Le n° 1 de chaque rôle, s'il y en a un. Partout, sans ville : à choisir dans Top.
+  // Les n° 1 de chaque rôle d'abord, puis les n° 2… ; une personne n'y est qu'une fois. Partout, sans ville : à choisir dans Top.
   const [premiers, setPremiers] = useState<{ role: Role; l: LigneTop }[] | null>(null);
+  const gens = useSuggestions();
   const [une, setUne] = useState<AvisALaUne[] | null>(null);
   const [aSaFiche, setASaFiche] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -46,7 +48,8 @@ export default function Accueil() {
     const garde = <T,>(p: Promise<T[]>) => p.catch((x) => { e = x; return [] as T[]; });
     const [t, u, f] = await Promise.all([Promise.all(ORDRE_ROLES.map((r) => garde(topDuMois(r)))), garde(aLaUne()), uid ? mesFiches(uid) : null]);
     setErreur(e ? messageErreur(e) : null);
-    setPremiers(ORDRE_ROLES.flatMap((role, i) => (t[i][0] ? [{ role, l: t[i][0] }] : [])));
+    setPremiers(ORDRE_ROLES.flatMap((role, i) => t[i].map((l) => ({ role, l }))).sort((a, b) => a.l.rang - b.l.rang)
+      .filter((x, i, tous) => tous.findIndex((y) => y.l.fiche_id === x.l.fiche_id) === i).slice(0, 12));
     setUne(u);
     setASaFiche(!!f?.data?.length);
   }, [uid]);
@@ -64,8 +67,8 @@ export default function Accueil() {
     <Ecran tete={tete} onRefresh={charger}>
       {visite && (
         <View style={{ gap: 12, paddingTop: 8, paddingBottom: 4 }}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>Lis les avis avant de dire oui</Text>
-          <Text style={[T.corps, { color: C.doux }]}>Un coloc, un proprio, un vendeur : regarde sa note, et note ceux que tu connais.</Text>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_TITRE} style={T.grand}>Des avis sur les gens, comme sur les restos</Text>
+          <Text style={[T.corps, { color: C.doux }]}>Un coloc, un proprio, un vendeur : regarde ce que les autres en disent avant de dire oui. Et note ceux que tu connais.</Text>
           <DeuxBoutons>
             <Bouton titre="Créer un compte" onPress={() => router.push('/connexion?mode=inscription')} />
             <Bouton titre="Se connecter" variante="secondaire" onPress={() => router.push('/connexion')} />
@@ -77,15 +80,15 @@ export default function Accueil() {
 
       {!!premiers?.length && (
         <View style={{ gap: 8 }}>
-          <Section premiere titre="Les n° 1 du mois" action={<Pressable onPress={() => router.navigate('/top')} accessibilityRole="link" accessibilityLabel="Voir le top du mois"
+          <Section premiere titre="Les mieux notés en ce moment" action={<Pressable onPress={() => router.navigate('/top')} accessibilityRole="link" accessibilityLabel="Voir le top"
             style={{ minHeight: 44, justifyContent: 'center' }}><Text style={T.label}>Tout voir</Text></Pressable>} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Le n° 1 de chaque rôle"
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Les mieux notés de chaque rôle"
             style={{ marginHorizontal: -marge, flexGrow: 0 }} contentContainerStyle={{ gap: 4, paddingHorizontal: marge - 8 }}>
             {premiers.map(({ role, l }) => (
-              <Pressable key={role} onPress={() => router.push(`/fiche/${l.fiche_id}`)} accessibilityRole="link"
-                accessibilityLabel={`N° 1 des ${PLURIEL_ROLE[role]} : ${nomDe(l)}, ${virgule(l.moyenne)} sur 5`}
+              <Pressable key={role + l.fiche_id} onPress={() => router.push(`/fiche/${l.fiche_id}`)} accessibilityRole="link"
+                accessibilityLabel={`N° ${l.rang} des ${PLURIEL_ROLE[role]} : ${nomDe(l)}, ${virgule(l.moyenne)} sur 5`}
                 style={({ pressed }) => [{ width: 88, alignItems: 'center', gap: 6 }, pressed && { opacity: 0.6 }]}>
-                <Avatar nom={nomDe(l)} taille={60} anneau />
+                <View style={{ height: 74, justifyContent: 'center' }}><Avatar nom={nomDe(l)} taille={60} anneau={l.rang === 1} /></View>
                 <View style={{ alignItems: 'center', maxWidth: '100%' }}>
                   <Text style={T.nom} numberOfLines={1}>{l.nom?.split(' ')[0] ?? nomDe(l)}</Text>
                   <Text style={T.mention} numberOfLines={1}>{ROLES[role]}</Text>
@@ -99,7 +102,15 @@ export default function Accueil() {
       {une === null ? <Fil>{[0, 1].map((i) => <View key={i} style={{ gap: 12, paddingVertical: 16 }}><SqueletteLigne /><Squelette h={14} l="90%" /><Squelette h={14} l="60%" /></View>)}</Fil>
         : une.length > 0 ? (
           <>
-            <Fil>{une.map((a) => <AvisCard key={a.id} avis={versAvis(a)} fiche={{ id: a.fiche_id, nom: a.nom, insta: a.insta }} ou={a.ville} />)}</Fil>
+            <View>
+              <Section premiere titre="Avis à lire" />
+              {une.map((a, i) => (
+                <Fragment key={a.id}>
+                  <AvisCard avis={versAvis(a)} fiche={{ id: a.fiche_id, nom: a.nom, insta: a.insta }} ou={a.ville} />
+                  {i === Math.min(1, une.length - 1) && !visite && gens && <TuLesConnais gens={gens} />}
+                </Fragment>
+              ))}
+            </View>
             <Text style={T.mention}>Ces personnes ont accepté d&apos;apparaître ici.</Text>
           </>
         ) : visite ? (
@@ -109,6 +120,7 @@ export default function Accueil() {
           </View>
         ) : !erreur && !loading && (
           <View>
+            {gens && <TuLesConnais gens={gens} />}
             <Vide titre="Rien à lire pour l'instant" texte="Commence par quelqu'un que tu connais : ton dernier coloc, un vendeur, ton proprio."
               action="Noter quelqu'un" onAction={() => noter()} />
           </View>

@@ -82,9 +82,9 @@ function Contenu({ uid, admin }: { uid: string; admin: boolean }) {
     <Ecran titre="Réglages">
       <Erreur texte={erreur} />
       {fiche && (
-        <Ligne titre="Apparaître dans le top"
-          detail={<Text style={T.mention}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte.</Text>}
-          droite={<Switch style={{ width: 56, height: 32 }} value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top"
+        <Ligne titre="Apparaître dans le top et les suggestions"
+          detail={<Text style={T.mention}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis seront visibles par tout le monde, même sans compte.</Text>}
+          droite={<Switch style={{ width: 56, height: 32 }} value={dansLeTop} onValueChange={basculerTop} accessibilityLabel="Apparaître dans le top et les suggestions"
             trackColor={{ true: C.ok, false: C.bordChamp }} thumbColor="#FFFFFF" {...({ activeThumbColor: '#FFFFFF' } as object)} />} />
       )}
       <Groupe>

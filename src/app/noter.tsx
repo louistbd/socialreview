@@ -3,7 +3,7 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
-import { PuceVille, useVilleAccueil, type VilleCourte } from '@/components/ChoixVille';
+import { PuceVille, useVilleProposee, type VilleCourte } from '@/components/ChoixVille';
 import { Etoiles } from '@/components/Etoiles';
 import { CONSIGNE } from '@/components/Essai';
 import { Icone } from '@/components/Icone';
@@ -57,7 +57,7 @@ function Formulaire({ chemin }: { chemin: string }) {
   const ordi = useOrdi();
   const etroit = useWindowDimensions().width < 340;
   const moins = useMoinsDeMouvement();
-  const [villeDefaut] = useVilleAccueil();
+  const [villeDefaut, retenirVille] = useVilleProposee();
   const uid = session?.user.id;
   const [b] = useState(() => lireBrouillon(uid, chemin));
 
@@ -349,7 +349,7 @@ function Formulaire({ chemin }: { chemin: string }) {
       {villeRequise && (
         <View style={{ gap: 8 }}>
           <Text style={T.label}>Ville</Text>
-          <PuceVille ville={ville} onChoix={setVille} />
+          <PuceVille ville={ville} onChoix={(v) => { setVille(v); retenirVille(v); }} />
           <Text style={T.mention}>La ville évite de confondre deux personnes.</Text>
         </View>
       )}

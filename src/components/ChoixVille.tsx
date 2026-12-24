@@ -54,11 +54,11 @@ export function ChoixVille({ onChoix, label = 'Ville', aide }: { onChoix: (v: Vi
   );
 }
 
-// La ville de l'accueil et du top : Paris en France, Montréal ailleurs, puis la dernière choisie (relue à chaque retour sur l'écran).
+// La ville proposée pour une nouvelle fiche : Paris en France, Montréal ailleurs, puis la dernière choisie.
 export type VilleCourte = { id: number; nom: string };
 const CLE_VILLE = 'avise.ville-accueil';
 let parDefaut: VilleCourte | null = null;
-export function useVilleAccueil() {
+export function useVilleProposee() {
   const [ville, setVille] = useState<VilleCourte | null | undefined>(undefined);
   useFocusEffect(useCallback(() => {
     (async () => {
@@ -77,8 +77,9 @@ export function useVilleAccueil() {
   return [ville, choisir] as const;
 }
 
-// La puce « Montréal ⌄ » : la toucher ouvre une feuille de recherche de ville.
-export function PuceVille({ ville, onChoix }: { ville: VilleCourte | null | undefined; onChoix: (v: VilleCourte) => void }) {
+// La puce « Montréal ⌄ » : la toucher ouvre une feuille de recherche de ville. `partout` permet aussi de n'en choisir aucune.
+type PropsPuce = { ville: VilleCourte | null | undefined } & ({ partout: true; onChoix: (v: VilleCourte | null) => void } | { partout?: false; onChoix: (v: VilleCourte) => void });
+export function PuceVille({ ville, ...p }: PropsPuce) {
   const [ouvert, setOuvert] = useState(false);
   return (
     <>
@@ -88,7 +89,8 @@ export function PuceVille({ ville, onChoix }: { ville: VilleCourte | null | unde
         <Icone nom="bas" taille={16} couleur={C.texte} />
       </Pressable>
       <Feuille visible={ouvert} onClose={() => setOuvert(false)} titre="Choisir une ville">
-        <ChoixVille onChoix={(v) => { onChoix({ id: v.id, nom: v.nom }); setOuvert(false); }} />
+        {p.partout && ville && <Ligne titre="Partout" onPress={() => { p.onChoix(null); setOuvert(false); }} />}
+        <ChoixVille onChoix={(v) => { p.onChoix({ id: v.id, nom: v.nom }); setOuvert(false); }} />
       </Feuille>
     </>
   );

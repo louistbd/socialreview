@@ -73,7 +73,7 @@ croire le contraire à l'examinateur.
 > • Quelqu'un a créé ta fiche ? Récupère-la pour répondre à chaque avis, contester un avis injuste ou la
 >   supprimer.
 > • Partage ton lien « Note-moi » après une vente ou une colocation réussie.
-> • Apparais dans le top du mois de ta ville, dans ton rôle, seulement si tu l'as choisi.
+> • Apparais dans le top, dans ton rôle, seulement si tu l'as choisi.
 > • Les fiches que leur titulaire n'a pas récupérées ne sont visibles que des membres connectés, et
 >   n'apparaissent dans aucun classement.
 > • Aucune publicité, aucun pistage.
@@ -113,7 +113,7 @@ façon : la catégorie ne change rien aux exigences de modération.
 | | Age Assurance | Non | Une case « J'ai 18 ans ou plus » est une déclaration, pas une vérification. Répondre Oui serait inexact. |
 | Capabilities | Unrestricted Web Access | Non | Seuls les liens vers Instagram, ouverts hors de l'appli. |
 | | User-Generated Content | **Oui** | Avis, réponses, fiches. |
-| | Social Media | **Oui** | Bouton « Utile », top du mois et bons avis de l'accueil diffusent des contenus de membres. |
+| | Social Media | **Oui** | Bouton « Utile », top, suggestions et bons avis de l'accueil diffusent des contenus de membres. |
 | | Social Media Disabled for Users Under 13 | Non | L'appli refuse les moins de 18 ans, mais n'appelle pas la « Declared Age Range API ». |
 | | Messaging and Chat | **Oui** | La définition d'Apple inclut « public posting » : avis et réponses publics. |
 | | Shared Location | Non | La ville d'une fiche est saisie à la main, pas de géolocalisation. |
@@ -129,7 +129,7 @@ façon : la catégorie ne change rien aux exigences de modération.
 | | Graphic Sexual Content and Nudity | None | — |
 | Violence | Toutes | None | — |
 | Chance-Based Activities | Gambling, Simulated Gambling, Loot Boxes | None | — |
-| | Contests | **Infrequent** | Le top du mois classe des personnes, par rôle et par ville, seulement celles qui l'ont accepté. |
+| | Contests | **Infrequent** | Le top classe des personnes, par rôle, seulement celles qui l'ont accepté. |
 
 Note calculée attendue : **13+** (Social Media). Ensuite, dans « Age Categories and Override », choisir
 **Override to Higher Age Rating → 18+**. Apple l'impose : « If your app has a EULA with minimum age
@@ -250,7 +250,7 @@ WHY THIS IS LEGITIMATE (Guidelines 5.1.1 and 5.1.2)
 - Profiles that the person has not claimed are visible only to signed-in members who search for them;
   they never appear in any feed, ranking or public page, and are not indexed by search engines.
 - The reviewed person keeps control: they can claim their profile, reply to every review, contest a
-  review, opt in or out of the monthly top (off by default), or delete the profile permanently. People
+  review, opt in or out of the top and suggestions (off by default), or delete the profile permanently. People
   without Instagram or without an account can ask for removal with a public web form (/retrait) or by e-mail.
 
 HOW WE PREVENT ABUSE (Guideline 1.2)
@@ -272,7 +272,7 @@ HOW WE PREVENT ABUSE (Guideline 1.2)
 - Contact: [contact e-mail], shown in the app (Me → Legal) and on our support page.
 
 MONTHLY TOP
-- One top per role and per city ("Best roommates · Montréal"). It only lists people who claimed their
+- One top per role, everywhere or in one city ("Best roommates · Montréal"). It only lists people who claimed their
   profile and opted in. There is no "worst" ranking.
 - No ads, no analytics, no tracking.
 
@@ -282,7 +282,7 @@ Me (Moi) → Settings (Réglages) → "Supprimer mon compte" deletes the account
 DEMO ACCOUNTS (all content on them is fictional)
 - Member: [demo e-mail] / [password]. Can search, review, report, block, mark reviews as useful.
 - Profile owner: [demo e-mail 2] / [password]. Owns the fictional profile "[name]"; can reply, contest
-  a review, toggle the monthly top, share the "Note-moi" link, delete the profile.
+  a review, toggle the top and suggestions, share the "Note-moi" link, delete the profile.
 Suggested path: sign in as Member → Chercher → "[fictional name]" → Noter → "À quel titre ?" (pick a
 role, e.g. Coloc) → leave a 2-star review (note the 24-hour notice) → open another review → Signaler.
 ```

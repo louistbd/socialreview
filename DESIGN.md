@@ -9,7 +9,7 @@ Avisé se lit comme une appli qu'on connaît déjà : un fil, des profils, cinq 
 
 - **Blanc ou noir, et du texte.** Pas de dessin, pas de personnage, pas de grande surface de couleur.
 - **La couleur vient des gens** : un avatar rond à initiales. La couleur sort du nom (`src/lib/avatar.ts`), pas de photo.
-- **Le jaune, c'est la note** : les étoiles, le logo, et l'anneau du n° 1 du mois. Nulle part ailleurs.
+- **Le jaune, c'est la note** : les étoiles, le logo, et l'anneau des n° 1. Nulle part ailleurs.
 - **Une idée par écran, une phrase au plus.** Le reste est à un toucher : dans une feuille, ou dans Réglages.
 
 ## Ce qu'on ne fait pas
@@ -71,9 +71,9 @@ démarrage clair à `expo-splash-screen`, puis essayer sur un iPhone et un Andro
 
 | Écran | Fichier | L'essentiel |
 |---|---|---|
-| Accueil | `(onglets)/index.tsx` | Sans compte : « Lis les avis avant de dire oui », une phrase, « Créer un compte » et « Se connecter ». Puis, pour tout le monde : les n° 1 du mois en rangée d'avatars (comme des stories), et le fil des avis. Le fil prend toutes les villes : trier par ville le viderait. Rien à lire : un exemple annoncé comme tel, ou « Noter quelqu'un ». |
-| Chercher | `(onglets)/chercher.tsx` | Un champ fixe en haut, une liste. Sans compte, seulement les fiches récupérées, et on le dit. Pas de résultat : on propose de noter la personne. |
-| Top | `(onglets)/top.tsx` | Un onglet par rôle, une liste numérotée. « Comment y entrer ? » ouvre les trois conditions. Jamais de classement des pires. |
+| Accueil | `(onglets)/index.tsx` | Sans compte, à quoi ça sert d'abord : « Des avis sur les gens, comme sur les restos », une phrase, « Créer un compte » et « Se connecter ». Puis, pour tout le monde : les mieux notés du moment en rangée d'avatars (comme des stories), et « Avis à lire », le fil. Avec un compte, « Tu les connais ? » est glissé après le 2e avis : des gens à noter (`components/Suggestions.tsx`), seulement ceux qui ont dit oui, sans soi ni ceux qu'on a déjà notés. Le fil prend toutes les villes : trier par ville le viderait. Rien à lire : un exemple annoncé comme tel, ou « Noter quelqu'un ». |
+| Chercher | `(onglets)/chercher.tsx` | Un champ fixe en haut, une liste. Rien de tapé : des suggestions, les mêmes que sur l'accueil. Sans compte, seulement les fiches récupérées, et on le dit. Pas de résultat : on propose de noter la personne. |
+| Top | `(onglets)/top.tsx` | « Top du moment » : un onglet par rôle, une liste numérotée, à jour à chaque avis. Partout au départ, une ville si on veut. Le nombre d'avis est écrit, parce qu'il compte dans l'ordre. « Comment y entrer ? » ouvre les trois conditions. Jamais de classement des pires. |
 | Moi | `(onglets)/moi.tsx` | Mon profil : avatar, avis donnés, fois utile ; ma fiche, puis mes avis. La question du top est posée une fois. En décembre et en janvier, « Ton année ». |
 | Réglages | `reglages.tsx` | L'icône menu de Moi. Le top (coupé par défaut), modération, installer, donner son avis, les textes, comptes bloqués, mes données, déconnexion, suppression. |
 | Fiche | `fiche/[id].tsx` | Un profil : avatar, nom, ville, qui gère la fiche ; Noter et « C'est toi ? » ; une rangée de notes, une par rôle, qui sert aussi de filtre. **Jamais de moyenne tous rôles confondus.** Puis les avis. Signaler et Bloquer sont dans « ··· ». |

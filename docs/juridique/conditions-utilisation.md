@@ -46,8 +46,8 @@ renseignements. Si tu n'es pas d'accord, ne crée pas de compte.
   - **prestataire** : elle t'a rendu un service à son compte ;
   - **coéquipier(ère)** : vous étiez dans la même équipe de projet, d'études ou de sport.
 - Donner un seul avis par rôle, dans deux rôles au plus pour une même personne.
-- Récupérer ta propre fiche, répondre aux avis, en contester un, apparaître ou non dans le top du mois,
-  supprimer ta fiche.
+- Récupérer ta propre fiche, répondre aux avis, en contester un, apparaître ou non dans le top et les
+  suggestions, supprimer ta fiche.
 - Signaler un contenu, bloquer un auteur, supprimer ton compte.
 
 Avisé ne sert pas à noter quelqu'un dans sa vie privée (relation amoureuse, amitié, famille, voisinage),
@@ -112,7 +112,7 @@ personne réexamine la décision.
 
 Une personne peut avoir une fiche sans l'avoir demandé. Elle peut :
 - la **récupérer**, répondre aux avis et en **contester** un ;
-- choisir d'apparaître ou non dans le **top du mois** (désactivé par défaut) ;
+- choisir d'apparaître ou non dans le **top** et les **suggestions** (désactivé par défaut) ;
 - la **faire retirer**, elle-même une fois récupérée, ou sans compte avec le formulaire **Une fiche parle de
   moi**. Une fiche retirée avec son @Instagram ne peut plus être recréée avec ce @.
 

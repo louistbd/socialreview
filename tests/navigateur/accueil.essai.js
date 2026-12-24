@@ -5,10 +5,11 @@ const lien = (page, nom) => page.getByRole('link', { name: nom });
 
 essai('première visite : à quoi ça sert, puis son compte, avec les règles de l’essai', {}, async (page) => {
   await page.goto('/');
-  await voir(page, 'Lis les avis avant de dire oui');
+  await voir(page, 'Des avis sur les gens, comme sur les restos');
   await voir(page, /^Un coloc, un proprio, un vendeur/);
-  await voir(page, 'Les n° 1 du mois');
+  await voir(page, 'Les mieux notés en ce moment');
   await voir(page, 'Deux ans de coloc sans accroc. Le loyer toujours payé le 1er.'); // le fil, sans compte
+  await nePasVoir(page, 'Tu les connais ?'); // il faut un compte pour noter
   assert.equal(chemin(page), '/');
   await bouton(page, 'Créer un compte').click();
   await allerA(page, /^\/connexion\?mode=inscription/);
@@ -32,14 +33,14 @@ essai('les règles de l’essai : lues, elles ne reviennent pas', {}, async (pag
   await bouton(page, "J'ai compris").click();
   await nePasVoir(page, /^Essai privé, entre adultes invités/);
   await page.reload();
-  await voir(page, 'Lis les avis avant de dire oui');
+  await voir(page, 'Des avis sur les gens, comme sur les restos');
   await nePasVoir(page, /^Essai privé, entre adultes invités/);
 });
 
 essai('avec un compte : le fil tout de suite, et la barre mène partout', { connecte: true }, async (page) => {
   await page.goto('/');
-  await voir(page, 'Les n° 1 du mois');
-  await nePasVoir(page, 'Lis les avis avant de dire oui');
+  await voir(page, 'Les mieux notés en ce moment');
+  await nePasVoir(page, 'Des avis sur les gens, comme sur les restos');
   await lien(page, 'Voir la fiche de Camille Exemple').first().click();
   await allerA(page, '/fiche/f1');
   await bouton(page, 'Retour').click();
@@ -65,12 +66,12 @@ for (const [colorScheme, fond] of [['light', 'rgb(255, 255, 255)'], ['dark', 'rg
         let e = document.elementFromPoint(3, innerHeight / 2);
         while (e && /^rgba\(.*, 0\)$/.test(getComputedStyle(e).backgroundColor)) e = e.parentElement;
         if (e) window.vus.push(getComputedStyle(e).backgroundColor);
-        if (!/Lis les avis/.test(document.body?.innerText ?? '')) requestAnimationFrame(regarder);
+        if (!/Des avis sur les gens/.test(document.body?.innerText ?? '')) requestAnimationFrame(regarder);
       };
       document.addEventListener('DOMContentLoaded', regarder);
     });
     await page.goto('/');
-    await voir(page, 'Lis les avis avant de dire oui');
+    await voir(page, 'Des avis sur les gens, comme sur les restos');
     assert.deepEqual([...new Set(await page.evaluate(() => window.vus))], [fond]);
   });
 }

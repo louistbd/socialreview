@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { couleurDe, initialesDe } from '@/lib/avatar';
 import { C, F } from './ui';
 
-// Un rond de couleur et les initiales. `anneau` : l'anneau jaune du n° 1 du mois, et de personne d'autre.
+// Un rond de couleur et les initiales. `anneau` : l'anneau jaune d'un n° 1, et de personne d'autre.
 // Toujours à côté du nom écrit : les lecteurs d'écran l'ignorent.
 export function Avatar({ nom, taille = 44, anneau }: { nom: string; taille?: number; anneau?: boolean }) {
   const rond = (

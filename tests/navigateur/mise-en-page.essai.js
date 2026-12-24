@@ -4,7 +4,7 @@ const { choisirRole, avancer, assert, preparer, bouton, champ, voir, donnerNote 
 const { essai } = preparer();
 
 // Les éléments visibles qui sortent de l'écran, ou dont le texte sort du bouton.
-// Une rangée qui défile de côté (les rôles, les n° 1 du mois) a le droit de dépasser.
+// Une rangée qui défile de côté (les rôles, les mieux notés, les suggestions) a le droit de dépasser.
 const debordements = (page) => page.evaluate(() => {
   const defile = (e) => {
     for (let p = e.parentElement; p; p = p.parentElement) {
@@ -55,7 +55,7 @@ const juger = (page, t) => {
 
 // Chaque écran et un texte qui prouve qu'il s'est vraiment affiché.
 const PUBLICS = [
-  ['/', 'Lis les avis avant de dire oui'], ['/top', 'Comment y entrer ?'], ['/chercher', 'Tu cherches qui ?'], ['/moi', 'Créer un compte'], ['/bienvenue', 'On note un rôle, pas une vie'],
+  ['/', 'Des avis sur les gens, comme sur les restos'], ['/top', 'Comment y entrer ?'], ['/chercher', 'Suggestions'], ['/moi', 'Créer un compte'], ['/bienvenue', 'On note un rôle, pas une vie'],
   ['/fiche/f1', 'Avis modérés, droit de réponse'], ['/fiche/f2', 'Connecte-toi pour voir cette fiche'], ['/connexion', 'Connecte-toi'],
   ['/noter', 'Connecte-toi pour noter'], ['/noter?fiche=f1', 'Tu connais Camille Exemple ?'],
 ];
@@ -64,9 +64,8 @@ const TEXTES = [
   ['/retrait', 'Pas besoin de compte.'], ['/conditions', /conditions/i], ['/legal', /confidentialité/i], ['/supprimer-compte', 'Ce qui est effacé tout de suite'],
 ];
 const CONNECTE = [
-  // Les personnes d'exemple sont à Montréal : en France, le top de la ville est vide.
-  ['/', 'Les n° 1 du mois'], ['/top', process.env.FUSEAU === 'Europe/Paris' ? 'Personne dans le top' : 'Noa Inventé'],
-  ['/top?role=equipe', 'Personne dans le top'], ['/chercher', 'Tu cherches qui ?'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'],
+  ['/', 'Les mieux notés en ce moment'], ['/top', 'Noa Inventé'],
+  ['/top?role=equipe', 'Personne dans le top'], ['/chercher', 'Suggestions'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'],
   ['/fiche/f1', 'Cette personne gère elle-même sa fiche.'], ['/fiche/f1?publie=oui', "C'est en ligne, merci"], ['/fiche/f2', /^Fiche créée par un membre/],
   ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations'], ['/noter', 'Qui veux-tu noter ?'],
 ];
@@ -93,7 +92,7 @@ for (const largeur of [320, 390, 820, 1280]) describe(`${largeur} px`, { concurr
   essai(`${largeur} px : avec un compte`, { largeur, connecte: true }, (page, _, t) => visiter(page, CONNECTE, t));
   essai(`${largeur} px : avec les textes les plus longs`, { largeur, connecte: true }, async (page, _, t) => {
     allonger(page.base);
-    await visiter(page, [['/', 'Les n° 1 du mois'], ['/top', 'Comment y entrer ?'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'], ['/fiche/f1', 'Cette personne gère elle-même sa fiche.'], ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations']], t);
+    await visiter(page, [['/', 'Les mieux notés en ce moment'], ['/top', 'Comment y entrer ?'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'], ['/fiche/f1', 'Cette personne gère elle-même sa fiche.'], ['/fiche/f3', 'Supprimer ma fiche'], ['/story?fiche=f3', /Partager/], ['/admin', 'Contestations']], t);
   });
   essai(`${largeur} px : les étapes de Noter et les feuilles`, { largeur, connecte: true }, async (page, _, t) => {
     await page.goto('/noter');

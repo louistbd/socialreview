@@ -65,7 +65,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 | Tes signalements et contestations (motif, détail), avec une copie de l'avis visé tel qu'il était à ce moment | La modération | L'administration seulement. La personne signalée ne sait pas qui l'a signalée. |
 | Ta demande de récupération de fiche (code, ton @Instagram) | Vérifier que la fiche est bien la tienne | Toi et l'administration |
 | Les liens que tu proposes entre un nom et un @Instagram | Vérification avant de relier une fiche | L'administration seulement |
-| Ton réglage « Apparaître dans le top » | Respecter ton choix | Ce n'est pas secret : ta présence dans le top est publique, et un membre peut savoir si le réglage est activé |
+| Ton réglage « Apparaître dans le top et les suggestions » | Respecter ton choix | Ce n'est pas secret : ta présence y est publique, et un membre peut savoir si le réglage est activé |
 | Le nombre de tes actions récentes (avis, signalements, votes…) | Limiter les abus | L'administration, au besoin |
 | Tes retours pendant l'essai privé : ton texte, l'écran où tu étais (sans dire quelle fiche), ton type d'appareil et ton navigateur, la date | Corriger et améliorer Avisé | L'administration seulement |
 | Journaux techniques de nos hébergeurs (adresse IP, date, type d'appareil) | Sécurité et bon fonctionnement | Nos hébergeurs, et l'administration au besoin |
@@ -73,7 +73,7 @@ Pour toute question, demande ou plainte sur tes renseignements personnels, écri
 On ne recueille **pas** ta position, tes contacts, tes photos, ton numéro de téléphone ni ton vrai nom (sauf
 si tu le mets dans ton pseudo). On ne suit pas ta navigation et on n'en déduit rien sur toi.
 
-**Sur ton appareil seulement**, l'appli garde ta connexion, la ville choisie pour l'accueil, ta dernière visite sur ta
+**Sur ton appareil seulement**, l'appli garde ta connexion, la dernière ville choisie, ta dernière visite sur ta
 fiche, ton « Pas maintenant » au sujet du top et le fait que tu as lu la consigne de l'essai. L'avis que tu es en train d'écrire y reste
 aussi, pour ne pas le perdre : il s'efface quand tu l'envoies, quand tu l'abandonnes, ou quand tu fermes l'onglet ou l'appli. Rien de cela ne sert à la
 publicité. Te déconnecter efface la connexion et l'avis en cours ; désinstaller l'appli ou effacer les données du site efface tout.
@@ -115,7 +115,7 @@ amitié, famille, voisinage), ni un collègue de travail, ni un locataire.
 |---------|:-----------:|:--------------:|:--------------:|
 | Fiche **récupérée** par la personne et ses avis | Oui | Oui | Oui |
 | Fiche **non récupérée** et ses avis | **Non** | Oui, en la cherchant | Oui |
-| Top du mois et bons avis de l'accueil | Oui, seulement des personnes qui l'ont accepté | Oui | Oui |
+| Top, suggestions et bons avis de l'accueil | Oui, seulement des personnes qui l'ont accepté | Oui | Oui |
 | Avis à 2 ★ ou moins, pendant ses 24 premières heures | Non | Seulement son auteur | Oui |
 | Avis masqué après signalements | Non | Seulement son auteur | Oui |
 | Pseudo de l'auteur d'un avis | Comme l'avis | Comme l'avis | Oui |
@@ -128,14 +128,17 @@ amitié, famille, voisinage), ni un collègue de travail, ni un locataire.
   « Note-moi ».
 - Si tu bloques un auteur, ses avis disparaissent **pour toi seulement**.
 
-## 5. Le top du mois
+## 5. Le top et les suggestions
 
-- Seules y figurent les fiches **récupérées** dont la personne a **activé** « Apparaître dans le top ». Le
-  réglage est **désactivé par défaut**.
-- Le top se fait **par rôle et par ville**. Il affiche ton nom ou ton @Instagram, ta ville, le rôle, ta
-  moyenne du mois, tes qualités les plus citées et ton meilleur avis du mois dans ce rôle, avec le pseudo
-  de son auteur.
-- Tu peux le désactiver à tout moment : ta fiche sort du top en cours et tes badges passés ne sont plus
+- Seules y figurent les fiches **récupérées** dont la personne a **activé** « Apparaître dans le top et les
+  suggestions ». Le réglage est **désactivé par défaut**.
+- Le top se fait **par rôle**, partout ou dans une ville, et change à chaque avis. Il faut les avis d'au moins 2 personnes et
+  4 sur 5 de moyenne. Il affiche ton nom ou ton @Instagram, ta ville, le rôle, ta
+  moyenne, tes qualités les plus citées et ton meilleur avis dans ce rôle, avec le pseudo de son auteur.
+- Le 1er de chaque mois, les 10 mieux notés du mois gardent un badge sur leur fiche.
+- Les suggestions montrent ton nom ou ton @Instagram, ta ville et ton nombre d'avis, dans l'accueil et dans Chercher. Elles
+  ne sont pas calculées d'après ce que tu fais : les dernières fiches arrivées viennent en premier.
+- Tu peux le désactiver à tout moment : ta fiche sort du top et des suggestions, et tes badges passés ne sont plus
   affichés. Le palmarès est supprimé avec ta fiche.
 
 ## 6. Pourquoi on utilise ces renseignements
@@ -171,7 +174,7 @@ ce consentement à tout moment en **supprimant ton compte** (Moi → Réglages �
 |-------|------|
 | Ton compte et ce que tu publies | Le contrat : les conditions que tu acceptes |
 | Une fiche et des avis sur toi, pendant l'essai privé | Ton accord, donné au testeur qui te note. Tu peux le retirer quand tu veux, et la fiche est retirée. |
-| Apparaître dans le top | Ton accord, dans Réglages |
+| Apparaître dans le top et les suggestions | Ton accord, dans Réglages |
 | Lire tes retours de testeur, modérer, limiter les abus, garder une archive après un retrait | Notre intérêt légitime : améliorer Avisé, protéger les personnes et pouvoir répondre en justice |
 | Répondre à tes demandes et aux autorités | La loi |
 

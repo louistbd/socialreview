@@ -136,14 +136,6 @@ essai('1000 caractères et des emojis : publiés sans rien casser', { connecte: 
   assert.ok(await page.evaluate(() => [...document.body.innerText].every((c) => !/^[\ud800-\udfff]$/.test(c))), 'un emoji est coupé en deux');
 });
 
-for (const [quand, attendu] of [['2026-11-01T04:30:00Z', '30 jours en novembre'], ['2026-03-08T05:30:00Z', '24 jours en mars'], ['2026-12-31T23:00:00Z', '1 jour en décembre']]) {
-  essai(`jours restants dans le mois, changement d’heure compris : ${attendu}`, {}, async (page) => {
-    await page.clock.setFixedTime(new Date(quand));
-    await page.goto('/top');
-    await voir(page, new RegExp(`Remise à zéro dans ${attendu.replace(/ en .*/, '')}\\.`));
-  });
-}
-
 essai('deux amis créent la même fiche au même instant : l’avis s’ajoute à celle qui existe', { connecte: true }, async (page) => {
   let envois = 0;
   await page.route('**/rpc/noter_v4', (route) => (envois++ ? route.fallback() : route.fulfill({

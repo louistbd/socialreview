@@ -479,7 +479,7 @@ const PARCOURS = {
     const p = await ouvrir(b, { connecte: true });
     await p.goto(`${U}/`);
     await voir(p, 'essai : la consigne à la première visite', /^Essai privé, entre adultes invités/); await voir(p, 'essai : l\'étiquette', "Version d'essai"); await photo(p, 'essai-accueil');
-    await bouton(p, "J'ai compris").click(); await p.reload(); await voir(p, 'essai : accueil relu', 'Les n° 1 du mois'); await p.waitForTimeout(500);
+    await bouton(p, "J'ai compris").click(); await p.reload(); await voir(p, 'essai : accueil relu', 'Les mieux notés en ce moment'); await p.waitForTimeout(500);
     verifier('essai : la consigne fermée ne revient pas', !(await texte(p)).includes('Essai privé'), '');
     await p.goto(`${U}/fiche/f1`); await voir(p, 'essai : une fiche', 'Camille Exemple');
     await p.goto(`${U}/reglages`); await p.getByText('Donner mon avis sur Avisé').click();
@@ -500,9 +500,10 @@ const PARCOURS = {
     await voir(i, 'essai : la consigne avant l\'inscription', /^Essai privé, entre adultes invités/); await photo(i, 'essai-inscription');
   },
   async 'en France : Paris par défaut'(b) {
-    const p = await ouvrir(b, { contexte: { timezoneId: 'Europe/Paris', locale: 'fr-FR' } });
-    await p.goto(`${U}/top`); await voir(p, 'France : Paris', 'Paris');
-    const q = await ouvrir(b, { contexte: { timezoneId: 'America/Toronto', locale: 'fr-CA' } }); await q.goto(`${U}/top`); await voir(q, 'Canada : Montréal', 'Montréal');
+    const nouvelle = `${U}/noter?nom=Dominique%20Imaginaire`; // la ville n'est proposée que pour une nouvelle fiche ; le top, lui, est « Partout »
+    const p = await ouvrir(b, { connecte: true, contexte: { timezoneId: 'Europe/Paris', locale: 'fr-FR' } });
+    await p.goto(nouvelle); await voir(p, 'France : Paris', 'Paris'); await p.goto(`${U}/top`); await voir(p, 'France : le top partout', 'Partout');
+    const q = await ouvrir(b, { connecte: true, contexte: { timezoneId: 'America/Toronto', locale: 'fr-CA' } }); await q.goto(nouvelle); await voir(q, 'Canada : Montréal', 'Montréal');
   },
   async 'avis retenu par la modération'(b) {
     const p = await ouvrir(b, { connecte: true });

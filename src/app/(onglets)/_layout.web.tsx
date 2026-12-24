@@ -9,7 +9,7 @@ export default function Onglets() {
     <Tabs tabBar={() => <BarreOnglets />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.fond } }}>
       <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
       <Tabs.Screen name="chercher" options={{ title: 'Chercher' }} />
-      <Tabs.Screen name="top" options={{ title: 'Top du mois' }} />
+      <Tabs.Screen name="top" options={{ title: 'Top du moment' }} />
       <Tabs.Screen name="moi" options={{ title: 'Moi' }} />
     </Tabs>
   );

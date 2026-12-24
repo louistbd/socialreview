@@ -65,7 +65,7 @@ personnels (Loi 25, art. 3.3), et ces renseignements sont hébergés hors du Qu�
 | Demande de retrait : courriel, nom ou @ ou lien, motif, message | Toute personne, sans compte | **Élevée** : le message peut décrire un danger ou une info privée | table `demandes_retrait`, `20261223100000_v6_droits_personnes.sql` |
 | Empreinte de l'adresse IP d'une demande sans compte (sel changé chaque jour) | Automatique | Faible à moyenne | `private.retraits_envois`, même migration |
 | Version et date des textes acceptés | Automatique | Faible | `private.accords`, même migration |
-| Avis en cours d'écriture (effacé à l'envoi, à l'abandon ou à la fermeture), connexion, ville d'accueil, dernière visite de sa fiche | Automatique | Faible : gardé sur l'appareil seulement | `src/lib/stockage.ts`, `visites.ts` |
+| Avis en cours d'écriture (effacé à l'envoi, à l'abandon ou à la fermeture), connexion, dernière ville choisie, dernière visite de sa fiche | Automatique | Faible : gardé sur l'appareil seulement | `src/lib/stockage.ts`, `visites.ts` |
 | Adresse IP, date, appareil | Automatique | Moyenne | Journaux des hébergeurs |
 
 **Pas recueilli** : photo, position, contacts, téléphone, date de naissance, statistiques d'usage. Il n'y a aucun

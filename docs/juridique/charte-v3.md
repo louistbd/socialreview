@@ -63,13 +63,13 @@ contester ou faire retirer sa fiche. Sois juste.
 - **Un avis à 2 ★ ou moins attend 24 h** avant d'être visible par les autres. D'ici là, il n'est visible que par toi et la
   modération, et tu peux encore le changer ou le supprimer.
 - **« Utile »** : tu peux marquer l'avis de quelqu'un d'autre comme utile. Personne ne voit qui a voté.
-- **Le top du mois** se fait par rôle et par ville. Il ne montre que des personnes qui ont récupéré leur
-  fiche et accepté d'y apparaître. Il n'y a pas de classement des pires.
+- **Le top** se fait par rôle, partout ou dans une ville, et change à chaque avis. Comme les suggestions, il ne montre que des
+  personnes qui ont récupéré leur fiche et accepté d'y apparaître. Il n'y a pas de classement des pires.
 
 ## Si une fiche parle de toi
 
 - **Récupère-la** : tu pourras répondre aux avis, partager ton lien « Note-moi » et choisir d'apparaître
-  ou non dans le top.
+  ou non dans le top et les suggestions.
 - **Conteste un avis** faux, insultant, qui sort du rôle, qui révèle une info privée ou qui vient de
   quelqu'un que tu ne connais pas. La modération le vérifie en priorité.
 - **Fais-la retirer** : supprime-la toi-même une fois récupérée, ou remplis le formulaire

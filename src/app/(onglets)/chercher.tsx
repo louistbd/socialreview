@@ -1,29 +1,27 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Avatar } from '@/components/Avatar';
 import { DemanderAvis } from '@/components/DemanderAvis';
-import { Action, Champ, Ecran, Erreur, Ligne, SqueletteLigne, T, Vide } from '@/components/ui';
+import { LignePersonne, useSuggestions, type Personne } from '@/components/Suggestions';
+import { Action, Champ, Ecran, Erreur, Section, SqueletteLigne, T, Vide } from '@/components/ui';
 import { messageErreur } from '@/lib/erreurs';
 import { haptique } from '@/lib/haptique';
 import { normalizeInsta } from '@/lib/insta';
 import { escapeLike } from '@/lib/recherche';
 import { lireFiches } from '@/lib/identite';
 import { supabase } from '@/lib/supabase';
-import { nomDe, type Fiche, type Stats } from '@/lib/types';
+import type { Fiche, Stats } from '@/lib/types';
 import { recupereesSeulement } from '@/lib/reglages';
 import { useSession } from '@/lib/useSession';
-import { lieu } from '@/lib/villes';
-
-type Resultat = Fiche & { stats?: Stats };
 
 export default function Chercher() {
   const { session } = useSession();
   const [q, setQ] = useState('');
-  const [resultats, setResultats] = useState<Resultat[] | null>(null);
+  const [resultats, setResultats] = useState<Personne[] | null>(null);
   const [cherche, setCherche] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const connecte = !!session;
+  const suggestions = useSuggestions();
   // Venu du champ de l'accueil : on tape tout de suite, sans toucher un deuxième champ.
   const { saisir } = useLocalSearchParams<{ saisir?: string }>();
 
@@ -49,7 +47,7 @@ export default function Chercher() {
       if (perime) return;
       const e = parNom.error ?? parInsta.error;
       setErreur(e ? messageErreur(e) : null);
-      setResultats(fiches.map((f) => ({ ...f, stats: (stats as Stats[] | null)?.find((s) => s.fiche_id === f.id) })));
+      setResultats(fiches.map((f) => ({ ...f, nb: (stats as Stats[] | null)?.find((s) => s.fiche_id === f.id)?.nb })));
       setCherche(false);
     }, texte ? 280 : 0);
     return () => { perime = true; clearTimeout(t); };
@@ -76,7 +74,13 @@ export default function Chercher() {
       <Erreur texte={erreur} />
 
       {resultats === null ? (
-        cherche ? <View>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</View> : (
+        cherche || !suggestions ? <View>{[0, 1, 2].map((i) => <SqueletteLigne key={i} />)}</View> : suggestions.length > 0 ? (
+          <View>
+            <Section premiere titre="Suggestions" />
+            {suggestions.map((f) => <LignePersonne key={f.id} f={f} court />)}
+            {!connecte && <Action titre="Avec un compte, tu vois tout le monde" onPress={() => router.push('/connexion?mode=inscription')} />}
+          </View>
+        ) : (
           // Règle de visibilité : dite en clair, sans le mot « récupérée » qu'on ne connaît pas à la première visite.
           <Vide titre="Tu cherches qui ?" texte={connecte ? 'Écris son nom, son @, ou colle le lien de son Instagram.' : 'Sans compte, tu vois seulement les gens qui gèrent leur fiche.'}
             action={connecte ? undefined : 'Créer un compte'} onAction={() => router.push('/connexion?mode=inscription')} />
@@ -98,13 +102,7 @@ export default function Chercher() {
         <>
           <Text accessibilityLiveRegion="polite" style={[T.mention, { marginBottom: -8 }]}>{resultats.length} {resultats.length > 1 ? 'fiches' : 'fiche'}</Text>
           <View>
-            {resultats.map((f) => (
-              <Ligne key={f.id} gros titre={nomDe(f)} onPress={() => router.push(`/fiche/${f.id}`)} chevron={false}
-                label={`${nomDe(f)}, ${f.stats?.nb ? `${f.stats.nb} avis` : 'pas encore d’avis'}`}
-                gauche={<Avatar nom={nomDe(f)} />}
-                detail={[f.nom && f.insta && `@${f.insta}`, lieu(f)].filter(Boolean).join(', ') || undefined}
-                droite={<Text style={T.mention}>{f.stats?.nb ? `${f.stats.nb} avis` : 'Nouveau'}</Text>} />
-            ))}
+            {resultats.map((f) => <LignePersonne key={f.id} f={f} />)}
           </View>
           {connecte && !recupereesSeulement && <Action titre="Ce n'est personne de cette liste ? Créer sa fiche" onPress={creer} />}
           {!connecte && <Action titre="Avec un compte, tu vois tout le monde" onPress={() => router.push('/connexion?mode=inscription')} />}

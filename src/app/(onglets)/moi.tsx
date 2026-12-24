@@ -166,8 +166,8 @@ function MoiConnecte({ uid, pseudo }: { uid: string; pseudo: string }) {
               )}
               {questionTop && (
                 <Note>
-                  <Text style={T.nom}>On te met dans le top de ta ville ?</Text>
-                  <Text style={T.doux}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis du mois seront visibles par tout le monde, même sans compte.</Text>
+                  <Text style={T.nom}>On te montre dans le top et les suggestions ?</Text>
+                  <Text style={T.doux}>Ton nom, ta ville, tes notes, tes qualités et ton meilleur avis seront visibles par tout le monde, même sans compte.</Text>
                   <DeuxBoutons>
                     <Bouton petit titre="Oui" label="Oui, mets-moi dans le top" onPress={entrerDansLeTop} />
                     <Bouton petit titre="Pas maintenant" variante="discret" onPress={() => { setQuestionTop(false); stockage.setItem(`avise.question-top.${fiche.id}`, 'non'); }} />

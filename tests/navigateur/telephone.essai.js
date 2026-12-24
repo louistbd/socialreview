@@ -40,8 +40,8 @@ const defauts = (page) => page.evaluate(() => {
   return [...new Set(trouves)];
 });
 
-const SANS_COMPTE = [['/', 'Lis les avis avant de dire oui'], ['/bienvenue', 'On note un rôle, pas une vie'], ['/top', 'Top du mois'], ['/chercher', 'Tu cherches qui ?'], ['/moi', 'Créer un compte'], ['/connexion?mode=inscription', 'Crée ton compte'], ['/fiche/f1', 'Camille Exemple']];
-const AVEC_COMPTE = [['/', 'Les n° 1 du mois'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'], ['/noter?fiche=f1', /^Tu as connu .+ comment/], ['/fiche/f3', 'Supprimer ma fiche']];
+const SANS_COMPTE = [['/', 'Des avis sur les gens, comme sur les restos'], ['/bienvenue', 'On note un rôle, pas une vie'], ['/top', 'Top du moment'], ['/chercher', 'Suggestions'], ['/moi', 'Créer un compte'], ['/connexion?mode=inscription', 'Crée ton compte'], ['/fiche/f1', 'Camille Exemple']];
+const AVEC_COMPTE = [['/', 'Les mieux notés en ce moment'], ['/moi', 'Mes avis'], ['/reglages', 'Mon compte'], ['/noter?fiche=f1', /^Tu as connu .+ comment/], ['/fiche/f3', 'Supprimer ma fiche']];
 
 for (const t of TELEPHONES) {
   for (const [quoi, ecrans, connecte] of [['sans compte', SANS_COMPTE, false], ['avec un compte', AVEC_COMPTE, true]]) {
@@ -60,7 +60,7 @@ for (const t of TELEPHONES) {
   essai(`${t[0]} × ${t[1]} : chercher et noter sont visibles dès l'arrivée`, tel(t), async (page) => {
     const bande = await bandeDuBas(page, t[2]);
     await page.goto('/');
-    await voir(page, 'Lis les avis avant de dire oui');
+    await voir(page, 'Des avis sur les gens, comme sur les restos');
     await page.waitForTimeout(300);
     const barre = page.getByRole('tablist'), cadre = await barre.boundingBox();
     assert.ok(Math.abs(cadre.y + cadre.height - t[1]) < 1, 'la barre du bas est posée en bas de l’écran');

@@ -42,7 +42,7 @@ export { Panne as ErrorBoundary } from '@/components/Panne';
 
 // Un titre par écran : l'historique et les lecteurs d'écran s'y retrouvent. Une fiche pose le sien (useTitre).
 const TITRES: Record<string, string> = {
-  '/top': 'Top du mois', '/bienvenue': 'Comment ça marche', '/chercher': 'Chercher', '/moi': 'Moi', '/reglages': 'Réglages', '/noter': "Noter quelqu'un", '/connexion': 'Connexion',
+  '/top': 'Top du moment', '/bienvenue': 'Comment ça marche', '/chercher': 'Chercher', '/moi': 'Moi', '/reglages': 'Réglages', '/noter': "Noter quelqu'un", '/connexion': 'Connexion',
   '/nouveau-mot-de-passe': 'Nouveau mot de passe', '/story': 'Carte story', '/admin': 'Modération', '/legal': 'Mentions légales',
   '/charte': 'Charte', '/conditions': 'Conditions', '/supprimer-compte': 'Supprimer ton compte', '/retrait': 'Une fiche parle de moi',
 };
